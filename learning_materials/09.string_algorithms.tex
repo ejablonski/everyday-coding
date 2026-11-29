@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -341,6 +342,7 @@ $Z[i]$ & Z-function: longest common prefix of $S$ and suffix $S[i \dots N-1]$ & 
 \end{notationbox}
 
 \subsection{Polynomial Rolling Hash and Double Hashing (Rabin-Karp)}
+\idxterm{Rolling Hash (Rabin-Karp)}
 
 \painbeat Checking whether two length-$L$ substrings are equal character by character takes $O(L)$ time. Sliding a length-$L$ pattern across a length-$N$ text takes $O(N \cdot L)$ time, which times out on $N = 10^5, L = 5 \times 10^4$.
 
@@ -444,6 +446,7 @@ Construct the smallest counterexample that breaks Bug 1, and explain why Bug 2 c
 \end{tryitbox}
 
 \subsection{The KMP Algorithm and Prefix Function ($\pi$-Array)}
+\idxterm{KMP Algorithm@KMP Algorithm ($\pi$-Array)}
 
 \painbeat Suppose you search for $P = \text{``ABABC''}$ inside $T = \text{``ABABABC''}$. After matching \texttt{"ABAB"} ($j = 4$), you hit a mismatch: $T[4] = \text{'A'} \neq P[4] = \text{'C'}$. A naive loop throws away everything it learned and rewinds $T$ back to index $1$!
 
@@ -559,6 +562,7 @@ Compute the full $\pi$-array by hand for $S = \text{``AABAAAB''}$ (length $7$), 
 \end{tryitbox}
 
 \subsection{The Z-Algorithm ($Z$-Array vs.\ $\pi$-Array)}
+\idxterm{Z-Algorithm}
 
 \painbeat KMP tells you the longest border \emph{ending} at index $i$. What if a problem instead asks, for every suffix starting at index $i$, how many characters it shares with the start of the string?
 
@@ -598,6 +602,7 @@ Compute the Z-array for $S = \text{``abacaba''}$ ($Z[0] = 0$), recording the $[L
 \end{tryitbox}
 
 \subsection{Tries (Prefix Trees) and the Bitwise Trie Bonus}
+\idxterm{Trie (Prefix Tree)}\idxterm{Bitwise Trie}
 
 \painbeat Suppose you store $W = 10^5$ words in a dictionary and receive $10^5$ queries asking ``does \emph{any} word start with prefix \texttt{"ca"}?'' Scanning the list takes $O(W \cdot L)$ per query, and a hash table can only answer \emph{exact} whole-word lookups unless you hash every prefix of every word.
 
@@ -708,6 +713,7 @@ Suppose you insert \texttt{"cat"} and \texttt{"cart"} (and \emph{not} \texttt{"c
 \end{tryitbox}
 
 \subsection{Palindromes: Expand Around Center \& Manacher's Algorithm}
+\idxterm{Manacher's Algorithm}
 
 \painbeat Checking whether every substring $S[l \dots r]$ is a palindrome takes $O(N^3)$ time. Expanding outward from every center ($N$ single-character odd centers + $N - 1$ gap even centers) drops this to $O(N^2)$ time and $O(1)$ space---great for $N \le 3{,}000$, but still $O(N^2)$ on \texttt{"aaaa\dots a"} when $N = 10^5$.
 
@@ -1414,6 +1420,7 @@ In \texttt{computePi}, a \texttt{while (j > 0 \&\& ...)} loop sits inside a \tex
 2026-11-25 & Expanded stub to full print-first monograph; added Double Hashing (with birthday-paradox analysis), Z-Algorithm, Manacher's Algorithm, Bitwise Trie bonus, 5 worked examples, 5 C++23 templates (fixing computePi and adding Trie::starts\_with + bounds checks), embedded fixed Diagrams 29--31, and added 8 inline drills + 6-drill Practice Sheet with solutions and trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures (fixing \texttt{'a'--'z'} rendering), fit TOC cleanly onto Page 1, and fixed overfull lines in Solutions. \\
 2026-11-29 & Math audit (Phase 6B): corrected Ex~7 missing-sentinel bug ($Z[i] == |P|$ misses matches on $P=\text{``a''}, T=\text{``aa''}$), added $\pi[N-1] > 0$ to periodicity pattern, tightened KMP loop invariant and rolling-hash reduction order, and clarified $M$ modulus notation. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

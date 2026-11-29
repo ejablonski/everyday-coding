@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -347,6 +348,7 @@ $$V = \sum_{k=0}^{N-1} b_k \cdot 2^k = b_0 \cdot 2^0 + b_1 \cdot 2^1 + \dots + b
 \end{table}
 
 \subsection{Anatomy of an Integer and Two's Complement Mechanics}
+\idxterm{Two's Complement}
 
 Bit $0$ (the \textbf{LSB}) has weight $1$; because every higher bit is a multiple of $2$, the LSB alone decides whether an integer is odd ($1$) or even ($0$). The highest bit position (the \textbf{MSB}) dictates magnitude---and in signed integers, it encodes the sign.
 
@@ -472,6 +474,7 @@ Every bitwise algorithm builds on four single-bit primitives at index $k$ (for u
 \end{itemize}
 
 \subsection{Lowest Set Bit Isolation: \texorpdfstring{$x \mathbin{\&} (-x)$}{x \& (-x)}}
+\idxterm{Lowest Set Bit@Lowest Set Bit ($x \mathbin{\&} -x$)}
 
 \painbeat Data structures like Fenwick Trees (Binary Indexed Trees) and XOR-partitioning algorithms need the \emph{exact lowest $1$-bit} of $x$ (zeroing all other bits) without scanning bit-by-bit in a loop.
 
@@ -556,6 +559,7 @@ Never run \texttt{x \& -x} on a signed \texttt{int} that could hold \texttt{INT\
 \end{watchoutbox}
 
 \subsection{Brian Kernighan's Algorithm: \texorpdfstring{$x \mathbin{\&} (x - 1)$}{x \& (x - 1)}}
+\idxterm{Kernighan's Algorithm@Kernighan's Algorithm ($x \mathbin{\&} (x-1)$)}
 
 \painbeat Counting set bits by looping over all $64$ bit positions wastes time when only $2$ bits are ON.
 
@@ -698,6 +702,7 @@ For \texttt{uint8\_t} inputs $0$, $1$, and $12$ ($00001100_2$), predict the exac
 \end{tryitbox}
 
 \subsection{XOR Algebraic Invariants and Prefix XOR Queries}
+\idxterm{Prefix Sums!XOR}
 
 \painbeat Finding a unique element among duplicate pairs with a hash map takes $O(N)$ extra memory, and computing the XOR of $Q$ subarrays $[L, R]$ naively takes $O(Q \cdot N)$ time.
 
@@ -802,6 +807,7 @@ For a small universe of $N \le 20$ elements, an integer $\text{mask} \in [0, 2^N
 \end{itemize}
 
 \subsection{Submask Enumeration in \texorpdfstring{$O(3^N)$}{O(3\textasciicircum N)} Time}
+\idxterm{Submask Enumeration@Submask Enumeration ($O(3^N)$)}
 
 \painbeat Suppose a DP transition needs to iterate over every subset $\text{sub} \subseteq \text{mask}$ for every $\text{mask} \in [0, 2^N - 1]$. Testing all $2^N$ candidates for each of the $2^N$ masks takes $O(4^N)$ operations---at $N = 15$, $4^{15} \approx 1.07 \times 10^9$ (way too slow!).
 
@@ -880,6 +886,7 @@ For $N = 2$ (masks $00, 01, 10, 11$), list every valid $(\text{mask}, \text{subm
 \end{tryitbox}
 
 \subsection{Fixed-Size Combinations (Gosper's Hack) and Bitmask DP}
+\idxterm{Gosper's Hack}\idxterm{Bitmask DP}
 
 \textbf{Gosper's Hack ($K$-Combinations in $O(1)$ per Mask):} When you need every $N$-bit mask with \emph{exactly} $K$ set bits (in lexicographical order without recursion), start at $\text{set} = (1\text{ULL} \ll K) - 1$. At each step, isolate the lowest $1$-bit $c = \text{set} \mathbin{\&} (-\text{set})$, carry across the lowest contiguous block of $1$s via $r = \text{set} + c$, and shift the displaced bits back to the bottom via \texttt{(((r \textasciicircum{} set) >> 2U) >> std::countr\_zero(set)) | r} (splitting the two shifts avoids a shift-by-64 UB when $N = 64$ and $\text{countr\_zero}(\text{set}) = 62$). Replacing division \texttt{/ c} with a right shift by \texttt{std::countr\_zero(set)} avoids slow integer division!
 
@@ -1403,6 +1410,7 @@ Take $A = 6$ ($110_2$) and $B = 5$ ($101_2$). Compute $A' = A \mathbin{\&} B$ an
 2026-11-26 & Overhauled to canonical print-first monograph: fixed Markdown/table/C++23 bugs, expanded \texttt{<bit>}, embedded fixed Diagrams 25--28 and 41, and added 14 drills with solutions. \\
 2026-11-26 & Wrapped Bit Twiddling Hacks link in \texttt{\textbackslash url\{\}} to eliminate an overfull line in Further Reading. \\
 2026-11-29 & Math audit (Phase 6B): fixed Ex~7 Gosper's Hack trap note (division by $c$ is equivalent to shifting by \texttt{countr\_zero}), split Gosper shift to avoid $N=64$ UB, refined \texttt{1 << 31} C++20/23 note, and generalized Ex~14 Part~2 to $2(A-A')(B-A') \ge 0$. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

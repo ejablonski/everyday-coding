@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -387,6 +388,7 @@ Consider the arithmetic progression $7, 12, 17, 22, \dots$
 \end{tryitbox}
 
 \subsection{Arithmetic Series (The Gauss Pairing Trick)}
+\idxterm{Arithmetic Series (Gauss Pairing)}
 
 \painbeat Adding $1 + 2 + 3 + \dots + n$ term by term requires $n$ loop iterations. If a problem asks for the sum up to $n = 10^9$, a loop cannot finish in time.
 
@@ -513,6 +515,7 @@ Because $n(n+1)(2n+1) \approx 2n^3$, computing the full numerator before dividin
 \end{tryitbox}
 
 \subsection{Geometric Series (The Shift-and-Subtract Trick)}
+\idxterm{Geometric Series}
 
 \begin{notationbox}[Symbols Used in Geometric Series]
 $a$ & Initial term at index $i = 0$ & $a = 3$ \\
@@ -577,6 +580,7 @@ Evaluate all three geometric series by hand:
 Real programming inputs rarely follow clean arithmetic or geometric patterns---they are arbitrary arrays of sensor readings, stock prices, or pixel brightnesses. The four patterns below turn repeated range operations on arbitrary data into $O(1)$ arithmetic.
 
 \subsection{1D Prefix Sums (Static Range Queries in $O(1)$)}
+\idxterm{Prefix Sums!1D}
 
 \begin{notationbox}[Symbols Used in 1D Prefix Sums]
 $A[0 \dots N-1]$ & Original 0-based input array of length $N$ & $A = [1, 3, 4, 1, 5]$ \\
@@ -674,6 +678,7 @@ Given $A = [4, -2, 7, -3, 5]$, construct the $6$-element prefix sum array $P$ (w
 \end{tryitbox}
 
 \subsection{2D Prefix Sums (Submatrix Queries in $O(1)$)}
+\idxterm{Prefix Sums!2D}
 
 \painbeat Now imagine an $R \times C$ matrix (such as an image heatmap or terrain grid) with $Q = 10^5$ queries asking for the sum inside any axis-aligned rectangle $(r_1, c_1)$ to $(r_2, c_2)$. Looping over each subgrid takes $O(Q \cdot R \cdot C)$ time.
 
@@ -781,6 +786,7 @@ fill its $4 \times 4$ padded prefix table $P$ (with row $0$ and column $0$ equal
 \end{tryitbox}
 
 \subsection{Telescoping Sums (Cancellation by Design)}
+\idxterm{Telescoping Sums}
 
 \painbeat Suppose you are asked to evaluate $\frac{1}{1 \times 2} + \frac{1}{2 \times 3} + \dots + \frac{1}{999{,}999 \times 1{,}000{,}000}$. Summing a million fractions in floating-point loses precision and takes $O(N)$ time.
 
@@ -819,6 +825,7 @@ to find its exact closed form (careful: how many terms survive at each end?), th
 \end{tryitbox}
 
 \subsection{\texorpdfstring{Difference Arrays (Batch Range Updates in $O(1)$)}{Difference Arrays (Batch Range Updates in O(1))}}
+\idxterm{Difference Array}
 
 \begin{notationbox}[Symbols Used in Difference Arrays]
 $D[0 \dots N]$ & Difference array of size $N + 1$ recording boundary changes & $D[0] = A[0],\; D[i] = A[i] - A[i-1]$ \\
@@ -1541,6 +1548,8 @@ Find a closed-form formula for $E(n) = 2^2 + 4^2 + 6^2 + \dots + (2n)^2$ by fact
 2026-11-25 & Overhauled to canonical print-first layout; fixed BOM, overview/TOC order, enumerate jump, line breaks, and C++23 bugs (functional header, binary-exp geometric sum, wrap-safe 2D bounds); embedded Gauss Pairing and fixed Diagrams 8, 9, 32; added 4-beat Origin Stories, local notation boxes, 8 inline drills, 6-drill Practice Sheet, and solutions with trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures, fixed overfull line in 1D Prefix Sum intro, and tightened Glossary list spacing to eliminate a 3-item widow page. \\
 2026-11-29 & Math audit (Phase 6A): corrected \texttt{int64\_t} overflow threshold ($n \approx 3.04 \times 10^9$ vs.\ $2^{32}-1$) for $n(n+1)/2$, added $a \le b$ precondition on telescoping sum, and added $A[0] = D[0]$ base case. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

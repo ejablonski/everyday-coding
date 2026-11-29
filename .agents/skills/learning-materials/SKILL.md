@@ -95,14 +95,19 @@ Every document is written for a reader who:
 - **Is a programmer first** — comfortable with modern C++, functions, loops,
   basic recursion, pointers/references, and standard containers (`std::vector`,
   `std::string`). Code analogies are intuitive and strongly encouraged.
-- **Is building algorithmic and mathematical intuition from the ground up** —
-  knows roughly what a concept is or has encountered it, but lacks formal
-  depth or the intuition to know which tool applies to an unseen problem.
-- **Learns by seeing and doing** — reads while actively solving problems;
-  values *why*, *when*, and clear visual traces over formal academic proofs.
-- **Does not know mathematical Latin or unmotivated notation** — every symbol
-  and technical term must be defined and motivated in plain English on first
-  use.
+- **Treats formal math as a blank slate** — the reader does **not** remember
+  ~90% of school/university mathematics (algebraic identities, summation
+  manipulations, set theory, combinatorics terms, number theory theorems,
+  linear algebra jargon). Never assume prior familiarity with a named concept
+  or expect the reader to mentally bridge a skipped algebra step.
+- **Learns by seeing concrete tiny examples and doing by hand** — values clear
+  plain-English explanations, small hand-listed cases ($n = 2, 3, 4$), and
+  visual traces before general formulas.
+- **Welcomes real terminology when it is actually taught** — do not avoid real
+  mathematical names (e.g., *Catalan numbers*, *Stirling numbers*, *bijection*,
+  *monoid*, *barycentric coordinates*), and do not treat them as intimidating;
+  simply never drop an alien term without explaining clearly what it means in
+  plain English and grounding it in a concrete example first.
 
 ---
 
@@ -145,6 +150,12 @@ Every guide must actively build intuition rather than presenting formulas or alg
    - **Zero inline spoilers & 1-line diagnostic traps**: Place concise solutions (`\label{sol:<id>}`) in **Solutions to Pen-and-Paper Exercises**, and end every solution with a 1-line `\trapnote{...}` (**Common trap:**) diagnosing the most frequent mistake so printed readers can self-debug immediately.
 5. **Anti-Wall-of-Text Discipline**:
    - **Paragraph cap**: Keep prose paragraphs to **4–5 lines (~60–80 words)** maximum. Break longer explanations into numbered steps, colored `\invariantbeat{...}` one-liners, compact `Naive vs. Shortcut` tables, or diagrams.
+6. **Self-Contained Math & Mentoring Standard**:
+   - **Explain alien terms before using them**: Real mathematical vocabulary (*bijection*, *Stirling numbers*, *Catalan numbers*, *coprime*, *monoid*, *barycentric*, *collinear*, *singleton*, `iff`, etc.) is completely fine to teach—just never drop a term as if the reader already knows it. Define it in plain English on first use in that subsection (e.g., *"a **bijection** (a perfect 1-to-1 pairing where every item on the left matches exactly one item on the right, with nothing left over)"*).
+   - **Concrete hand-list before general formulas**: When introducing a named sequence, counting rule, or algebraic structure, start with a small concrete case ($n = 2$ or $3$) using everyday objects (`Alice, Bob, Carol`, the 5 valid strings of 3 parentheses, 3 grid pixels) and list the cases out by hand so the general formula feels obvious rather than pulled from thin air.
+   - **Show intermediate algebra steps**: When equating two non-obvious algebraic forms (e.g., $\binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n}$ or a closed-form summation), show the 2–3 middle high-school steps (expanding, factoring, cancelling) and sanity-check on a tiny number ($n = 3$).
+   - **No "drive-by" subsections**: Never compress a concept into a 2-sentence definition + bare recurrence with no concrete example. Give every concept enough room to explain what it is on a tiny input, why it matters in programming, how to compute it, and what common pitfall to watch for.
+   - **Dedicated Onboarding ("Before You Start: Basics & Stuff to Know")**: Open every topic module with a breakable `prereqbox` right after `\tableofcontents` (and before Section 1) covering all prerequisite math, notation, and foundational intuition that the chapter relies on. **Make it as long as the topic genuinely needs**—never artificially cap it at a few lines if a math-heavy module needs half a page or two pages to build a solid floor.
 
 ---
 
@@ -152,7 +163,7 @@ Every guide must actively build intuition rather than presenting formulas or alg
 
 Ten core sections strictly in this order (with every `\section` from Section 1 onward starting on a fresh page), followed by three unnumbered back-matter sections:
 
-1. **Title Banner & "What You'll Learn" Overview Card (`overviewbox`)** — Modern tinted title banner (no academic `\begin{abstract}` or "Technical Monograph" framing) followed by a friendly 3–5 sentence `overviewbox` summarizing what the guide covers and who it is for, then `\tableofcontents`.
+1. **Title Banner, "What You'll Learn" (`overviewbox`) & "Before You Start: Basics & Stuff to Know" (`prereqbox`)** — Modern tinted title banner (no academic `\begin{abstract}` or "Technical Monograph" framing) followed by a friendly 3–5 sentence `overviewbox`, then `\tableofcontents`, then a breakable `prereqbox` ("Before You Start: Basics & Stuff to Know") covering every prerequisite math/notation/conceptual building block the module uses (**as long as genuinely needed**, with concrete numerical examples, code analogies, and helpful prior module links).
 2. **Foundations / Core Concepts** — Start from absolute zero. Concepts in
    increasing complexity. Every concept has a concrete real-world or programming
    analogy.
@@ -381,6 +392,20 @@ headers/footers).
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -516,6 +541,12 @@ headers/footers).
 
 \vspace{2pt}
 {\setlength{\parskip}{1pt}\small\tableofcontents}
+
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+% Teach every prerequisite math concept, notation convention, and prior-module
+% link needed for this chapter. Make this section as thorough and as long as
+% the topic genuinely requires (the box breaks cleanly across pages).
+\end{prereqbox}
 
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
@@ -742,6 +773,15 @@ After creating or significantly revising a learning material document, make a mu
     4. **Restrained color harmony**: Ensure all diagrams use the code-block-harmonized color palette (`primaryblue`, `codebg`, `codeframe`, `codegreen`, `codeblue`, `codegray`, and `red!70!black` strictly for pruned/error/conflict states).
     5. **Pedagogical impact**: Ensure the diagram conveys the core algorithmic intuition instantly to a visual learner at 100% view scale.
   - Fix any layout or visual bugs in the `.tex` source, recompile, re-render, and re-verify until pristine. Clean up all PNGs before finishing.
+- **Pass 5 (Ultra-Picky Mentoring & Comprehension Pass)**:
+  - Re-read the entire monograph from line 1 to the end strictly in character as a **capable programmer who does not remember ~90% of formal math**—never letting an unexplained alien term or skipped step slide.
+  - Flag and improve every occurrence of:
+    1. **Unexplained terminology**: Real math words (*bijection*, *Stirling numbers*, *Catalan numbers*, *coprime*, *monoid*, *singleton*, *collinear*, `iff`, etc.) used before being clearly defined in plain English.
+    2. **Formula-before-intuition**: Named sequences, theorems, or recurrences dropped before a small concrete hand-listed case ($n = 2, 3$) shows what is actually happening.
+    3. **Skipped algebra steps**: Non-obvious `=` transitions lacking the 2–3 middle steps or a quick numeric check.
+    4. **Drive-by subsections**: Compressed 2-sentence definition + recurrence dumps missing a concrete example or programming motivation.
+    5. **Incomplete onboarding**: Check that **Before You Start: Basics & Stuff to Know** (`prereqbox`) genuinely teaches every prerequisite symbol, math refresher, and prior concept the chapter draws on (taking as much space as needed).
+  - Verify that the tone stays respectful, clear, and mentor-like (teaching real vocabulary cleanly rather than dumbing it down or skipping explanations).
 
 ---
 

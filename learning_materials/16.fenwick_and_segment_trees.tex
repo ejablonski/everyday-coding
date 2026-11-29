@@ -140,6 +140,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -328,6 +329,7 @@ Lazy Segment Tree & $O(\log N)$ & $O(\log N)$ & $O(\log N)$ & Interleaved range 
 \par\smallskip\noindent{\footnotesize\color{codegray}$^*$A single Difference BIT supports range-add + point-query; two BITs support range-add + range-sum (Section~2.2).}
 
 \subsection{Invertible Groups vs. Associative Monoids}
+\idxterm{Associative Monoid}
 
 Before coding a single line, ask one algebraic question: \emph{Can I undo a prefix?}
 \begin{itemize}
@@ -363,6 +365,7 @@ $\operatorname{prefix}(r)$ & Running sum $A[1] + A[2] + \dots + A[r]$ ($\operato
 \end{notationbox}
 
 \subsection{Responsibility Intervals and the Magic of \texorpdfstring{$\operatorname{lowbit}(i)$}{lowbit(i)}}
+\idxterm{Fenwick Tree (BIT)}
 
 \painbeat A binary tree over $N$ elements normally needs $2N$ or $4N$ nodes. Can we throw away every right-child sum (since right child $=$ parent $-$ left child) and store only $N$ carefully chosen partial sums?
 
@@ -501,6 +504,7 @@ Given the $1$-based array $A = [4, 1, 5, -2, 3, 7, 0, 2]$ ($N = 8$):
 \end{tryitbox}
 
 \subsection{Linear \texorpdfstring{$O(N)$}{O(N)} Build and Range-Add via Difference BIT}
+\idxterm{Two-BIT (Range Add + Range Sum)}
 
 \textbf{Building in $O(N)$ instead of $O(N \log N)$.} Calling \texttt{add(i, A[i])} for each $i = 1 \dots N$ works in $O(N \log N)$, but we can build the exact same BIT in strict $O(N)$ time. Copy $A[1..N]$ into $\text{bit}[1..N]$, then sweep $i = 1 \dots N$ once:
 $$\text{let } j = i + (i \mathbin{\&} (-i)); \quad \text{if } j \le N, \quad \text{bit}[j] \mathrel{+}= \text{bit}[i].$$
@@ -535,6 +539,7 @@ Identify \textbf{both} bugs and give the smallest concrete input that triggers e
 \end{tryitbox}
 
 \subsection{Binary Lifting on a Fenwick Tree (\texorpdfstring{$O(\log N)$}{O(log N)} Order Statistics)}
+\idxterm{Binary Lifting!Fenwick Tree}
 
 \painbeat Suppose $\text{bit}[1..N]$ stores non-negative frequencies of values $1 \dots N$ and you want the $K$-th smallest element --- i.e., the smallest index $p$ such that $\operatorname{prefix}(p) \ge K$. Running binary search on $p \in [1, N]$ and calling $\operatorname{prefix}(\text{mid})$ inside each step takes $O(\log N) \times O(\log N) = O(\log^2 N)$.
 
@@ -574,6 +579,7 @@ $\text{res}_L, \text{res}_R$ & Left and right accumulators preserving order for 
 \end{notationbox}
 
 \subsection{Recursive Segment Tree (Top-Down, \texorpdfstring{$4N$}{4N} Layout)}
+\idxterm{Segment Tree!Recursive@Recursive ($4N$)}
 
 \painbeat How do we answer $\min(A[l..r])$ after arbitrary point assignments \texttt{A[pos] = val} without scanning $[l, r]$?
 
@@ -665,6 +671,7 @@ Using the standard split $tm = \lfloor (tl + tr) / 2 \rfloor$ with root $v = 1$ 
 \end{tryitbox}
 
 \subsection{Iterative Bottom-Up Segment Tree (\texorpdfstring{$2N$}{2N} Layout, Half-Open \texorpdfstring{$[l, r)$}{[l, r)})}
+\idxterm{Segment Tree!Iterative@Iterative ($2N$)}
 
 \painbeat Recursive Segment Trees allocate $4N$ memory and pay recursive call-frame overhead on every node visit. For point updates and range queries (without lazy propagation), can we cut memory in half and eliminate recursion completely?
 
@@ -792,6 +799,7 @@ $\text{pull}(v)$ & Recomputes $\text{tree}[v] = \text{tree}[2v] \oplus \text{tre
 \end{notationbox}
 
 \subsection{Deferred Updates: \texttt{apply}, \texttt{push}, and \texttt{pull}}
+\idxterm{Lazy Propagation}
 
 \painbeat Suppose you need to add $+\delta$ to every element in $[l, r]$ and also query range sums (or range minimums) on arbitrary intervals. Updating every leaf in $[l, r]$ one by one takes $O((r - l + 1) \log N) = O(N \log N)$ per update --- slower than a plain loop!
 
@@ -890,6 +898,7 @@ Start with a Lazy Range-Add + Range-Sum Segment Tree over $A = [1, 3, 2, 5, 4, 2
 \end{tryitbox}
 
 \subsection{The Range-Assign Sentinel Trap and Tag Composition}
+\idxterm{Range-Assign Sentinel Trap}
 
 \begin{watchoutbox}[Watch Out --- Why \texttt{if (lazy[v] != 0)} Silently Breaks Range Assignment!]
 For range addition, $0$ is the identity update ($x + 0 = x$), so checking \texttt{if (lazy[v] != 0)} safely detects whether a tag is pending. For \textbf{range assignment} (\texttt{set A[l..r] = val}), however, \texttt{val = 0} is a \textbf{real, destructive update}!
@@ -1694,6 +1703,7 @@ In a recursive Segment Tree, prove in 3--4 crisp steps why any query $[l, r]$ vi
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): tightened recursive query visit bound to $4\lceil \log_2 N \rceil - 1$ for $N \ge 2$ (and $1$ for $N = 1$) with exact depth-$0$/depth-$1$ count in Sol.~14, disambiguated $\oplus$, and removed ``static'' from Ex~13(2). \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

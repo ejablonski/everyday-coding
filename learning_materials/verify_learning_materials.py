@@ -35,6 +35,9 @@ AUX_EXTS = {
     ".snm",
     ".lof",
     ".lot",
+    ".idx",
+    ".ilg",
+    ".ind",
 }
 MODULE_NAME_RE = re.compile(r"^\d{2}\.[a-z0-9_]+\.(tex|pdf)$")
 PLATFORM_RE = re.compile(
@@ -314,7 +317,12 @@ def build_pdf_and_render(
 
     diagram_pages: set[int] = set()
     aux_file = tex_path.with_suffix(".aux")
+    idx_file = tex_path.with_suffix(".idx")
+    ind_file = tex_path.with_suffix(".ind")
+    makeindex = shutil.which("makeindex")
     prev_aux = ""
+    prev_idx = ""
+    last_stdout = ""
     try:
         for run_idx in (1, 2, 3):
             proc = subprocess.run(
@@ -323,6 +331,7 @@ def build_pdf_and_render(
                 capture_output=True,
                 text=True,
             )
+            last_stdout = proc.stdout
             if proc.returncode != 0:
                 tail = [l for l in proc.stdout.splitlines() if l.startswith("!") or "Error" in l][:6]
                 errors.append(
@@ -330,10 +339,33 @@ def build_pdf_and_render(
                     + (" | ".join(tail) if tail else "inspect LaTeX syntax")
                 )
                 return errors, warnings, rendered
+            curr_idx = idx_file.read_text(encoding="utf-8", errors="ignore") if idx_file.exists() else ""
+            idx_updated = False
+            if curr_idx and (not ind_file.exists() or curr_idx != prev_idx):
+                if makeindex:
+                    mi = subprocess.run(
+                        [makeindex, idx_file.name],
+                        cwd=tex_path.parent,
+                        capture_output=True,
+                        text=True,
+                    )
+                    if mi.returncode != 0:
+                        errors.append(f"[PDF] makeindex failed on {idx_file.name}: {mi.stderr.strip()}")
+                        return errors, warnings, rendered
+                    idx_updated = True
+                else:
+                    warnings.append("[PDF] .idx generated but 'makeindex' not found in PATH; index skipped.")
+                prev_idx = curr_idx
             curr_aux = aux_file.read_text(encoding="utf-8", errors="ignore") if aux_file.exists() else ""
-            if run_idx >= 2 and curr_aux == prev_aux:
+            if run_idx >= 2 and curr_aux == prev_aux and not idx_updated:
                 break
             prev_aux = curr_aux
+
+        if "There were undefined references" in last_stdout:
+            errors.append("[PDF] Unresolved LaTeX references detected after final pass.")
+        if "destination with the same identifier" in last_stdout:
+            dup_lines = [l.strip() for l in last_stdout.splitlines() if "destination with the same identifier" in l][:3]
+            warnings.append("[PDF] Duplicate hyperref destination: " + " | ".join(dup_lines))
 
         if aux_file.exists():
             aux_text = aux_file.read_text(encoding="utf-8", errors="ignore")

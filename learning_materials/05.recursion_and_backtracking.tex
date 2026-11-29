@@ -140,6 +140,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -304,6 +305,7 @@ Before writing a single recursive function, you need a crisp mental model of \em
 \end{notationbox}
 
 \subsection{The Call Stack: Recursion Is Literally an Implicit Stack}
+\idxterm{Call Stack}
 
 \painbeat When function $A$ calls function $B$ and $B$ calls $C$, the CPU must remember each paused function's local variables and exact line number so it can resume seamlessly once the inner call returns.
 
@@ -466,6 +468,7 @@ When you must \emph{list every valid configuration} (or find one valid puzzle la
 \examplebeat Imagine exploring a maze: pick a corridor, walk down it, and the moment you hit a brick wall, step back to the junction (\textbf{undo}) and try the next corridor. You never walk past a dead end.
 
 \subsection{The Universal Backtracking Template}
+\idxterm{Backtracking!Universal Template}
 
 \painbeat Copying a partial array or string on every recursive call burns $O(d)$ memory per active frame ($O(d^2)$ total) and slows allocation dramatically.
 
@@ -492,6 +495,7 @@ void backtrack(State& state, ChoiceParams params, Results& results) {
 \invariantbeat{Backtracking Rollback} Upon returning from any call \texttt{backtrack(state, ...)}, the shared \texttt{state} buffer contains the \textbf{exact same elements} it held right before the call began.
 
 \subsection{Two Kinds of Pruning}
+\idxterm{Backtracking!Pruning}
 
 \textbf{Pruning} stops a recursive branch before it reaches a leaf. Every pruning rule falls into one of two categories:
 \begin{itemize}
@@ -613,6 +617,7 @@ Suppose \texttt{backtrackSubsets} on \texttt{[1, 2]} executes \texttt{current.pu
 \end{tryitbox}
 
 \subsection{Handling Duplicate Elements Without a Hash Set}
+\idxterm{Duplicate Skipping (Sorted Pruning)}
 
 \painbeat When the input has repeated values like \texttt{[1, 2, 2]}, standard backtracking treats the two \texttt{2}s at indices $1$ and $2$ as distinct and emits duplicate outputs like \texttt{[1, 2]} twice. Dumping outputs into a \texttt{std::set} wastes both time and memory.
 
@@ -1006,6 +1011,7 @@ In \texttt{combinations(n = 6, k = 4)}, suppose you have already picked $1$ elem
 \end{tryitbox}
 
 \subsection{N-Queens Constraint Satisfaction}
+\idxterm{N-Queens Problem}
 
 Tracking used columns and both diagonals in \textbf{$O(n)$-space lookup arrays} delivers \textbf{$O(1)$-time} attack checks: all cells on a main diagonal share constant $r - c$ (shifted by $+(n - 1)$ into $[0, 2n - 2]$), and all cells on an anti-diagonal share constant $r + c$. Guarding \texttt{n <= 0} prevents \texttt{2 * n - 1} from underflowing to a negative size.
 
@@ -1312,6 +1318,8 @@ For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengt
 2026-11-25 & Overhauled to canonical print-first layout; stripped BOM; restored generic backtracking template; fixed solveNQueens(0) crash, C-style casts, factorial domain guard, combination tail pruning, and terminology errors; added Subsets II and Permutations II C++23 code; embedded fixed Diagrams 10--12 plus new forest trees for Subsets and 4-Queens; added 4-beat Origin Stories, local notation boxes, 8 inline drills, 6-drill Practice Sheet, and solutions with trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures, fit TOC cleanly onto Page 1, and fixed overfull lines in Solutions. \\
 2026-11-29 & Math audit (Phase 6C): added missing Level-4 \texttt{open > 2} pruned branches in Fig.~3 and Sol.~3, clarified Example~4.3 vs.\ Section~5.3 subset tree order, added $b \ge 2$ precondition on $O(b^d)$, and unified $O(n)$ notation. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

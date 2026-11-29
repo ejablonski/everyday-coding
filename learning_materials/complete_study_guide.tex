@@ -31,8 +31,12 @@
 \usepackage{forest}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage{imakeidx}
 \usepackage{hyperref}
 \usepackage[numbered, open=false, openlevel=0]{bookmark}
+
+\makeindex[title=Alphabetical Concept Index, columns=2, columnsep=20pt]
+\indexsetup{firstpagestyle=plain}
 
 % --- Unified Print-Safe Color Palette ---
 \definecolor{primaryblue}{RGB}{24, 75, 140}
@@ -173,6 +177,19 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 \newtcolorbox{calloutbox}[1]{
     enhanced,
     colback=accentteal!5, colframe=accentteal!25,
@@ -238,7 +255,11 @@
 \renewcommand{\theHexample}{\arabic{lmmodule}.\arabic{section}.\arabic{example}}
 \AtBeginDocument{\renewcommand{\theHlstlisting}{\arabic{lmmodule}.\arabic{lstlisting}}}
 
-% --- Print-First Pen-and-Paper Exercise Environment (Module-Scoped Solution Refs) ---
+% --- Cross-Module Link & Index Helpers (No-Op in Standalone Modules) ---
+\DeclareRobustCommand{\modlink}[2]{\texorpdfstring{\hyperref[mod:#1]{#2}}{#2}}
+\newcommand{\idxterm}[1]{\index{#1}}
+
+% --- Print-First Pen-and-Paper Exercise Environment (Module-Scoped Clickable Solution Refs) ---
 \newcounter{exercise}
 \renewcommand{\theHexercise}{\arabic{lmmodule}.\arabic{exercise}}
 \newtcolorbox{tryitbox}[3]{
@@ -252,7 +273,7 @@
     toptitle=4pt, bottomtitle=4pt,
     before skip=9pt, after skip=9pt,
     fonttitle=\bfseries,
-    title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}Answer: p.~\pageref*{\lmmodprefix:sol:#3}}}
+    title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}\hypersetup{linkcolor=codegray}\hyperref[\lmmodprefix:sol:#3]{Answer: p.~\pageref*{\lmmodprefix:sol:#3}}}}
 }
 
 % --- Modern C++23 Code Listing Setup (Union of All Keywords) ---
@@ -328,6 +349,7 @@
     \fancyhead[L]{\footnotesize\color{codegray}\textbf{#2}}%
     \markboth{#2}{}%
     \phantomsection
+    \lmoriglabel{mod:#1}%
     \addcontentsline{toc}{part}{#3}%
     \vspace*{1.6cm}%
     \input{#4}%
@@ -357,8 +379,189 @@
 \end{tcolorbox}
 
 \begin{overviewbox}[How to Navigate This Unified Edition]
-This master volume compiles all 18 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with one unified Table of Contents, collapsible PDF sidebar bookmarks (organized by module, section, and subsection), full-library text search, and global cross-module page numbers on every \texttt{Answer: p.~XX} exercise card. Start at \textbf{Module~00A (Problem-Solving Decision Guide)} to triage an unseen problem, keep \textbf{Module~00B (Modern C++23 Quick Reference)} handy for language idioms, and jump directly to any of \textbf{Modules~01--16} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
+This master volume compiles all 18 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with a \textbf{Visual Study Roadmap}, one unified Table of Contents, collapsible PDF sidebar bookmarks (organized by module, section, and subsection), clickable \texttt{Answer: p.~XX} exercise links, clickable cross-module jumps from the Decision Guide, and a back-of-book \textbf{Alphabetical Concept Index}. Start at \textbf{\modlink{m00a}{Module~00A (Problem-Solving Decision Guide)}} to triage an unseen problem, keep \textbf{\modlink{m00b}{Module~00B (Modern C++23 Quick Reference)}} handy for language idioms, and jump directly to any of \textbf{Modules~01--16} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
 \end{overviewbox}
+
+% ============================================================================
+% 1-PAGE VISUAL STUDY ROADMAP (PREREQUISITE DAG & TRACKS)
+% ============================================================================
+\clearpage
+\thispagestyle{plain}
+\fancyhead[L]{\footnotesize\color{codegray}\textbf{Complete Study Guide}}
+\markboth{Visual Study Roadmap}{}
+\phantomsection
+\pdfbookmark[0]{Visual Study Roadmap}{study_roadmap}
+\section*{Visual Study Roadmap \& Prerequisite Tracks}
+{\small\color{codegray}Every module card below is clickable in digital PDF viewers. Solid arrows show recommended prerequisite flow; dashed arrows show strong algorithmic synergy.}
+
+\vspace{6pt}
+\begin{center}
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    trackbg/.style={rounded corners=4pt, line width=0.6pt},
+    spinelbl/.style={font=\scriptsize\bfseries, rotate=90, anchor=center, align=center},
+    refcard/.style={draw=primaryblue, fill=white, thick, rounded corners=3pt, text width=6.62cm, align=left, inner sep=5.5pt, minimum height=1.22cm},
+    mcard/.style={draw=primaryblue!75, fill=white, thick, rounded corners=3pt, text width=3.00cm, align=left, inner sep=4.5pt, minimum height=1.34cm},
+    tcard/.style={draw=accentteal!80, fill=white, thick, rounded corners=3pt, text width=3.00cm, align=left, inner sep=4.5pt, minimum height=1.34cm},
+    acard/.style={draw=codegreen!80!black, fill=white, thick, rounded corners=3pt, text width=3.00cm, align=left, inner sep=4.5pt, minimum height=1.34cm},
+    pcard/.style={draw=codegray, fill=codebg, thick, dashed, rounded corners=3pt, text width=6.62cm, align=left, inner sep=5.5pt, minimum height=1.55cm},
+    tipcard/.style={draw=accentteal!40, fill=accentteal!5, line width=0.6pt, rounded corners=3pt, text width=6.62cm, align=left, inner sep=5.5pt, minimum height=1.55cm},
+    prereq/.style={-{Stealth[length=5pt]}, thick, primaryblue},
+    synergy/.style={-{Stealth[length=4.5pt]}, thick, dashed, accentteal}
+]
+    % --- Swimlane Backdrops + Left Vertical Spine Tabs (Zero Arrow/Label Collisions) ---
+    % Track 0: Always-Open References
+    \filldraw[trackbg, draw=primaryblue!28, fill=primaryblue!4] (0.0, 16.55) rectangle (16.10, 18.25);
+    \fill[primaryblue!14, rounded corners=3pt] (0.04, 16.59) rectangle (0.62, 18.21);
+    \node[spinelbl, text=primaryblue] at (0.33, 17.40) {REFS};
+
+    % Track 1: Mathematical Foundations
+    \filldraw[trackbg, draw=primaryblue!28, fill=codebg] (0.0, 14.15) rectangle (16.10, 16.05);
+    \fill[primaryblue!14, rounded corners=3pt] (0.04, 14.19) rectangle (0.62, 16.01);
+    \node[spinelbl, text=primaryblue] at (0.33, 15.10) {TRACK 1\\MATH};
+
+    % Track 2: Core Algorithmic Patterns (2 rows)
+    \filldraw[trackbg, draw=accentteal!32, fill=accentteal!4] (0.0, 7.70) rectangle (16.10, 13.45);
+    \fill[accentteal!14, rounded corners=3pt] (0.04, 7.74) rectangle (0.62, 13.41);
+    \node[spinelbl, text=accentteal] at (0.33, 10.58) {TRACK 2 \;\;|\;\; CORE PARADIGMS};
+
+    % Track 3: Advanced Structures & Geometry (2 rows)
+    \filldraw[trackbg, draw=codegreen!38, fill=codegreen!4] (0.0, 0.80) rectangle (16.10, 6.50);
+    \fill[codegreen!14, rounded corners=3pt] (0.04, 0.84) rectangle (0.62, 6.46);
+    \node[spinelbl, text=codegreen!80!black] at (0.33, 3.65) {TRACK 3 \;\;|\;\; ADVANCED \& GEOMETRY};
+
+    % --- Track 0 Nodes (y = 17.40) ---
+    \node[refcard] (m00a) at (4.37, 17.40) {%
+        \modlink{m00a}{\textbf{\small\color{primaryblue}00A. Problem-Solving Decision Guide}}\\[2pt]%
+        {\scriptsize\color{codegray}5-branch triage tree, input size bounds, unified signal index}%
+    };
+    \node[refcard] (m00b) at (11.77, 17.40) {%
+        \modlink{m00b}{\textbf{\small\color{primaryblue}00B. Modern C++23 Quick Reference}}\\[2pt]%
+        {\scriptsize\color{codegray}STL containers, \texttt{ranges}, \texttt{<bit>}, \texttt{<concepts>}, UB traps}%
+    };
+
+    % --- Track 1 Nodes (y = 15.10) ---
+    \node[mcard] (m01) at (2.52, 15.10) {%
+        \modlink{m01}{\textbf{\footnotesize\color{primaryblue}01. Combinatorics}}\\[2pt]%
+        {\scriptsize\color{codegray}$\binom{n}{k}$, Stars \& Bars, Catalan, PIE}%
+    };
+    \node[mcard] (m02) at (6.22, 15.10) {%
+        \modlink{m02}{\textbf{\footnotesize\color{primaryblue}02. Modular Arith.}}\\[2pt]%
+        {\scriptsize\color{codegray}Fast exp, inverses, Ext.\ Euclid, CRT}%
+    };
+    \node[mcard] (m03) at (9.92, 15.10) {%
+        \modlink{m03}{\textbf{\footnotesize\color{primaryblue}03. Number Theory}}\\[2pt]%
+        {\scriptsize\color{codegray}Sieves, SPF, divisors, $\gcd$, $\phi(n)$}%
+    };
+    \node[mcard] (m04) at (13.62, 15.10) {%
+        \modlink{m04}{\textbf{\footnotesize\color{primaryblue}04. Sequences}}\\[2pt]%
+        {\scriptsize\color{codegray}1D/2D prefix sums, diff array, series}%
+    };
+
+    % --- Track 2 Row A (y = 12.25) ---
+    \node[tcard] (m08) at (2.52, 12.25) {%
+        \modlink{m08}{\textbf{\footnotesize\color{accentteal}08. Binary Search}}\\[2pt]%
+        {\scriptsize\color{codegray}$[L,R)$ bounds, BS on answer, 2D}%
+    };
+    \node[tcard] (m13) at (6.22, 12.25) {%
+        \modlink{m13}{\textbf{\footnotesize\color{accentteal}13. Two Pointers}}\\[2pt]%
+        {\scriptsize\color{codegray}Converging, Floyd cycle, sliding win.}%
+    };
+    \node[tcard] (m11) at (9.92, 12.25) {%
+        \modlink{m11}{\textbf{\footnotesize\color{accentteal}11. Mono Stacks}}\\[2pt]%
+        {\scriptsize\color{codegray}NGE/NSE, histogram, window deque}%
+    };
+    \node[tcard] (m09) at (13.62, 12.25) {%
+        \modlink{m09}{\textbf{\footnotesize\color{accentteal}09. Strings}}\\[2pt]%
+        {\scriptsize\color{codegray}Rolling hash, KMP, Z, Trie, Manacher}%
+    };
+
+    % --- Track 2 Row B (y = 8.95) ---
+    \node[tcard] (m05) at (2.52, 8.95) {%
+        \modlink{m05}{\textbf{\footnotesize\color{accentteal}05. Backtracking}}\\[2pt]%
+        {\scriptsize\color{codegray}Recursion tree, pruning, subsets/perms}%
+    };
+    \node[tcard] (m06) at (6.22, 8.95) {%
+        \modlink{m06}{\textbf{\footnotesize\color{accentteal}06. Dynamic Prog.}}\\[2pt]%
+        {\scriptsize\color{codegray}1D/2D, Knapsack, LCS, Interval, TSP}%
+    };
+    \node[tcard] (m10) at (9.92, 8.95) {%
+        \modlink{m10}{\textbf{\footnotesize\color{accentteal}10. Greedy Alg.}}\\[2pt]%
+        {\scriptsize\color{codegray}Exchange proof, intervals, Huffman}%
+    };
+    \node[tcard] (m07) at (13.62, 8.95) {%
+        \modlink{m07}{\textbf{\footnotesize\color{accentteal}07. Graph Alg.}}\\[2pt]%
+        {\scriptsize\color{codegray}BFS/DFS, Dijkstra, Topo, DSU, MST}%
+    };
+
+    % --- Track 3 Row A (y = 5.30) ---
+    \node[acard] (m12) at (2.52, 5.30) {%
+        \modlink{m12}{\textbf{\footnotesize\color{codegreen!80!black}12. Bitmasks}}\\[2pt]%
+        {\scriptsize\color{codegray}XOR, LSB, $O(3^N)$ submasks, Gosper}%
+    };
+    \node[acard] (m14) at (6.22, 5.30) {%
+        \modlink{m14}{\textbf{\footnotesize\color{codegreen!80!black}14. Heaps \& PQ}}\\[2pt]%
+        {\scriptsize\color{codegray}Floyd heapify, Top-$K$, Two-Heap, lazy}%
+    };
+    \node[acard] (m15) at (9.92, 5.30) {%
+        \modlink{m15}{\textbf{\footnotesize\color{codegreen!80!black}15. Trees \& BSTs}}\\[2pt]%
+        {\scriptsize\color{codegray}Euler Tour, diameter, Bin.\ Lifting LCA}%
+    };
+    \node[acard] (m16) at (13.62, 5.30) {%
+        \modlink{m16}{\textbf{\footnotesize\color{codegreen!80!black}16. Fenwick / Seg.}}\\[2pt]%
+        {\scriptsize\color{codegray}BIT, Two-BIT, $2N$ monoid, Lazy $4N$}%
+    };
+
+    % --- Track 3 Row B (y = 2.15) ---
+    \node[pcard] (m17) at (4.37, 2.15) {%
+        \textbf{\footnotesize\color{codegray}17. Computational Geometry \;\;{\scriptsize[PLANNED --- PHASE 2]}}\\[3pt]%
+        {\scriptsize\color{codegray}2D/3D vectors, Pineda edge functions, Top-Left fill rule, clipping, hulls, Sweep-and-Prune}%
+    };
+    \node[tipcard] (paths) at (11.77, 2.15) {%
+        \textbf{\footnotesize\color{accentteal}Suggested Reading Tracks}\\[3pt]%
+        {\scriptsize\color{codeink}\textbf{Core:} 04 $\to$ 08 $\to$ 13 $\to$ 11 $\to$ 10 $\to$ 14}\\[1pt]%
+        {\scriptsize\color{codeink}\textbf{Math:} 01 $\to$ 02 $\to$ 03 \;\;|\;\; \textbf{DP:} 05 $\to$ 06 $\to$ 12}\\[1pt]%
+        {\scriptsize\color{codeink}\textbf{Graphs, Trees \& Ranges:} 07 $\to$ 15 $\to$ 16}%
+    };
+
+    % --- Clean Non-Crossing Dependency & Synergy Arrows ---
+    % Track 1 internal
+    \draw[synergy] (m02.west) -- (m01.east);
+    \draw[prereq] (m02.east) -- (m03.west);
+
+    % Track 2 Row A internal (monotonicity chain)
+    \draw[synergy] (m08.east) -- (m13.west);
+    \draw[synergy] (m13.east) -- (m11.west);
+
+    % Track 2 Row B internal
+    \draw[prereq] (m05.east) -- (m06.west);
+    \draw[synergy] (m06.east) -- (m10.west);
+
+    % Track 1 -> Track 2 & Track 3 clean gutter links
+    \draw[synergy] (m02.south) -- (6.22, 13.80) -| (m09.north);
+    \draw[prereq] (m04.east) -- (15.72, 15.10) |- (m16.east);
+
+    % Track 2 Row B -> Track 3 Row A (staggered lanes in y = 6.85 .. 7.35 gutter, zero crossings)
+    \draw[synergy] (m06.south) -- (6.22, 7.35) -| (m12.north);
+    \draw[synergy] (m10.south) -- (9.92, 7.10) -| (m14.north);
+    \draw[prereq] (m07.south) -- (13.62, 6.85) -| (m15.north);
+
+    % Track 3 Row A internal
+    \draw[synergy] (m15.east) -- (m16.west);
+\end{tikzpicture}
+\end{center}
+
+\vspace{4pt}
+\begin{center}
+\begingroup\footnotesize
+\begin{tikzpicture}[baseline=-0.5ex]
+    \draw[-{Stealth[length=5pt]}, thick, primaryblue] (0,0) -- (0.8,0);
+    \node[anchor=west, text=codegray] at (0.9,0) {Recommended prerequisite order};
+    \draw[-{Stealth[length=4.5pt]}, thick, dashed, accentteal] (5.9,0) -- (6.7,0);
+    \node[anchor=west, text=codegray] at (6.8,0) {Strong algorithmic synergy / shared invariant};
+\end{tikzpicture}
+\endgroup
+\end{center}
 
 \clearpage
 \fancyhead[L]{\footnotesize\color{codegray}\textbf{Complete Study Guide}}
@@ -393,5 +596,17 @@ This master volume compiles all 18 standalone modules in \texttt{learning\_mater
 \includemodule{m14}{14. Heaps \& Priority Queues}{Module 14: Heaps \& Priority Queues}{14.heaps_and_priority_queues.tex}
 \includemodule{m15}{15. Trees \& Binary Search Trees}{Module 15: Trees \& Binary Search Trees}{15.trees_and_bsts.tex}
 \includemodule{m16}{16. Fenwick \& Segment Trees}{Module 16: Fenwick \& Segment Trees}{16.fenwick_and_segment_trees.tex}
+
+% ============================================================================
+% BACK-OF-BOOK ALPHABETICAL CONCEPT INDEX
+% ============================================================================
+\clearpage
+\renewcommand{\sectionbreak}{}
+\fancyhead[L]{\footnotesize\color{codegray}\textbf{Complete Study Guide}}
+\markboth{Alphabetical Concept Index}{}
+\phantomsection
+\addcontentsline{toc}{part}{Alphabetical Concept Index}
+\indexprologue{\small\color{codegray}Every page number below is clickable in digital PDF viewers and jumps directly to the section where that concept, invariant, or algorithm is taught.\vspace{6pt}}
+\printindex
 
 \end{document}

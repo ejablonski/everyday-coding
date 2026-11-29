@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -324,6 +325,7 @@ The Rule of Sum requires options to be \textbf{disjoint} (no overlap). If a rost
 \end{watchoutbox}
 
 \subsection{The Pigeonhole Principle}
+\idxterm{Pigeonhole Principle}
 
 Sometimes a problem does not ask \emph{which} configuration works---it only asks you to prove that a collision or match \textbf{must exist}.
 
@@ -424,6 +426,7 @@ Think like a programmer: how many ways can you arrange an empty array \texttt{[]
 \end{formulabox}
 
 \subsection{Derangements (No Fixed Points)}
+\idxterm{Derangements}
 
 A \textbf{derangement} is a permutation where \emph{no element lands in its original index} (for every $i$, $p[i] \neq i$). Imagine $n$ people tossing their coats into a pile and everyone walking away with someone else's coat.
 
@@ -479,6 +482,7 @@ Evaluate these four boundary inputs by hand:
 \end{tryitbox}
 
 \subsection{The Factorial Number System (Factoradic) and the $k$-th Permutation}
+\idxterm{Factoradic (Factorial Number System)}
 
 \painbeat Suppose you need the $1{,}000{,}000$-th lexicographical permutation of $\{0, 1, \dots, 9\}$. Stepping through \texttt{std::ranges::next\_permutation} one million times wastes work and blows up completely if $n = 20$.
 
@@ -519,6 +523,7 @@ $\lfloor x \rfloor$ & Floor: largest integer $\le x$ (integer division for $x \g
 \end{notationbox}
 
 \subsection{Standard Combinations (Binomial Coefficients)}
+\idxterm{Binomial Coefficients}
 
 \painbeat Counting committees by listing subsets grows exponentially, while $P(n, k)$ overcounts because it treats every rearrangement of the same team as distinct.
 
@@ -544,6 +549,7 @@ $\lfloor x \rfloor$ & Floor: largest integer $\le x$ (integer division for $x \g
 \end{itemize}
 
 \subsection{Pascal's Triangle and Manhattan Grid Lattice Duality}
+\idxterm{Pascal's Triangle}
 
 Pascal's Triangle places $\binom{n}{k}$ at row $n$, column $k$ ($0$-based), starting with $1$ at row $0$. Every interior number is the sum of the two numbers directly above it---which is Pascal's Identity drawn as a pyramid.
 
@@ -682,6 +688,7 @@ The Binomial Theorem explains why $\binom{n}{k}$ is called a \emph{binomial} coe
 \examplebeat For $n = 4$: $(x + y)^4 = x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + y^4$. Plugging in $x = 1, y = 1$ immediately proves the row-sum identity $(1 + 1)^n = 2^n = \sum_{k=0}^{n}\binom{n}{k}$; plugging in $x = 1, y = -1$ (for $n \ge 1$) proves the alternating sum equals $0$.
 
 \subsection{Combinations with Repetition (Stars and Bars)}
+\idxterm{Stars and Bars}
 
 \painbeat Suppose you must distribute $n = 7$ identical cookies among $k = 3$ distinct children (where a child may receive $0$ cookies). Trying to enumerate tuples $(x_1, x_2, x_3)$ summing to $7$ becomes hopeless as soon as $n$ and $k$ grow.
 
@@ -756,6 +763,7 @@ Find the number of integer solutions to $x_1 + x_2 + x_3 = 12$ subject to $x_1 \
 \end{tryitbox}
 
 \subsection{Principle of Inclusion-Exclusion (PIE)}
+\idxterm{Inclusion-Exclusion Principle (PIE)}
 
 \painbeat Suppose you want to count integers in $[1, 60]$ divisible by $2$, $3$, or $5$. Adding $|A_2| + |A_3| + |A_5| = 30 + 20 + 12 = 62$ gives more numbers than exist in the entire range!
 
@@ -796,6 +804,7 @@ Use 3-set Inclusion-Exclusion on the integers $\{1, 2, \dots, 30\}$ to find:
 \end{tryitbox}
 
 \subsection{Catalan Numbers}
+\idxterm{Catalan Numbers}\idxterm{Catalan Reflection Principle}
 
 \begin{notationbox}[Symbols Used in Sections 3.6--3.8]
 $C_n$ & $n$-th Catalan number (valid balanced structures of size $n$) & $C_3 = 5,\; C_4 = 14$ \\
@@ -920,6 +929,7 @@ Starting from $C_0 = 1, C_1 = 1, C_2 = 2$:
 \end{tryitbox}
 
 \subsection{Stirling Numbers (Set Partitions) and Bell Numbers}
+\idxterm{Stirling Numbers}
 
 Stirling numbers of the second kind, written $S(n, k)$ or $\genfrac{\{}{\}}{0pt}{}{n}{k}$, count the ways to partition $n$ \textbf{distinct} items into exactly $k$ \textbf{non-empty, unlabeled} groups.
 
@@ -1635,6 +1645,8 @@ Compute the partial sums $T(n) = \sum_{i=2}^{n} \binom{i}{2}$ by hand for $n = 2
 2026-11-25 & Overhauled to canonical print-first layout; fixed BOM, bracelet domain, Stirling base cases, and C++23 bugs (constexpr, double MOD, sign-compare, factoradic overflow); embedded fixed Diagrams 4, 40, and Catalan Reflection diagram; added 4-beat Origin Stories, local notation boxes, 8 inline drills, 6-drill Practice Sheet, and solutions with trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures, tightened cover/TOC layout, and fixed overfull lines in Circular/Bracelet formula and Glossary. \\
 2026-11-29 & Math audit (Phase 6A): fixed Ex~7 trace ($dp[3][2]=4$), Fig.~1 row-sum wording, modular inverse coprimality and $M > N$ preconditions, domain guards, PIE bitmask complexity, and Ex~12 error bound. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

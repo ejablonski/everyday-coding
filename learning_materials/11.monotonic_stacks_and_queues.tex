@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card (Replaces Academic Abstract) ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -353,6 +354,7 @@ A stack only adds and removes from one end. A \textbf{monotonic deque} (double-e
 % ============================================================================
 
 \subsection{The Four Nearest Extrema Queries}
+\idxterm{Monotonic Stack!Nearest Extrema (NGE/NSE)}
 \label{sec:four_queries}
 
 \begin{notationbox}[Symbols Used in This Subsection]
@@ -502,6 +504,7 @@ Consider $A = [1, 3, 1]$ ($6$ contiguous subarrays in total):
 \end{tryitbox}
 
 \subsection{Boundary Expansion: Largest Rectangle in Histogram}
+\idxterm{Largest Rectangle in Histogram}
 
 \begin{notationbox}[Symbols Used in This Subsection]
 $H[i]$ & Height of bar $i$ (every bar has width $1$) & Non-negative \texttt{int} \\
@@ -615,6 +618,7 @@ Largest area across all six bars: $\max(2, 6, 10, 6, 8, 3) = 10$.
 \end{tryitbox}
 
 \subsection{Monotonic Deque for Sliding Window Range Extrema}
+\idxterm{Monotonic Deque (Sliding Window Extrema)}
 
 \begin{notationbox}[Symbols Used in This Subsection]
 $K$ & Fixed number of elements inside the sliding window & $1 \le K \le N$ \\
@@ -1581,6 +1585,7 @@ You want the longest contiguous subarray whose $\max - \min \le L$ (test on $A =
 2026-11-25 & Redesigned layout for screen and print (sans-serif Helvetica + sfmath + txtt, Overview card, per-section page breaks, high-contrast headers/callouts/formula cards, booktabs tables); upgraded C++23 syntax highlighting (vivid palette, line-number frame clearance, digit-separator fix); upgraded pen-and-paper suite to 6 thinking modes (8 inline drills + 6-drill end-of-chapter Practice Sheet + 1-line Common trap diagnostics). \\
 2026-11-26 & Disabled T1 monospace ligatures and tightened cover/TOC layout for compact front-page fit. \\
 2026-11-29 & Math audit (Phase 6C): clarified single-pass Histogram $(\text{PSE}, \text{NLE})$ plateau behavior and strict stop condition, fixed Sol.~11(1) modular negation trap, updated pair count to $\binom{N+1}{2}$, added $N \ge 1$ guard on $2N-1$, and fixed array order in Sec.~1. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

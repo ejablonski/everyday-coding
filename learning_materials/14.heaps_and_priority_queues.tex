@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -455,6 +456,7 @@ Both dynamic updates (\texttt{push} and \texttt{pop}) follow the exact same desi
 
 % ----------------------------------------------------------------------------
 \subsection{Push (\texttt{sift\_up}) and Pop (\texttt{sift\_down})}
+\idxterm{Binary Heap!Sift-Up and Sift-Down}
 % ----------------------------------------------------------------------------
 
 \begin{notationbox}[Symbols Used Here]
@@ -565,6 +567,7 @@ Start with the valid 6-element min-heap \texttt{H = [4, 9, 6, 15, 11, 8]}.
 
 % ----------------------------------------------------------------------------
 \subsection{Floyd's Bottom-Up Heapify: Why Building a Heap Is \texorpdfstring{$O(N)$}{O(N)}}
+\idxterm{Floyd's Heapify@Floyd's Heapify ($O(N)$)}
 % ----------------------------------------------------------------------------
 
 \begin{notationbox}[Symbols Used Here]
@@ -610,6 +613,7 @@ Almost every priority-queue problem in algorithmic programming reduces to one of
 
 % ----------------------------------------------------------------------------
 \subsection{Top-\texorpdfstring{$K$}{K} Largest / Smallest Elements (The Inverted-Heap Trick)}
+\idxterm{Top-K Inverted Heap@Top-$K$ Inverted Heap}
 % ----------------------------------------------------------------------------
 
 \begin{notationbox}[Symbols Used Here]
@@ -658,6 +662,7 @@ You are given 5 points $(3, 4),\; (1, 3),\; (2, 2),\; (4, 1),\; (-1, 2)$ and wan
 
 % ----------------------------------------------------------------------------
 \subsection{\texorpdfstring{$K$}{K}-Way Merge (Multi-Stream Frontier)}
+\idxterm{K-Way Merge@$K$-Way Merge}
 % ----------------------------------------------------------------------------
 
 \begin{notationbox}[Symbols Used Here]
@@ -686,6 +691,7 @@ Trace the first \textbf{5 pops} of $K$-way merge on the 3 sorted lists $L_0 = [2
 
 % ----------------------------------------------------------------------------
 \subsection{Two-Heap Running Median (Balanced Dual Priority Queues)}
+\idxterm{Two-Heap Running Median}
 % ----------------------------------------------------------------------------
 
 \begin{notationbox}[Symbols Used Here]
@@ -778,6 +784,7 @@ Construct the \textbf{smallest} input stream (3 integers) where this code return
 
 % ----------------------------------------------------------------------------
 \subsection{Lazy Deletion Heap (Arbitrary Removals Without Pointers)}
+\idxterm{Lazy Deletion Heap}
 % ----------------------------------------------------------------------------
 
 \begin{notationbox}[Symbols Used Here]
@@ -1652,6 +1659,7 @@ Suppose each internal node has $d$ children instead of $2$ (a \textbf{$d$-ary he
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): fixed $H[\text{parent}(i)] \le H[i]$ notation, corrected Ex~6 and Ex~7 trap notes, and refined Ex~13(2) $K$-way merge complexity wording. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

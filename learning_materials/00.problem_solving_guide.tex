@@ -122,8 +122,10 @@
     pdfauthor={Antigravity Engineering}
 }
 
-% --- Trap Diagnostic Macro ---
+% --- Trap Diagnostic & Standalone-Safe Compendium Hooks ---
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\modlink}[2]{#2}
+\providecommand{\idxterm}[1]{}
 
 % --- Semantic Cards ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -194,6 +196,7 @@ This is the single document you open when facing an unfamiliar algorithmic probl
 
 % ============================================================================
 \section{How to Use This Guide and Classify the Problem}
+\idxterm{Problem Triage Framework}
 \label{sec:tree}
 % ============================================================================
 
@@ -271,11 +274,12 @@ Within your first 60 seconds reading any problem statement, answer three questio
 \end{figure}
 
 \begin{calloutbox}{Counting vs. Enumeration --- The Golden Rule}
-If a problem asks you to \emph{produce} every valid configuration, use \textbf{Backtracking} (Module~05). If it only asks \emph{how many} exist (often modulo $10^9 + 7$), use \textbf{Combinatorics} (Module~01) or \textbf{Counting DP} (Module~06)---never generate configurations you only intend to count!
+If a problem asks you to \emph{produce} every valid configuration, use \textbf{Backtracking} (\modlink{m05}{Module~05}). If it only asks \emph{how many} exist (often modulo $10^9 + 7$), use \textbf{Combinatorics} (\modlink{m01}{Module~01}) or \textbf{Counting DP} (\modlink{m06}{Module~06})---never generate configurations you only intend to count!
 \end{calloutbox}
 
 % ============================================================================
 \section{Step 2: Check the Input Size}
+\idxterm{Input Size Constraints}
 \label{sec:size}
 % ============================================================================
 
@@ -305,7 +309,7 @@ $N \ge 10^9$ & $O(\log N)$ or $O(1)$ & Closed-form formula, Binary Search, Fast 
 
 Scan the grouped tables below by the phrasing or symptom in your problem, then open the module named in the subsection banner.
 
-\subsection{Counting Arrangements and Selections (Module 01: Combinatorics)}
+\subsection[Counting Arrangements and Selections (Module 01: Combinatorics)]{Counting Arrangements and Selections (\modlink{m01}{Module 01: Combinatorics})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -324,7 +328,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Huge Numbers, Remainders, and Wrap-Around (Module 02: Modular Arithmetic)}
+\subsection[Huge Numbers, Remainders, and Wrap-Around (Module 02: Modular Arithmetic)]{Huge Numbers, Remainders, and Wrap-Around (\modlink{m02}{Module 02: Modular Arithmetic})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -336,11 +340,11 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 ``compute $a^b \bmod m$'' ($b \le 10^{18}$) & Repeated squaring halves exponent each step. & Binary Exponentiation $O(\log b)$ \\
 ``divide inside modular arithmetic'' & Multiply by inverse $a^{-1} \bmod m$. & Fermat ($m$ prime) / Ext.\ Euclid \\
 ``$x \equiv r_i \pmod{m_i}$ for several $i$'' & Align independent periodic remainders. & Chinese Remainder Theorem \\
-``$\binom{n}{k} \bmod p$ for many queries'' & Precompute factorials and inverse factorials. & Fact + InvFact (also Mod.\ 01) \\
+``$\binom{n}{k} \bmod p$ for many queries'' & Precompute factorials and inverse factorials. & Fact + InvFact (also \modlink{m01}{Mod.\ 01}) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Primes, Divisors, and Factors (Module 03: Number Theory)}
+\subsection[Primes, Divisors, and Factors (Module 03: Number Theory)]{Primes, Divisors, and Factors (\modlink{m03}{Module 03: Number Theory})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -356,7 +360,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Sums, Ranges, and Series (Module 04: Sequences and Series)}
+\subsection[Sums, Ranges, and Series (Module 04: Sequences and Series)]{Sums, Ranges, and Series (\modlink{m04}{Module 04: Sequences and Series})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -371,7 +375,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Generating Configurations (Module 05: Recursion and Backtracking)}
+\subsection[Generating Configurations (Module 05: Recursion and Backtracking)]{Generating Configurations (\modlink{m05}{Module 05: Recursion and Backtracking})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -385,7 +389,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Overlapping Subproblems (Module 06: Dynamic Programming)}
+\subsection[Overlapping Subproblems (Module 06: Dynamic Programming)]{Overlapping Subproblems (\modlink{m06}{Module 06: Dynamic Programming})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -400,11 +404,11 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 ``longest increasing subsequence'' & Best strictly increasing chain ending at $i$. & LIS DP ($O(N^2)$ / $O(N \log N)$) \\
 ``min cost to merge segments'', ``longest palindrome'' & Subproblem depends on contiguous interval $[i, j]$. & Interval DP (fill by length) \\
 ``buy/sell stock with cooldown or fee'' & Finite set of distinct roles per day. & State-Machine DP \\
-``visit every node once'' ($N \le 20$) & Track visited set as integer mask + last node. & Bitmask DP (also Mod.\ 12) \\
+``visit every node once'' ($N \le 20$) & Track visited set as integer mask + last node. & Bitmask DP (also \modlink{m12}{Mod.\ 12}) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Graphs, Traversals, and Networks (Module 07: Graph Algorithms)}
+\subsection[Graphs, Traversals, and Networks (Module 07: Graph Algorithms)]{Graphs, Traversals, and Networks (\modlink{m07}{Module 07: Graph Algorithms})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -422,7 +426,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Interval Halving and Answer Spaces (Module 08: Binary Search)}
+\subsection[Interval Halving and Answer Spaces (Module 08: Binary Search)]{Interval Halving and Answer Spaces (\modlink{m08}{Module 08: Binary Search})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -437,7 +441,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Pattern Matching, Hashing, Tries, and Palindromes (Module 09: String Algorithms)}
+\subsection[Pattern Matching, Hashing, Tries, and Palindromes (Module 09: String Algorithms)]{Pattern Matching, Hashing, Tries, and Palindromes (\modlink{m09}{Module 09: String Algorithms})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -451,7 +455,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Making the Best Local Choice (Module 10: Greedy Algorithms)}
+\subsection[Making the Best Local Choice (Module 10: Greedy Algorithms)]{Making the Best Local Choice (\modlink{m10}{Module 10: Greedy Algorithms})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -467,7 +471,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Nearest Extrema and Windows (Module 11: Monotonic Stacks and Queues)}
+\subsection[Nearest Extrema and Windows (Module 11: Monotonic Stacks and Queues)]{Nearest Extrema and Windows (\modlink{m11}{Module 11: Monotonic Stacks and Queues})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -481,7 +485,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Bitwise Invariants and State Compression (Module 12: Bit Manipulation)}
+\subsection[Bitwise Invariants and State Compression (Module 12: Bit Manipulation)]{Bitwise Invariants and State Compression (\modlink{m12}{Module 12: Bit Manipulation})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -496,7 +500,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Linear Scans, Pairs, Cycles, and Windows (Module 13: Two Pointers \& Window)}
+\subsection[Linear Scans, Pairs, Cycles, and Windows (Module 13: Two Pointers \& Window)]{Linear Scans, Pairs, Cycles, and Windows (\modlink{m13}{Module 13: Two Pointers \& Window})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -511,7 +515,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Dynamic Extrema, Top-$K$, and Streams (Module 14: Heaps \& Priority Queues)}
+\subsection[Dynamic Extrema, Top-K, and Streams (Module 14: Heaps \& Priority Queues)]{Dynamic Extrema, Top-$K$, and Streams (\modlink{m14}{Module 14: Heaps \& Priority Queues})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -526,7 +530,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Hierarchies, Subtrees, LCA, and Ordered Keys (Module 15: Trees \& BSTs)}
+\subsection[Hierarchies, Subtrees, LCA, and Ordered Keys (Module 15: Trees \& BSTs)]{Hierarchies, Subtrees, LCA, and Ordered Keys (\modlink{m15}{Module 15: Trees \& BSTs})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -541,7 +545,7 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\subsection{Dynamic Range Queries and Lazy Updates (Module 16: Fenwick \& Segment Trees)}
+\subsection[Dynamic Range Queries and Lazy Updates (Module 16: Fenwick \& Segment Trees)]{Dynamic Range Queries and Lazy Updates (\modlink{m16}{Module 16: Fenwick \& Segment Trees})}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
@@ -569,23 +573,23 @@ All 16 core topic modules and both \texttt{00.*} meta guides are complete and pr
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Module}} & \textcolor{primaryblue}{\textbf{What It Covers}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-00. C++ Reference & Modern C++17/20/23 containers, ranges, \texttt{<bit>}, \texttt{<concepts>}, views, memory layout, and UB traps. \\
-01. Combinatorics & Permutations, combinations, Stars \& Bars, derangements, Catalan, Stirling, PIE. \\
-02. Modular Arithmetic & Clock arithmetic, overflow safety, binary exponentiation, inverses, Ext.\ Euclid, CRT. \\
-03. Number Theory & Primes, Sieve of Eratosthenes, SPF \& Segmented Sieves, divisors, GCD/LCM, $\phi(n)$. \\
-04. Sequences \& Series & Arithmetic/geometric sums, 1D/2D prefix sums, difference arrays, telescoping sums. \\
-05. Recursion \& Backtracking & Call stack, choose/explore/undo, pruning, subsets, permutations, combinations, N-Queens. \\
-06. Dynamic Programming & State design, 1D/2D grids, 0/1 \& Unbounded Knapsack, LCS/Edit Distance, Interval \& Bitmask DP. \\
-07. Graph Algorithms & Representations, BFS/DFS, Dijkstra, Bellman-Ford, Floyd-Warshall, Kahn's, DSU, Kruskal, 2-Coloring. \\
-08. Binary Search & Half-open $[L, R)$, lower/upper bounds, BS on answer, rotated, peaks, 2D matrix, continuous BS. \\
-09. String Algorithms & Double rolling hash (Rabin-Karp), KMP ($\pi$-array), Z-algorithm, Tries, Manacher's palindromes. \\
-10. Greedy Algorithms & Exchange Argument, Greedy vs.\ DP, Intervals/Min Rooms, Fractional Knapsack, Huffman, 2-Ptr, Jump Game. \\
-11. Monotonic Stacks/Queues & NGE/PGE/NSE/PSE, Stock Span, Histogram, Sliding Window Deque, Subarray Mins, Remove $K$ Digits. \\
-12. Bit Manipulation & Two's complement, $x \mathbin{\&} (-x)$, Kernighan, \texttt{<bit>}, Prefix XOR, Column Ledger, $O(3^N)$ submasks, Gosper, TSP. \\
-13. Two Pointers \& Window & Converging pairs/3-Sum/water, fast/slow dedup \& Floyd's cycle entry, fixed/variable/exact-$K$ windows. \\
-14. Heaps \& Priority Queues & Array binary heap ($2i{+}1, 2i{+}2$), $O(N)$ Floyd heapify, Top-$K$, $K$-way merge, Two-Heap median, lazy deletion. \\
-15. Trees \& BSTs & Tree invariants ($|E|=|V|{-}1$), Euler Tour flattening, Two-BFS/Tree DP diameter, Binary Lifting LCA, BSTs. \\
-16. Fenwick \& Segment Trees & $1$-based BIT (\texttt{i \& -i}), Two-BIT, BIT binary lifting, $2N$/$4N$ Segment Trees, custom monoids, Lazy Propagation. \\
+\modlink{m00b}{00. C++ Reference} & Modern C++17/20/23 containers, ranges, \texttt{<bit>}, \texttt{<concepts>}, views, memory layout, and UB traps. \\
+\modlink{m01}{01. Combinatorics} & Permutations, combinations, Stars \& Bars, derangements, Catalan, Stirling, PIE. \\
+\modlink{m02}{02. Modular Arithmetic} & Clock arithmetic, overflow safety, binary exponentiation, inverses, Ext.\ Euclid, CRT. \\
+\modlink{m03}{03. Number Theory} & Primes, Sieve of Eratosthenes, SPF \& Segmented Sieves, divisors, GCD/LCM, $\phi(n)$. \\
+\modlink{m04}{04. Sequences \& Series} & Arithmetic/geometric sums, 1D/2D prefix sums, difference arrays, telescoping sums. \\
+\modlink{m05}{05. Recursion \& Backtracking} & Call stack, choose/explore/undo, pruning, subsets, permutations, combinations, N-Queens. \\
+\modlink{m06}{06. Dynamic Programming} & State design, 1D/2D grids, 0/1 \& Unbounded Knapsack, LCS/Edit Distance, Interval \& Bitmask DP. \\
+\modlink{m07}{07. Graph Algorithms} & Representations, BFS/DFS, Dijkstra, Bellman-Ford, Floyd-Warshall, Kahn's, DSU, Kruskal, 2-Coloring. \\
+\modlink{m08}{08. Binary Search} & Half-open $[L, R)$, lower/upper bounds, BS on answer, rotated, peaks, 2D matrix, continuous BS. \\
+\modlink{m09}{09. String Algorithms} & Double rolling hash (Rabin-Karp), KMP ($\pi$-array), Z-algorithm, Tries, Manacher's palindromes. \\
+\modlink{m10}{10. Greedy Algorithms} & Exchange Argument, Greedy vs.\ DP, Intervals/Min Rooms, Fractional Knapsack, Huffman, 2-Ptr, Jump Game. \\
+\modlink{m11}{11. Monotonic Stacks/Queues} & NGE/PGE/NSE/PSE, Stock Span, Histogram, Sliding Window Deque, Subarray Mins, Remove $K$ Digits. \\
+\modlink{m12}{12. Bit Manipulation} & Two's complement, $x \mathbin{\&} (-x)$, Kernighan, \texttt{<bit>}, Prefix XOR, Column Ledger, $O(3^N)$ submasks, Gosper, TSP. \\
+\modlink{m13}{13. Two Pointers \& Window} & Converging pairs/3-Sum/water, fast/slow dedup \& Floyd's cycle entry, fixed/variable/exact-$K$ windows. \\
+\modlink{m14}{14. Heaps \& Priority Queues} & Array binary heap ($2i{+}1, 2i{+}2$), $O(N)$ Floyd heapify, Top-$K$, $K$-way merge, Two-Heap median, lazy deletion. \\
+\modlink{m15}{15. Trees \& BSTs} & Tree invariants ($|E|=|V|{-}1$), Euler Tour flattening, Two-BFS/Tree DP diameter, Binary Lifting LCA, BSTs. \\
+\modlink{m16}{16. Fenwick \& Segment Trees} & $1$-based BIT (\texttt{i \& -i}), Two-BIT, BIT binary lifting, $2N$/$4N$ Segment Trees, custom monoids, Lazy Propagation. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -604,52 +608,52 @@ This multi-page table summarizes the time and space complexity of every core tec
 \endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \endfoot
-Precomputed factorials (01/02) & $O(N{+}\log p)$ / $O(1)$ & $O(N)$ & Many $\binom{n}{k} \bmod p$ queries (prime $p > N$). \\
-Binary exponentiation (02) & $O(\log b)$ & $O(1)$ & Large power $a^b \bmod m$. \\
-Modular inverse / Ext.\ Euclid (02) & $O(\log m)$ & $O(1)$ & Division modulo $m$ (coprime). \\
-Trial division primality (03) & $O(\sqrt{N})$ & $O(1)$ & Single primality/divisor check up to $10^{12}$. \\
-Sieve of Eratosthenes (03) & $O(N \log\log N)$ & $O(N)$ & All primes up to $N \le 10^7$. \\
-Segmented Sieve (03) & $O((R{-}L{+}\sqrt{R})$\newline$\log\log R)$ & $O(R{-}L+\sqrt{R})$ & Primes in $[L, R]$ with $R \le 10^{12}$. \\
-SPF Sieve Factorization (03) & $O(N \log\log N)$ / $O(\log N)$ & $O(N)$ & Factorizing $10^5+$ numbers up to $10^7$. \\
-1D / 2D Prefix Sums (04) & $O(N)$ / $O(NM)$; $O(1)$ & $O(N)$ / $O(NM)$ & Static subarray or submatrix sum queries. \\
-Difference Array (04) & $O(1)$ update & $O(N)$ & Batch range additions, single final readout. \\
-Backtracking Subsets / Perms (05) & $O(N \cdot 2^N)$ / $O(N \cdot N!)$ & $O(N)$ & Listing every valid configuration ($N \le 20$). \\
-1D DP (Robber / Coin Change) (06) & $O(N)$ / $O(N \cdot C)$ & $O(1)$ / $O(N)$ & Optimal value or count from prior states. \\
-0/1 Knapsack (06) & $O(N \cdot W)$ & $O(W)$ & Indivisible items maximizing value under $W$. \\
-LCS / Edit Distance (06) & $O(N \cdot M)$ & $O(N \cdot M)$ & Two-string alignment or min edit ops. \\
-Interval DP (06) & $O(N^3)$ & $O(N^2)$ & Optimal merging/splitting of segments. \\
-Bitmask DP / TSP (06/12) & $O(N^2 \cdot 2^N)$ & $O(N \cdot 2^N)$ & Permutation/subset optimization ($N \le 18$). \\
-BFS / DFS / 2-Coloring (07) & $O(V + E)$ & $O(V)$ & Unweighted shortest path, components, bipartite. \\
-Dijkstra (07) & $O((V + E) \log V)$ & $O(V + E)$ & Shortest paths with weights $\ge 0$. \\
-Bellman-Ford (07) & $O(V \cdot E)$ & $O(V)$ & Negative edges or negative cycle detection. \\
-Floyd-Warshall (07) & $O(V^3)$ & $O(V^2)$ & All-pairs shortest paths ($V \le 400$). \\
-Kahn's Topo Sort (07) & $O(V + E)$ & $O(V)$ & Dependency ordering and DAG cycle check. \\
-DSU / Kruskal's MST (07) & $O(\alpha(V))$ / $O(E \log E)$ & $O(V)$ / $O(V{+}E)$ & Dynamic connectivity and sparse MST. \\
-Binary Search / Bounds / 2D (08) & $O(\log N)$ / $O(\log(MN))$ & $O(1)$ & Sorted array, rotated, peak, or 2D matrix. \\
-Binary Search on Answer (08) & $O(C \cdot \log(\text{Range}))$ & $O(1)$ & Monotonic \texttt{FFFTTT} feasibility optimization. \\
-Double Rolling Hash (09) & $O(N)$ / $O(1)$ & $O(N)$ & Collision-safe $O(1)$ substring comparison. \\
-KMP / Z-Algorithm (09) & $O(N + M)$ & $O(M)$ / $O(N{+}M)$ & Exact pattern search, periods, suffix LCPs. \\
-Trie Insert / Search (09) & $O(L)$ & $O(\text{nodes} \cdot \Sigma)$ & Dictionary prefix search and bitwise max XOR. \\
-Manacher's Algorithm (09) & $O(N)$ & $O(N)$ & Longest palindromic substring in linear time. \\
-Interval Sched.\ / Knapsack (10) & $O(N \log N)$ & $O(1)^*$ & Earliest finish, divisible items, 2-ptr match. \\
-Min Rooms / Huffman Heap (10) & $O(N \log N)$ & $O(N)$ & Dynamic min-heap room reuse or rope merges. \\
-Jump Horizon / Gas Tour (10) & $O(N)$ & $O(1)$ & Furthest reachability or circular surplus start. \\
-Monotonic Stack / Deque (11) & $O(N)$ & $O(N)$ / $O(K)$ & NGE/NSE, Histogram, Sliding Window Max. \\
-Prefix XOR Range Query (12) & $O(N)$ build, $O(1)$ query & $O(N)$ & Static subarray XOR queries. \\
-All-Submasks Loop (12) & $O(3^N)$ & $O(1)$ iter / $O(2^N)$ DP & Sub-partition DP over all subsets ($N \le 15$). \\
-Column Ledger Accounting (12) & $O(B \cdot N)$ & $O(B)$ & Carry-free per-bit counting ($B \in \{32, 64\}$). \\
-Converging 2-Ptr / 3-Sum (13) & $O(N)$ / $O(N^2)$ & $O(1)^*$ & Sorted pair/triplet sum, max water container. \\
-Fast/Slow \& Floyd Cycle (13) & $O(N)$ / $O(\mu{+}\lambda)$ & $O(1)$ & In-place dedup, 3-way partition, cycle entry. \\
-Sliding Window / Exact-$K$ (13) & $O(N)$ & $O(1)$ / $O(\min(N, K))$ & Fixed/variable monotonic windows, $\text{atMost}(K)$ diff. \\
-Floyd Heapify / Push / Pop (14) & $O(N)$ / $O(\log N)$ & $O(1)$ & In-place heap construction and dynamic extrema. \\
-Top-$K$ / $K$-Way Merge (14) & $O(N \log K)$ & $O(K)$ & Streaming top-$K$ or merging $K$ sorted lists. \\
-Two-Heap / Lazy Median (14) & $O(N \log N)$ & $O(N)$ & Running stream median or sliding window median. \\
-Euler Tour / Subtree Sum (15) & $O(N)$ / $O(1)$ & $O(N)$ & Static ancestor tests or subtree range flattening. \\
-Tree Diameter (2-BFS / DP) (15) & $O(N)$ & $O(N)$ & Longest tree path ($w \ge 0$ via 2-BFS; any $w$ via Tree DP). \\
-Binary Lifting LCA / BST (15) & $O(N \log N)$ / $O(\log N)$ & $O(N \log N)$ / $O(N)$ & Pairwise LCA, tree path distances, or \texttt{std::set} order. \\
-Fenwick Tree / Two-BIT (16) & $O(N)$ / $O(\log N)$ & $O(N)$ & Dynamic sums/XORs, inversions, or range-add + sum. \\
-BIT Binary Lifting (16) & $O(\log N)$ & $O(N)$ & $K$-th order statistic on non-negative frequency BIT. \\
-Segment Tree ($2N$/$4N$/Lazy) (16) & $O(N)$ / $O(\log N)$ & $O(N)$ & Any associative monoid or interleaved range updates/queries. \\
+Precomputed factorials (\modlink{m01}{01}/\modlink{m02}{02}) & $O(N{+}\log p)$ / $O(1)$ & $O(N)$ & Many $\binom{n}{k} \bmod p$ queries (prime $p > N$). \\
+Binary exponentiation (\modlink{m02}{02}) & $O(\log b)$ & $O(1)$ & Large power $a^b \bmod m$. \\
+Modular inverse / Ext.\ Euclid (\modlink{m02}{02}) & $O(\log m)$ & $O(1)$ & Division modulo $m$ (coprime). \\
+Trial division primality (\modlink{m03}{03}) & $O(\sqrt{N})$ & $O(1)$ & Single primality/divisor check up to $10^{12}$. \\
+Sieve of Eratosthenes (\modlink{m03}{03}) & $O(N \log\log N)$ & $O(N)$ & All primes up to $N \le 10^7$. \\
+Segmented Sieve (\modlink{m03}{03}) & $O((R{-}L{+}\sqrt{R})$\newline$\log\log R)$ & $O(R{-}L+\sqrt{R})$ & Primes in $[L, R]$ with $R \le 10^{12}$. \\
+SPF Sieve Factorization (\modlink{m03}{03}) & $O(N \log\log N)$ / $O(\log N)$ & $O(N)$ & Factorizing $10^5+$ numbers up to $10^7$. \\
+1D / 2D Prefix Sums (\modlink{m04}{04}) & $O(N)$ / $O(NM)$; $O(1)$ & $O(N)$ / $O(NM)$ & Static subarray or submatrix sum queries. \\
+Difference Array (\modlink{m04}{04}) & $O(1)$ update & $O(N)$ & Batch range additions, single final readout. \\
+Backtracking Subsets / Perms (\modlink{m05}{05}) & $O(N \cdot 2^N)$ / $O(N \cdot N!)$ & $O(N)$ & Listing every valid configuration ($N \le 20$). \\
+1D DP (Robber / Coin Change) (\modlink{m06}{06}) & $O(N)$ / $O(N \cdot C)$ & $O(1)$ / $O(N)$ & Optimal value or count from prior states. \\
+0/1 Knapsack (\modlink{m06}{06}) & $O(N \cdot W)$ & $O(W)$ & Indivisible items maximizing value under $W$. \\
+LCS / Edit Distance (\modlink{m06}{06}) & $O(N \cdot M)$ & $O(N \cdot M)$ & Two-string alignment or min edit ops. \\
+Interval DP (\modlink{m06}{06}) & $O(N^3)$ & $O(N^2)$ & Optimal merging/splitting of segments. \\
+Bitmask DP / TSP (\modlink{m06}{06}/\modlink{m12}{12}) & $O(N^2 \cdot 2^N)$ & $O(N \cdot 2^N)$ & Permutation/subset optimization ($N \le 18$). \\
+BFS / DFS / 2-Coloring (\modlink{m07}{07}) & $O(V + E)$ & $O(V)$ & Unweighted shortest path, components, bipartite. \\
+Dijkstra (\modlink{m07}{07}) & $O((V + E) \log V)$ & $O(V + E)$ & Shortest paths with weights $\ge 0$. \\
+Bellman-Ford (\modlink{m07}{07}) & $O(V \cdot E)$ & $O(V)$ & Negative edges or negative cycle detection. \\
+Floyd-Warshall (\modlink{m07}{07}) & $O(V^3)$ & $O(V^2)$ & All-pairs shortest paths ($V \le 400$). \\
+Kahn's Topo Sort (\modlink{m07}{07}) & $O(V + E)$ & $O(V)$ & Dependency ordering and DAG cycle check. \\
+DSU / Kruskal's MST (\modlink{m07}{07}) & $O(\alpha(V))$ / $O(E \log E)$ & $O(V)$ / $O(V{+}E)$ & Dynamic connectivity and sparse MST. \\
+Binary Search / Bounds / 2D (\modlink{m08}{08}) & $O(\log N)$ / $O(\log(MN))$ & $O(1)$ & Sorted array, rotated, peak, or 2D matrix. \\
+Binary Search on Answer (\modlink{m08}{08}) & $O(C \cdot \log(\text{Range}))$ & $O(1)$ & Monotonic \texttt{FFFTTT} feasibility optimization. \\
+Double Rolling Hash (\modlink{m09}{09}) & $O(N)$ / $O(1)$ & $O(N)$ & Collision-safe $O(1)$ substring comparison. \\
+KMP / Z-Algorithm (\modlink{m09}{09}) & $O(N + M)$ & $O(M)$ / $O(N{+}M)$ & Exact pattern search, periods, suffix LCPs. \\
+Trie Insert / Search (\modlink{m09}{09}) & $O(L)$ & $O(\text{nodes} \cdot \Sigma)$ & Dictionary prefix search and bitwise max XOR. \\
+Manacher's Algorithm (\modlink{m09}{09}) & $O(N)$ & $O(N)$ & Longest palindromic substring in linear time. \\
+Interval Sched.\ / Knapsack (\modlink{m10}{10}) & $O(N \log N)$ & $O(1)^*$ & Earliest finish, divisible items, 2-ptr match. \\
+Min Rooms / Huffman Heap (\modlink{m10}{10}) & $O(N \log N)$ & $O(N)$ & Dynamic min-heap room reuse or rope merges. \\
+Jump Horizon / Gas Tour (\modlink{m10}{10}) & $O(N)$ & $O(1)$ & Furthest reachability or circular surplus start. \\
+Monotonic Stack / Deque (\modlink{m11}{11}) & $O(N)$ & $O(N)$ / $O(K)$ & NGE/NSE, Histogram, Sliding Window Max. \\
+Prefix XOR Range Query (\modlink{m12}{12}) & $O(N)$ build, $O(1)$ query & $O(N)$ & Static subarray XOR queries. \\
+All-Submasks Loop (\modlink{m12}{12}) & $O(3^N)$ & $O(1)$ iter / $O(2^N)$ DP & Sub-partition DP over all subsets ($N \le 15$). \\
+Column Ledger Accounting (\modlink{m12}{12}) & $O(B \cdot N)$ & $O(B)$ & Carry-free per-bit counting ($B \in \{32, 64\}$). \\
+Converging 2-Ptr / 3-Sum (\modlink{m13}{13}) & $O(N)$ / $O(N^2)$ & $O(1)^*$ & Sorted pair/triplet sum, max water container. \\
+Fast/Slow \& Floyd Cycle (\modlink{m13}{13}) & $O(N)$ / $O(\mu{+}\lambda)$ & $O(1)$ & In-place dedup, 3-way partition, cycle entry. \\
+Sliding Window / Exact-$K$ (\modlink{m13}{13}) & $O(N)$ & $O(1)$ / $O(\min(N, K))$ & Fixed/variable monotonic windows, $\text{atMost}(K)$ diff. \\
+Floyd Heapify / Push / Pop (\modlink{m14}{14}) & $O(N)$ / $O(\log N)$ & $O(1)$ & In-place heap construction and dynamic extrema. \\
+Top-$K$ / $K$-Way Merge (\modlink{m14}{14}) & $O(N \log K)$ & $O(K)$ & Streaming top-$K$ or merging $K$ sorted lists. \\
+Two-Heap / Lazy Median (\modlink{m14}{14}) & $O(N \log N)$ & $O(N)$ & Running stream median or sliding window median. \\
+Euler Tour / Subtree Sum (\modlink{m15}{15}) & $O(N)$ / $O(1)$ & $O(N)$ & Static ancestor tests or subtree range flattening. \\
+Tree Diameter (2-BFS / DP) (\modlink{m15}{15}) & $O(N)$ & $O(N)$ & Longest tree path ($w \ge 0$ via 2-BFS; any $w$ via Tree DP). \\
+Binary Lifting LCA / BST (\modlink{m15}{15}) & $O(N \log N)$ / $O(\log N)$ & $O(N \log N)$ / $O(N)$ & Pairwise LCA, tree path distances, or \texttt{std::set} order. \\
+Fenwick Tree / Two-BIT (\modlink{m16}{16}) & $O(N)$ / $O(\log N)$ & $O(N)$ & Dynamic sums/XORs, inversions, or range-add + sum. \\
+BIT Binary Lifting (\modlink{m16}{16}) & $O(\log N)$ & $O(N)$ & $K$-th order statistic on non-negative frequency BIT. \\
+Segment Tree ($2N$/$4N$/Lazy) (\modlink{m16}{16}) & $O(N)$ / $O(\log N)$ & $O(N)$ & Any associative monoid or interleaved range updates/queries. \\
 \end{xltabular}\endgroup
 {\footnotesize\color{codegray}$^*$In-place sorting uses $O(\log N)$ auxiliary stack space.}
 
@@ -680,7 +684,7 @@ Segment Tree ($2N$/$4N$/Lazy) (16) & $O(N)$ / $O(\log N)$ & $O(N)$ & Any associa
     \item $\sum,\; \prod,\; \lfloor \cdot \rfloor,\; \lceil \cdot \rceil$: Summation, product, floor, and ceiling functions.
     \item $N!,\; \binom{n}{k},\; D_n,\; C_n,\; S(n,k)$: Factorial, binomial coefficient, derangements, Catalan numbers, and Stirling numbers of the second kind.
     \item $\bmod,\; \gcd,\; \operatorname{lcm},\; \phi(N)$: Remainder, greatest common divisor, least common multiple, and Euler's totient.
-    \item $\oplus,\; \mathbin{\&},\; \pi[i],\; Z[i],\; \Sigma,\; \mu,\; \lambda$: Bitwise XOR (also monoid merge in Mod.~16) / AND, KMP $\pi$-array, Z-array, alphabet size, and Floyd's tail/cycle lengths.
+    \item $\oplus,\; \mathbin{\&},\; \pi[i],\; Z[i],\; \Sigma,\; \mu,\; \lambda$: Bitwise XOR (also monoid merge in \modlink{m16}{Mod.~16}) / AND, KMP $\pi$-array, Z-array, alphabet size, and Floyd's tail/cycle lengths.
     \item $\text{tin}[v],\; \text{tout}[v],\; \operatorname{lca}(u, v),\; \text{up}[v][k]$: Euler Tour DFS timestamps, Lowest Common Ancestor, and $2^k$-th ancestor jump table.
     \item $\operatorname{lowbit}(i),\; \text{bit}[i],\; (S, \oplus, e),\; \text{lazy}[v]$: Lowest set bit $i \mathbin{\&} (-i)$, Fenwick bucket, associative monoid with identity $e$, and deferred Segment Tree tag.
 \end{itemize}
@@ -743,21 +747,21 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 
 \begin{enumerate}[itemsep=3pt]
     \item \label{sol:ex1}\textbf{Exercise 1 (Triage) --- Constraints-Driven Triage:}
-    \emph{P1}: Optimization; $O(N \cdot 2^N)$; \textbf{Bitmask DP} (Module~06 / Module~12).
-    \emph{P2}: Querying; $O(N)$; \textbf{Monotonic Deque} (Module~11).
-    \emph{P3}: Counting; $O((R{-}L{+}\sqrt{R})\log\log R)$; \textbf{Segmented Sieve} (Module~03).
+    \emph{P1}: Optimization; $O(N \cdot 2^N)$; \textbf{Bitmask DP} (\modlink{m06}{Module~06} / \modlink{m12}{Module~12}).
+    \emph{P2}: Querying; $O(N)$; \textbf{Monotonic Deque} (\modlink{m11}{Module~11}).
+    \emph{P3}: Counting; $O((R{-}L{+}\sqrt{R})\log\log R)$; \textbf{Segmented Sieve} (\modlink{m03}{Module~03}).
     \trapnote{Trying a standard Sieve of Eratosthenes on $R = 10^{11}$ requires $100\text{ GB}$ of RAM---always check window width $R - L$ when $R \ge 10^9$.}
 
     \item \label{sol:ex2}\textbf{Exercise 2 (Triage) --- Greedy, DP, or Binary Search:}
-    \emph{P4}: Optimization / Decision; $O(N \log(\sum w_i))$; \textbf{Binary Search on the Answer} + greedy day-packing check (Module~08).
-    \emph{P5}: Optimization; $O(N \log N)$; \textbf{Interval Scheduling Greedy} sorted by finish time $f_i$ (Module~10).
-    \emph{P6}: Optimization; $O(N \log N)$; \textbf{Weighted Interval DP} (sort by $f_i$ + binary search predecessor; Module~06 + Module~08).
+    \emph{P4}: Optimization / Decision; $O(N \log(\sum w_i))$; \textbf{Binary Search on the Answer} + greedy day-packing check (\modlink{m08}{Module~08}).
+    \emph{P5}: Optimization; $O(N \log N)$; \textbf{Interval Scheduling Greedy} sorted by finish time $f_i$ (\modlink{m10}{Module~10}).
+    \emph{P6}: Optimization; $O(N \log N)$; \textbf{Weighted Interval DP} (sort by $f_i$ + binary search predecessor; \modlink{m06}{Module~06} + \modlink{m08}{Module~08}).
     \trapnote{Assuming earliest-finish greedy still works once talks carry unequal profits---arbitrary weights break the Exchange Argument and force DP.}
 
     \item \label{sol:ex3}\textbf{Exercise 3 (Triage) --- Strings, Graphs, and Counting Disguises:}
-    \emph{P7}: Decision / Ordering; $O(V + E)$; \textbf{Kahn's Topological Sort} (Module~07).
-    \emph{P8}: Querying / Structure; $O(N)$; \textbf{KMP Prefix Function} checking $p = N - \pi[N-1]$ (shortest exact period is $p$ if $N \bmod p = 0$, else $N$; Module~09).
-    \emph{P9}: Counting; $O(N)$ / $O(1)$; \textbf{Stars and Bars} with lower bounds $\binom{50-1}{8-1} = \binom{49}{7} \bmod (10^9{+}7)$ (Module~01 + Module~02).
+    \emph{P7}: Decision / Ordering; $O(V + E)$; \textbf{Kahn's Topological Sort} (\modlink{m07}{Module~07}).
+    \emph{P8}: Querying / Structure; $O(N)$; \textbf{KMP Prefix Function} checking $p = N - \pi[N-1]$ (shortest exact period is $p$ if $N \bmod p = 0$, else $N$; \modlink{m09}{Module~09}).
+    \emph{P9}: Counting; $O(N)$ / $O(1)$; \textbf{Stars and Bars} with lower bounds $\binom{50-1}{8-1} = \binom{49}{7} \bmod (10^9{+}7)$ (\modlink{m01}{Module~01} + \modlink{m02}{Module~02}).
     \trapnote{Forgetting the lower-bound shift in Stars and Bars (pre-placing $1$ coin in each of the $8$ jars reduces $n$ from $50$ to $42$, giving $\binom{42 + 8 - 1}{8 - 1} = \binom{49}{7}$).}
 \end{enumerate}
 
@@ -794,6 +798,7 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 2026-11-26 & Promoted 15. Trees and Binary Search Trees to Available registry and synced its pattern recognition rows, complexity entries, and glossary definitions. \\
 2026-11-26 & Promoted 16. Fenwick and Segment Trees to Available registry (completing all 16 core modules) and synced its pattern recognition rows, complexity entries, and glossary definitions. \\
 2026-11-29 & Cross-module math audit (Phase 6E): synced complexity table bounds (factorials $O(N{+}\log p)$, Segmented Sieve $+\sqrt{R}$, 2D Prefix $O(NM)$, TSP $N \le 18$, Kruskal space, BS $\log(\text{Range})$, Exact-$K$ space), unified $\text{up}[v][k]$ and $|E|=|V|-1$, disambiguated $\oplus$, and tightened Ex~1/Ex~3 solutions. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash modlink} clickable cross-module jump hooks across Signal Index, Registry, Complexity Table, and Solutions, plus \texttt{\textbackslash idxterm} index anchors. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

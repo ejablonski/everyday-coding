@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -372,6 +373,7 @@ A frog starts on stone $0$ and wants to reach stone $N-1$ with minimum total ene
 This section introduces the core families of DP problems. For each family, focus on \textbf{what the state summarizes}, \textbf{which cells the transition reads}, and \textbf{why the loop order respects those arrows}.
 
 \subsection{Top-Down Memoization vs.\ Bottom-Up Tabulation}
+\idxterm{Dynamic Programming!Memoization vs. Tabulation}
 
 There are two ways to evaluate any DP DAG. Both visit every reachable state once and share the same time complexity, but they travel the dependency graph in opposite directions.
 
@@ -457,6 +459,7 @@ Because \texttt{dp[i]} reads only \texttt{dp[i-1]} and \texttt{dp[i-2]}, we can 
 \end{figure}
 
 \subsection{1D DP: Coin Change (Loop Order) and Subsequences}
+\idxterm{Coin Change (Loop Order)}
 
 \begin{notationbox}[Symbols Used in Coin Change \& LIS]
 $A$ & Target monetary amount to build from coins & $A = 6$ \\
@@ -672,6 +675,7 @@ Why does Kadane's single-state recurrence fail for \textbf{Maximum Product Subar
 \end{tryitbox}
 
 \subsection{Two-Sequence DP: LCS and Edit Distance}
+\idxterm{Longest Common Subsequence (LCS)}\idxterm{Edit Distance (Levenshtein)}
 
 \begin{notationbox}[Symbols Used in Two-Sequence DP]
 $S_1, S_2$ & Two input strings of lengths $M$ and $N$ & $S_1 = \texttt{"ABCDE"}$, $S_2 = \texttt{"ACE"}$ \\
@@ -816,6 +820,7 @@ Fill the complete $4 \times 4$ Edit Distance table (including the empty-prefix r
 \end{tryitbox}
 
 \subsection{The Knapsack Family: Why 0/1 Loops Backward}
+\idxterm{Knapsack!0/1 (Backward Loop)}
 
 \begin{notationbox}[Symbols Used in Knapsack DP]
 $N,\; W$ & Number of items and maximum knapsack weight capacity & $N = 3,\; W = 5$ \\
@@ -916,6 +921,7 @@ Why does \texttt{dp[5]} differ between the two passes?
 \end{tryitbox}
 
 \subsection{Interval DP: Filling by Length, Not Row-by-Row}
+\idxterm{Dynamic Programming!Interval DP}
 
 \begin{notationbox}[Symbols Used in Interval DP]
 $[L, R]$ & Contiguous subarray or subchain from index $L$ to $R$ inclusive & $0 \le L \le R < N$ \\
@@ -951,6 +957,7 @@ If you must \textbf{reconstruct the full solution path} (such as the actual LCS 
 \end{watchoutbox}
 
 \subsection{Bitmask DP}
+\idxterm{Bitmask DP}
 
 \begin{notationbox}[Symbols Used in Bitmask DP]
 \texttt{mask} & $N$-bit integer encoding a subset of visited items (bit $u = 1 \iff u$ visited) & $\texttt{0b101} = 5 \equiv \{0, 2\}$ \\
@@ -1524,6 +1531,7 @@ Initializes row $0$ and column $0$ to prefix lengths (all insertions or all dele
 \end{lstlisting}
 
 \subsection{Longest Increasing Subsequence (\texorpdfstring{$O(N^2)$}{O(N^2)})}
+\idxterm{Longest Increasing Subsequence (LIS)}
 For each index $i$, scans every earlier index $j < i$ with \texttt{nums[j] < nums[i]} to extend the longest valid chain ending at $i$.
 
 \begin{lstlisting}[caption={Longest Increasing Subsequence in $O(N^2)$ time}]
@@ -2064,6 +2072,8 @@ Count the number of states $(\texttt{mask}, \texttt{last})$ and inner transition
 2026-11-26 & Overhauled to canonical print-first layout; stripped BOM and single backticks; rewrote broken Edit Distance example and restored all trace tables in example environments; fixed C++23 INF/limits, shortestTour n<=1 and unsigned shifts, empty-grid/negative guards, and std::ranges::reverse; fixed Bitmask DP complexity and duplicate House Robber row; embedded fixed Diagrams 13, 14, 33, 34 plus new Coin Change loop-order and Edit Distance diagrams; added 4-beat Origin Stories, local notation boxes, 8 inline drills, 6-drill Practice Sheet, and solutions with trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures (fixing \texttt{<<} rendering), tightened cover/TOC layout, and eliminated a 1-line Solutions widow page. \\
 2026-11-29 & Math audit (Phase 6B): corrected $20 \times 20$ grid path count ($\binom{38}{19} > 3.5 \times 10^{10}$), fixed Fig.~2 caption (``dependence''), clarified \texttt{1 << 31} C++20/23 unsigned wrap behavior, and replaced undefined $W(n)$ with $f(n)$. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

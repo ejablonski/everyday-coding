@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -365,6 +366,7 @@ $\text{area}(L, R)$ & Water held between walls $L$ and $R$: $(R - L) \cdot \min(
 \end{notationbox}
 
 \subsection{Sorted Pair Sum (Row-and-Column Elimination)}
+\idxterm{Two Pointers!Opposite-Direction}
 
 \painbeat Given a sorted array $A$ of $N$ integers and a target $T$, find indices $L < R$ with $A[L] + A[R] = T$. Checking all $\binom{N}{2}$ pairs takes $O(N^2)$ time, and binary searching $T - A[i]$ for each $i$ still takes $O(N \log N)$.
 
@@ -543,6 +545,7 @@ $\mu,\, \lambda$ & Tail length before cycle entry ($\mu \ge 0$) and cycle length
 \end{notationbox}
 
 \subsection{In-Place Read/Write Partitioning and Deduplication}
+\idxterm{Dutch National Flag Partition}
 
 \painbeat Deleting unwanted elements from a \texttt{std::vector} inside a loop using \texttt{vec.erase(it)} shifts every trailing element left by $1$, turning a simple filter into $O(N^2)$ work.
 
@@ -566,6 +569,7 @@ Trace the generalized sorted deduplication rule (\texttt{w < 2 || A[r] != A[w - 
 \end{tryitbox}
 
 \subsection{Floyd's Tortoise and Hare (Cycle Detection and Entry Proof)}
+\idxterm{Floyd's Tortoise and Hare (Cycle Entry)}
 
 \painbeat You are given a linked list or a \textbf{functional graph} $x \mapsto f(x)$ (each node has exactly one outgoing edge, such as an index array representing pointers). How do you detect whether the path from node $0$ enters a cycle --- and find the \emph{exact entry node} --- using $O(1)$ extra memory (no hash set of visited nodes)?
 
@@ -673,6 +677,7 @@ $\text{atMost}(K)$ & Number of non-empty subarrays with metric $\le K$. & \textt
 \end{notationbox}
 
 \subsection{Fixed-Size Sliding Window ($O(N)$)}
+\idxterm{Sliding Window!Fixed-Size}
 
 \painbeat Computing the maximum sum (or checking anagrams) across all $N - K + 1$ subarrays of fixed length $K$ costs $O(N \cdot K)$ naively --- $2.5 \times 10^9$ additions when $N = 10^5$ and $K = 5 \times 10^4$.
 
@@ -762,6 +767,7 @@ $$S_R \;=\; S_{R-1} + A[R] - A[R - K] \qquad (R = K, K+1, \dots, N-1).$$
 \end{figure}
 
 \subsection{Variable-Size Sliding Window (Monotonic Expand \& Shrink)}
+\idxterm{Sliding Window!Variable-Size}
 
 \painbeat Many problems do not give a fixed length $K$; instead they ask for the \textbf{longest} or \textbf{shortest} contiguous subarray satisfying a constraint (e.g., ``no repeated characters'', ``sum $\ge S$'', or ``contains all letters of $T$'').
 
@@ -787,6 +793,7 @@ Trace Template~B (shortest subarray with sum $\ge 7$) on $A = [2, 3, 1, 2, 4, 3]
 \end{tryitbox}
 
 \subsection{Counting Subarrays: The ``At Most $K$'' to ``Exactly $K$'' Trick}
+\idxterm{At-Most-K Subtraction Trick@At-Most-$K$ Subtraction Trick}
 
 \painbeat Suppose you must \emph{count} all contiguous subarrays with \textbf{exactly} $K$ distinct integers (or exactly $K$ odd numbers). Why does a single sliding window fail here?
 
@@ -1591,6 +1598,7 @@ For each problem ($N = 2 \times 10^5$), name the exact technique and its time/sp
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): fixed Sol.~4 $A[w-2]$ trace and Sol.~10 Template~A shrinking trace, refined Container dominance ($\le$, $h_i \ge 0$), Floyd $\mu = 0$ edge case, 3-Sum inner step, Fixed-Window read count ($9$), Min Window dropped chars, $k \ge 1$ dedup guard, and Exact-$K$ space bound. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

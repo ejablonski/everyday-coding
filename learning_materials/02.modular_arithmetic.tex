@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -445,6 +446,7 @@ Explain why \textbf{both} lines fail and state the exact true value of $(a \cdot
 \end{tryitbox}
 
 \subsection{Modular Binary Exponentiation ($O(\log b)$)}
+\idxterm{Binary Exponentiation}
 
 \painbeat Computing $a^b \bmod m$ by multiplying $a$ into an accumulator $b$ times takes $O(b)$ steps. When $b = 10^{18}$, a naive loop would run for centuries.
 
@@ -555,6 +557,7 @@ Write $13$ in binary ($1101_2$) and trace \texttt{result}, \texttt{base}, and \t
 \end{tryitbox}
 
 \subsection{Modular Inverses: Extended Euclid vs.\ Fermat's Little Theorem}\label{sec:inverses}
+\idxterm{Modular Inverse}\idxterm{Fermat's Little Theorem}\idxterm{Extended Euclidean Algorithm}
 
 \begin{notationbox}[Symbols Used in Modular Inverses]
 $a^{-1} \bmod m$ & Integer $x \in [0, m - 1]$ satisfying $a \cdot x \equiv 1 \pmod m$ & $3^{-1} \equiv 5 \pmod 7$ ($3 \times 5 = 15 \equiv 1$) \\
@@ -602,6 +605,7 @@ So $2^{5 - 1} = 16 \equiv 1 \pmod 5$, and $2^{-1} \equiv 2^{5 - 2} = 8 \equiv \m
 \end{tryitbox}
 
 \subsection{Chinese Remainder Theorem (Aligning Periodic Clocks)}
+\idxterm{Chinese Remainder Theorem (CRT)}
 
 \begin{notationbox}[Symbols Used in CRT and Euler's Theorem]
 $n_1, \dots, n_k$ & Pairwise coprime moduli ($\gcd(n_i, n_j) = 1$ for $i \neq j$) & $n_1 = 3,\; n_2 = 5,\; n_3 = 7$ \\
@@ -685,6 +689,7 @@ Check your final answer against both moduli.
 \end{tryitbox}
 
 \subsection{Euler's Totient Function and Euler's Theorem}
+\idxterm{Euler's Theorem}
 
 \painbeat What if a problem asks for $a^B \bmod n$ where $n$ is \emph{composite} (say $n = 100$) or the exponent $B$ itself is a tower like $2^{10^{18}}$? Fermat's Little Theorem cannot help because $n$ is not prime.
 
@@ -1376,6 +1381,8 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
 2026-11-25 & Overhauled to canonical print-first layout; stripped BOM and non-ASCII chars; fixed overflow inequality, Euler coprimality condition, Extended Euclid back-substitution, leaked meta-text, and C++23 bugs; added standalone mod\_pow, ext\_gcd, and CRT implementations; embedded fixed Diagrams 5, 38, and CRT clock alignment diagram; added 4-beat Origin Stories, local notation boxes, 8 inline drills, 6-drill Practice Sheet, and solutions with trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures and fixed overfull lines in CRT example, C++23 intro, and Complexity Reference table. \\
 2026-11-29 & Math audit (Phase 6A): fixed Ex~8 overflow input ($a = 4 \times 10^9$), added $p \nmid a$ to Fermat formula box, added $b \ge 0, m \ge 1$ precondition, removed $b_0$ overload, and tightened CRT time bound to $O(k + \log N)$. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

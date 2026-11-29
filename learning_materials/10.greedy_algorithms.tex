@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -323,6 +324,7 @@ Greedy & Commit to one locally best choice; never look back. & $O(N)$ or $O(N \l
 \end{tabularx}\endgroup
 
 \subsection{But Why Does Greedy Work? --- Two Proof Recipes}
+\idxterm{Exchange Argument}
 
 \painbeat The hardest part of greedy algorithms is not writing the code---the code is often 10 lines long. The danger is inventing a plausible-sounding sorting rule that passes your first two test cases and silently fails on the third.
 
@@ -460,6 +462,7 @@ Suppose you want to select the maximum number of non-overlapping intervals on a 
 Every major greedy problem falls into one of five core templates. Read each subsection's 4-beat origin story to see \emph{why} the specific sorting key or heap rule works---and exactly where edge cases bite.
 
 \subsection{Interval Scheduling and Interval Partitioning}
+\idxterm{Interval Scheduling \& Partitioning}
 
 \begin{notationbox}[Symbols Used in Interval Problems]
 $[s_i, f_i)$ & Half-open event starting at $s_i$ and ending at $f_i$ & $[1, 4)$ and $[4, 7)$ do \emph{not} overlap \\
@@ -512,6 +515,7 @@ Given five half-open events $[1, 5), [2, 3), [3, 6), [5, 8), [6, 7)$:
 \end{tryitbox}
 
 \subsection{Fractional Knapsack}
+\idxterm{Knapsack!Fractional}
 
 \begin{notationbox}[Symbols Used in Fractional Knapsack]
 $W$ & Total weight capacity of the knapsack & $W = 50.0$ (\texttt{double}) \\
@@ -592,6 +596,7 @@ Suppose capacity $W = 10$ and you receive four items: $(v{=}15, w{=}0)$, $(v{=}0
 
 \clearpage
 \subsection{Huffman Coding and Minimum-Cost Rope Merging}
+\idxterm{Huffman Coding}
 
 \begin{notationbox}[Symbols Used in Rope Merging / Huffman]
 $L_i$ & Initial length of rope $i$ (or frequency of symbol $i$) & $L_i > 0$ (\texttt{std::int64\_t}) \\
@@ -655,6 +660,7 @@ People with weights $[3, 2, 2, 1]$ must cross a river in boats of weight limit $
 \end{tryitbox}
 
 \subsection{Furthest-Reach Greedy (Jump Horizon Tracking)}
+\idxterm{Jump Horizon Greedy}
 
 \begin{notationbox}[Symbols Used in Horizon Tracking]
 $A[i]$ & Maximum forward jump length allowed from index $i$ & $A[i] \ge 0$ \\
@@ -1394,6 +1400,7 @@ A single server must execute $N$ jobs with durations $t_1, \dots, t_N$ back-to-b
 2026-11-26 & Expanded stub into canonical print-first monograph with proof recipes, 5 greedy patterns, 4 embedded TikZ diagrams, 6 C++23 listings, 14 drills, and solutions. \\
 2026-11-26 & Disabled T1 monospace ligatures in preamble for clean \texttt{<<}/\texttt{>>}/\texttt{--} rendering. \\
 2026-11-29 & Math audit (Phase 6C): added Jump Horizon initialization and check-before-update order, added $w_i > 0$ guard on $\rho_i$, fixed Fig.~4 subscripts ($f_3, f_5$), Rope Merging table, $L_1$ indexing, and Exchange Argument index $j$. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

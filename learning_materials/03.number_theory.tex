@@ -139,6 +139,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -449,6 +450,7 @@ Two classic bugs lurk in $\sqrt{n}$ loops:
 \end{watchoutbox}
 
 \subsection{The Fundamental Theorem of Arithmetic}
+\idxterm{Prime Factorization}
 
 Primes are the indivisible ``atoms'' of multiplication. Every integer $n \ge 2$ breaks down into prime powers in \textbf{exactly one way} (up to ordering):
 
@@ -538,6 +540,7 @@ To simplify a fraction like $\frac{12}{18}$, divide numerator and denominator by
 \end{calloutbox}
 
 \subsection{The Euclidean Algorithm}
+\idxterm{Euclidean Algorithm (GCD/LCM)}
 
 \painbeat Finding $\gcd(a, b)$ by factorizing both numbers takes $O(\sqrt{a} + \sqrt{b})$ time---way too slow for $10^{18}$-scale inputs or tight inner loops.
 
@@ -646,6 +649,7 @@ Euler's Totient Function bridges divisibility and modular arithmetic (powering E
 \end{notationbox}
 
 \subsection{What Does the Totient Function Count?}
+\idxterm{Euler's Totient Function@Euler's Totient Function ($\phi(n)$)}
 
 For any positive integer $n$, \textbf{Euler's Totient Function} $\phi(n)$ counts how many integers $k \in \{1, 2, \dots, n\}$ satisfy $\gcd(k, n) = 1$.
 
@@ -711,6 +715,7 @@ Primes in $[10^{12} - 10^6, 10^{12}]$ & Full $10^{12}$ sieve (1 TB RAM $\to$ MLE
 \end{tabularx}\endgroup
 
 \subsection{Pattern 1: The Sieve of Eratosthenes}
+\idxterm{Sieve!of Eratosthenes}
 
 \painbeat Testing each integer from $2$ to $N = 10^7$ individually with $O(\sqrt{n})$ trial division performs $\approx 2 \times 10^{10}$ divisions---minutes of CPU time.
 
@@ -801,6 +806,7 @@ Suppose someone writes a Sieve with 32-bit \texttt{int} variables: \texttt{for (
 \end{tryitbox}
 
 \subsection{Pattern 2: Smallest Prime Factor (SPF) Sieve}
+\idxterm{Sieve!Smallest Prime Factor (SPF)}
 
 \painbeat Answering $Q = 10^5$ prime-factorization queries on numbers $x \le 10^7$ via $O(\sqrt{x})$ trial division takes $\sim 3 \times 10^8$ operations and risks Time Limit Exceeded.
 
@@ -815,6 +821,7 @@ Suppose someone writes a Sieve with 32-bit \texttt{int} variables: \texttt{for (
 in just $4$ array lookups! Precomputation runs in $O(N \log\log N)$ time (a true $O(N)$ Euler linear sieve also exists, though the Eratosthenes-style SPF sieve is shorter, cache-friendly, and practically identical in speed up to $N = 10^7$).
 
 \subsection{Pattern 3: The Segmented Sieve (Primes in High Range \texorpdfstring{$[L, R]$}{[L, R]})}
+\idxterm{Sieve!Segmented}
 
 \painbeat Suppose you need all primes in $[L, R]$ where $R = 10^{12}$ and $R - L = 10^6$. A standard sieve of size $R$ needs $10^{12}$ bytes ($\sim 1$ TB RAM)---impossible!
 
@@ -1542,6 +1549,8 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
 2026-11-25 & Overhauled to canonical print-first layout; stripped BOM and non-ASCII chars; fixed primeFactorize(0) infinite loop, i*i overflow, INT64\_MIN GCD/LCM UB, SPF Sieve naming/narrowing, and Segmented Sieve code/complexity; deduplicated worked examples; embedded fixed Diagrams 6, 7, and 39; added 4-beat Origin Stories, local notation boxes, 8 inline drills, 6-drill Practice Sheet, and solutions with trap notes. \\
 2026-11-26 & Disabled T1 monospace ligatures, tightened cover/TOC and Glossary spacing to eliminate a 1-item widow page, and fixed overfull solution lines. \\
 2026-11-29 & Math audit (Phase 6A): distinguished composite $46{,}341$ vs.\ prime $46{,}349$ and surviving primes $> \sqrt{\text{max\_n}}$ in Ex~6, added $(a, b) \neq (0, 0)$ guard on $\operatorname{lcm}$, fixed SPF op-count table, and defined $b_i$. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

@@ -2,12 +2,13 @@
 
 > **Purpose:** Master checkpoint tracker and agent handoff plan for the second wave of learning-materials upgrades in this repository. Execute phases strictly in order:
 > 1. **Phase 1:** Unified Compendium UX Upgrades (`complete_study_guide.tex` & `00.problem_solving_guide.tex`)
-> 2. **Phase 2:** New Module `17. Computational Geometry` (Algorithmic + Game Engine / Custom Rasterizer Focus)
-> 3. **Phase 3:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory)
+> 2. **Phase 2:** New Module `17. Computational Geometry` (Algorithmic + Game Engine / Custom Rasterizer Focus, authored from day 1 under the Zero-Assumed-Math Mentoring Standard)
+> 3. **Phase 3:** Ultra-Picky "Zero-Assumed-Math" Mentoring & Comprehension Audit (All Modules `00`--`17`)
+> 4. **Phase 4:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory) — *strictly last*
 >
 > **Governing Standards:**
-> - Always read `.agents/skills/learning-materials/SKILL.md` before modifying any file in `learning_materials/`.
-> - Always read `.agents/skills/test-cases/SKILL.md` before writing Catch2 v3 test suites in Phase 3.
+> - Always read `.agents/skills/learning-materials/SKILL.md` before modifying any file in `learning_materials/` (especially the **Zero-Assumed-Math Mentoring Standard** and **Pass 5 Comprehension Audit**).
+> - Always read `.agents/skills/test-cases/SKILL.md` before writing Catch2 v3 test suites in Phase 4.
 > - Historical V1 overhaul (Phases 0--7, Modules `00`--`16`) is archived as complete in `.agents/plans/learning_materials_overhaul.md`.
 
 ---
@@ -21,8 +22,9 @@ Before starting any checkpoint from this plan:
 3. **Mandatory Verification Gate before checking `[x]`:**
    - **LaTeX / C++23 / Hygiene Gate (Phases 1 & 2):** Run `python3 learning_materials/verify_learning_materials.py --strict-dir` with `--cpp --pdf` on edited modules and `--book` on `complete_study_guide.tex`. Confirm **0 errors, 0 warnings, and 0 unresolved `??` references**.
    - **Visual Inspection Gate (Pass 4 of `SKILL.md`):** Render newly added/edited pages (Roadmap DAG, clickable `00A` links, Index pages, and all Module 17 diagrams/cards) to an external scratch directory via `pdftoppm`, inspect the PNGs directly for collisions/bleeds/layout harmony, and delete temporary PNGs immediately.
-   - **Math Audit Gate (Phase 2):** Independently verify every formula, worked trace, edge case, diagram annotation, and exercise solution in Python (zero shortcuts, following Phase 6 rigor from `learning_materials_overhaul.md`).
-   - **Kata Quality Gate (Phase 3):** Verify that (a) blank stubs compile cleanly under C++23 with `-Wall -Wextra` and `clang-tidy` (0 warnings), (b) default repo `ctest` remains 100% green while blank katas are unselected, and (c) every kata's Catch2 suite passes 100% when temporarily verified against a reference solution in scratch/local before restoring clean blank stubs.
+   - **Math Audit Gate (Phases 2 & 3):** Independently verify every formula, worked trace, edge case, diagram annotation, and exercise solution in Python (zero shortcuts, following Phase 6 rigor from `learning_materials_overhaul.md`).
+   - **Mentoring & Comprehension Gate (Pass 5 of `SKILL.md`, Phases 2 & 3):** Audit every single subsection through the lens of a capable programmer who does not remember ~90% of formal math. Teach real terminology cleanly (never drop alien words like *bijection*, *Stirling numbers*, *monoid*, *coprime*, or `iff` without defining them in plain English + concrete tiny example first), show intermediate algebra steps, eliminate drive-by 2-sentence subsections, and include a thorough, breakable **Before You Start: Basics & Stuff to Know** (`prereqbox`, as long as the topic genuinely needs) right after `What You'll Learn`.
+   - **Kata Quality Gate (Phase 4):** Verify that (a) blank stubs compile cleanly under C++23 with `-Wall -Wextra` and `clang-tidy` (0 warnings), (b) default repo `ctest` remains 100% green while blank katas are unselected, and (c) every kata's Catch2 suite passes 100% when temporarily verified against a reference solution in scratch/local before restoring clean blank stubs.
    - **Version History:** Append a single concise `YYYY-MM-DD` row to every edited `XX.<topic>.tex` file.
 4. **Update this plan:** Check off completed `[x]` boxes, record completion dates in the **Progress Matrix**, and commit cleanly in logical per-phase or per-batch commits.
 
@@ -32,34 +34,31 @@ Before starting any checkpoint from this plan:
 
 Make `learning_materials/complete_study_guide.pdf` feel like an interactive digital handbook while keeping print output identical and clean.
 
-- [ ] **1.1 Clickable `Answer: p. XX` Links on Screen (Print-Identical):**
-  - [ ] In `learning_materials/complete_study_guide.tex`, change `\pageref*{\lmmodprefix:sol:#3}` inside `tryitbox` to `{\hypersetup{linkcolor=codegray}\pageref{\lmmodprefix:sol:#3}}` so printed pages still show muted gray `Answer: p. 518` while digital PDF viewers jump straight to the solution on click (and return via `Alt+Left` / viewer Back).
-  - [ ] Verify all 232+ exercise cards link to the exact solution item across all modules (0 unresolved `??` references, 0 duplicate `hyperref` destinations).
+- [x] **1.1 Clickable `Answer: p. XX` Links on Screen (Print-Identical):**
+  - [x] In `learning_materials/complete_study_guide.tex`, change `\pageref*{\lmmodprefix:sol:#3}` inside `tryitbox` to `{\hypersetup{linkcolor=codegray}\hyperref[\lmmodprefix:sol:#3]{Answer: p.~\pageref*{\lmmodprefix:sol:#3}}}` so printed pages still show muted gray `Answer: p. 518` while digital PDF viewers jump straight to the solution on click (and return via `Alt+Left` / viewer Back).
+  - [x] Verify all 232+ exercise cards link to the exact solution item across all modules (0 unresolved `??` references, 0 duplicate `hyperref` destinations).
 
-- [ ] **1.2 Clickable Module Jumps from Decision Guide (`00A`) to Chapters:**
-  - [ ] In `learning_materials/00.problem_solving_guide.tex`, define a standalone-safe helper `\providecommand{\modlink}[2]{#2}` (renders plain text `#2` in standalone builds with zero warnings).
-  - [ ] In `learning_materials/complete_study_guide.tex`, add `\label{mod:#1}` right after `\phantomsection` inside `\includemodule`, and define `\newcommand{\modlink}[2]{\hyperref[mod:#1]{#2}}` before importing modules.
-  - [ ] Wrap module references (`Module~01` .. `Module~16`, plus `00. C++ Reference`) inside `00.problem_solving_guide.tex`'s **Module Registry**, **Unified Problem Signal Index** subsection headers/cross-refs, and **Triage Practice Solutions** with `\modlink{mXX}{...}`.
-  - [ ] Confirm both standalone `00.problem_solving_guide.pdf` and unified `complete_study_guide.pdf` compile with 0 errors/warnings and clicking any row in `00A` jumps straight to that module's opener page in the compendium.
+- [x] **1.2 Clickable Module Jumps from Decision Guide (`00A`) to Chapters:**
+  - [x] In `learning_materials/00.problem_solving_guide.tex`, define a standalone-safe helper `\providecommand{\modlink}[2]{#2}` (renders plain text `#2` in standalone builds with zero warnings).
+  - [x] In `learning_materials/complete_study_guide.tex`, add `\lmoriglabel{mod:#1}` right after `\phantomsection` inside `\includemodule`, and define `\DeclareRobustCommand{\modlink}[2]{\texorpdfstring{\hyperref[mod:#1]{#2}}{#2}}` before importing modules.
+  - [x] Wrap module references (`Module~01` .. `Module~16`, plus `00. C++ Reference`) inside `00.problem_solving_guide.tex`'s **Module Registry**, **Unified Problem Signal Index** subsection headers/cross-refs, **Master Complexity Table**, and **Triage Practice Solutions** with `\modlink{mXX}{...}`.
+  - [x] Confirm both standalone `00.problem_solving_guide.pdf` and unified `complete_study_guide.pdf` compile with 0 errors/warnings and clicking any row in `00A` jumps straight to that module's opener page in the compendium.
 
-- [ ] **1.3 1-Page Visual Study Roadmap (TikZ Prerequisite DAG):**
-  - [ ] Add a clean, full-page TikZ dependency roadmap inside `learning_materials/complete_study_guide.tex` placed right after the Cover Page and before the Master Table of Contents (with its own PDF bookmark `Study Roadmap`).
-  - [ ] Group modules cleanly into 3 horizontal or vertical tracks using the canonical palette (`primaryblue`, `accentteal`, `codegreen`, `codebg`, `codeframe`):
-    - **Track 1 — Foundations:** `00A Decision Guide`, `00B C++23 Ref`, `01 Combinatorics`, `02 Modular Arithmetic`, `03 Number Theory`, `04 Sequences & Series`.
-    - **Track 2 — Core Algorithmic Patterns:** `05 Recursion & Backtracking` $\to$ `06 Dynamic Programming`; `07 Graph Algorithms`; `08 Binary Search` $\to$ `10 Greedy` & `13 Two Pointers/Window`; `09 String Algorithms`; `11 Monotonic Stacks/Queues`.
-    - **Track 3 — Advanced Structures & Geometry:** `12 Bitmasks` + `04 Prefix Sums` + `15 Trees & BSTs` $\to$ `16 Fenwick & Segment Trees`; `14 Heaps & Priority Queues`; `17 Computational Geometry` *(mark as planned/coming in Phase 1, then activate clickable node in Phase 2)*.
-  - [ ] Keep node labels crisp and make each module box clickable via `\hyperref[mod:mXX]{...}` in the PDF!
+- [x] **1.3 1-Page Visual Study Roadmap (TikZ Prerequisite DAG):**
+  - [x] Add a clean, full-page TikZ dependency roadmap inside `learning_materials/complete_study_guide.tex` placed right after the Cover Page and before the Master Table of Contents (with its own PDF bookmark `Visual Study Roadmap`).
+  - [x] Group modules cleanly into 3 horizontal tracks + always-open references using the canonical palette (`primaryblue`, `accentteal`, `codegreen`, `codebg`, `codeframe`) with vertical left-spine track tabs and zero crossing arrows.
+  - [x] Keep node labels crisp and make each module box clickable via `\modlink{mXX}{...}` in the PDF!
 
-- [ ] **1.4 Back-of-Book Alphabetical Concept Index (`imakeidx`):**
-  - [ ] Check `kpsewhich imakeidx.sty` and `which makeindex` in the environment.
-  - [ ] Update `AUX_EXTS` in `learning_materials/verify_learning_materials.py` to clean `.idx`, `.ilg`, `.ind` auxiliary files cleanly, and ensure `build_pdf_and_render` runs `makeindex` (or lets `imakeidx` run it cleanly) when building `complete_study_guide.tex`.
-  - [ ] Add `\usepackage[columns=2, intoc]{imakeidx}` + `\makeindex[title=Alphabetical Concept Index, intoc]` in `complete_study_guide.tex` and `\printindex` at the end of the book.
-  - [ ] Populate ~60--80 high-value index entries cleanly (e.g., *Strict Weak Ordering*, *Euler Tour*, *Gosper's Hack*, *Floyd's Cycle*, *KMP*, *Manacher*, *Two-BIT*, *Lazy Propagation*, *Exchange Argument*, *Catalan Reflection*, *CRT*, *Binary Lifting*, *Sieve of Eratosthenes*, *Dijkstra*, *DSU*, *Monotonic Deque*, *Top-Left Fill Rule*, etc.) using a standalone-safe `\providecommand{\idxterm}[1]{}` (no-op in standalone, `\index{#1}` in `complete_study_guide.tex`) so standalone modules remain 100% unaffected.
+- [x] **1.4 Back-of-Book Alphabetical Concept Index (`imakeidx`):**
+  - [x] Check `kpsewhich imakeidx.sty` and `which makeindex` in the environment.
+  - [x] Update `AUX_EXTS` in `learning_materials/verify_learning_materials.py` to clean `.idx`, `.ilg`, `.ind` auxiliary files cleanly, and ensure `build_pdf_and_render` runs `makeindex` and checks for unresolved references / duplicate destinations.
+  - [x] Add `\usepackage{imakeidx}` + `\makeindex[title=Alphabetical Concept Index, columns=2, columnsep=20pt]` in `complete_study_guide.tex` and `\printindex` at the end of the book.
+  - [x] Populate 111 high-value index entries cleanly across all 18 modules using standalone-safe `\providecommand{\idxterm}[1]{}` (no-op in standalone, `\index{#1}` in `complete_study_guide.tex`) so all standalone modules remain 100% unaffected.
 
-- [ ] **1.5 Phase 1 Verification & Visual Pass:**
-  - [ ] Run `python3 learning_materials/verify_learning_materials.py learning_materials/00.problem_solving_guide.tex --strict-dir --pdf` and `--book --strict-dir`.
-  - [ ] Visually inspect rendered PNGs of the Cover, Study Roadmap, `00A` Module Registry, sample `Answer: p. XX` cards, and the Alphabetical Index pages.
-  - [ ] Append Version History entry to `00.problem_solving_guide.tex` and update Progress Matrix below.
+- [x] **1.5 Phase 1 Verification & Visual Pass:**
+  - [x] Run `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --pdf` (19/19 PASS, 0 errors, 0 warnings, 0 unresolved `??`).
+  - [x] Visually inspect rendered PNGs of the Cover, Study Roadmap (iterated to v3), Master TOC, `00A` Signal Index & Module Registry, `Answer: p. XX` cards, and both Alphabetical Concept Index pages (`qpdf` confirmed all link annotations active).
+  - [x] Append Version History entries to edited modules and update Progress Matrix below.
 
 ---
 
@@ -69,7 +68,8 @@ Author a canonical print-first monograph following `.agents/skills/learning-mate
 
 ### Scope & Required Structure (All 10 Sections + Practice Sheet + Solutions + Version History)
 
-- [ ] **2.1 Foundations & Vector Algebra (Sections 1--2):**
+- [ ] **2.1 Onboarding (`prereqbox`) & Foundations / Vector Algebra (Sections 1--2):**
+  - [ ] **Before You Start: Basics & Stuff to Know (`prereqbox`, breakable, as long as needed):** Ground-up refresher on 2D/3D Cartesian coordinates, points vs. vectors, Pythagorean length, sine/cosine geometric intuition, signed area / right-hand rule intuition, and floating-point precision basics so zero prior linear algebra is assumed.
   - [ ] **1.1 2D/3D Vectors, Dot Product & 2D Cross (Wedge) Product:** Plain-English geometry of $\vec{a} \cdot \vec{b}$ (projection, acute/right/obtuse test) and $\vec{a} \times \vec{b} = a_x b_y - a_y b_x$ (signed parallelogram area, left/right turn sign).
   - [ ] **1.2 Orientation Predicate & Numerical Robustness:** Why exact integer predicates (`int64_t` / `__int128` cross products) eliminate floating-point cracks; when floating-point $\varepsilon$ comparisons are unavoidable and why `std::abs(a - b) <= eps` breaks transitivity.
   - [ ] **2.1 Triangle Edge Functions, Backface Culling & Barycentric Coordinates:** Pineda half-space triangle rasterization using 3 signed cross products; backface culling sign; normalizing sub-triangle signed areas to get $(\alpha, \beta, \gamma)$ for depth ($z$-buffer), UV, color, and normal interpolation.
@@ -109,7 +109,57 @@ Author a canonical print-first monograph following `.agents/skills/learning-mate
 
 ---
 
-## Phase 3: Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory)
+## Phase 3: Ultra-Picky "Zero-Assumed-Math" Mentoring & Comprehension Audit (All Modules `00`--`17`)
+
+> **Why This Phase Exists (Non-Negotiable):** V1's Phase 6 verified that every equation is mathematically *true*, and V2's Phase 1 polished navigation—but several sections still hit a programmer who forgot ~90% of formal math like a brick wall (e.g., Module `01` dropping **Catalan numbers** with "polygon triangulations / iff / bijection" before listing the 5 tiny parentheses strings by hand, and compressing **Stirling & Bell numbers** into 2 dense sentences + a naked recurrence with zero concrete example).
+
+Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audit** across every single monograph in small, unhurried batches (2--3 modules per session; use the highest-capability model / deep reasoning and optionally pair with a naive-reader subagent review).
+
+### Mandatory 6-Point Mentoring Audit Rubric (Apply to EVERY Module & Subsection)
+
+1. **Add "Before You Start: Basics & Stuff to Know" (`prereqbox`, Breakable, As Long As Needed):** Right after `\tableofcontents` (so it fills the opener page in `complete_study_guide.pdf` and breaks cleanly across pages whenever a module needs deeper onboarding), build a thorough, zero-rushing refresher of every math concept, notation symbol, and prior-module dependency the chapter uses. Never cap it artificially to a few lines—give it whatever space is genuinely needed.
+2. **Define Every Alien Term Clearly in Plain English (Teach the Real Vocabulary):** Keep real mathematical terms (*Catalan numbers*, *Stirling numbers*, *bijection*, *singleton*, *partition*, *coprime*, *congruent*, *monoid*, *idempotent*, *collinear*, *convex*, `iff` $\to$ "if and only if", etc.), but never drop them unexplained. Define each term clearly on first use in that subsection so the reader actually acquires the vocabulary without friction.
+3. **Concrete Tiny Hand-List Before General Formulas:** Before introducing any named sequence, theorem, or recurrence, list every case on $n = 2$ or $n = 3$ with everyday objects (`Alice, Bob, Carol`, `()()()`, 3 coins, 3 pixels) so the general pattern feels obvious before symbols appear.
+4. **Show Intermediate Algebra Steps ("No Magic `=`"):** Whenever a formula jumps from form A to form B (e.g., $\binom{2n}{n} - \binom{2n}{n-1} = \frac{1}{n+1}\binom{2n}{n}$, Gauss pairing, geometric series ratio, Floyd's $O(N)$ heapify sum, Two-BIT prefix identity, or Möller--Trumbore determinants), write out the 2--3 intermediate high-school algebra steps explicitly AND sanity-check on a tiny number ($n = 3$).
+5. **Expand Every "Drive-By" Subsection:** Expand any bare 2-sentence definition + recurrence dump into a complete whiteboard walkthrough: (a) plain-English explanation on $n = 3$, (b) why it matters in programming, (c) step-by-step buildup of the formula/recurrence, and (d) common pitfalls.
+6. **Verify Continuity & Self-Containment:** After rewriting, re-run Python math verification on every newly added numerical example, run `verify_learning_materials.py --cpp --pdf --strict-dir`, visually inspect any newly touched cards/diagrams, and append a `YYYY-MM-DD` Version History row.
+
+### Execution Batches (Unhurried, 2--3 Modules per Pass)
+
+- [ ] **3.1 Batch M1 — Highest Math-Density Modules (`01`, `02`, `03`):**
+  - [ ] `01.combinatorics_permutations.tex`: Add thorough `prereqbox` (factorials, $\sum$/$\prod$ as `for`-loops, distinct vs. identical items, basic fraction cancellation) + mentoring overhaul of **Catalan Numbers** (start by hand-listing all $C_1, C_2, C_3$ parentheses strings + open/close counter failure before Reflection Principle; show exact algebra from $\binom{2n}{n}-\binom{2n}{n-1}$ to $\frac{1}{n+1}\binom{2n}{n}$; define "bijection" and "if and only if" clearly), **Stirling & Bell Numbers** (full `Alice, Bob, Carol` + `Dave` whiteboard trace for $S(3,2)=3$, $S(4,2)=7$, $B_3=5$, plain-English explanation of "unlabeled groups" & "singleton", code analogy), plus audit **Derangements**, **Factoradic**, **Stars & Bars**, **PIE**, and **Binomial Theorem** for any unexplained terms or algebra leaps.
+  - [ ] `02.modular_arithmetic.tex`: Audit congruence notation ($\equiv$), negative modulo intuition, **Extended Euclidean Algorithm** backward substitution trace, **Fermat's Little Theorem** vs. **Euler's Theorem**, and **CRT** (concrete clock-alignment walkthrough before general equations).
+  - [ ] `03.number_theory.tex`: Audit **$\tau(n)$ / $\sigma(n)$** divisor formulas (show why multiplying `(exponent + 1)` counts all combinations on $12 = 2^2 \cdot 3^1$), **Euclidean Algorithm** proof intuition, **Euler's Totient $\phi(n)$** product formula (concrete $n = 12$ cross-out before $\prod (1 - 1/p)$), and Sieve complexity intuition.
+
+- [ ] **3.2 Batch M2 — Series, Recursion & Dynamic Programming (`04`, `05`, `06`):**
+  - [ ] `04.sequences_and_series.tex`: Audit sigma notation ($\sum$) warm-up from a `for`-loop analogy, Gauss pairing, sum of squares/cubes (explicitly note what needs memorizing vs. deriving), geometric shift-and-subtract algebra, 2D Prefix inclusion-exclusion visual intuition, and telescoping cancellation.
+  - [ ] `05.recursion_and_backtracking.tex`: Audit recursion tree branching math ($2^N$ vs. $N!$), duplicate-pruning condition (`nums[i] == nums[i-1] && !used[i-1]`) whiteboard trace, and remaining-elements bound arithmetic.
+  - [ ] `06.dynamic_programming.tex`: Audit state-transition notation, why 0/1 Knapsack loops backward vs. Coin Change forward, LCS/Edit Distance recurrence table reasoning, Interval DP loop-by-length indexing, and Bitmask DP notation.
+
+- [ ] **3.3 Batch M3 — Graphs, Binary Search & Strings (`07`, `08`, `09`):**
+  - [ ] `07.graph_algorithms.tex`: Audit Handshaking Lemma ($\sum \deg(v) = 2|E|$), Dijkstra greedy proof intuition, Bellman-Ford $V-1$ bound, DSU inverse Ackermann $\alpha(V)$ plain-English intuition, and bipartite odd-cycle reasoning.
+  - [ ] `08.binary_search.tex`: Audit logarithm intuition ($\log_2 N$ as "how many halvings to reach 1"), half-open $[L, R)$ termination proof, `mid = L + (R - L) / 2` overflow intuition, and continuous bisection error bound ($1/2^{100}$).
+  - [ ] `09.string_algorithms.tex`: Audit polynomial rolling hash modular arithmetic (base $B$, prefix shift $B^{r-l}$), KMP border fallback (`j = pi[j - 1]`), Z-box $[L, R]$ mirror intuition, and Manacher's mirror formula (`2*C - i`).
+
+- [ ] **3.4 Batch M4 — Greedy, Monotonic & Bitmasks (`10`, `11`, `12`):**
+  - [ ] `10.greedy_algorithms.tex`: Audit Exchange Argument & Stays-Ahead proof templates (concrete visual swap before abstract inequalities), Huffman tree cost identity, and circular gas-station prefix-minimum intuition.
+  - [ ] `11.monotonic_stacks_and_queues.tex`: Audit amortized $O(N)$ potential/token argument ("every item is pushed once and popped at most once"), duplicate tie-breaking strict vs. non-strict asymmetry (`<` vs. `<=`), and contribution span multiplication (`left * right`).
+  - [ ] `12.bit_manipulation_and_bitmasks.tex`: Audit Two's Complement negative-MSB arithmetic (concrete 4-bit examples for $-x = \sim x + 1$), why $x \mathbin{\&} (-x)$ isolates LSB, why $x \mathbin{\&} (x-1)$ clears LSB, why all-submasks sums to $3^N$ via the 3-choice binomial intuition, and step-by-step bit trace of Gosper's Hack.
+
+- [ ] **3.5 Batch M5 — Two Pointers, Heaps & Trees (`13`, `14`, `15`):**
+  - [ ] `13.two_pointers_and_sliding_window.tex`: Audit Floyd's Tortoise & Hare cycle-entry algebra ($2(\mu + x) = \mu + x + k\lambda \implies \mu = k\lambda - x$ step by step with concrete tiny loop!) and $\text{atMost}(K) - \text{atMost}(K-1)$ telescoping intuition.
+  - [ ] `14.heaps_and_priority_queues.tex`: Audit $0$-based index arithmetic ($2i+1, 2i+2, (i-1)/2$) and Floyd's $O(N)$ heapify geometric-series work sum (concrete 15-node tree count before $\sum h/2^h \le 2$).
+  - [ ] `15.trees_and_bsts.tex`: Audit $|E| = |V| - 1$ intuition, Euler Tour $[\text{tin}, \text{tout}]$ containment equivalence, Two-BFS diameter proof, and Binary Lifting `up[v][k] = up[up[v][k-1]][k-1]` (powers-of-2 binary decomposition of jump distance $d$).
+
+- [ ] **3.6 Batch M6 — Range Trees, Geometry & Meta Guides (`16`, `17`, `00A`, `00B`) + Full Compendium Rebuild:**
+  - [ ] `16.fenwick_and_segment_trees.tex`: Audit "Invertible Group vs. Associative Monoid" (disarm abstract algebra names completely using `+` vs. `min` examples!), Fenwick `lowbit(i)` responsibility intervals, Two-BIT algebraic derivation (step-by-step expansion of $\sum (i \cdot d_i)$!), and Lazy Propagation `apply`/`push`/`pull` tag composition.
+  - [ ] `17.computational_geometry.tex`: Final Pass 5 comprehension sweep to ensure vector algebra, cross product determinants, barycentric weights, and Möller--Trumbore stay 100% approachable for a zero-assumed-math reader.
+  - [ ] `00.problem_solving_guide.tex` & `00.cpp_reference.tex`: Ensure Glossary definitions, complexity notation explanations, and strict weak ordering / UB explanations require zero prior formal math.
+  - [ ] Rebuild all standalone PDFs + `complete_study_guide.pdf` via `verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings).
+
+---
+
+## Phase 4: Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory)
 
 Build an active-recall coding drill suite paired 1-to-1 with the learning materials, wired cleanly into the existing CMake + Catch2 v3 + `clang-tidy` build.
 
@@ -133,31 +183,31 @@ Build an active-recall coding drill suite paired 1-to-1 with the learning materi
 
 ### Execution Batches (1--3 Modules per Session)
 
-- [ ] **3.1 Batch 3A — Infrastructure + Pilot Katas (`08` & `13`):**
+- [ ] **4.1 Batch 4A — Infrastructure + Pilot Katas (`08` & `13`):**
   - [ ] Create `Katas/CMakeLists.txt`, `Katas/README.md`, and wire `add_subdirectory(./Katas)` into root `CMakeLists.txt`.
   - [ ] Create `Katas/08_binary_search/` (`lower_bound_idx`, `upper_bound_idx`, `first_true`, `search_rotated`, `integer_sqrt`) + 3-tier Catch2 suite.
   - [ ] Create `Katas/13_two_pointers_sliding_window/` (`two_sum_sorted`, `max_water_container`, `dedup_at_most_k`, `min_subarray_len`, `count_exact_k_distinct`) + 3-tier Catch2 suite.
   - [ ] Validate pilot end-to-end (CMake configure, `clang-tidy`, plain `ctest` green, reference pass on `[mod08]`/`[mod13]`, revert to clean blank stubs).
 
-- [ ] **3.2 Batch 3B — Math & Number Theory Katas (`01`--`04`):**
+- [ ] **4.2 Batch 4B — Math & Number Theory Katas (`01`--`04`):**
   - [ ] `Katas/01_combinatorics/`: `ModComb` (precomputed `nCr`/`nPr`), `derangements`, `catalan_mod`, `kth_permutation`.
   - [ ] `Katas/02_modular_arithmetic/`: `safe_mod`, `mod_pow`, `ext_gcd`, `mod_inverse`, `solve_crt`.
   - [ ] `Katas/03_number_theory/`: `is_prime`, `get_divisors`, `prime_factorize`, `sieve_primes`, `SpfFactorizer`, `segmented_sieve`, `totient_sieve`.
   - [ ] `Katas/04_sequences_and_series/`: `PrefixSum1D`, `PrefixSum2D`, `DifferenceArray`.
 
-- [ ] **3.3 Batch 3C — Recursion, DP, Graphs & Strings Katas (`05`, `06`, `07`, `09`):**
+- [ ] **4.3 Batch 4C — Recursion, DP, Graphs & Strings Katas (`05`, `06`, `07`, `09`):**
   - [ ] `Katas/05_recursion_backtracking/`: `subsets_unique`, `permutations_unique`, `generate_parentheses`, `solve_n_queens_count`.
   - [ ] `Katas/06_dynamic_programming/`: `coin_change_min`, `coin_change_ways`, `knapsack_01`, `edit_distance`, `lis_length`, `tsp_bitmask`.
   - [ ] `Katas/07_graph_algorithms/`: `bfs_shortest_paths`, `dijkstra`, `bellman_ford`, `kahn_topo_sort`, `is_bipartite`, `DSU` + `kruskal_mst`.
   - [ ] `Katas/09_string_algorithms/`: `DoubleRollingHash`, `compute_pi` + `kmp_search`, `z_function`, `manacher_longest_palindrome`, `Trie`.
 
-- [ ] **3.4 Batch 3D — Greedy, Monotonic, Bits & Heaps Katas (`10`, `11`, `12`, `14`):**
+- [ ] **4.4 Batch 4D — Greedy, Monotonic, Bits & Heaps Katas (`10`, `11`, `12`, `14`):**
   - [ ] `Katas/10_greedy/`: `max_non_overlapping_intervals`, `min_meeting_rooms`, `fractional_knapsack`, `min_rope_merge_cost`, `min_jumps`.
   - [ ] `Katas/11_monotonic_stacks_queues/`: `next_greater_elements`, `largest_rectangle_histogram`, `sum_subarray_mins`, `sliding_window_max`, `remove_k_digits`.
   - [ ] `Katas/12_bit_manipulation/`: `lowest_set_bit`, `single_two_numbers`, `PrefixXor`, `enumerate_submasks`, `gosper_k_subsets`.
   - [ ] `Katas/14_heaps_priority_queues/`: `BinaryMinHeap` (with `O(N)` Floyd heapify), `top_k_largest`, `merge_k_sorted`, `MedianStream`, `sliding_window_median`.
 
-- [ ] **3.5 Batch 3E — Trees, Fenwick/Segment Trees & Computational Geometry Katas (`15`, `16`, `17`):**
+- [ ] **4.5 Batch 4E — Trees, Fenwick/Segment Trees & Computational Geometry Katas (`15`, `16`, `17`):**
   - [ ] `Katas/15_trees_bsts/`: `EulerTour` (ancestor + subtree sum), `tree_diameter`, `BinaryLiftingLCA`, `is_valid_bst`, `bst_delete`.
   - [ ] `Katas/16_fenwick_segment_trees/`: `FenwickTree` (linear build, point add, range sum, `lower_bound` binary lifting), `TwoBitRangeSum`, `IterSegTree` (non-commutative monoid + max subarray node), `LazySegTree` (range add + range assign with `std::optional`).
   - [ ] `Katas/17_computational_geometry/`: `orient`, `barycentric`, `is_top_left_edge`, `segments_intersect`, `ray_triangle_intersect`, `clip_polygon_halfplane`, `polygon_area2`, `convex_hull`, `sweep_and_prune_aabb`.
@@ -170,14 +220,20 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 
 | Workstream / Deliverable | Implementation | Math / Reference Verification | Visual / Build Pass | Status |
 |---|---|---|---|---|
-| **Ph 1.1:** Clickable `Answer: p. XX` (`complete_study_guide.tex`) | `[ ]` | N/A | `[ ]` | `[ ]` |
-| **Ph 1.2:** Clickable `00A` $\to$ Module links (`\modlink`) | `[ ]` | N/A | `[ ]` | `[ ]` |
-| **Ph 1.3:** 1-Page Visual Study Roadmap (TikZ DAG) | `[ ]` | N/A | `[ ]` | `[ ]` |
-| **Ph 1.4:** Back-of-Book Alphabetical Index (`imakeidx`) | `[ ]` | N/A | `[ ]` | `[ ]` |
-| **Ph 2.1--2.4:** `17.computational_geometry.tex` (Full Monograph + 5 TikZ Diagrams + 14 Drills) | `[ ]` | `[ ]` (Python Math Audit) | `[ ]` (C++23 + PDF) | `[ ]` |
+| **Ph 1.1:** Clickable `Answer: p. XX` (`complete_study_guide.tex`) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
+| **Ph 1.2:** Clickable `00A` $\to$ Module links (`\modlink`) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
+| **Ph 1.3:** 1-Page Visual Study Roadmap (TikZ DAG) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
+| **Ph 1.4:** Back-of-Book Alphabetical Index (`imakeidx`) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
+| **Ph 2.1--2.4:** `17.computational_geometry.tex` (Full Monograph + 5 TikZ Diagrams + 14 Drills) | `[ ]` | `[ ]` (Python Math + Pass 5) | `[ ]` (C++23 + PDF) | `[ ]` |
 | **Ph 2.5:** Sync Module 17 into `00A`, `complete_study_guide.tex`, `SKILL.md` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 3.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
-| **Ph 3.2:** Katas Batch 3B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 3.3:** Katas Batch 3C (`05`, `06`, `07`, `09`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 3.4:** Katas Batch 3D (`10`, `11`, `12`, `14`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 3.5:** Katas Batch 3E (`15`, `16`, `17`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 3.1:** Mentoring Pass M1 (`01`, `02`, `03` --- Catalan/Stirling/CRT/Totient) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + Book) | `[ ]` |
+| **Ph 4.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
+| **Ph 4.2:** Katas Batch 4B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 4.3:** Katas Batch 4C (`05`, `06`, `07`, `09`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 4.4:** Katas Batch 4D (`10`, `11`, `12`, `14`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 4.5:** Katas Batch 4E (`15`, `16`, `17`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

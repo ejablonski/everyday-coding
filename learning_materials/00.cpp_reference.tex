@@ -131,6 +131,7 @@
 % --- Semantic Lead-In Labels ---
 \newcommand{\whybeat}{\textbf{\color{accentteal}Why This Exists:} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Cards ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -361,6 +362,7 @@ std::priority\_queue & Binary max-heap by default (backing: \texttt{std::vector}
 \end{watchoutbox}
 
 \subsection{Priority Queue, Comparator Polarity, and Strict Weak Ordering}
+\idxterm{Strict Weak Ordering}\idxterm{Comparator Polarity}
 
 By default, \texttt{std::priority\_queue<T>} puts the \emph{largest} element on top---its comparator polarity is \textbf{inverted} relative to \texttt{std::sort}:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
@@ -474,6 +476,7 @@ void ranges_and_folds() {
 \end{lstlisting}
 
 \subsection{Coordinate Compression and C++20 Uniform Erasure}
+\idxterm{Coordinate Compression}
 
 \whybeat \textbf{Coordinate Compression (Modules~08, 16):} When input values span $[-10^9, 10^9]$ but only $N \le 2 \times 10^5$ distinct values exist (e.g., Fenwick/Segment Tree indexing), map each value to its $0$-based rank in $O(N \log N)$ using \texttt{sort} + \texttt{unique} + \texttt{erase} + \texttt{lower\_bound}. For filtering containers in place, C++20 replaces the verbose erase-remove idiom with \texttt{std::erase} and \texttt{std::erase\_if}.
 
@@ -526,6 +529,7 @@ std::midpoint(a, b) & (C++20) Overflow-safe midpoint for Binary Search. & $O(1)$
 \end{tabularx}\endgroup
 
 \subsection{\texttt{<bit>} Operations, \texttt{std::bitset}, and Safe Infinity}
+\idxterm{Bit Operations@Bit Operations (\texttt{<bit>})}\idxterm{Safe Infinity Sentinel}
 
 Every function in \texttt{<bit>} requires an \textbf{unsigned integer} (\texttt{std::unsigned\_integral})---passing a signed \texttt{int} will not compile! Note carefully that \texttt{std::bit\_width(0u) == 0} (the $\lfloor \log_2 x \rfloor + 1$ formula applies only for $x > 0$).
 
@@ -600,6 +604,7 @@ void modern_module_idioms() {
 
 % ============================================================================
 \section{Lazy Ranges and View Pipelines (\texttt{std::views})}
+\idxterm{Ranges and Views@Ranges and Views (\texttt{std::views})}
 % ============================================================================
 
 \whybeat \textbf{Lazy views vs. eager copies:} Chaining filter $\to$ transform $\to$ take with eager \texttt{std::vector} helpers allocates two temporary heap buffers and scans every element even if you only want the first $5$. A \texttt{std::views} pipeline owns zero memory, copies in $O(1)$, and computes each element strictly on demand!
@@ -896,6 +901,7 @@ template <std::predicate<std::int64_t> Pred>
 \end{lstlisting}
 
 \subsection{Fast I/O and Custom Pair Hashing}
+\idxterm{Custom Pair Hashing}
 
 By default, \texttt{std::cin} synchronizes with C stdio (\texttt{printf}/\texttt{scanf}) and flushes \texttt{std::cout} before every read; disabling sync speeds up large I/O by up to $10\times$. Also, \texttt{std::unordered\_map} has no built-in hash for \texttt{std::pair}, so supply a custom hash-combiner:
 
@@ -1045,6 +1051,8 @@ Answer both questions concisely:
 2026-11-26 & Overhauled to canonical print-first guide: fixed headers/subspan/complexity notes, added Modules 09--12 idioms, embedded fixed Diagrams 1--2, and added 3 quick checks with solutions. \\
 2026-11-26 & Fixed overfull horizontal lines in the Sequence Containers table and C++23 ranges materialization note. \\
 2026-11-29 & Synced with Modules 13--16 (Phase 7): bumped headheight, added \texttt{std::ssize}/unsigned traps, Strict Weak Ordering \& \texttt{multiset}/\texttt{set} idioms, coordinate compression, \texttt{std::optional}/\texttt{unique\_ptr} RAII, \texttt{<concepts>}, container gotchas, and 2 UB drills. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

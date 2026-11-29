@@ -140,6 +140,7 @@
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -456,6 +457,7 @@ Recursive DFS on a skewed chain of $N = 10^5$ nodes pushes $10^5$ stack frames, 
 \end{watchoutbox}
 
 \subsection{Euler Tour Flattening (\texttt{tin} / \texttt{tout} Intervals)}
+\idxterm{Euler Tour Flattening}
 
 \painbeat Suppose you are given a static $10^5$-node company org chart where every employee has a salary. You receive $10^5$ queries of two kinds: ``Is $u$ a manager (ancestor) of $v$?'' and ``What is the total salary inside $v$'s entire department (subtree)?'' Walking the subtree per query takes $O(N)$ each---$10^{10}$ operations total.
 
@@ -584,6 +586,7 @@ $\text{up}[v][k]$ & The $2^k$-th ancestor of $v$ (clamped at root if $2^k > \ope
 \end{notationbox}
 
 \subsection{Tree Diameter via Two-BFS (and Its Proof)}
+\idxterm{Tree Diameter (Two-BFS / Tree DP)}
 
 \painbeat The diameter of a tree is the length of its longest simple path. Running BFS from every node to measure all pairwise distances takes $O(N^2)$ time, which times out for $N = 10^5$.
 
@@ -709,6 +712,7 @@ Consider the 5-node weighted tree with edges $0 \xrightarrow{+3} 1 \xrightarrow{
 \end{tryitbox}
 
 \subsection{Lowest Common Ancestor (LCA) via Binary Lifting}
+\idxterm{Binary Lifting!LCA}\idxterm{Lowest Common Ancestor (LCA)}
 
 \painbeat Given a rooted tree with $N = 10^5$ vertices and $Q = 10^5$ queries asking for $\operatorname{lca}(u, v)$ or $\operatorname{dist}(u, v)$, walking parent pointers upward one step at a time takes $O(N)$ per query on a skewed chain---$O(NQ) = 10^{10}$ steps.
 
@@ -843,6 +847,7 @@ $h$ & Height of the BST ($\lfloor \log_2 N \rfloor \le h \le N - 1$). & Controls
 \end{notationbox}
 
 \subsection{The Global BST Invariant and Why Local Checks Fail}
+\idxterm{Binary Search Tree (BST)}
 
 \painbeat The single most common BST bug is checking only immediate children: ``if \texttt{left->key < node->key} and \texttt{node->key < right->key}, then the tree is a valid BST.'' That check passes completely broken trees!
 
@@ -1676,6 +1681,7 @@ For each disguised problem ($N, Q = 10^5$), name the exact technique and target 
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): repaired Two-BFS Diameter Case~1 proof (first intersection + edge-disjoint branch, direct proof), fixed Ex~3 Bug~1 minimal 4-node counterexample, tightened Step~3 Binary Lifting invariant, unified $\text{up}[v][k]$ notation, and fixed $|E| = N - 1$. \\
+2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
