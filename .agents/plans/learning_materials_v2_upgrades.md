@@ -68,44 +68,44 @@ Author a canonical print-first monograph following `.agents/skills/learning-mate
 
 ### Scope & Required Structure (All 10 Sections + Practice Sheet + Solutions + Version History)
 
-- [ ] **2.1 Onboarding (`prereqbox`) & Foundations / Vector Algebra (Sections 1--2):**
-  - [ ] **Before You Start: Basics & Stuff to Know (`prereqbox`, breakable, as long as needed):** Ground-up refresher on 2D/3D Cartesian coordinates, points vs. vectors, Pythagorean length, sine/cosine geometric intuition, signed area / right-hand rule intuition, and floating-point precision basics so zero prior linear algebra is assumed.
-  - [ ] **1.1 2D/3D Vectors, Dot Product & 2D Cross (Wedge) Product:** Plain-English geometry of $\vec{a} \cdot \vec{b}$ (projection, acute/right/obtuse test) and $\vec{a} \times \vec{b} = a_x b_y - a_y b_x$ (signed parallelogram area, left/right turn sign).
-  - [ ] **1.2 Orientation Predicate & Numerical Robustness:** Why exact integer predicates (`int64_t` / `__int128` cross products) eliminate floating-point cracks; when floating-point $\varepsilon$ comparisons are unavoidable and why `std::abs(a - b) <= eps` breaks transitivity.
-  - [ ] **2.1 Triangle Edge Functions, Backface Culling & Barycentric Coordinates:** Pineda half-space triangle rasterization using 3 signed cross products; backface culling sign; normalizing sub-triangle signed areas to get $(\alpha, \beta, \gamma)$ for depth ($z$-buffer), UV, color, and normal interpolation.
-  - [ ] **2.2 Top-Left Fill Rule & Shared-Edge Tie-Breaking:** Why naive $\ge 0$ double-draws shared edges (breaking alpha blending) and strict $> 0$ leaves hairline seam cracks; exact top-left edge bias in fixed-point/integer subpixel rasterization.
-  - [ ] **2.3 Segment Intersection & Ray--Triangle Intersection:** Bounding-box overlap + straddling orientation test (all collinear/endpoint edge cases); parametric ray--plane intersection and Möller--Trumbore ray--triangle intersection for picking/raycasting.
-  - [ ] **2.4 Half-Plane & Convex Polygon Clipping (Sutherland--Hodgman):** Clipping a triangle against $z = z_{\text{near}}$ (preventing perspective divide-by-zero / inverted projection) and screen/frustum edges, turning a straddling triangle into 1 or 2 output triangles.
-  - [ ] **2.5 Polygon Area (Shoelace Formula) & Point-in-Polygon:** Signed Shoelace formula ($2A = \sum (x_i y_{i+1} - y_i x_{i+1})$), Winding Number vs. Ray Casting (and why vertex/horizontal-edge hits break naive ray casting), plus $O(\log N)$ point-in-convex-polygon fan binary search.
-  - [ ] **2.6 Convex Hull (Andrew's Monotone Chain) & SAT Collision Intuition:** $O(N \log N)$ lexicographic sort + lower/upper hull stack, strict vs. non-strict collinear boundary pops ($\le 0$ vs. $< 0$), and Separating Axis Theorem (SAT) projection intuition for 2D convex colliders.
-  - [ ] **2.7 Sweep Line & Broad-Phase Spatial Queries:** Event-driven sweep line ($O(N \log N)$), Sweep-and-Prune AABB interval overlap for broad-phase physics collision detection, and conceptual bridge to BVH / Quadtrees (connecting Modules 15 & 16).
+- [x] **2.1 Onboarding (`prereqbox`) & Foundations / Vector Algebra (Sections 1--2):**
+  - [x] **Before You Start: Basics & Stuff to Know (`prereqbox`, breakable, as long as needed):** Ground-up refresher on 2D/3D Cartesian coordinates, points vs. vectors, Pythagorean length, sine/cosine geometric intuition, signed area / right-hand rule intuition, and floating-point precision basics so zero prior linear algebra is assumed.
+  - [x] **1.1 2D/3D Vectors, Dot Product & 2D Cross (Wedge) Product:** Plain-English geometry of $\vec{a} \cdot \vec{b}$ (projection, acute/right/obtuse test) and $\vec{a} \times \vec{b} = a_x b_y - a_y b_x$ (signed parallelogram area, left/right turn sign).
+  - [x] **1.2 Orientation Predicate & Numerical Robustness:** Why exact integer predicates (`int64_t` / `__int128` cross products) eliminate floating-point cracks; when floating-point $\varepsilon$ comparisons are unavoidable and why `std::abs(a - b) <= eps` breaks transitivity.
+  - [x] **2.1 Triangle Edge Functions, Backface Culling & Barycentric Coordinates:** Pineda half-space triangle rasterization using 3 signed cross products; backface culling sign; normalizing sub-triangle signed areas to get $(\alpha, \beta, \gamma)$ for depth ($z$-buffer), UV, color, and normal interpolation.
+  - [x] **2.2 Top-Left Fill Rule & Shared-Edge Tie-Breaking:** Why naive $\ge 0$ double-draws shared edges (breaking alpha blending) and strict $> 0$ leaves hairline seam cracks; exact top-left edge bias in fixed-point/integer subpixel rasterization.
+  - [x] **2.3 Segment Intersection & Ray--Triangle Intersection:** Bounding-box overlap + straddling orientation test (all collinear/endpoint edge cases); parametric ray--plane intersection and Möller--Trumbore ray--triangle intersection for picking/raycasting.
+  - [x] **2.4 Half-Plane & Convex Polygon Clipping (Sutherland--Hodgman):** Clipping a triangle against $z = z_{\text{near}}$ (preventing perspective divide-by-zero / inverted projection) and screen/frustum edges, turning a straddling triangle into 1 or 2 output triangles.
+  - [x] **2.5 Polygon Area (Shoelace Formula) & Point-in-Polygon:** Signed Shoelace formula ($2A = \sum (x_i y_{i+1} - y_i x_{i+1})$), Winding Number vs. Ray Casting (and why vertex/horizontal-edge hits break naive ray casting), plus $O(\log N)$ point-in-convex-polygon fan binary search.
+  - [x] **2.6 Convex Hull (Andrew's Monotone Chain) & SAT Collision Intuition:** $O(N \log N)$ lexicographic sort + lower/upper hull stack, strict vs. non-strict collinear boundary pops ($\le 0$ vs. $< 0$), and Separating Axis Theorem (SAT) projection intuition for 2D convex colliders.
+  - [x] **2.7 Sweep Line & Broad-Phase Spatial Queries:** Event-driven sweep line ($O(N \log N)$), Sweep-and-Prune AABB interval overlap for broad-phase physics collision detection, and conceptual bridge to BVH / Quadtrees (connecting Modules 15 & 16).
 
-- [ ] **2.2 Native TikZ Diagrams (5 Visually Verified Figures, Canonical Palette, Zero `sloped` Transforms):**
-  - [ ] `fig:geo_barycentric`: Triangle $(A, B, C)$ with interior point $P$, three colored sub-triangles showing $\alpha = \text{Area}(PBC)/\text{Area}(ABC)$, edge-function sign test, and CCW orientation.
-  - [ ] `fig:geo_topleft_rule`: Two adjacent triangles sharing a diagonal edge on a pixel grid, contrasting double-draw ($\ge 0$), hairline crack ($> 0$), and exact Top-Left Fill Rule ownership.
-  - [ ] `fig:geo_clipping`: Sutherland--Hodgman clipping of a triangle crossing the near plane $z = z_{\text{near}}$, showing discarded outside vertex, 2 interpolated clip vertices, and resulting convex quad split into 2 triangles.
-  - [ ] `fig:geo_convex_hull`: Andrew's Monotone Chain step-by-step lower hull showing a clockwise right-turn pop cascade (`lmpruned` dashed edge) and final closed hull.
-  - [ ] `fig:geo_sweep_line`: Sweep-and-Prune 2D AABBs projected onto the X-axis with vertical sweep line $x = t$, active interval set, and candidate overlap pair.
+- [x] **2.2 Native TikZ Diagrams (5 Visually Verified Figures, Canonical Palette, Zero `sloped` Transforms):**
+  - [x] `fig:geo_barycentric`: Triangle $(A, B, C)$ with interior point $P$, three colored sub-triangles showing $\alpha = \text{Area}(PBC)/\text{Area}(ABC)$, edge-function sign test, and CCW orientation.
+  - [x] `fig:geo_topleft_rule`: Two adjacent triangles sharing a diagonal edge on a pixel grid, contrasting double-draw ($\ge 0$), hairline crack ($> 0$), and exact Top-Left Fill Rule ownership.
+  - [x] `fig:geo_clipping`: Sutherland--Hodgman clipping of a triangle crossing the near plane $z = z_{\text{near}}$, showing discarded outside vertex, 2 interpolated clip vertices, and resulting convex quad split into 2 triangles.
+  - [x] `fig:geo_convex_hull`: Andrew's Monotone Chain step-by-step lower hull showing a clockwise right-turn pop cascade (`lmpruned` dashed edge) and final closed hull.
+  - [x] `fig:geo_sweep_line`: Sweep-and-Prune 2D AABBs projected onto the X-axis with vertical sweep line $x = t$, active interval set, and candidate overlap pair.
 
-- [ ] **2.3 Worked Examples (5--6 Python-Verified Traces) & Standalone C++23 Implementations:**
-  - [ ] Worked numerical traces: Barycentric coordinates + depth interpolation on a concrete screen-space triangle; Top-Left Rule pixel ownership on a shared edge; Segment intersection (proper crossing vs. collinear overlap); Sutherland--Hodgman clip against $z \ge 1$; Shoelace area + Andrew's Monotone Chain hull on 7 points; Sweep-and-Prune AABB overlap trace.
-  - [ ] Standalone C++23 listings (0 warnings under `g++ -std=c++23 -Wall -Wextra`):
+- [x] **2.3 Worked Examples (5--6 Python-Verified Traces) & Standalone C++23 Implementations:**
+  - [x] Worked numerical traces: Barycentric coordinates + depth interpolation on a concrete screen-space triangle; Top-Left Rule pixel ownership on a shared edge; Segment intersection (proper crossing vs. collinear overlap); Sutherland--Hodgman clip against $z \ge 1$; Shoelace area + Andrew's Monotone Chain hull on 7 points; Sweep-and-Prune AABB overlap trace.
+  - [x] Standalone C++23 listings (0 warnings under `g++ -std=c++23 -Wall -Wextra`):
     1. `Vec2`/`Vec3`, exact `int64_t` `orient`, and `barycentric` (returning `std::optional` for degenerate zero-area triangles).
     2. `is_top_left_edge` + integer edge-function rasterizer pixel test.
     3. `segments_intersect` (handling all collinear/endpoint edge cases) and `ray_triangle_intersect` (Möller--Trumbore returning `std::optional<Hit>`).
     4. `clip_polygon_halfplane` (Sutherland--Hodgman returning clipped vertex list).
     5. `convex_hull` (Andrew's Monotone Chain handling $N \le 2$ and all-collinear inputs) and `sweep_and_prune_aabb` ($O(N \log N + K)$).
 
-- [ ] **2.4 Pen-and-Paper Suite (14 Drills Across All 6 Modes) & Merciless Math Audit:**
-  - [ ] 8 compact inline `tryitbox` drills + 6 mixed cold-start Practice Sheet drills spanning `Trace`, `Debug`, `Twist`, `Edge Cases`, `Triage`, and `Derive`, plus complete Solutions with 1-line `\trapnote{...}` diagnostics.
-  - [ ] Run full Phase 6 adversarial math audit via Python script in scratch dir: independently recompute every cross product, barycentric weight, Shoelace sum, clip intersection coordinate, hull vertex sequence, sweep-line overlap set, and every exercise answer; test degenerate triangles, collinear point sets, $N = 0, 1, 2$, parallel rays, and `int64_t` overflow limits.
+- [x] **2.4 Pen-and-Paper Suite (14 Drills Across All 6 Modes) & Merciless Math Audit:**
+  - [x] 8 compact inline `tryitbox` drills + 6 mixed cold-start Practice Sheet drills spanning `Trace`, `Debug`, `Twist`, `Edge Cases`, `Triage`, and `Derive`, plus complete Solutions with 1-line `\trapnote{...}` diagnostics.
+  - [x] Run full Phase 6 adversarial math audit via Python script in scratch dir: independently recompute every cross product, barycentric weight, Shoelace sum, clip intersection coordinate, hull vertex sequence, sweep-line overlap set, and every exercise answer; test degenerate triangles, collinear point sets, $N = 0, 1, 2$, parallel rays, and `int64_t` overflow limits.
 
-- [ ] **2.5 Full Library Integration & Verification:**
-  - [ ] Sync Module `17. Computational Geometry` into:
+- [x] **2.5 Full Library Integration & Verification:**
+  - [x] Sync Module `17. Computational Geometry` into:
     - `learning_materials/00.problem_solving_guide.tex` (Unified Signal Index subsection, Module Registry row, Master Complexity Table rows, Glossary symbols, and clickable `\modlink{m17}{...}`).
     - `learning_materials/complete_study_guide.tex` (add `\includemodule{m17}{...}`, activate node `17` in the Study Roadmap DAG, and index key geometry terms).
     - `.agents/skills/learning-materials/SKILL.md` (add `17.computational_geometry.tex` to the Module Registry list).
-  - [ ] Run `python3 learning_materials/verify_learning_materials.py learning_materials/17.computational_geometry.tex --strict-dir --cpp --pdf --render-diagrams <scratch>`, visually inspect all 5 diagrams + key boxes, then rebuild `00.problem_solving_guide.pdf` and `--book` (`complete_study_guide.pdf`).
+  - [x] Run `python3 learning_materials/verify_learning_materials.py learning_materials/17.computational_geometry.tex --strict-dir --cpp --pdf --render-diagrams <scratch>`, visually inspect all 5 diagrams + key boxes, then rebuild `00.problem_solving_guide.pdf` and `--book` (`complete_study_guide.pdf`).
 
 ---
 
@@ -224,8 +224,8 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 1.2:** Clickable `00A` $\to$ Module links (`\modlink`) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 1.3:** 1-Page Visual Study Roadmap (TikZ DAG) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 1.4:** Back-of-Book Alphabetical Index (`imakeidx`) | `DONE (2026-11-29)` | N/A | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
-| **Ph 2.1--2.4:** `17.computational_geometry.tex` (Full Monograph + 5 TikZ Diagrams + 14 Drills) | `[ ]` | `[ ]` (Python Math + Pass 5) | `[ ]` (C++23 + PDF) | `[ ]` |
-| **Ph 2.5:** Sync Module 17 into `00A`, `complete_study_guide.tex`, `SKILL.md` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 2.1--2.4:** `17.computational_geometry.tex` (Full Monograph + 5 TikZ Diagrams + 14 Drills) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
+| **Ph 2.5:** Sync Module 17 into `00A`, `complete_study_guide.tex`, `SKILL.md` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.1:** Mentoring Pass M1 (`01`, `02`, `03` --- Catalan/Stirling/CRT/Totient) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |

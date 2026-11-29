@@ -81,6 +81,7 @@ Every `.tex` and `.pdf` file in `learning_materials/` must carry a two-digit num
   - `14.heaps_and_priority_queues.tex` / `.pdf`
   - `15.trees_and_bsts.tex` / `.pdf`
   - `16.fenwick_and_segment_trees.tex` / `.pdf`
+  - `17.computational_geometry.tex` / `.pdf`
 - **Rules**:
   - Source `.tex` and compiled `.pdf` files must always share the exact same prefix and basename.
   - When creating a new module, its number prefix is assigned according to the next available sequential slot in the Module Registry of `00.problem_solving_guide.tex`.

@@ -148,7 +148,7 @@
     citecolor=primaryblue,
     urlcolor=primaryblue,
     bookmarksdepth=2,
-    pdftitle={Algorithms \& Data Structures --- Complete Study Guide (Modules 00--16)},
+    pdftitle={Algorithms \& Data Structures --- Complete Study Guide (Modules 00--17)},
     pdfauthor={Antigravity Engineering}
 }
 
@@ -283,7 +283,7 @@
     keywordstyle=\color{codekw}\bfseries,
     morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires,consteval,constinit},
     keywordstyle=[2]\color{codetype}\bfseries,
-    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,ranges,views,nodiscard,greater,less,plus,multiplies,numeric_limits,hash,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate},
+    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int32_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,ranges,views,nodiscard,greater,less,plus,multiplies,numeric_limits,hash,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate,abs,min,max,sort,unique,reverse},
     moredelim=[l][\color{codeblue}\bfseries]{\#},
     deletestring=[b]',
     commentstyle=\color{codegreen}\itshape,
@@ -371,15 +371,15 @@
     left=18pt, right=18pt, top=18pt, bottom=18pt,
     before skip=0pt, after skip=14pt
 ]
-    {\small\bfseries\color{accentteal}COMPLETE STUDY COMPENDIUM \quad|\quad MODULES 00--16}\\[8pt]
+    {\small\bfseries\color{accentteal}COMPLETE STUDY COMPENDIUM \quad|\quad MODULES 00--17}\\[8pt]
     {\Huge\bfseries\color{primaryblue}Algorithms, Mathematics \&}\\[4pt]
     {\Huge\bfseries\color{primaryblue}Modern C++23 Study Guide}\\[10pt]
-    {\large\color{codegray}Unified Print \& Screen Edition: Decision Guide, C++23 Reference, and 16 Self-Contained Algorithmic Monographs}\\[10pt]
-    {\footnotesize\color{codegray}Compiled \today \quad|\quad 18 Modules \quad|\quad 112 Verified C++23 Listings \quad|\quad Math-Audited}
+    {\large\color{codegray}Unified Print \& Screen Edition: Decision Guide, C++23 Reference, and 17 Self-Contained Algorithmic Monographs}\\[10pt]
+    {\footnotesize\color{codegray}Compiled \today \quad|\quad 19 Modules \quad|\quad 117 Verified C++23 Listings \quad|\quad Math-Audited}
 \end{tcolorbox}
 
 \begin{overviewbox}[How to Navigate This Unified Edition]
-This master volume compiles all 18 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with a \textbf{Visual Study Roadmap}, one unified Table of Contents, collapsible PDF sidebar bookmarks (organized by module, section, and subsection), clickable \texttt{Answer: p.~XX} exercise links, clickable cross-module jumps from the Decision Guide, and a back-of-book \textbf{Alphabetical Concept Index}. Start at \textbf{\modlink{m00a}{Module~00A (Problem-Solving Decision Guide)}} to triage an unseen problem, keep \textbf{\modlink{m00b}{Module~00B (Modern C++23 Quick Reference)}} handy for language idioms, and jump directly to any of \textbf{Modules~01--16} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
+This master volume compiles all 19 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with a \textbf{Visual Study Roadmap}, one unified Table of Contents, collapsible PDF sidebar bookmarks (organized by module, section, and subsection), clickable \texttt{Answer: p.~XX} exercise links, clickable cross-module jumps from the Decision Guide, and a back-of-book \textbf{Alphabetical Concept Index}. Start at \textbf{\modlink{m00a}{Module~00A (Problem-Solving Decision Guide)}} to triage an unseen problem, keep \textbf{\modlink{m00b}{Module~00B (Modern C++23 Quick Reference)}} handy for language idioms, and jump directly to any of \textbf{Modules~01--17} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
 \end{overviewbox}
 
 % ============================================================================
@@ -404,7 +404,7 @@ This master volume compiles all 18 standalone modules in \texttt{learning\_mater
     mcard/.style={draw=primaryblue!75, fill=white, thick, rounded corners=3pt, text width=3.00cm, align=left, inner sep=4.5pt, minimum height=1.34cm},
     tcard/.style={draw=accentteal!80, fill=white, thick, rounded corners=3pt, text width=3.00cm, align=left, inner sep=4.5pt, minimum height=1.34cm},
     acard/.style={draw=codegreen!80!black, fill=white, thick, rounded corners=3pt, text width=3.00cm, align=left, inner sep=4.5pt, minimum height=1.34cm},
-    pcard/.style={draw=codegray, fill=codebg, thick, dashed, rounded corners=3pt, text width=6.62cm, align=left, inner sep=5.5pt, minimum height=1.55cm},
+    wcard/.style={draw=codegreen!80!black, fill=white, thick, rounded corners=3pt, text width=6.62cm, align=left, inner sep=5.5pt, minimum height=1.55cm},
     tipcard/.style={draw=accentteal!40, fill=accentteal!5, line width=0.6pt, rounded corners=3pt, text width=6.62cm, align=left, inner sep=5.5pt, minimum height=1.55cm},
     prereq/.style={-{Stealth[length=5pt]}, thick, primaryblue},
     synergy/.style={-{Stealth[length=4.5pt]}, thick, dashed, accentteal}
@@ -513,15 +513,15 @@ This master volume compiles all 18 standalone modules in \texttt{learning\_mater
     };
 
     % --- Track 3 Row B (y = 2.15) ---
-    \node[pcard] (m17) at (4.37, 2.15) {%
-        \textbf{\footnotesize\color{codegray}17. Computational Geometry \;\;{\scriptsize[PLANNED --- PHASE 2]}}\\[3pt]%
-        {\scriptsize\color{codegray}2D/3D vectors, Pineda edge functions, Top-Left fill rule, clipping, hulls, Sweep-and-Prune}%
+    \node[wcard] (m17) at (4.37, 2.15) {%
+        \modlink{m17}{\textbf{\footnotesize\color{codegreen!80!black}17. Computational Geometry}}\\[3pt]%
+        {\scriptsize\color{codegray}2D/3D vectors, Pineda edge functions, Top-Left fill rule, M\"oller--Trumbore, clipping, hulls, SAT, Sweep-and-Prune}%
     };
     \node[tipcard] (paths) at (11.77, 2.15) {%
         \textbf{\footnotesize\color{accentteal}Suggested Reading Tracks}\\[3pt]%
         {\scriptsize\color{codeink}\textbf{Core:} 04 $\to$ 08 $\to$ 13 $\to$ 11 $\to$ 10 $\to$ 14}\\[1pt]%
         {\scriptsize\color{codeink}\textbf{Math:} 01 $\to$ 02 $\to$ 03 \;\;|\;\; \textbf{DP:} 05 $\to$ 06 $\to$ 12}\\[1pt]%
-        {\scriptsize\color{codeink}\textbf{Graphs, Trees \& Ranges:} 07 $\to$ 15 $\to$ 16}%
+        {\scriptsize\color{codeink}\textbf{Graphs, Trees \& Spatial:} 07 $\to$ 15 $\to$ 16 $\to$ 17}%
     };
 
     % --- Clean Non-Crossing Dependency & Synergy Arrows ---
@@ -576,7 +576,7 @@ This master volume compiles all 18 standalone modules in \texttt{learning\_mater
 \makeatother
 
 % ============================================================================
-% ALL 18 MODULES (INCLUDED VERBATIM WITHOUT MODIFYING SOURCE FILES)
+% ALL 19 MODULES (INCLUDED VERBATIM WITHOUT MODIFYING SOURCE FILES)
 % ============================================================================
 \includemodule{m00a}{00A. Problem-Solving Decision Guide}{Module 00A: Problem-Solving Decision Guide}{00.problem_solving_guide.tex}
 \includemodule{m00b}{00B. Modern C++23 Quick Reference}{Module 00B: Modern C++23 Quick Reference}{00.cpp_reference.tex}
@@ -596,6 +596,7 @@ This master volume compiles all 18 standalone modules in \texttt{learning\_mater
 \includemodule{m14}{14. Heaps \& Priority Queues}{Module 14: Heaps \& Priority Queues}{14.heaps_and_priority_queues.tex}
 \includemodule{m15}{15. Trees \& Binary Search Trees}{Module 15: Trees \& Binary Search Trees}{15.trees_and_bsts.tex}
 \includemodule{m16}{16. Fenwick \& Segment Trees}{Module 16: Fenwick \& Segment Trees}{16.fenwick_and_segment_trees.tex}
+\includemodule{m17}{17. Computational Geometry}{Module 17: Computational Geometry}{17.computational_geometry.tex}
 
 % ============================================================================
 % BACK-OF-BOOK ALPHABETICAL CONCEPT INDEX

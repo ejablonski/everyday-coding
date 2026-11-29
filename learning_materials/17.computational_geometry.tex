@@ -1,0 +1,2061 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Core LaTeX Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{upquote}
+\usepackage[margin=0.85in, headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[helvet]{sfmath}
+\usepackage{microtype}
+\DisableLigatures{encoding = *, family = tt*}
+\usepackage{parskip}
+\usepackage{needspace}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[explicit]{titlesec}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+% --- Diagram Packages ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% --- Unified Print-Safe Color Palette ---
+\definecolor{primaryblue}{RGB}{24, 75, 140}
+\definecolor{accentteal}{RGB}{15, 118, 110}
+\definecolor{accentamber}{RGB}{180, 83, 9}
+\definecolor{accentred}{RGB}{185, 28, 28}
+\definecolor{codebg}{RGB}{246, 248, 250}
+\definecolor{codeframe}{RGB}{204, 212, 220}
+\definecolor{codeink}{RGB}{24, 30, 38}
+\definecolor{codekw}{RGB}{126, 34, 206}
+\definecolor{codetype}{RGB}{0, 118, 138}
+\definecolor{codegreen}{RGB}{22, 138, 66}
+\definecolor{codeblue}{RGB}{15, 92, 212}
+\definecolor{codestr}{RGB}{194, 65, 12}
+\definecolor{codegray}{RGB}{105, 115, 125}
+
+% --- Global Typography & Spacing ---
+\linespread{1.08}
+\renewcommand{\arraystretch}{1.32}
+\setlength{\tabcolsep}{7pt}
+\setlist[itemize]{itemsep=3pt, topsep=4pt, leftmargin=1.5em}
+\setlist[enumerate]{itemsep=4pt, topsep=4pt, leftmargin=1.6em}
+
+% --- Running Header & Footer (Screen + Print Navigation) ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{codegray}\textbf{Computational Geometry}}
+\fancyhead[R]{\footnotesize\color{codegray}\nouppercase{\leftmark}}
+\fancyfoot[C]{\footnotesize\color{codegray}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{codeframe}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyfoot[C]{\footnotesize\color{codegray}Page \thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Section & Subsection Styling (High-Contrast + Per-Section Page Breaks) ---
+\newcommand{\sectionbreak}{}
+\newcommand{\subsectionbreak}{\Needspace*{11\baselineskip}}
+
+\titleformat{\section}[block]
+  {\Large\bfseries\color{primaryblue}}
+  {}
+  {0pt}
+  {\colorbox{primaryblue}{\color{white}\bfseries\Large\;\thesection\;}\hspace{0.55em}#1}
+  [\vspace{4pt}{\color{primaryblue}\titlerule[1.4pt]}]
+\titlespacing*{\section}{0pt}{4pt}{13pt}
+
+\titleformat{name=\section,numberless}[block]
+  {\Large\bfseries\color{primaryblue}}
+  {}
+  {0pt}
+  {#1}
+  [\vspace{4pt}{\color{primaryblue}\titlerule[1.4pt]}]
+
+\titleformat{\subsection}[block]
+  {\large\bfseries\color{primaryblue!90!black}}
+  {}
+  {0pt}
+  {\begin{tcolorbox}[
+      enhanced, colback=primaryblue!6, colframe=primaryblue!6,
+      borderline west={3.5pt}{0pt}{primaryblue},
+      sharp corners=west, arc=2pt,
+      left=8pt, right=8pt, top=5pt, bottom=5pt,
+      boxsep=0pt, before skip=0pt, after skip=0pt
+  ]\large\bfseries\color{primaryblue!90!black}\thesubsection\hspace{0.55em}#1\end{tcolorbox}}
+\titlespacing*{\subsection}{0pt}{16pt}{7pt}
+
+\titleformat{name=\subsection,numberless}[block]
+  {\normalsize\bfseries\color{accentteal}}
+  {}
+  {0pt}
+  {#1}
+  [\vspace{2pt}{\color{accentteal!40}\titlerule[0.7pt]}]
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+
+% --- Canonical Shared TikZ Styles ---
+\tikzset{
+    lmbox/.style={draw=codeframe, fill=codebg, thick, rounded corners=2pt, inner sep=4pt, font=\small},
+    lmactive/.style={draw=primaryblue, fill=primaryblue!8, thick, rounded corners=2pt, inner sep=4pt, font=\small\bfseries, text=primaryblue},
+    lmaccepted/.style={draw=codegreen, fill=codegreen!10, thick, rounded corners=2pt, inner sep=4pt, font=\small\bfseries, text=codegreen},
+    lmpruned/.style={draw=red!70!black, fill=red!70!black!6, thick, dashed, rounded corners=2pt, inner sep=4pt, font=\small, text=red!70!black},
+    lmarrow/.style={-{Stealth[length=5pt]}, thick, primaryblue},
+    lmmuted/.style={-{Stealth[length=5pt]}, thick, codegray},
+    lmprunedarrow/.style={-{Stealth[length=5pt]}, thick, dashed, red!70!black}
+}
+
+% --- Hyperref Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=primaryblue,
+    urlcolor=primaryblue,
+    pdftitle={Computational Geometry},
+    pdfauthor={Antigravity Engineering}
+}
+
+% --- Example Environment ---
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+% --- Semantic Narrative Beat Labels & Compendium Hooks ---
+\newcommand{\painbeat}{\textbf{\color{accentamber}The Problem:} }
+\newcommand{\ahabeat}{\textbf{\color{accentteal}The ``Aha!'' Insight:} }
+\newcommand{\examplebeat}{\textbf{\color{primaryblue}Mini-Example First:} }
+\newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
+\newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
+\newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+\providecommand{\idxterm}[1]{}
+\providecommand{\modlink}[2]{#2}
+
+% --- Modern Overview Card ---
+\newtcolorbox{overviewbox}[1][What You'll Learn]{
+    enhanced,
+    colback=accentteal!5, colframe=accentteal!25,
+    borderline west={3.5pt}{0pt}{accentteal},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    fonttitle=\bfseries\color{accentteal},
+    title={#1},
+    attach title to upper={\par\vspace{2pt}}
+}
+
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
+% --- Key Takeaway / Core Rule Box ---
+\newtcolorbox{calloutbox}[1]{
+    enhanced,
+    colback=accentteal!5, colframe=accentteal!25,
+    borderline west={3.5pt}{0pt}{accentteal},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\bfseries\color{accentteal},
+    title={#1},
+    attach title to upper={\par\vspace{3pt}}
+}
+
+% --- Plain-English Formula Card ---
+\newtcolorbox{formulabox}[1][Formula in Plain English]{
+    enhanced,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=6pt, bottom=6pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\small\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{2pt}}
+}
+
+% --- Watch-Out / Edge-Case Warning Box ---
+\newtcolorbox{watchoutbox}[1][Watch Out --- When It Breaks]{
+    enhanced,
+    colback=accentamber!6, colframe=accentamber!30,
+    borderline west={3.5pt}{0pt}{accentamber},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\bfseries\color{accentamber},
+    title={#1},
+    attach title to upper={\par\vspace{3pt}}
+}
+
+% --- Local Symbol Mini-Table Environment ---
+\newenvironment{notationbox}[1][Symbols Used Here]{
+    \Needspace*{7\baselineskip}
+    \par\vspace{0.15cm}
+    \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
+    \begingroup
+    \footnotesize
+    \rowcolors{2}{codebg}{white}
+    \noindent\tabularx{\textwidth}{>{\raggedright\arraybackslash\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}}
+    \arrayrulecolor{primaryblue}\toprule[1.1pt]
+    \rowcolor{primaryblue!10}
+    \textcolor{primaryblue}{\textbf{Symbol}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Example / Type}} \\
+    \arrayrulecolor{codeframe}\midrule[0.6pt]
+}{
+    \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+    \endtabularx
+    \endgroup
+    \vspace{0.2cm}\par
+}
+
+% --- Print-First Pen-and-Paper Exercise Environment ---
+\newcounter{exercise}
+\newtcolorbox{tryitbox}[3]{
+    enhanced,
+    step=exercise,
+    colback=codegreen!3, colframe=codegreen!45,
+    colbacktitle=codegreen!14, coltitle=codegreen!85!black,
+    borderline west={3.5pt}{0pt}{codegreen},
+    arc=3pt, boxrule=0.6pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    toptitle=4pt, bottomtitle=4pt,
+    before skip=9pt, after skip=9pt,
+    fonttitle=\bfseries,
+    title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}Answer: p.~\pageref*{sol:#3}}}
+}
+
+% --- Modern C++23 Code Listing Setup ---
+\lstset{
+    language=C++,
+    basicstyle=\small\ttfamily\color{codeink},
+    keywordstyle=\color{codekw}\bfseries,
+    morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
+    keywordstyle=[2]\color{codetype}\bfseries,
+    morekeywords=[2]{std,vector,span,deque,string,string_view,size_t,int32_t,int64_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,ranges,views,nodiscard,abs,min,max,sort,unique,reverse},
+    moredelim=[l][\color{codeblue}\bfseries]{\#},
+    deletestring=[b]',
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codestr},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=8pt,
+    xleftmargin=24pt,
+    framexleftmargin=22pt,
+    framexrightmargin=4pt,
+    framextopmargin=6pt,
+    framexbottommargin=6pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    aboveskip=12pt,
+    belowskip=10pt,
+    abovecaptionskip=6pt,
+    belowcaptionskip=8pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=t
+}
+\AddToHook{env/lstlisting/before}{\Needspace*{6\baselineskip}}
+
+\begin{document}
+
+% --- Modern Title Banner ---
+\thispagestyle{plain}
+\begin{tcolorbox}[
+    enhanced,
+    colback=primaryblue!6, colframe=primaryblue!20,
+    borderline west={5pt}{0pt}{primaryblue},
+    arc=4pt, boxrule=0.6pt,
+    left=14pt, right=14pt, top=10pt, bottom=10pt,
+    before skip=0pt, after skip=8pt
+]
+    {\footnotesize\bfseries\color{accentteal}MODULE 17 \quad|\quad ALGORITHMS, GRAPHICS \& DATA STRUCTURES STUDY GUIDE}\\[4pt]
+    {\Huge\bfseries\color{primaryblue}Computational Geometry}\\[4pt]
+    {\large\color{codegray}Exact Predicates, Triangle Rasterization, Clipping, Convex Hulls \& Broad-Phase Collision}\\[5pt]
+    {\footnotesize\color{codegray}Updated \today}
+\end{tcolorbox}
+
+\begin{overviewbox}[What You'll Learn]
+Computational geometry turns visual questions---``Is this pixel inside the triangle?'', ``Do these two laser beams cross?'', ``Which game hitboxes overlap this frame?''---into fast, bug-free arithmetic. This guide starts from scratch (assuming you remember almost no formal linear algebra or trigonometry) and builds up every geometric primitive shared by algorithmic problem solving and custom 2D/3D game engines: dot and cross products, exact integer orientation tests, Pineda triangle rasterization with barycentric interpolation and the Top-Left Fill Rule, segment and M\"oller--Trumbore ray--triangle intersection, Sutherland--Hodgman near-plane clipping, Shoelace polygon area, Andrew's Monotone Chain convex hull, Separating Axis Theorem (SAT) intuition, and Sweep-and-Prune broad-phase collision detection.
+\end{overviewbox}
+
+\vspace{-2pt}
+{\setlength{\parskip}{0pt}\let\oldaddvspace\addvspace\renewcommand{\addvspace}[1]{\oldaddvspace{0.18em plus 1pt}}\titlespacing*{\section}{0pt}{2pt}{6pt}\footnotesize\tableofcontents}
+
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+You do \textbf{not} need to remember high-school trigonometry proofs or university linear algebra to read this chapter. Every geometric formula in this module reduces to addition, subtraction, multiplication, and comparing signs. Here is the complete ground-up toolkit you need before Section~1:
+
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{2D and 3D Coordinates (and Y-Up vs.\ Y-Down):}
+    A 2D position is just a pair of numbers $(x, y)$: walk $x$ steps right, then $y$ steps up. A 3D position adds a third number $z$ for depth: $(x, y, z)$.
+    \emph{Important engine note:} standard math graphs point $+y$ \textbf{upward} (Y-up), whereas raw screen framebuffers often put $(0, 0)$ at the top-left corner and point $+y$ \textbf{downward} (Y-down). Unless explicitly labeled ``screen-space Y-down'', every formula and diagram in this chapter uses standard \textbf{Y-up} coordinates, and we note the exact sign flip wherever a Y-down rasterizer differs.
+
+    \item \textbf{Points vs.\ Vectors (Locations vs.\ Arrows):}
+    In C++, both a point and a vector look like \texttt{struct Vec2 \{ double x, y; \};}, yet they mean two different things:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item A \textbf{point} $A = (1, 2)$ is a fixed \emph{location} on the map (``the player stands at tile $(1, 2)$'').
+        \item A \textbf{vector} $\vec{v} = (3, 1)$ is a \emph{movement arrow} (``walk $3$ right and $1$ up'').
+    \end{itemize}
+    Subtracting two points gives the movement arrow from the first to the second: $\overrightarrow{AB} = B - A = (b_x - a_x,\; b_y - a_y)$. Adding a vector to a point moves the point: $A + \vec{v} = (1+3,\; 2+1) = (4, 3)$. Scaling a vector by a number $t$ stretches or shrinks the arrow: $2\vec{v} = (6, 2)$ and $-\vec{v} = (-3, -1)$ reverses it.
+
+    \item \textbf{Length (Pythagorean Theorem) and Squared Distance:}
+    A vector $\vec{v} = (3, 4)$ forms a right triangle with horizontal leg $3$ and vertical leg $4$. By the Pythagorean theorem ($a^2 + b^2 = c^2$), its length (written $|\vec{v}|$ or $\|\vec{v}\|$) is $|\vec{v}| = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5$ (and in 3D, $|\vec{v}| = \sqrt{v_x^2 + v_y^2 + v_z^2}$). \textbf{Programmer shortcut:} if you only want to check whether point $P$ is within radius $R$ of $C$, compare \emph{squared} lengths $(p_x - c_x)^2 + (p_y - c_y)^2 \le R^2$ instead of calling \texttt{std::sqrt}---it is faster and stays 100\% exact in integers! Dividing a non-zero vector by its own length produces a \textbf{unit vector} $\hat{v} = \vec{v} / |\vec{v}|$ of length $1$ (a pure direction).
+
+    \item \textbf{Sine and Cosine Intuition (Zero Memorized Tables):}
+    Imagine a clock hand of length $1$ pointing to the right ($0^\circ$) and rotating counterclockwise by angle $\theta$:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item $\cos\theta$ is the hand's \textbf{horizontal shadow} (alignment): $+1$ when pointing the exact same way ($0^\circ$), $0$ at a $90^\circ$ right angle, and $-1$ when pointing straight backward ($180^\circ$).
+        \item $\sin\theta$ is the hand's \textbf{vertical height} (perpendicular lift): $0$ when aligned ($0^\circ$ or $180^\circ$) and $+1$ at a $90^\circ$ left turn.
+    \end{itemize}
+    Whenever a geometric formula mentions $\cos\theta$, think ``how aligned are two arrows?'' Whenever it mentions $\sin\theta$, think ``how wide is the gap between two arrows?''
+
+    \item \textbf{Signed Area, Turns, and the Right-Hand Rule:}
+    In geometry code, area is allowed to be \textbf{negative}, and its sign encodes \emph{direction}: walking around a triangle $A \to B \to C$ \textbf{counterclockwise (CCW)} makes a left turn and produces \emph{positive} area; walking \textbf{clockwise (CW)} makes a right turn and produces \emph{negative} area; three points on one straight line (\textbf{collinear}) enclose \emph{zero} area. In 3D, the \textbf{right-hand rule} tells you which way a perpendicular vector points: curl the fingers of your right hand from arrow $\vec{a}$ toward arrow $\vec{b}$; your thumb points along $\vec{a} \times \vec{b}$.
+
+    \item \textbf{Floating-Point Precision vs.\ Exact Integers:}
+    IEEE-754 \texttt{double} stores numbers in binary, so \texttt{0.1 + 0.2 == 0.3} evaluates to \texttt{false} (it is off by $\approx 5.5 \times 10^{-17}$). Whenever input coordinates are integers (pixel grids, map tiles, competitive geometry), keep all turn and area tests in exact \texttt{int64\_t} (or \texttt{\_\_int128} for huge coordinates) with \textbf{zero division}. Only switch to \texttt{double} with a small tolerance $\varepsilon$ (Greek \emph{epsilon}, e.g., $10^{-9}$) when true fractional intersections are unavoidable (raycasting, clipping, normalized normals).
+
+    \item \textbf{Helpful Cross-Module Links:}
+    Point-in-convex-polygon uses binary search (\modlink{m08}{Module~08}), convex hulls use a stack invariant similar to monotonic stacks (\modlink{m11}{Module~11}), and broad-phase spatial acceleration connects directly to hierarchical trees (\modlink{m15}{Module~15} and \modlink{m16}{Module~16}).
+\end{enumerate}
+\end{prereqbox}
+
+% Every major section starts cleanly on a new page
+\renewcommand{\sectionbreak}{\clearpage}
+
+% ============================================================================
+\section{Foundations: Vectors, Products, and Exact Orientation}
+\label{sec:foundations}
+% ============================================================================
+
+Almost every geometry bug in the wild comes from reaching for slopes ($y = mx + b$), inverse trigonometry (\texttt{std::atan2}, \texttt{std::acos}), and floating-point divisions too early. Vertical lines make slope $m = \Delta y / \Delta x$ divide by zero, and \texttt{atan2} suffers from branch cuts at $\pm\pi$ plus slow rounding error.
+
+Modern computational geometry and real-time graphics replace almost all angles and slopes with just \textbf{two multiplication-only operations}: the \textbf{dot product} and the \textbf{cross product}.
+
+% ----------------------------------------------------------------------------
+\subsection{2D/3D Vectors, Dot Product, and 2D Cross (Wedge) Product}
+\idxterm{Dot Product}
+\idxterm{Cross Product (2D Wedge \& 3D)}
+\label{subsec:dot_cross}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Vector Products]
+$\vec{a}, \vec{b}$ & 2D vectors $(a_x, a_y), (b_x, b_y)$ or 3D vectors $(a_x, a_y, a_z)$ & \texttt{Vec2}, \texttt{Vec3} \\
+$\vec{a} \cdot \vec{b}$ & \textbf{Dot product} (single number measuring alignment / projection) & $a_x b_x + a_y b_y$ \\
+$\vec{a} \times \vec{b}$ & \textbf{2D cross (wedge) product} (signed parallelogram area) & $a_x b_y - a_y b_x$ \\
+$|\vec{a}|$ & Euclidean length of $\vec{a}$ ($\sqrt{a_x^2 + a_y^2}$) & \texttt{double} $\ge 0$ \\
+$\theta$ & Angle from $\vec{a}$ to $\vec{b}$ & $0^\circ \le \theta \le 180^\circ$ \\
+\end{notationbox}
+
+\painbeat Suppose your game character faces along arrow $\vec{a}$ and an enemy stands in direction $\vec{b}$. You want to ask two questions sixty times per second: (1) ``Is the enemy in front of me or behind me?'' and (2) ``Is the enemy to my left or to my right?'' Computing angles with \texttt{std::atan2} is slow, requires handling $-\pi / +\pi$ wraparound, and introduces floating-point inaccuracies.
+
+\ahabeat Two simple multiply-and-add formulas answer both questions \emph{without} a single angle or square root:
+\begin{itemize}[itemsep=2pt]
+    \item The \textbf{dot product} $\vec{a} \cdot \vec{b}$ measures \textbf{front vs.\ back} (how much $\vec{b}$ points along $\vec{a}$).
+    \item The \textbf{2D cross product} $\vec{a} \times \vec{b}$ measures \textbf{left vs.\ right} (how much $\vec{b}$ turns counterclockwise away from $\vec{a}$).
+\end{itemize}
+
+\examplebeat Let your facing arrow be $\vec{a} = (3, 0)$ (pointing straight right along the $x$-axis). Test three target arrows:
+\begin{enumerate}[itemsep=2pt]
+    \item $\vec{b} = (2, 2)$ (front-left): $\vec{a} \cdot \vec{b} = 3(2) + 0(2) = +6 > 0$ (\textbf{acute} angle $< 90^\circ$, in front!).
+    \item $\vec{c} = (0, 4)$ (straight left): $\vec{a} \cdot \vec{c} = 3(0) + 0(4) = 0$ (\textbf{right} angle $= 90^\circ$, perpendicular!).
+    \item $\vec{d} = (-1, 2)$ (back-left): $\vec{a} \cdot \vec{d} = 3(-1) + 0(2) = -3 < 0$ (\textbf{obtuse} angle $> 90^\circ$, behind!).
+\end{enumerate}
+Now check the \textbf{2D cross product} (also called the \textbf{wedge product} or \textbf{$2\times 2$ determinant}) of $\vec{a} = (3, 0)$ and $\vec{u} = (1, 2)$:
+\[
+    \vec{a} \times \vec{u} = a_x u_y - a_y u_x = 3(2) - 0(1) = +6.
+\]
+Why is the answer $6$? Draw the tilted four-sided box (\textbf{parallelogram}) formed by $\vec{a} = (3, 0)$ and $\vec{u} = (1, 2)$. Its base along the $x$-axis is $3$, and its vertical height is $2$, so $\text{area} = \text{base} \times \text{height} = 3 \times 2 = 6$! Swap the order to $\vec{u} \times \vec{a} = 1(0) - 2(3) = -6$: the area is still $6$, and the minus sign tells you that rotating from $\vec{u}$ to $\vec{a}$ turns \textbf{clockwise} (right) instead of counterclockwise (left).
+
+\begin{formulabox}[Dot Product \& Cross Product in Plain English]
+\textbf{Dot Product (2D or 3D):}
+\[
+    \vec{a} \cdot \vec{b} = a_x b_x + a_y b_y \;(+ a_z b_z) = |\vec{a}|\,|\vec{b}|\cos\theta.
+\]
+\textbf{Read this as:} Multiply matching coordinates and add them up. The sign tells you whether $\vec{a}$ and $\vec{b}$ point roughly the same way ($> 0$, acute), are perpendicular ($= 0$, $90^\circ$), or point away from each other ($< 0$, obtuse). If $\hat{u}$ is a unit vector ($|\hat{u}| = 1$), then $\vec{a} \cdot \hat{u}$ is the exact signed shadow length of $\vec{a}$ projected onto $\hat{u}$.
+
+\medskip
+\textbf{2D Cross (Wedge) Product (returns a single signed number):}
+\[
+    \vec{a} \times \vec{b} = a_x b_y - a_y b_x = |\vec{a}|\,|\vec{b}|\sin\theta.
+\]
+\textbf{Read this as:} The \textbf{signed area of the parallelogram} spanned by $\vec{a}$ and $\vec{b}$ (and \textbf{twice} the signed area of the triangle they form). Positive means $\vec{b}$ is to the \textbf{left} (CCW) of $\vec{a}$; negative means to the \textbf{right} (CW); zero means $\vec{a}$ and $\vec{b}$ are parallel (pointing in the same or exact opposite direction).
+
+\medskip
+\textbf{3D Cross Product (returns a perpendicular 3D vector):}
+\[
+    \vec{a} \times \vec{b} = \bigl(a_y b_z - a_z b_y,\;\; a_z b_x - a_x b_z,\;\; a_x b_y - a_y b_x\bigr).
+\]
+\textbf{Read this as:} A new 3D arrow perpendicular to \emph{both} $\vec{a}$ and $\vec{b}$ (following the right-hand rule), whose length equals the parallelogram area $|\vec{a}|\,|\vec{b}|\sin\theta$. In 3D engines, this gives a triangle's \textbf{surface normal} for lighting and powers M\"oller--Trumbore ray intersection. Notice that if $a_z = b_z = 0$, the 3D cross product becomes $(0,\; 0,\; a_x b_y - a_y b_x)$---its $z$-component is literally our 2D cross product!
+\end{formulabox}
+
+Check the 3D cross product on a tiny concrete pair: let $\vec{a} = (2, 1, 0)$ and $\vec{b} = (0, 3, 1)$. Then:
+\[
+    \vec{a} \times \vec{b} = \bigl(1(1) - 0(3),\;\; 0(0) - 2(1),\;\; 2(3) - 1(0)\bigr) = (1, -2, 6).
+\]
+Sanity-check perpendicularity with dot products: $(2, 1, 0) \cdot (1, -2, 6) = 2 - 2 + 0 = 0$ and $(0, 3, 1) \cdot (1, -2, 6) = 0 - 6 + 6 = 0$. Both are zero, confirming $(1, -2, 6)$ stands at an exact $90^\circ$ angle to the plane of $\vec{a}$ and $\vec{b}$!
+
+\begin{watchoutbox}[Watch Out --- Cross Product Is Anti-Commutative]
+Dot product order does not matter ($\vec{a} \cdot \vec{b} = \vec{b} \cdot \vec{a}$), but \textbf{cross product flips its sign when you swap arguments}:
+\[
+    \vec{b} \times \vec{a} = -(\vec{a} \times \vec{b}).
+\]
+Swapping two triangle edges flips the surface normal to point \emph{inside} the 3D mesh, making your renderer accidentally cull the front of the model and draw the back!
+\end{watchoutbox}
+
+\begin{tryitbox}{Trace}{Dot and 2D Cross Product Signs}{ex1}
+Given $\vec{u} = (4, 1)$ and $\vec{v} = (-2, 3)$, compute by hand: (a) $\vec{u} \cdot \vec{v}$ and whether the angle between them is acute, right, or obtuse; (b) $\vec{u} \times \vec{v}$, whether $\vec{v}$ lies to the left (CCW) or right (CW) of $\vec{u}$, and the exact area of the triangle formed by $\vec{u}$ and $\vec{v}$.
+\end{tryitbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Orientation Predicate and Numerical Robustness}
+\idxterm{Orientation Predicate}
+\idxterm{Numerical Robustness (Geometry)}
+\label{subsec:orientation}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Orientation Tests]
+$\operatorname{orient}(A, B, C)$ & Signed turn test walking $A \to B \to C$: $(B - A) \times (C - A)$ & \texttt{int64\_t} or \texttt{\_\_int128} \\
+Collinear & Three or more points lying on the exact same straight line & $\operatorname{orient} = 0$ \\
+$\varepsilon$ & Small floating-point tolerance (only when floats are unavoidable) & e.g.\ $10^{-9}$ \\
+\end{notationbox}
+
+\painbeat Almost every 2D algorithm in this chapter---point-in-triangle, segment crossing, polygon clipping, and convex hull---needs one core primitive: \emph{as you walk from point $A$ to point $B$, is point $C$ to your left, to your right, or straight ahead on the same line?} Writing line equations $y = mx + b$ crashes on vertical lines ($a_x = b_x$) and leaks tiny rounding errors when points are nearly aligned.
+
+\ahabeat Shift the origin to $A$ by forming the two edge arrows $\overrightarrow{AB} = B - A$ and $\overrightarrow{AC} = C - A$, and take their 2D cross product! That single integer expression---the \textbf{orientation predicate}---handles horizontal, vertical, and diagonal edges identically with zero division.
+
+\begin{formulabox}[The Orientation Predicate (Workhorse of 2D Geometry)]
+\[
+    \operatorname{orient}(A, B, C) = (B - A) \times (C - A) = (b_x - a_x)(c_y - a_y) - (b_y - a_y)(c_x - a_x).
+\]
+\textbf{Read this as:} Twice the signed area of $\triangle ABC$ (in standard Y-up coordinates):
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $\operatorname{orient}(A, B, C) > 0$: \textbf{Left turn (CCW)} --- $C$ sits to the left of directed segment $A \to B$.
+    \item $\operatorname{orient}(A, B, C) = 0$: \textbf{Collinear} --- $A, B, C$ all lie on one straight line.
+    \item $\operatorname{orient}(A, B, C) < 0$: \textbf{Right turn (CW)} --- $C$ sits to the right of directed segment $A \to B$.
+\end{itemize}
+\end{formulabox}
+
+\examplebeat Let $A = (1, 1)$ and $B = (5, 2)$, so $B - A = (4, 1)$. Test three choices of $C$:
+\begin{itemize}[itemsep=1pt]
+    \item $C_1 = (3, 4)$: $C_1 - A = (2, 3) \implies \operatorname{orient} = 4(3) - 1(2) = +10 > 0$ (\textbf{left turn / CCW}).
+    \item $C_2 = (9, 3)$: $C_2 - A = (8, 2) \implies \operatorname{orient} = 4(2) - 1(8) = 0$ (\textbf{collinear}---notice $(9,3)$ continues the exact slope $+1/4$!).
+    \item $C_3 = (4, 0)$: $C_3 - A = (3, -1) \implies \operatorname{orient} = 4(-1) - 1(3) = -7 < 0$ (\textbf{right turn / CW}).
+\end{itemize}
+
+\begin{calloutbox}{Integer Overflow Math: When Is \texttt{int64\_t} Enough?}
+Suppose coordinates satisfy $|x|, |y| \le M$. Then each difference $|b_x - a_x|$ can be as large as $2M$, each product can reach $4M^2$, and the subtraction can reach $8M^2$:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item If $M \le 10^4$: $8M^2 = 8 \times 10^8 < 2.14 \times 10^9$ (\texttt{int32\_t} fits, though \texttt{int64\_t} is safer).
+    \item If $M \le 10^9$: $8M^2 = 8 \times 10^{18} < 9.22 \times 10^{18}$ (\texttt{INT64\_MAX}) --- \textbf{\texttt{int64\_t} fits with zero overflow!}
+    \item If $M > 10^9$ (e.g., $M = 2 \times 10^9$ or $10^{12}$): $8M^2$ overflows \texttt{int64\_t}! Cast intermediates to 128-bit integers (\texttt{\_\_int128} on GCC/Clang) or normalize the sign to $\{-1, 0, +1\}$.
+\end{itemize}
+\end{calloutbox}
+
+\begin{watchoutbox}[Watch Out --- Why \texttt{std::abs(a - b) <= eps} Crashes \texttt{std::sort}]
+When floats are unavoidable, beginners often write ``fuzzy equality'' \texttt{eq(a, b) = (std::abs(a - b) <= 1e-6)} and use it inside a comparator for \texttt{std::sort}. That breaks \textbf{transitivity}: with $a = 0$, $b = 0.8 \times 10^{-6}$, and $c = 1.6 \times 10^{-6}$, we have $a \approx b$ and $b \approx c$, yet $a \not\approx c$! Because \texttt{std::sort} requires strict weak ordering (see \modlink{m00b}{Module~00B}), a fuzzy comparator triggers \textbf{undefined behavior} (infinite loops or out-of-bounds memory reads). \textbf{Rule:} keep sort keys exact (no $\varepsilon$ in comparators), and use $\varepsilon$ strictly for terminal geometric hit tests like ray--triangle parallel checks ($|\det| < \varepsilon$).
+\end{watchoutbox}
+
+\begin{tryitbox}{Debug}{32-Bit Overflow and Broken Fuzzy Comparators}{ex2}
+A teammate writes \texttt{int orient(int ax, int ay, int bx, int by, int cx, int cy)} returning \texttt{(bx-ax)*(cy-ay) - (by-ay)*(cx-ax)}.
+(a) Evaluate their function on the CCW triangle $A=(0,0)$, $B=(50000, 0)$, $C=(0, 50000)$ assuming 32-bit two's-complement \texttt{int} (hint: $2.5 \times 10^9 > 2^{31} - 1$). What wrong geometric verdict does it return?
+(b) Give three concrete numbers $a, b, c$ that prove \texttt{std::abs(x - y) <= 1e-6} fails transitivity.
+\end{tryitbox}
+
+% ============================================================================
+\section{Rasterization, Intersections, and Clipping}
+\label{sec:graphics_core}
+% ============================================================================
+
+This section covers the four core algorithms that power every software rasterizer, GPU triangle pipeline, and 2D/3D collision engine---all built directly on the orientation predicate from Section~\ref{sec:foundations}.
+
+% ----------------------------------------------------------------------------
+\subsection{Triangle Edge Functions, Backface Culling, and Barycentric Coordinates}
+\idxterm{Pineda Edge Functions}
+\idxterm{Backface Culling}
+\idxterm{Barycentric Coordinates}
+\label{subsec:barycentric}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Triangle Rasterization]
+$E_{AB}(P)$ & \textbf{Edge function} for directed edge $A \to B$: $\operatorname{orient}(A, B, P)$ & \texttt{int64\_t} / \texttt{double} \\
+$2\Delta$ & Twice the signed area of $\triangle ABC$: $\operatorname{orient}(A, B, C)$ & $> 0$ for CCW front face \\
+$(\alpha, \beta, \gamma)$ & \textbf{Barycentric weights} for vertices $(A, B, C)$ with $\alpha + \beta + \gamma = 1$ & Each in $[0, 1]$ inside $\triangle$ \\
+$z(P)$ & Interpolated depth value at pixel $P$ (for $z$-buffer visibility) & \texttt{double} \\
+\end{notationbox}
+
+\painbeat How does a rasterizer decide which screen pixels lie inside a triangle $(A, B, C)$ and what color, texture coordinate $(u, v)$, or depth $z$ each pixel gets? Old scanline rasterizers had to split every triangle into flat-top and flat-bottom halves and track messy horizontal edge slopes.
+
+\ahabeat In 1988, Juan Pineda noticed that a triangle is simply the overlap of \textbf{three half-planes} (the ``left side'' of each directed edge $A \to B$, $B \to C$, and $C \to A$). Testing a pixel $P$ requires just three orientation calls---and even better, dividing those three signed edge values by the triangle's total signed area immediately hands you the \textbf{barycentric coordinates} $(\alpha, \beta, \gamma)$ needed to blend colors, UVs, normals, and depth!
+
+\examplebeat Consider the CCW triangle $A = (0, 0)$, $B = (6, 0)$, $C = (0, 6)$ and test interior pixel $P = (2, 1)$:
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Total signed area (times 2) \& Backface Culling:}
+    \[
+        2\Delta = \operatorname{orient}(A, B, C) = (6 - 0)(6 - 0) - (0 - 0)(0 - 0) = +36.
+    \]
+    Because $2\Delta > 0$, $\triangle ABC$ is wound \textbf{counterclockwise (front-facing)}. If $2\Delta < 0$, we are looking at the \emph{back} of the triangle (so \textbf{backface culling} skips drawing it immediately!). If $2\Delta = 0$, the three vertices are collinear (zero area, a \textbf{degenerate triangle})---skip it so we never divide by zero.
+    \item \textbf{Three Edge Functions at $P = (2, 1)$:}
+    \begin{align*}
+        E_{BC}(P) &= \operatorname{orient}(B, C, P) = (0 - 6)(1 - 0) - (6 - 0)(2 - 6) = -6 + 24 = +18, \\
+        E_{CA}(P) &= \operatorname{orient}(C, A, P) = (0 - 0)(1 - 6) - (0 - 6)(2 - 0) = 0 + 12 = +12, \\
+        E_{AB}(P) &= \operatorname{orient}(A, B, P) = (6 - 0)(1 - 0) - (0 - 0)(2 - 0) = +6.
+    \end{align*}
+    All three values are $\ge 0$, so $P$ lies strictly inside $\triangle ABC$!
+    \item \textbf{Barycentric Weights (Notice the Sum!):}
+    Check the sum of the three sub-triangle areas: $18 + 12 + 6 = 36 = 2\Delta$. Dividing each opposite sub-triangle area by $2\Delta$ gives the three weights:
+    \[
+        \alpha = \frac{E_{BC}(P)}{2\Delta} = \frac{18}{36} = \frac{1}{2}, \qquad
+        \beta = \frac{E_{CA}(P)}{2\Delta} = \frac{12}{36} = \frac{1}{3}, \qquad
+        \gamma = \frac{E_{AB}(P)}{2\Delta} = \frac{6}{36} = \frac{1}{6}.
+    \]
+    Check that these weights actually reconstruct $P$ when multiplied by $A, B, C$:
+    \[
+        \alpha A + \beta B + \gamma C
+        = \frac{1}{2}(0, 0) + \frac{1}{3}(6, 0) + \frac{1}{6}(0, 6)
+        = (0, 0) + (2, 0) + (0, 1)
+        = (2, 1) = P!
+    \]
+\end{enumerate}
+
+Notice \emph{why} $\alpha$ uses the \textbf{opposite} edge $BC$: as $P$ moves right onto vertex $A$, sub-triangle $\triangle PBC$ grows to fill the entire triangle $\triangle ABC$, so $\alpha \to 1$ while $\beta \to 0$ and $\gamma \to 0$. Each weight literally measures ``how strongly vertex $A$, $B$, or $C$ pulls on $P$.''
+
+\begin{formulabox}[Pineda Edge Functions \& Barycentric Interpolation]
+For a CCW triangle $(A, B, C)$ with $2\Delta = \operatorname{orient}(A, B, C) > 0$:
+\[
+    \alpha = \frac{\operatorname{orient}(B, C, P)}{2\Delta}, \qquad
+    \beta = \frac{\operatorname{orient}(C, A, P)}{2\Delta}, \qquad
+    \gamma = \frac{\operatorname{orient}(A, B, P)}{2\Delta}.
+\]
+\textbf{Read this as:} $P$ lies inside or on $\triangle ABC$ if and only if $\alpha, \beta, \gamma \ge 0$ (equivalently all three edge functions are $\ge 0$). Any vertex attribute $f$ (such as RGB color in 2D) blends at $P$ via $f(P) = \alpha f_A + \beta f_B + \gamma f_C$.
+\end{formulabox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82]
+    % Left panel: Triangle ABC split into 3 sub-triangles at P=(2,1)
+    % Scale coordinates so (0,0)->(0,0), (6,0)->(6.6,0), (0,6)->(0,5.4), P=(2,1)->(2.2,0.9)
+    \coordinate (A) at (0, 0);
+    \coordinate (B) at (6.6, 0);
+    \coordinate (C) at (0, 5.4);
+    \coordinate (P) at (2.2, 0.9);
+
+    % Shaded sub-triangles using canonical soft fills
+    \fill[primaryblue!12] (P) -- (B) -- (C) -- cycle;
+    \fill[accentteal!12]  (P) -- (C) -- (A) -- cycle;
+    \fill[codegreen!14]   (P) -- (A) -- (B) -- cycle;
+
+    % Sub-triangle dividers
+    \draw[dashed, thick, codegray] (P) -- (A);
+    \draw[dashed, thick, codegray] (P) -- (B);
+    \draw[dashed, thick, codegray] (P) -- (C);
+
+    % Outer CCW triangle edges with directional arrows at midpoints
+    \draw[very thick, primaryblue] (A) -- (B) -- (C) -- cycle;
+    \draw[lmarrow] (2.6, 0) -- (3.6, 0);
+    \draw[lmarrow] (3.63, 2.43) -- (2.97, 2.97);
+    \draw[lmarrow] (0, 3.1) -- (0, 2.2);
+
+    % Sub-triangle weight labels (placed strictly inside each region with clear margin)
+    \node[font=\footnotesize\bfseries, text=primaryblue, align=center] at (2.45, 2.05) {$\alpha = \tfrac{1}{2}$\\[-1pt]{\scriptsize ($\triangle PBC$)}};
+    \node[font=\footnotesize\bfseries, text=accentteal, align=center] at (0.72, 2.55) {$\beta = \tfrac{1}{3}$\\[-1pt]{\scriptsize ($\triangle PCA$)}};
+    \node[font=\footnotesize\bfseries, text=codegreen!85!black, align=center] at (3.35, 0.34) {$\gamma = \tfrac{1}{6}$};
+
+    % Vertices and P
+    \fill[primaryblue] (A) circle (3pt) node[below left, font=\footnotesize\bfseries] {$A(0,0)$};
+    \fill[primaryblue] (B) circle (3pt) node[below right, font=\footnotesize\bfseries] {$B(6,0)$};
+    \fill[primaryblue] (C) circle (3pt) node[above left, font=\footnotesize\bfseries] {$C(0,6)$};
+    \fill[accentamber] (P) circle (3.5pt) node[above right, xshift=3pt, yshift=0pt, font=\footnotesize\bfseries, text=accentamber] {$P(2,1)$};
+
+    % Right panel: Formula & Invariant summary card
+    \node[draw=primaryblue!40, fill=codebg, thick, rounded corners=3pt, text width=7.5cm, align=left, inner sep=8pt, anchor=west] at (8.0, 2.7) {
+        \textbf{\small\color{primaryblue}Pineda Half-Space Test (CCW, $2\Delta = 36 > 0$)}\\[5pt]
+        {\footnotesize
+        1.\ $E_{BC}(P) = \operatorname{orient}(B,C,P) = +18 \ge 0 \implies \alpha = \frac{18}{36}$\\[3pt]
+        2.\ $E_{CA}(P) = \operatorname{orient}(C,A,P) = +12 \ge 0 \implies \beta = \frac{12}{36}$\\[3pt]
+        3.\ $E_{AB}(P) = \operatorname{orient}(A,B,P) = +6 \ge 0 \implies \gamma = \frac{6}{36}$\\[6pt]
+        \textbf{\color{accentteal}Check:} $\alpha + \beta + \gamma = \frac{18 + 12 + 6}{36} = 1$.\\[3pt]
+        \textbf{\color{accentteal}Reconstruction:} $\frac{1}{2}A + \frac{1}{3}B + \frac{1}{6}C = (2, 1) = P$.\\[5pt]
+        \textbf{\color{accentamber}Backface Culling:} If $2\Delta \le 0$, the triangle faces away (or has zero area) --- reject it before testing any pixel!
+        }
+    };
+\end{tikzpicture}
+\caption{Barycentric coordinates as normalized sub-triangle signed areas: each vertex weight equals the signed edge function of the \emph{opposite} edge divided by $2\Delta = \operatorname{orient}(A,B,C)$.}
+\label{fig:geo_barycentric}
+\end{figure}
+
+\begin{watchoutbox}[Watch Out --- Linear vs.\ Perspective-Correct 3D Interpolation]
+In 2D, blending color or UV linearly with $\alpha f_A + \beta f_B + \gamma f_C$ is exact. In a 3D perspective camera, however, dividing by depth $z$ warps screen distances, so linear screen-space blending makes textures visibly ``swim'' on slanted floors! The fix uses the exact same barycentric weights: interpolate \emph{reciprocal depth} $1/z$ and $f/z$ linearly, then divide at the pixel:
+\[
+    \frac{1}{z(P)} = \frac{\alpha}{z_A} + \frac{\beta}{z_B} + \frac{\gamma}{z_C}, \qquad
+    f_{\text{persp}}(P) = z(P) \cdot \left(\alpha \frac{f_A}{z_A} + \beta \frac{f_B}{z_B} + \gamma \frac{f_C}{z_C}\right).
+\]
+\end{watchoutbox}
+
+\begin{tryitbox}{Trace}{Barycentric Weights and Depth Interpolation}{ex3}
+A CCW screen-space triangle has vertices $A = (0, 0)$ with $z_A = 2$, $B = (4, 0)$ with $z_B = 10$, and $C = (0, 4)$ with $z_C = 6$. For pixel $P = (1, 1)$:
+(a) Compute $2\Delta = \operatorname{orient}(A, B, C)$ and all three edge functions $E_{BC}(P), E_{CA}(P), E_{AB}(P)$.
+(b) Find $(\alpha, \beta, \gamma)$ and the linearly interpolated value $\alpha z_A + \beta z_B + \gamma z_C$.
+\end{tryitbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Top-Left Fill Rule and Shared-Edge Tie-Breaking}
+\idxterm{Top-Left Fill Rule}
+\label{subsec:topleft}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Pixel Tie-Breaking]
+$\vec{e} = V_2 - V_1$ & Directed edge vector $(e_x, e_y)$ along a triangle boundary & \texttt{Vec2i} \\
+$\text{bias}(e)$ & Integer tie-breaker: $0$ for a top-left edge, $-1$ otherwise & Branchless in inner loop \\
+$E_e(P) + \text{bias}(e) \ge 0$ & Pixel ownership condition (replaces naive $\ge 0$ or $> 0$) & Exact integer test \\
+\end{notationbox}
+
+\painbeat Real 3D meshes are stitched out of thousands of adjacent triangles that share edges. Look at what happens to a pixel $P$ whose center lands \emph{exactly on} a shared diagonal edge ($E(P) = 0$):
+\begin{itemize}[itemsep=1pt]
+    \item If your rasterizer uses \textbf{inclusive} $E(P) \ge 0$ on every edge, \emph{both} triangles draw $P$! For semi-transparent glass or additive particles, that shared seam glows twice as bright (double-blending).
+    \item If your rasterizer uses \textbf{strict} $E(P) > 0$, \emph{neither} triangle draws $P$! Your solid wall suddenly shows sparkling 1-pixel \textbf{hairline cracks} leaking the background skybox through every seam.
+\end{itemize}
+
+\ahabeat Notice a beautiful symmetry: when two CCW triangles $T_1$ and $T_2$ share an edge between $U$ and $V$, one triangle traverses the edge forward ($U \to V$, vector $\vec{e}$) and the other \emph{must} traverse it in the exact opposite direction ($V \to U$, vector $-\vec{e}$). If we define an ownership rule on $\vec{e}$ that is \texttt{true} for $\vec{e}$ if and only if it is \texttt{false} for $-\vec{e}$, then \textbf{every shared edge is automatically owned by literally one triangle}---zero overlaps and zero cracks!
+
+\examplebeat Consider a $4 \times 4$ square split into two CCW triangles (in Y-up coordinates):
+\[
+    T_1 = \bigl((0,0),\; (4,0),\; (4,4)\bigr), \qquad T_2 = \bigl((0,0),\; (4,4),\; (0,4)\bigr).
+\]
+Look at the directed edge vectors around both triangles:
+\begin{itemize}[itemsep=1pt]
+    \item In $T_1$, the shared diagonal runs from $(4, 4) \to (0, 0)$, giving $\vec{e}_1 = (-4, -4)$ ($e_y < 0$: a \textbf{left} edge, because $T_1$'s interior sits to its right/below-right).
+    \item In $T_2$, the shared diagonal runs from $(0, 0) \to (4, 4)$, giving $\vec{e}_2 = (+4, +4)$ ($e_y > 0$: a \textbf{right} edge, because $T_2$'s interior sits to its left/upper-left).
+\end{itemize}
+Under the \textbf{Top-Left Fill Rule}, $T_1$ accepts $E = 0$ on the diagonal (so $T_1$ owns pixels $(1,1)$, $(2,2)$, and $(3,3)$) while $T_2$ requires $E > 0$ (skipping the diagonal). Every pixel in the square $[0..3] \times [1..4]$ is drawn \emph{exactly once}!
+
+\begin{formulabox}[Top-Left Fill Rule \& Branchless Integer Bias]
+For a CCW triangle in \textbf{Y-up} coordinates, directed edge $\vec{e} = V_2 - V_1 = (e_x, e_y)$ is a \textbf{top-left edge} if:
+\[
+    \text{is\_top\_left}_{\text{Y-up}}(\vec{e}) \iff (e_y < 0) \;\lor\; (e_y = 0 \;\land\; e_x < 0).
+\]
+\textbf{Read this as:} A \textbf{left edge} goes downward ($e_y < 0$), and a \textbf{top edge} is strictly horizontal going left ($e_y = 0, e_x < 0$). Because flipping $\vec{e} \mapsto -\vec{e}$ always negates the non-zero component, exactly one side of any shared non-degenerate edge satisfies this rule.
+
+\medskip
+\textbf{Branchless Inner-Loop Trick (Fixed-Point / Integer Coordinates):}
+Before scanning pixels, compute $\text{bias}_i = 0$ if edge $i$ is top-left, else $\text{bias}_i = -1$. Then pixel $P$ is owned if and only if:
+\[
+    E_0(P) + \text{bias}_0 \ge 0 \quad\land\quad E_1(P) + \text{bias}_1 \ge 0 \quad\land\quad E_2(P) + \text{bias}_2 \ge 0.
+\]
+\emph{Screen-space Y-down note (Direct3D / Vulkan / classic framebuffers):} when $+y$ points downward and front faces are wound CW on screen, a left edge goes \emph{upward} ($e_y < 0$) and a top edge goes \emph{right} ($e_y = 0 \land e_x > 0$).
+\end{formulabox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.68]
+    % Panel 1: Naive >= 0 (Double-draw on shared diagonal)
+    \begin{scope}[xshift=0cm]
+        \node[font=\footnotesize\bfseries, text=accentamber, align=center] at (2.0, 4.95) {(a) Naive $E \ge 0$\\[-1pt]{\scriptsize Double-Draw Seam}};
+        \draw[step=1, codeframe, thin] (0,0) grid (4,4);
+        \fill[primaryblue!14] (0,0) -- (4,0) -- (4,4) -- cycle;
+        \fill[accentteal!14]  (0,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[thick, primaryblue] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[very thick, red!70!black] (0,0) -- (4,4);
+        % Interior pixels
+        \foreach \x/\y in {2/1,3/1,3/2} {\fill[primaryblue] (\x,\y) circle (3.2pt);}
+        \foreach \x/\y in {1/2,1/3,2/3} {\fill[accentteal] (\x,\y) circle (3.2pt);}
+        % Double-drawn diagonal pixels
+        \foreach \x/\y in {1/1,2/2,3/3} {
+            \fill[red!70!black!20] (\x,\y) circle (6.5pt);
+            \draw[thick, red!70!black] (\x,\y) circle (6.5pt);
+            \fill[red!70!black] (\x,\y) circle (2.8pt);
+        }
+        \node[font=\scriptsize, text=red!70!black] at (2.0, -0.65) {Diagonal drawn $2\times$ (blending bug)};
+    \end{scope}
+
+    % Panel 2: Strict > 0 (Hairline crack on shared diagonal)
+    \begin{scope}[xshift=7.6cm]
+        \node[font=\footnotesize\bfseries, text=red!70!black, align=center] at (2.0, 4.95) {(b) Strict $E > 0$\\[-1pt]{\scriptsize Hairline Crack}};
+        \draw[step=1, codeframe, thin] (0,0) grid (4,4);
+        \fill[primaryblue!14] (0,0) -- (4,0) -- (4,4) -- cycle;
+        \fill[accentteal!14]  (0,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[thick, primaryblue] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[very thick, dashed, red!70!black] (0,0) -- (4,4);
+        \foreach \x/\y in {2/1,3/1,3/2} {\fill[primaryblue] (\x,\y) circle (3.2pt);}
+        \foreach \x/\y in {1/2,1/3,2/3} {\fill[accentteal] (\x,\y) circle (3.2pt);}
+        % Missing pixels (hollow dashed rings)
+        \foreach \x/\y in {1/1,2/2,3/3} {
+            \fill[white] (\x,\y) circle (5.8pt);
+            \draw[thick, dashed, red!70!black] (\x,\y) circle (5.8pt);
+        }
+        \node[font=\scriptsize, text=red!70!black] at (2.0, -0.65) {Diagonal drawn $0\times$ (pixel gap)};
+    \end{scope}
+
+    % Panel 3: Exact Top-Left Fill Rule
+    \begin{scope}[xshift=15.2cm]
+        \node[font=\footnotesize\bfseries, text=codegreen!85!black, align=center] at (2.0, 4.95) {(c) Top-Left Fill Rule\\[-1pt]{\scriptsize Exact $1\times$ Ownership}};
+        \draw[step=1, codeframe, thin] (0,0) grid (4,4);
+        \fill[primaryblue!14] (0,0) -- (4,0) -- (4,4) -- cycle;
+        \fill[accentteal!14]  (0,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[thick, primaryblue] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[very thick, codegreen!85!black] (0,0) -- (4,4);
+        % T1 owns diagonal + lower-right interior
+        \foreach \x/\y in {1/1,2/1,3/1,2/2,3/2,3/3} {\fill[primaryblue] (\x,\y) circle (3.6pt);}
+        % T2 owns upper-left interior + left edge + top edge
+        \foreach \x/\y in {0/1,0/2,1/2,0/3,1/3,2/3,0/4,1/4,2/4,3/4} {\fill[accentteal] (\x,\y) circle (3.6pt);}
+        \node[font=\scriptsize\bfseries, text=primaryblue] at (3.25, 0.45) {$T_1$};
+        \node[font=\scriptsize\bfseries, text=accentteal] at (0.75, 3.55) {$T_2$};
+        \node[font=\scriptsize, text=codegreen!85!black] at (2.0, -0.65) {Diagonal owned by $T_1$ only ($1\times$)};
+    \end{scope}
+\end{tikzpicture}
+\caption{Shared-edge tie-breaking on $T_1 = ((0,0),(4,0),(4,4))$ and $T_2 = ((0,0),(4,4),(0,4))$ in Y-up coordinates. Under the Top-Left Fill Rule, $T_1$'s diagonal $(4,4) \to (0,0)$ has $e_y = -4 < 0$ (top-left, bias $0$) while $T_2$'s $(0,0) \to (4,4)$ has $e_y = +4 > 0$ (bias $-1$), tiling the entire grid with zero overlaps and zero cracks.}
+\label{fig:geo_topleft_rule}
+\end{figure}
+
+\begin{tryitbox}{Edge Cases}{Shared-Edge and Corner Ownership Under Top-Left Rule}{ex4}
+Using the two Y-up CCW triangles $T_1 = ((0,0),(4,0),(4,4))$ and $T_2 = ((0,0),(4,4),(0,4))$, determine which triangle (if any) owns each grid sample under the Top-Left Fill Rule:
+(a) $P = (2, 2)$ on the shared diagonal;
+(b) $Q = (2, 0)$ on the bottom edge of $T_1$;
+(c) $R = (0, 2)$ on the left edge of $T_2$;
+(d) $S = (0, 4)$ at the top-left corner of $T_2$.
+\end{tryitbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Segment Intersection and Ray--Triangle Intersection}
+\idxterm{Segment Intersection}
+\idxterm{M\"oller--Trumbore Ray--Triangle Intersection}
+\label{subsec:intersections}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Segment \& Ray Intersections]
+$\overline{AB},\; \overline{CD}$ & Closed 2D line segments (including their endpoints) & 4 points in $\mathbb{Z}^2$ \\
+$R(t) = O + t\vec{D}$ & 3D ray starting at origin $O$ in direction $\vec{D}$ ($t \ge 0$) & $t < 0$ is behind origin \\
+$\vec{E}_1, \vec{E}_2$ & Triangle edge vectors $V_1 - V_0$ and $V_2 - V_0$ from corner $V_0$ & \texttt{Vec3} \\
+$(\vec{a} \times \vec{b}) \cdot \vec{c}$ & \textbf{Scalar triple product}: signed volume of 3D box spanned by $\vec{a}, \vec{b}, \vec{c}$ & Cyclic invariant \\
+\end{notationbox}
+
+\subsubsection*{Part A: Exact 2D Segment Intersection}
+
+\painbeat Solving two line equations to find where segments $\overline{AB}$ and $\overline{CD}$ cross divides by a determinant (crashing on parallel segments!) and requires checking whether the floating-point intersection lies inside both segments.
+
+\ahabeat Two segments cross cleanly (\textbf{proper intersection}) if and only if they \textbf{straddle} each other: $C$ and $D$ sit on strictly opposite sides of line $AB$, \emph{and} $A$ and $B$ sit on strictly opposite sides of line $CD$. That uses four exact integer orientation calls and zero division! The only remaining cases occur when an endpoint lies \emph{on} the other segment's line ($\operatorname{orient} = 0$), which we catch with a simple bounding-box check \texttt{on\_segment(A, P, B)}.
+
+\begin{formulabox}[Exact 2D Segment Intersection (All Cases)]
+Compute $o_1 = \operatorname{orient}(A, B, C)$, $o_2 = \operatorname{orient}(A, B, D)$, $o_3 = \operatorname{orient}(C, D, A)$, $o_4 = \operatorname{orient}(C, D, B)$. Segments $\overline{AB}$ and $\overline{CD}$ intersect if and only if:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Proper crossing:} $o_1$ and $o_2$ have strictly opposite signs, \textbf{and} $o_3$ and $o_4$ have strictly opposite signs; \textbf{OR}
+    \item \textbf{Endpoint / Collinear touch:} Any $o_k = 0$ and the corresponding tested endpoint lies within the other segment's axis-aligned bounding box:
+    \[
+        \text{on\_segment}(U, P, V) \iff \min(u_x, v_x) \le p_x \le \max(u_x, v_x) \;\land\; \min(u_y, v_y) \le p_y \le \max(u_y, v_y).
+    \]
+\end{enumerate}
+\end{formulabox}
+
+\subsubsection*{Part B: 3D M\"oller--Trumbore Ray--Triangle Intersection}
+
+\painbeat For 3D mouse picking, laser hitscans, and raytracing, you shoot a ray $R(t) = O + t\vec{D}$ ($t \ge 0$) at a 3D triangle $(V_0, V_1, V_2)$. The naive two-step approach first computes the triangle's plane equation, finds where the ray hits the infinite plane, and then projects everything down to 2D to test if the point is inside the triangle. That wastes memory storing plane normals and does extra projection work.
+
+\ahabeat \textbf{M\"oller--Trumbore (1997)} solves for the hit distance $t$ and the triangle's barycentric coordinates $(u, v)$ in \textbf{one single step} with zero plane precomputation!
+
+Write any point on the triangle starting from corner $V_0$ as:
+\[
+    P(u, v) = V_0 + u(V_1 - V_0) + v(V_2 - V_0) = V_0 + u\vec{E}_1 + v\vec{E}_2,
+\]
+where the point stays inside the triangle if and only if $u \ge 0$, $v \ge 0$, and $u + v \le 1$ (notice the third weight is $w = 1 - u - v \ge 0$). Setting the ray equal to the triangle point gives a $3 \times 3$ linear system in three unknowns $(t, u, v)$:
+\[
+    O + t\vec{D} = V_0 + u\vec{E}_1 + v\vec{E}_2
+    \;\implies\;
+    -t\vec{D} + u\vec{E}_1 + v\vec{E}_2 = O - V_0 = \vec{T}.
+\]
+Now we solve for $t, u, v$ without any magic steps! Recall that the \textbf{scalar triple product} $(\vec{a} \times \vec{b}) \cdot \vec{c}$ equals the signed volume of the 3D box formed by $\vec{a}, \vec{b}, \vec{c}$---which is \emph{also} the determinant $\det[\vec{a},\; \vec{b},\; \vec{c}]$! And cycling the three vectors keeps the volume identical: $(\vec{a} \times \vec{b}) \cdot \vec{c} = (\vec{b} \times \vec{c}) \cdot \vec{a} = (\vec{c} \times \vec{a}) \cdot \vec{b}$.
+
+By \textbf{Cramer's Rule} (each unknown equals a ratio of two $3\times 3$ box volumes where the right-hand side $\vec{T}$ replaces that unknown's column; cycling vectors and absorbing the minus sign via $-(\vec{E}_1 \times \vec{E}_2) \cdot \vec{D} = (\vec{D} \times \vec{E}_2) \cdot \vec{E}_1$):
+\begin{align*}
+    \det &= \det[-\vec{D},\; \vec{E}_1,\; \vec{E}_2] = (\vec{D} \times \vec{E}_2) \cdot \vec{E}_1 = \vec{E}_1 \cdot \vec{P}, \qquad \text{where } \vec{P} = \vec{D} \times \vec{E}_2, \\
+    u &= \frac{\det[-\vec{D},\; \vec{T},\; \vec{E}_2]}{\det} = \frac{(\vec{D} \times \vec{E}_2) \cdot \vec{T}}{\det} = \frac{\vec{T} \cdot \vec{P}}{\det}, \\
+    v &= \frac{\det[-\vec{D},\; \vec{E}_1,\; \vec{T}]}{\det} = \frac{(\vec{T} \times \vec{E}_1) \cdot \vec{D}}{\det} = \frac{\vec{D} \cdot \vec{Q}}{\det}, \qquad \text{where } \vec{Q} = \vec{T} \times \vec{E}_1, \\
+    t &= \frac{\det[\vec{T},\; \vec{E}_1,\; \vec{E}_2]}{\det} = \frac{(\vec{T} \times \vec{E}_1) \cdot \vec{E}_2}{\det} = \frac{\vec{E}_2 \cdot \vec{Q}}{\det}.
+\end{align*}
+Look at how economical that is: only \textbf{two} 3D cross products ($\vec{P}$ and $\vec{Q}$) and \textbf{four} dot products! Even better, we can reject misses \emph{early}: if $|\det| < \varepsilon$, the ray runs parallel to the triangle; if $u \notin [0, 1]$, we abort before even computing $\vec{Q}$!
+
+\begin{watchoutbox}[Watch Out --- Parallel Rays, Backward Hits, and Collinear Disjoint Segments]
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Collinear segments:} If $o_1 = o_2 = o_3 = o_4 = 0$, the segments lie on the same infinite line, yet they might \emph{not} touch (e.g., $(0,0)\text{--}(2,2)$ and $(3,3)\text{--}(5,5)$). Always check \texttt{on\_segment} when an orientation is $0$!
+    \item \textbf{Backward ray hits:} A ray is a \emph{half}-line ($t \ge 0$), not an infinite line. If $u, v \ge 0$ and $u + v \le 1$ but $t < 0$, the triangle sits \emph{behind} the camera---reject it!
+\end{enumerate}
+\end{watchoutbox}
+
+\begin{tryitbox}{Edge Cases}{Collinear Segments and Backward Rays}{ex5}
+Evaluate each case by hand:
+(a) Do $\overline{AB} = (0,0)\text{--}(2,2)$ and $\overline{CD} = (3,3)\text{--}(5,5)$ intersect? What are $o_1, o_2, o_3, o_4$?
+(b) Do $\overline{AB} = (0,0)\text{--}(4,4)$ and $\overline{CD} = (2,2)\text{--}(6,6)$ intersect?
+(c) A ray starts at $O = (1, 1, 10)$ pointing in $\vec{D} = (0, 0, 1)$ toward triangle $V_0 = (0,0,5), V_1 = (4,0,5), V_2 = (0,4,5)$. Compute $(u, v, t)$ via M\"oller--Trumbore. Is this a valid ray hit?
+\end{tryitbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Half-Plane and Convex Polygon Clipping (Sutherland--Hodgman)}
+\idxterm{Sutherland--Hodgman Clipping}
+\idxterm{Near-Plane Clipping}
+\label{subsec:clipping}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Polygon Clipping]
+$f(P) \ge 0$ & Linear \textbf{half-plane} test: signed distance to the kept side & e.g.\ $f(P) = P_z - z_{\text{near}}$ \\
+$S \to E$ & Current directed polygon edge from Start vertex $S$ to End vertex $E$ & Loop over all $N$ edges \\
+$t_{\text{clip}}$ & Fraction along $S \to E$ where the edge crosses $f = 0$ & $t = \frac{f(S)}{f(S) - f(E)} \in [0, 1]$ \\
+\end{notationbox}
+
+\painbeat Before a 3D renderer draws a triangle onto a 2D screen, it performs \textbf{perspective division}: $(x_{\text{screen}}, y_{\text{screen}}) = (x / z,\; y / z)$. What happens if one vertex of a nearby floor triangle slips behind the camera ($z \le 0$)? Dividing by $z = 0$ produces \texttt{NaN}/\texttt{Inf}, and dividing by a negative $z$ flips $(x, y)$ upside down across the screen, stretching giant corrupted shards over the entire viewport!
+
+\ahabeat Before dividing by $z$, slice every polygon against the \textbf{near plane} $z \ge z_{\text{near}}$ (and optionally the 4 screen edges) using the \textbf{Sutherland--Hodgman algorithm}. Because clipping a convex polygon by a straight line (or flat plane) always produces another convex polygon, you simply walk around the polygon's edges $S \to E$ one by one and emit vertices according to a tiny 4-case table!
+
+\begin{formulabox}[Sutherland--Hodgman 4-Case Rule \& Exact Clip Fraction]
+Define the signed inside-distance $f(P)$ (for the near plane $z \ge z_{\text{near}}$, set $f(P) = P_z - z_{\text{near}}$). A vertex is \textbf{inside} if $f(P) \ge 0$. When an edge $S \to E$ crosses the boundary ($f(S)$ and $f(E)$ have opposite signs), we want $t \in [0, 1]$ where the point $I = S + t(E - S)$ hits $f(I) = 0$. Since $f$ is linear:
+\[
+    f(S) + t\bigl(f(E) - f(S)\bigr) = 0
+    \;\implies\;
+    t\bigl(f(S) - f(E)\bigr) = f(S)
+    \;\implies\;
+    t = \frac{f(S)}{f(S) - f(E)}.
+\]
+Interpolate \textbf{every} vertex attribute (position $x, y, z$, UV, color) with $I = S + t(E - S)$, then apply:
+\begin{center}
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{0.95\textwidth}{>{\bfseries}l l >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.0pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Edge $S \to E$}} & \textcolor{primaryblue}{\textbf{Output Emitted}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Inside $\to$ Inside & Emit $E$ & Edge stays safely inside; keep destination. \\
+Inside $\to$ Outside & Emit $I$ & Leaving safe region; cap edge at boundary $I$. \\
+Outside $\to$ Inside & Emit $I$, then $E$ & Re-entering safe region; start at $I$ and keep $E$. \\
+Outside $\to$ Outside & Emit nothing & Entire edge is clipped away. \\
+\arrayrulecolor{primaryblue}\bottomrule[1.0pt]
+\end{tabularx}\endgroup
+\end{center}
+\end{formulabox}
+
+\examplebeat Clip triangle $V_0 = (-1, 0, -1)$, $V_1 = (3, 2, 3)$, $V_2 = (-3, 4, 3)$ against $z \ge 1$ ($f(P) = P_z - 1$):
+$f(V_0) = -2$ (OUT), $f(V_1) = +2$ (IN), $f(V_2) = +2$ (IN).
+\begin{enumerate}[itemsep=1pt]
+    \item Edge $V_0 \to V_1$ (OUT $\to$ IN): $t = \frac{-2}{-2 - 2} = \frac{1}{2}$, so $I_1 = (1, 1, 1)$. Emit $I_1$, then $V_1$.
+    \item Edge $V_1 \to V_2$ (IN $\to$ IN): Emit $V_2$.
+    \item Edge $V_2 \to V_0$ (IN $\to$ OUT): $t = \frac{2}{2 - (-2)} = \frac{1}{2}$, so $I_2 = (-2, 2, 1)$. Emit $I_2$.
+\end{enumerate}
+The output is the 4-vertex convex quad $(I_1, V_1, V_2, I_2)$, which we split into \textbf{two triangles} via a simple triangle fan: $(I_1, V_1, V_2)$ and $(I_1, V_2, I_2)$! Notice how a single straddling triangle becomes either $0$, $1$, or $2$ triangles after clipping against one plane.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82]
+    % Left panel: Before clipping (top-down X-Z view)
+    \begin{scope}[xshift=0cm]
+        \node[font=\footnotesize\bfseries, text=primaryblue] at (2.8, 5.4) {(a) Triangle Straddling $z = z_{\text{near}}$};
+        % Shaded outside region (z < 1) and visible region (z >= 1)
+        \fill[red!70!black!6] (0.0, 0.2) rectangle (5.6, 1.9);
+        \fill[codegreen!6] (0.0, 1.9) rectangle (5.6, 4.95);
+        % Near plane line z = 1 at y = 1.9
+        \draw[very thick, accentamber] (0.0, 1.9) -- (5.6, 1.9);
+        \node[font=\scriptsize, text=red!70!black, anchor=west] at (0.12, 0.48) {Clipped ($z < 1$)};
+        \node[font=\scriptsize, text=codegreen!85!black, anchor=west] at (0.12, 4.68) {Visible ($z \ge 1$)};
+
+        % Original triangle vertices placed clear of all band labels
+        \coordinate (V0) at (2.8, 0.70);
+        \coordinate (V1) at (4.9, 3.85);
+        \coordinate (V2) at (1.0, 3.85);
+        \coordinate (I1) at (3.60, 1.9);
+        \coordinate (I2) at (2.11, 1.9);
+
+        % Clipped-away portion (dashed red)
+        \draw[very thick, dashed, red!70!black] (I1) -- (V0) -- (I2);
+        % Kept portion (solid blue)
+        \fill[primaryblue!12] (I1) -- (V1) -- (V2) -- (I2) -- cycle;
+        \draw[very thick, primaryblue] (I1) -- (V1) -- (V2) -- (I2) -- cycle;
+
+        % Label placed after triangle fill in open right margin above near plane
+        \node[font=\scriptsize\bfseries, text=accentamber, anchor=east] at (5.52, 2.15) {$z = 1$};
+
+        \fill[red!70!black] (V0) circle (3pt) node[right, xshift=4pt, font=\scriptsize\bfseries, text=red!70!black] {$V_0$ (OUT)};
+        \fill[primaryblue] (V1) circle (3pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$V_1$ (IN)};
+        \fill[primaryblue] (V2) circle (3pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$V_2$ (IN)};
+        \fill[codegreen!85!black] (I1) circle (3.5pt) node[below right, xshift=2pt, yshift=-1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$I_1$};
+        \fill[codegreen!85!black] (I2) circle (3.5pt) node[below left, xshift=-2pt, yshift=-1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$I_2$};
+    \end{scope}
+
+    % Connecting arrow
+    \draw[lmarrow, line width=1.4pt] (6.1, 2.75) -- (7.6, 2.75) node[midway, above, font=\scriptsize\bfseries, text=primaryblue] {Clip \& Fan};
+
+    % Right panel: Clipped convex quad triangulated into 2 triangles
+    \begin{scope}[xshift=8.2cm]
+        \node[font=\footnotesize\bfseries, text=codegreen!85!black] at (2.8, 5.4) {(b) Output Quad Split into 2 Triangles};
+        \fill[codegreen!6] (0.0, 1.9) rectangle (5.6, 4.95);
+        \draw[very thick, accentamber] (0.0, 1.9) -- (5.6, 1.9);
+        \node[font=\scriptsize, text=accentamber, anchor=west] at (0.12, 4.68) {All vertices satisfy $z \ge 1$ (safe $x/z$)};
+
+        \coordinate (Q0) at (3.60, 1.9);
+        \coordinate (Q1) at (4.9, 3.85);
+        \coordinate (Q2) at (1.0, 3.85);
+        \coordinate (Q3) at (2.11, 1.9);
+
+        \fill[primaryblue!14] (Q0) -- (Q1) -- (Q2) -- cycle;
+        \fill[accentteal!16]  (Q0) -- (Q2) -- (Q3) -- cycle;
+        \draw[very thick, primaryblue] (Q0) -- (Q1) -- (Q2) -- (Q3) -- cycle;
+        \draw[very thick, dashed, accentteal] (Q0) -- (Q2);
+
+        \node[font=\scriptsize\bfseries, text=primaryblue] at (3.55, 3.30) {Tri 1};
+        \node[font=\scriptsize\bfseries, text=accentteal] at (2.15, 2.45) {Tri 2};
+
+        \fill[codegreen!85!black] (Q0) circle (3.5pt) node[below right, xshift=1pt, yshift=-1pt, font=\scriptsize\bfseries] {$I_1$};
+        \fill[primaryblue] (Q1) circle (3.5pt) node[above, yshift=2pt, font=\scriptsize\bfseries] {$V_1$};
+        \fill[primaryblue] (Q2) circle (3.5pt) node[above, yshift=2pt, font=\scriptsize\bfseries] {$V_2$};
+        \fill[codegreen!85!black] (Q3) circle (3.5pt) node[below left, xshift=-1pt, yshift=-1pt, font=\scriptsize\bfseries] {$I_2$};
+
+        \node[font=\scriptsize, text=codegray, align=center] at (2.8, 0.85) {Fan from $I_1$: $(I_1, V_1, V_2)$ and $(I_1, V_2, I_2)$};
+    \end{scope}
+\end{tikzpicture}
+\caption{Sutherland--Hodgman near-plane clipping: discarding outside vertex $V_0$ produces two linearly interpolated boundary vertices $I_1, I_2$, turning the straddling triangle into a safe convex quad that fans into two triangles.}
+\label{fig:geo_clipping}
+\end{figure}
+
+\begin{tryitbox}{Trace}{Sutherland--Hodgman Clip Against $z \ge 1$}{ex6}
+A triangle has vertices with $(x, y, z, u_{\text{tex}})$: $A = (0, 0, -2, 0)$, $B = (6, 3, 4, 1)$, and $C = (0, 6, 2, 1)$. Clip $\triangle ABC$ against the near plane $z \ge 1$ ($f(P) = z - 1$) by tracing all three edges $A \to B$, $B \to C$, and $C \to A$. List the exact output vertices (including their interpolated $u_{\text{tex}}$ values).
+\end{tryitbox}
+
+% ============================================================================
+\section{Polygons, Convex Hulls, and Sweep-Line Spatial Queries}
+\label{sec:polygons_hulls_sweep}
+% ============================================================================
+
+Now we zoom out from individual triangles to whole polygons, bounding shells around point clouds, and scenes containing thousands of moving colliders.
+
+% ----------------------------------------------------------------------------
+\subsection{Polygon Area (Shoelace Formula) and Point-in-Polygon}
+\idxterm{Shoelace Formula}
+\idxterm{Point-in-Polygon (Winding Number)}
+\label{subsec:shoelace_pip}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Polygons]
+$P_0, \dots, P_{N-1}$ & Ordered vertices of a simple (non-self-intersecting) polygon & Indices wrap mod $N$ \\
+$2A$ & Twice the signed polygon area ($>0$ CCW, $<0$ CW) & Exact \texttt{int64\_t} \\
+$\operatorname{WN}(P)$ & \textbf{Winding number}: net CCW loops the boundary makes around $P$ & $0$ outside, $\ne 0$ inside \\
+\end{notationbox}
+
+\subsubsection*{Part A: Exact Polygon Area (The Shoelace Formula)}
+
+\painbeat How do you compute the area of an arbitrary 2D polygon---even a concave L-shape or a 50-corner floorplan---without painfully slicing it into triangles first?
+
+\ahabeat Connect the origin $O = (0, 0)$ to every directed edge $P_i \to P_{i+1}$ of the polygon and add up the signed triangle areas $\frac{1}{2}(P_i \times P_{i+1})$. Whenever an edge walks along the ``far'' side of the polygon (CCW around $O$), it adds positive area; whenever an edge walks back along the ``near'' side (CW around $O$), it subtracts the exact outside wedge between the polygon and $O$! All outside area cancels out automatically, leaving only the true polygon area.
+
+\begin{formulabox}[The Shoelace Formula (Exact Integer Twice-Area)]
+For a simple polygon with vertices $P_0, P_1, \dots, P_{N-1}$ (wrapping $P_N = P_0$):
+\[
+    2A = \sum_{i=0}^{N-1} \bigl(P_i \times P_{i+1}\bigr) = \sum_{i=0}^{N-1} \bigl(x_i y_{i+1} - y_i x_{i+1}\bigr), \qquad \text{Area} = \frac{|2A|}{2}.
+\]
+\textbf{Read this as:} Cross-multiply each corner with the next corner (like lacing a shoe), subtract, and sum around the loop. Keep $2A$ as an exact \texttt{int64\_t} whenever possible---its sign even tells you whether the polygon is wound CCW ($2A > 0$) or CW ($2A < 0$)!
+\end{formulabox}
+
+\examplebeat Take the concave L-shape with 6 corners: $(0,0) \to (4,0) \to (4,1) \to (1,1) \to (1,4) \to (0,4)$. By eye, it is a $4 \times 1$ bottom bar plus a $1 \times 3$ left tower, so $\text{Area} = 4 + 3 = 7$ ($2A = 14$). Check Shoelace:
+\begin{align*}
+    2A &= (0\cdot 0 - 0\cdot 4) + (4\cdot 1 - 0\cdot 4) + (4\cdot 1 - 1\cdot 1) + (1\cdot 4 - 1\cdot 1) + (1\cdot 4 - 4\cdot 0) + (0\cdot 0 - 4\cdot 0) \\
+       &= 0 + 4 + 3 + 3 + 4 + 0 = 14 \implies \text{Area} = \frac{14}{2} = 7.
+\end{align*}
+
+\subsubsection*{Part B: Point-in-Polygon (Winding Number vs.\ Ray Casting vs.\ Convex $O(\log N)$)}
+
+To test whether a query point $P$ lies inside a general (possibly concave) polygon:
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{Why Naive Ray Casting Breaks:} Shooting a horizontal ray to the right from $P$ and counting boundary crossings (odd = inside, even = outside) fails if the ray grazes a polygon vertex (counting two meeting edges twice!) or overlaps a horizontal edge.
+    \item \textbf{Winding Number (Dan Sunday's Exact Integer Rule, $O(N)$):} First check if $P$ lies on any boundary edge (using $\operatorname{orient}(A, B, P) = 0$ and \texttt{on\_segment}). Otherwise, track an integer counter $\text{wn} = 0$ over every directed edge $A \to B$:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item \textbf{Upward crossing:} if $a_y \le p_y < b_y$ and $\operatorname{orient}(A, B, P) > 0$, increment $\text{wn} \mathrel{+}= 1$.
+        \item \textbf{Downward crossing:} if $b_y \le p_y < a_y$ and $\operatorname{orient}(A, B, P) < 0$, decrement $\text{wn} \mathrel{-}= 1$.
+    \end{itemize}
+    Notice the half-open height intervals ($a_y \le p_y < b_y$ vs.\ $b_y \le p_y < a_y$): an upward edge includes its bottom endpoint and excludes its top endpoint, so a ray passing straight through any vertex counts \emph{exactly once} and horizontal edges ($a_y = b_y$) are ignored automatically! $P$ is strictly inside if and only if $\text{wn} \ne 0$.
+    \item \textbf{Convex Polygons in $O(\log N)$ (Fan Binary Search):} If the polygon is \textbf{convex} (no inward dents, CCW vertices $P_0, \dots, P_{N-1}$), anchor a triangle fan at $P_0$. First reject $P$ if it lies outside the outer wedge ($\operatorname{orient}(P_0, P_1, P) < 0$ or $\operatorname{orient}(P_0, P_{N-1}, P) > 0$). Then binary search (\modlink{m08}{Module~08}) for the largest index $i \in [1, N-2]$ such that $\operatorname{orient}(P_0, P_i, P) \ge 0$. Now $P$ lies inside the unique triangle $\triangle P_0 P_i P_{i+1}$ if and only if $\operatorname{orient}(P_i, P_{i+1}, P) \ge 0$!
+\end{enumerate}
+
+\examplebeat Test our L-shape from Part~A with Dan Sunday's Winding Number:
+\begin{itemize}[itemsep=1pt]
+    \item Query $P = (0.5, 0.5)$ (inside): only edge $(4,0) \to (4,1)$ rises across $y = 0.5$ with $P$ strictly to its left ($\operatorname{orient} = +3.5 > 0 \implies \text{wn} = +1$); the downward left edge $(0,4) \to (0,0)$ has $P$ to its \emph{left} ($\operatorname{orient} = +2 > 0$, not $< 0$), so it contributes $0$. Final $\text{wn} = 1 \ne 0 \implies$ \textbf{inside}!
+    \item Query $Q = (2, 2)$ (in the concave cutout): no edge crosses $y = 2$ to the right of $x = 2$ (only $(0,4)\to(0,0)$ and $(1,1)\to(1,4)$ cross $y = 2$, both strictly to the left of $Q$), so $\text{wn} = 0 \implies$ \textbf{outside}!
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Convex Hull (Andrew's Monotone Chain) and SAT Collision Intuition}
+\idxterm{Convex Hull (Andrew's Monotone Chain)}
+\idxterm{Separating Axis Theorem (SAT)}
+\label{subsec:hull_sat}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Convex Hull \& SAT]
+$\mathcal{H}$ & \textbf{Convex hull}: tightest convex boundary wrapping a point set & CCW vertex list \\
+$L,\; U$ & Lower hull stack (left $\to$ right) and upper hull stack (right $\to$ left) & Built in $O(N)$ after sort \\
+$\vec{n}_{\perp}$ & Edge normal $(-e_y, e_x)$ perpendicular to polygon edge $\vec{e}$ & Candidate SAT axis \\
+\end{notationbox}
+
+\painbeat Imagine hammering $N$ nails into a wooden board and stretching a rubber band around all of them. When you let go, the rubber band snaps tight against the outermost nails, forming a \textbf{convex} polygon (one with no inward dents, where every line segment connecting two interior points stays completely inside). Finding this \textbf{convex hull} is essential for building tight 2D physics colliders, finding the furthest pair of points, and enclosing point clouds. How do we find it fast without fragile polar-angle sorting?
+
+\ahabeat \textbf{Andrew's Monotone Chain} replaces polar angles with a plain dictionary (\textbf{lexicographic}) sort by $(x, y)$---smallest $x$ first, breaking ties by smallest $y$! Walking left-to-right builds the \textbf{lower hull} $L$ like a monotonic stack (\modlink{m11}{Module~11}): every new edge along a CCW lower boundary \emph{must} make a \textbf{left turn} ($\operatorname{orient} > 0$). Whenever a new point $P$ forces a clockwise right turn (or straight line), the previous corner sits strictly inside the rubber band---so pop it off the stack until the last turn is strictly counterclockwise! Then walk right-to-left with the exact same loop to build the \textbf{upper hull} $U$.
+
+\invariantbeat{Andrew's Monotone Chain}
+After processing sorted points $P_0 \dots P_k$, every consecutive triple $(L[j-2], L[j-1], L[j])$ on the lower hull stack makes a strict CCW left turn ($\operatorname{orient} > 0$). Because every point is pushed at most once and popped at most once, both stack sweeps run in $O(N)$ time, so the total cost is $O(N \log N)$ dominated purely by sorting.
+
+\examplebeat Trace the lower hull on the 7 sorted points: $(0,2),\; (2,1),\; (3,3),\; (4,0),\; (4,5),\; (5,2),\; (7,2)$:
+\begin{enumerate}[itemsep=1pt]
+    \item Push $(0,2)$, $(2,1)$, $(3,3)$: $\operatorname{orient}((0,2),(2,1),(3,3)) = (2)(1) - (-1)(3) = +5 > 0$ (left turn---keep).
+    \item Arrive at $(4,0)$:
+    \begin{itemize}[itemsep=1pt, topsep=1pt]
+        \item Test $(2,1) \to (3,3) \to (4,0)$: $\operatorname{orient} = (1)(-1) - (2)(2) = -5 \le 0$ (right turn!) $\implies$ \textbf{pop $(3,3)$}.
+        \item Test $(0,2) \to (2,1) \to (4,0)$: $\operatorname{orient} = (2)(-2) - (-1)(4) = 0 \le 0$ (collinear!) $\implies$ \textbf{pop $(2,1)$}.
+        \item Push $(4,0) \implies L = [(0,2), (4,0)]$.
+    \end{itemize}
+    \item Push $(4,5)$ ($\operatorname{orient} = +20 > 0$). Arrive at $(5,2)$: $\operatorname{orient}((4,0),(4,5),(5,2)) = -5 \le 0 \implies$ \textbf{pop $(4,5)$}, push $(5,2)$.
+    \item Arrive at $(7,2)$: $\operatorname{orient}((4,0),(5,2),(7,2)) = -4 \le 0 \implies$ \textbf{pop $(5,2)$}, push $(7,2)$. Final lower hull: $L = [(0,2), (4,0), (7,2)]$.
+\end{enumerate}
+Walking backward builds upper hull $U = [(7,2), (4,5), (0,2)]$. Dropping the repeated endpoint of each chain gives the strict CCW convex hull $\mathcal{H} = [(0,2), (4,0), (7,2), (4,5)]$!
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.86]
+    % Grid and axes: x in [0..7.5], y in [0..5.5]
+    \draw[step=1, codeframe!70, very thin] (0,0) grid (7,5);
+    \draw[lmmuted] (0,0) -- (7.5,0) node[right, font=\scriptsize] {$x$};
+    \draw[lmmuted] (0,0) -- (0,5.5) node[above, font=\scriptsize] {$y$};
+
+    % Final Convex Hull fill & solid outline
+    \fill[codegreen!8] (0,2) -- (4,0) -- (7,2) -- (4,5) -- cycle;
+    \draw[very thick, primaryblue] (0,2) -- (4,0) -- (7,2);
+    \draw[very thick, accentteal] (7,2) -- (4,5) -- (0,2);
+
+    % Pruned / popped tentative lower-hull path showing pop cascade at (4,0)
+    \draw[very thick, dashed, red!70!black] (0,2) -- (2,1) -- (3,3) -- (4,0);
+    \draw[thick, dashed, red!70!black] (4,0) -- (5,2) -- (7,2);
+
+    % Plot all 7 points
+    % Final hull vertices (green/blue)
+    \fill[primaryblue] (0,2) circle (3.5pt) node[left, xshift=-2pt, font=\scriptsize\bfseries] {$(0,2)$};
+    \fill[primaryblue] (4,0) circle (3.5pt) node[below, yshift=-2pt, font=\scriptsize\bfseries] {$(4,0)$};
+    \fill[primaryblue] (7,2) circle (3.5pt) node[right, xshift=2pt, font=\scriptsize\bfseries] {$(7,2)$};
+    \fill[accentteal]  (4,5) circle (3.5pt) node[above, yshift=2pt, font=\scriptsize\bfseries] {$(4,5)$};
+
+    % Popped interior / collinear points (muted red)
+    \fill[red!70!black] (2,1) circle (3pt) node[below left, font=\scriptsize, text=red!70!black] {$(2,1)$};
+    \fill[red!70!black] (3,3) circle (3pt) node[above left, font=\scriptsize, text=red!70!black] {$(3,3)$};
+    \fill[red!70!black] (5,2) circle (3pt) node[above, yshift=2pt, font=\scriptsize, text=red!70!black] {$(5,2)$};
+
+    % Right-side legend & pop trace panel
+    \node[draw=primaryblue!35, fill=codebg, thick, rounded corners=3pt, text width=6.6cm, align=left, inner sep=7pt, anchor=west] at (8.4, 2.65) {
+        \textbf{\small\color{primaryblue}Monotone Chain Pop Cascade}\\[4pt]
+        {\footnotesize
+        \textbf{\color{primaryblue}Blue solid:} Lower hull $L = [(0,2),(4,0),(7,2)]$\\[2pt]
+        \textbf{\color{accentteal}Teal solid:} Upper hull $U = [(7,2),(4,5),(0,2)]$\\[2pt]
+        \textbf{\color{red!70!black}Red dashed:} Popped chains ($\operatorname{orient} \le 0$):\\[3pt]
+        $\bullet$ At $(4,0)$: right turn pops $(3,3)$, then collinear $\operatorname{orient}=0$ pops $(2,1)$!\\[2pt]
+        $\bullet$ At $(5,2)$: right turn pops $(4,5)$ from $L$.\\[2pt]
+        $\bullet$ At $(7,2)$: right turn pops $(5,2)$ from $L$.\\[5pt]
+        \textbf{\color{accentamber}Collinear boundary toggle:}\\
+        Pop $\le 0$ $\to$ minimal corners (4 verts).\\
+        Pop $< 0$ $\to$ keeps $(2,1)$ on edge (5 verts).
+        }
+    };
+\end{tikzpicture}
+\caption{Andrew's Monotone Chain on 7 sorted points: arriving at $(4,0)$ triggers a two-step pop cascade (dashed red) that removes both the interior dent $(3,3)$ and the collinear boundary point $(2,1)$, leaving the closed 4-vertex CCW convex hull.}
+\label{fig:geo_convex_hull}
+\end{figure}
+
+\subsubsection*{Separating Axis Theorem (SAT) Intuition for 2D Convex Colliders}
+
+Once every rigid game object is wrapped in a convex hull, how do 2D physics engines test if two convex polygons $A$ and $B$ collide? \textbf{The Separating Axis Theorem (SAT)} gives a remarkably visual answer:
+
+\emph{Two convex polygons do \textbf{not} overlap if and only if you can shine a flashlight from some direction so their 1D shadows on a wall have a gap between them---and you only ever need to test directions perpendicular to the edges of $A$ and $B$!}
+
+For every edge $\vec{e} = (e_x, e_y)$ of either polygon, form its perpendicular axis $\vec{n} = (-e_y, e_x)$ (no normalization needed!). Project every vertex $V$ of $A$ onto $\vec{n}$ using the dot product $V \cdot \vec{n}$ to get the 1D shadow interval $[\min_A, \max_A]$, and do the same for $B$ to get $[\min_B, \max_B]$. If $\max_A < \min_B$ or $\max_B < \min_A$ on \textbf{even one} axis, we found a separating gap and the polygons definitely do \emph{not} collide! If every edge normal produces overlapping shadows, the polygons are guaranteed to collide.
+
+\begin{watchoutbox}[Watch Out --- All-Collinear Inputs and \texttt{keep\_collinear} Loops]
+In Andrew's Monotone Chain, always sort and deduplicate points first! If you want to \emph{keep} collinear boundary points (changing the pop check from \texttt{<= 0} to \texttt{< 0}), test what happens when \textbf{all} $N$ input points lie on one straight line: both $L$ and $U$ keep all $N$ points, so concatenating $L[:-1] + U[:-1]$ duplicates every interior point in reverse order! Fix: if \texttt{keep\_collinear} is true and \texttt{lower.size() == pts.size()}, simply return \texttt{lower}.
+\end{watchoutbox}
+
+\begin{tryitbox}{Twist}{Strict vs.\ Non-Strict Hull and All-Collinear Input}{ex7}
+Consider the 6 points $(0,0), (2,0), (4,0), (4,4), (0,4), (2,2)$.
+(a) List the CCW vertices output by Andrew's Monotone Chain with strict popping ($\operatorname{orient} \le 0$).
+(b) List the output with non-strict popping ($\operatorname{orient} < 0$).
+(c) What does the naive $L[:-1] + U[:-1]$ formula mistakenly return on the 4 all-collinear points $(0,0), (1,1), (2,2), (3,3)$ when popping with $< 0$, and how does our guard fix it?
+\end{tryitbox}
+
+% ----------------------------------------------------------------------------
+\subsection{Sweep Line and Broad-Phase Spatial Queries}
+\idxterm{Sweep Line Algorithm}
+\idxterm{Sweep-and-Prune (Broad-Phase Collision)}
+\label{subsec:sweep_line}
+% ----------------------------------------------------------------------------
+
+\begin{notationbox}[Symbols Used in Sweep Line \& Broad Phase]
+AABB & \textbf{Axis-Aligned Bounding Box}: $[x_{\min}, x_{\max}] \times [y_{\min}, y_{\max}]$ & Tight upright rectangle \\
+$x = t$ & Vertical \textbf{sweep line} advancing left-to-right across sorted events & Event-driven scan \\
+$\mathcal{A}$ & \textbf{Active set}: boxes whose $x$-interval straddles the current sweep line & Expire if $x_{\max} < x_{\text{curr}}$ \\
+$K$ & Actual number of colliding (or $X$-overlapping) pairs & Often $K \ll N^2$ \\
+\end{notationbox}
+
+\painbeat Suppose your 2D game has $N = 10{,}000$ sprites, bullets, and walls moving at 60 frames per second. Testing every pair with a nested loop checks $\frac{N(N-1)}{2} \approx 50{,}000{,}000$ pairs \emph{every single frame}---even though 99.9\% of objects are on opposite sides of the map!
+
+\ahabeat Physics engines split collision into two phases: a cheap \textbf{broad phase} that wraps each shape in an upright rectangle (\textbf{AABB}) and quickly discards distant pairs, followed by a precise \textbf{narrow phase} (like SAT or exact triangle checks) on only the handful of overlapping pairs. The classic $O(N \log N + K)$ broad-phase algorithm is \textbf{Sweep-and-Prune (SAP)}, an instance of the \textbf{Sweep Line} paradigm:
+\begin{enumerate}[itemsep=2pt]
+    \item Project every 2D AABB onto the $X$-axis as a 1D interval $[x_{\min}, x_{\max}]$.
+    \item Sort all $N$ boxes by their left edge $x_{\min}$.
+    \item Imagine sliding a vertical laser line $x = t$ from left to right. When the laser hits box $B$'s left edge $b.x_{\min}$:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item \textbf{Expire} any box $A$ in the active set $\mathcal{A}$ whose right edge ended strictly to the left ($a.x_{\max} < b.x_{\min}$)---it can never touch $B$ or any future box!
+        \item \textbf{Test} $B$ only against the surviving boxes $A \in \mathcal{A}$ (which are guaranteed to overlap $B$ on $X$): if their $Y$-intervals also overlap ($a.y_{\min} \le b.y_{\max}$ and $b.y_{\min} \le a.y_{\max}$), emit $(A, B)$!
+        \item Add $B$ to the active set $\mathcal{A}$.
+    \end{itemize}
+\end{enumerate}
+
+\begin{calloutbox}{Why Physics Engines Love Sweep-and-Prune (+ Bridge to BVH / Quadtrees)}
+Between frame $f$ and frame $f+1$, objects barely move, so the sorted $x_{\min}$ array is already \emph{nearly sorted}. Running \textbf{insertion sort} on a nearly-sorted array takes nearly \textbf{$O(N)$} time per frame! When scenes have huge static worlds or 3D raycasts (where rays shoot diagonally across all $X$), engines pair or replace SAP with hierarchical trees---specifically \textbf{Quadtrees / Octrees} or \textbf{Bounding Volume Hierarchies (BVH)}---which recursively split space into tree nodes (directly applying the tree traversal and bounding-range ideas from \modlink{m15}{Module~15} and \modlink{m16}{Module~16}) to skip entire empty branches in $O(\log N)$ time.
+\end{calloutbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82]
+    % Top plot: 2D AABBs A, B, C, D, E with sweep line at x = 6 (D's entry)
+    % Scale x: 0..12.5 -> 0..12.5, y: 0..7 -> y_offset = 3.0, y_scale = 0.55
+    \node[font=\footnotesize\bfseries, text=primaryblue, anchor=west] at (0.35, 7.75) {2D Scene AABBs (Vertical Sweep Line Arrives at Box $D$: $x = 6$)};
+    \draw[lmmuted] (0, 2.8) -- (12.8, 2.8) node[right, font=\scriptsize] {$x$};
+    \draw[lmmuted] (0, 2.8) -- (0, 7.0) node[above, font=\scriptsize] {$y$};
+
+    % Helper mapping: y_plot = 2.8 + 0.52 * y_val
+    % A: x=[1,5], y=[1,4] -> [3.32, 4.88] (EXPIRED at x=6 -> muted gray/dashed)
+    \fill[codegray!14] (1, 3.32) rectangle (5, 4.88);
+    \draw[thick, dashed, codegray] (1, 3.32) rectangle (5, 4.88);
+    \node[font=\scriptsize\bfseries, text=codegray] at (2.0, 4.10) {$A$ (expired)};
+
+    % B: x=[3,7], y=[3,6] -> [4.36, 5.92] (ACTIVE & COLLIDES with D -> green/blue)
+    \fill[primaryblue!14] (3, 4.36) rectangle (7, 5.92);
+    \draw[very thick, primaryblue] (3, 4.36) rectangle (7, 5.92);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (4.45, 5.45) {$B$ (active)};
+
+    % C: x=[4,8], y=[0,2] -> [2.80, 3.84] (ACTIVE on X, Y disjoint with D -> teal)
+    \fill[accentteal!12] (4, 2.80) rectangle (8, 3.84);
+    \draw[thick, accentteal] (4, 2.80) rectangle (8, 3.84);
+    \node[font=\scriptsize\bfseries, text=accentteal] at (4.95, 3.32) {$C$ (active)};
+
+    % D: x=[6,10], y=[4,7] -> [4.88, 6.44] (CURRENT event -> green highlight)
+    \fill[codegreen!16] (6, 4.88) rectangle (10, 6.44);
+    \draw[very thick, codegreen!85!black] (6, 4.88) rectangle (10, 6.44);
+    \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (8.5, 5.66) {$D$ (current)};
+
+    % Overlap region B n D: x=[6,7], y=[4,6] -> [4.88, 5.92]
+    \fill[codegreen!35] (6, 4.88) rectangle (7, 5.92);
+    \draw[very thick, codegreen!85!black] (6, 4.88) rectangle (7, 5.92);
+
+    % E: x=[9,12], y=[1,3] -> [3.32, 4.36] (FUTURE -> light box)
+    \fill[codebg] (9, 3.32) rectangle (12, 4.36);
+    \draw[thick, codeframe] (9, 3.32) rectangle (12, 4.36);
+    \node[font=\scriptsize, text=codegray] at (10.5, 3.84) {$E$ (future)};
+
+    % Bottom plot: 1D X-axis interval projections (y = 0.0 .. 2.2)
+    \node[font=\footnotesize\bfseries, text=primaryblue, anchor=west] at (0, 2.30) {Projected 1D $X$-Intervals};
+    \draw[lmmuted] (0, 0.0) -- (12.8, 0.0);
+    \foreach \x in {0,1,...,12} {
+        \draw[codeframe] (\x, -0.08) -- (\x, 0.08);
+        \node[below, font=\tiny, text=codegray] at (\x, -0.08) {\x};
+    }
+
+    % Intervals stacked cleanly at y = 1.85, 1.48, 1.11, 0.74, 0.37
+    \draw[line width=3pt, codegray!70, dashed] (1, 1.85) -- (5, 1.85);
+    \node[left, font=\scriptsize\bfseries, text=codegray] at (0.9, 1.85) {$A$};
+
+    \draw[line width=3.5pt, primaryblue] (3, 1.48) -- (7, 1.48);
+    \node[left, font=\scriptsize\bfseries, text=primaryblue] at (2.9, 1.48) {$B$};
+
+    \draw[line width=3.5pt, accentteal] (4, 1.11) -- (8, 1.11);
+    \node[left, font=\scriptsize\bfseries, text=accentteal] at (3.9, 1.11) {$C$};
+
+    \draw[line width=3.5pt, codegreen!85!black] (6, 0.74) -- (10, 0.74);
+    \node[left, font=\scriptsize\bfseries, text=codegreen!85!black] at (5.9, 0.74) {$D$};
+
+    \draw[line width=3pt, codeframe] (9, 0.37) -- (12, 0.37);
+    \node[left, font=\scriptsize, text=codegray] at (8.9, 0.37) {$E$};
+
+    % Vertical Sweep Line x = 6 spanning BOTH plots!
+    \draw[very thick, dashed, accentamber] (6, -0.1) -- (6, 6.80);
+    \node[draw=accentamber, fill=accentamber!10, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=accentamber, anchor=south] at (6, 6.80) {Sweep $x = 6$};
+
+    % Right-side status card
+    \node[draw=primaryblue!35, fill=codebg, thick, rounded corners=3pt, text width=4.6cm, align=left, inner sep=6pt, anchor=west] at (13.3, 3.6) {
+        \textbf{\footnotesize\color{primaryblue}At Sweep Line $x = 6$:}\\[4pt]
+        {\scriptsize
+        $\bullet$ \textbf{Expired:} $A$ ($x_{\max}=5 < 6$) removed.\\[3pt]
+        $\bullet$ \textbf{Active $\mathcal{A}$:} $\{B, C\}$.\\[3pt]
+        $\bullet$ \textbf{Test $(B, D)$:} $Y$ overlaps $[4,6] \implies$ \textbf{\color{codegreen!85!black}HIT!}\\[3pt]
+        $\bullet$ \textbf{Test $(C, D)$:} $Y$ $[0,2]$ vs $[4,7]$ $\implies$ miss.\\[3pt]
+        $\bullet$ $E$ not reached yet (skipped!).
+        }
+    };
+\end{tikzpicture}
+\caption{Sweep-and-Prune broad-phase AABB detection: at sweep line $x = 6$ (box $D$'s left edge), box $A$ has already expired, box $E$ is untouched, and only active $X$-overlaps $\{B, C\}$ are tested on $Y$, immediately reporting hit $(B, D)$.}
+\label{fig:geo_sweep_line}
+\end{figure}
+
+\begin{tryitbox}{Trace}{Sweep-and-Prune Event Trace on 4 AABBs}{ex8}
+Given four 2D AABBs (touching boundaries count as overlapping):
+$B_1 = [0, 4] \times [0, 3]$, $B_2 = [2, 6] \times [4, 6]$, $B_3 = [3, 5] \times [2, 5]$, and $B_4 = [6, 9] \times [4, 7]$.
+Sweep left-to-right in $x_{\min}$ order. At each box arrival, list (1) which boxes expire, (2) the remaining active set $\mathcal{A}$, and (3) every confirmed overlapping pair reported.
+\end{tryitbox}
+
+% ============================================================================
+\section{Key Algorithmic Patterns: From Brute Force to Geometric Invariants}
+\label{sec:patterns}
+% ============================================================================
+
+Every technique in Sections~\ref{sec:foundations}--\ref{sec:polygons_hulls_sweep} replaces fragile, slow, or branch-heavy geometry with one clean invariant:
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.2cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Problem Domain}} & \textcolor{primaryblue}{\textbf{Fragile / Naive Approach}} & \textcolor{primaryblue}{\textbf{Geometric Invariant Shortcut}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Turn / Side Tests & Slopes $y = mx + b$ or \texttt{atan2} (div-by-zero on vertical lines, float drift) & Exact integer orientation predicate $(B-A) \times (C-A)$ using \texttt{int64\_t} / \texttt{\_\_int128} \\
+Triangle Rasterization & Flat-top / flat-bottom scanline splitting + float edge stepping & Pineda half-space edge functions + Top-Left integer bias ($0$ / $-1$) + barycentrics \\
+3D Ray Picking & Precompute plane equation, hit plane, project triangle to 2D & M\"oller--Trumbore one-pass $3\times 3$ Cramer solve ($2$ cross, $4$ dot products) \\
+Near-Plane View Clip & Project directly with $x/z, y/z$ (crashes or inverts when $z \le 0$) & Sutherland--Hodgman linear clipping ($t = \frac{f(S)}{f(S)-f(E)}$) + triangle fan \\
+Polygon Area & Triangulate complex concave polygons manually & Signed Shoelace sum $2A = \sum (x_i y_{i+1} - y_i x_{i+1})$ (exact integer, auto-cancels outside) \\
+Convex Hull & Polar-angle sort (triggers \texttt{atan2} precision bugs) & Andrew's Monotone Chain: lexicographic $(x, y)$ sort + left-turn stack invariant \\
+Broad-Phase Physics & $O(N^2)$ nested loop checking every object against every object & Sweep-and-Prune on $X$-intervals ($O(N \log N + K)$, near $O(N)$ on coherent frames) \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}\endgroup
+
+\begin{calloutbox}{The Golden Geometry Pipeline Rule (Engine \& Contest Design)}
+\textbf{Push divisions and floats as late as possible.} In algorithmic problems with integer inputs, keep 100\% of predicates (orientation, segment intersection, Shoelace $2A$, convex hull, winding number, squared distances) in exact integers. In a 3D engine, follow the strict stage order: \textbf{Clip} against $z \ge z_{\text{near}}$ $\to$ \textbf{Project} $(x/z, y/z)$ $\to$ \textbf{Backface Cull} ($2\Delta \le 0$) $\to$ \textbf{Snap/Integer Rasterize} with Top-Left Fill Rule $\to$ \textbf{Perspective-Correct Interpolate} ($1/z$).
+\end{calloutbox}
+
+% ============================================================================
+\section{Worked Examples (Paper-Reproducible Traces)}
+\label{sec:worked_examples}
+% ============================================================================
+
+Work through these six complete numerical traces with pencil and paper. Every intermediate subtraction, cross product, and fraction is written explicitly so you can verify each step by hand.
+
+% --- Worked Example 1 ---
+\begin{example}[Barycentric Coordinates and Depth Interpolation (Linear vs.\ Perspective)]
+\textbf{Problem:} A screen-space triangle has vertices $A = (1, 1)$ with $z_A = 10$, $B = (7, 2)$ with $z_B = 4$, and $C = (3, 6)$ with $z_C = 16$. Test pixel $P = (4, 3)$, find its barycentric coordinates $(\alpha, \beta, \gamma)$, and compare linear depth interpolation against perspective-correct ($1/z$) depth interpolation.
+
+\textbf{Step 1 --- Orientation \& Backface Check:}
+Compute $B - A = (6, 1)$ and $C - A = (2, 5)$:
+\[
+    2\Delta = \operatorname{orient}(A, B, C) = 6(5) - 1(2) = 30 - 2 = +28 > 0.
+\]
+Positive $2\Delta$ confirms CCW front-facing orientation.
+
+\textbf{Step 2 --- Three Edge Functions at $P = (4, 3)$:}
+\begin{align*}
+    E_{BC}(P) &= \operatorname{orient}(B, C, P) = (3 - 7)(3 - 2) - (6 - 2)(4 - 7) = (-4)(1) - (4)(-3) = -4 + 12 = +8, \\
+    E_{CA}(P) &= \operatorname{orient}(C, A, P) = (1 - 3)(3 - 6) - (1 - 6)(4 - 3) = (-2)(-3) - (-5)(1) = 6 + 5 = +11, \\
+    E_{AB}(P) &= \operatorname{orient}(A, B, P) = (7 - 1)(3 - 1) - (2 - 1)(4 - 1) = (6)(2) - (1)(3) = 12 - 3 = +9.
+\end{align*}
+All three are positive, so $P$ is strictly inside $\triangle ABC$. Sanity check: $8 + 11 + 9 = 28 = 2\Delta$.
+
+\textbf{Step 3 --- Barycentric Weights \& Coordinate Check:}
+\[
+    \alpha = \frac{8}{28} = \frac{2}{7}, \qquad \beta = \frac{11}{28}, \qquad \gamma = \frac{9}{28}.
+\]
+Verify: $\frac{8(1) + 11(7) + 9(3)}{28} = \frac{8 + 77 + 27}{28} = \frac{112}{28} = 4 = p_x$, and $\frac{8(1) + 11(2) + 9(6)}{28} = \frac{8 + 22 + 54}{28} = \frac{84}{28} = 3 = p_y$.
+
+\textbf{Step 4 --- Linear vs.\ Perspective-Correct Depth:}
+\begin{align*}
+    z_{\text{lin}}(P) &= \frac{8}{28}(10) + \frac{11}{28}(4) + \frac{9}{28}(16) = \frac{80 + 44 + 144}{28} = \frac{268}{28} = \frac{67}{7} \approx 9.5714, \\
+    \frac{1}{z_{\text{persp}}(P)} &= \frac{8}{28 \cdot 10} + \frac{11}{28 \cdot 4} + \frac{9}{28 \cdot 16} = \frac{64 + 220 + 45}{2240} = \frac{329}{2240} = \frac{47}{320} \implies z_{\text{persp}}(P) = \frac{320}{47} \approx 6.8085.
+\end{align*}
+Notice the huge $2.76$-unit gap between linear and perspective depth because $z_B = 4$ is much closer to the camera than $z_C = 16$!
+\end{example}
+
+% --- Worked Example 2 ---
+\begin{example}[Top-Left Fill Rule Pixel Ownership on Two Adjacent Triangles]
+\textbf{Problem:} Two Y-up CCW triangles tile a $4 \times 4$ grid: $T_1 = ((0,0),(4,0),(4,4))$ and $T_2 = ((0,0),(4,4),(0,4))$. Determine the exact integer bias of every edge of $T_1$ and $T_2$, and list every integer grid pixel owned by $T_1$ and by $T_2$.
+
+\textbf{Step 1 --- Classify Edges of $T_1$ (rule: $e_y < 0$ or $(e_y = 0 \land e_x < 0) \implies \text{bias} = 0$, else $-1$):}
+\begin{itemize}[itemsep=1pt]
+    \item $(0,0) \to (4,0)$: $\vec{e} = (+4, 0) \implies$ bottom edge $\implies \text{bias} = -1$ (requires $E > 0$).
+    \item $(4,0) \to (4,4)$: $\vec{e} = (0, +4) \implies$ right edge $\implies \text{bias} = -1$ (requires $E > 0$).
+    \item $(4,4) \to (0,0)$: $\vec{e} = (-4, -4)$ ($e_y < 0$) $\implies$ \textbf{top-left edge} $\implies \text{bias} = 0$ (allows $E \ge 0$).
+\end{itemize}
+
+\textbf{Step 2 --- Classify Edges of $T_2$:}
+\begin{itemize}[itemsep=1pt]
+    \item $(0,0) \to (4,4)$: $\vec{e} = (+4, +4)$ ($e_y > 0$) $\implies$ right/bottom edge $\implies \text{bias} = -1$ (requires $E > 0$).
+    \item $(4,4) \to (0,4)$: $\vec{e} = (-4, 0)$ ($e_y = 0, e_x < 0$) $\implies$ \textbf{top edge} $\implies \text{bias} = 0$.
+    \item $(0,4) \to (0,0)$: $\vec{e} = (0, -4)$ ($e_y < 0$) $\implies$ \textbf{left edge} $\implies \text{bias} = 0$.
+\end{itemize}
+
+\textbf{Step 3 --- Pixel Ownership Verdict:}
+\begin{itemize}[itemsep=1pt]
+    \item $T_1$ owns pixels satisfying $y > 0$, $x < 4$, and $x \ge y$: the $6$ pixels $(1,1), (2,1), (3,1), (2,2), (3,2), (3,3)$.
+    \item $T_2$ owns pixels satisfying $x < y$, $y \le 4$, and $x \ge 0$: the $10$ pixels $(0,1), (0,2), (1,2), (0,3), (1,3), (2,3), (0,4), (1,4), (2,4), (3,4)$.
+\end{itemize}
+\textbf{Check:} $T_1 \cap T_2 = \emptyset$ and $T_1 \cup T_2 = \{0,1,2,3\} \times \{1,2,3,4\}$ ($6 + 10 = 16$ pixels). Every single pixel in the half-open tile $[0, 4) \times (0, 4]$ is owned by \emph{literally one} triangle!
+\end{example}
+
+% --- Worked Example 3 ---
+\begin{example}[2D Segment Intersection and 3D M\"oller--Trumbore Ray--Triangle Hit]
+\textbf{Part A (2D Segments):} Test $\overline{AB}$ from $A=(1,1)$ to $B=(5,3)$ against $\overline{CD}$ from $C=(2,4)$ to $D=(4,0)$.
+\begin{align*}
+    o_1 &= \operatorname{orient}(A, B, C) = (4)(3) - (2)(1) = +10 > 0, &
+    o_2 &= \operatorname{orient}(A, B, D) = (4)(-1) - (2)(3) = -10 < 0, \\
+    o_3 &= \operatorname{orient}(C, D, A) = (2)(-3) - (-4)(-1) = -10 < 0, &
+    o_4 &= \operatorname{orient}(C, D, B) = (2)(-1) - (-4)(3) = +10 > 0.
+\end{align*}
+Since $(o_1, o_2)$ have opposite signs AND $(o_3, o_4)$ have opposite signs, $\overline{AB}$ and $\overline{CD}$ have a \textbf{proper intersection}!
+
+\textbf{Part B (3D Ray--Triangle):} Test ray $O = (1, 1, 0)$, $\vec{D} = (0, 0, 1)$ against tilted triangle $V_0 = (0, 0, 4)$, $V_1 = (4, 0, 4)$, $V_2 = (0, 4, 8)$.
+\begin{enumerate}[itemsep=1pt]
+    \item $\vec{E}_1 = V_1 - V_0 = (4, 0, 0)$, \quad $\vec{E}_2 = V_2 - V_0 = (0, 4, 4)$.
+    \item $\vec{P} = \vec{D} \times \vec{E}_2 = (0, 0, 1) \times (0, 4, 4) = (0\cdot 4 - 1\cdot 4,\; 1\cdot 0 - 0\cdot 4,\; 0\cdot 4 - 0\cdot 0) = (-4, 0, 0)$.
+    \item $\det = \vec{E}_1 \cdot \vec{P} = (4)(-4) + 0 + 0 = -16 \ne 0$ (not parallel!).
+    \item $\vec{T} = O - V_0 = (1, 1, -4)$, \quad $u = \frac{\vec{T} \cdot \vec{P}}{\det} = \frac{1(-4) + 0 + 0}{-16} = \frac{1}{4} \in [0, 1]$.
+    \item $\vec{Q} = \vec{T} \times \vec{E}_1 = (1, 1, -4) \times (4, 0, 0) = (0,\; (-4)(4) - 0,\; 0 - (1)(4)) = (0, -16, -4)$.
+    \item $v = \frac{\vec{D} \cdot \vec{Q}}{\det} = \frac{-4}{-16} = \frac{1}{4}$ (and $u + v = \frac{1}{2} \le 1$!), \quad $t = \frac{\vec{E}_2 \cdot \vec{Q}}{\det} = \frac{0 + 4(-16) + 4(-4)}{-16} = \frac{-80}{-16} = 5 \ge 0$.
+\end{enumerate}
+\textbf{Verification:} Ray gives $O + 5\vec{D} = (1, 1, 5)$. Triangle gives $V_0 + \frac{1}{4}\vec{E}_1 + \frac{1}{4}\vec{E}_2 = (0,0,4) + (1,0,0) + (0,1,1) = (1, 1, 5)$! Exact hit at $t = 5$.
+\end{example}
+
+% --- Worked Example 4 ---
+\begin{example}[Sutherland--Hodgman Near-Plane Clipping ($z \ge 1$)]
+\textbf{Problem:} Clip triangle $V_0 = (-1, 0, -1, u=0)$, $V_1 = (3, 2, 3, u=1)$, $V_2 = (-3, 4, 3, u=1)$ against $f(P) = z - 1 \ge 0$, keeping interpolated texture coordinate $u$.
+
+\textbf{Step 1 --- Evaluate $f(P) = z - 1$:}
+$f(V_0) = -2$ (OUT), $f(V_1) = +2$ (IN), $f(V_2) = +2$ (IN).
+
+\textbf{Step 2 --- Walk All 3 Directed Edges:}
+\begin{enumerate}[itemsep=1pt]
+    \item $V_0 \to V_1$ (OUT $\to$ IN): $t = \frac{-2}{-2 - 2} = \frac{1}{2}$. Interpolate every field:
+    $I_1 = (-1, 0, -1, 0) + \frac{1}{2}(4, 2, 4, 1) = (1, 1, 1, \frac{1}{2})$. Emit $I_1$ and $V_1 = (3, 2, 3, 1)$.
+    \item $V_1 \to V_2$ (IN $\to$ IN): Emit $V_2 = (-3, 4, 3, 1)$.
+    \item $V_2 \to V_0$ (IN $\to$ OUT): $t = \frac{2}{2 - (-2)} = \frac{1}{2}$.
+    $I_2 = (-3, 4, 3, 1) + \frac{1}{2}(2, -4, -4, -1) = (-2, 2, 1, \frac{1}{2})$. Emit $I_2$.
+\end{enumerate}
+
+\textbf{Step 3 --- Triangulate Output Quad:}
+Output vertices are $[I_1, V_1, V_2, I_2]$, fanned into two safe triangles $(I_1, V_1, V_2)$ and $(I_1, V_2, I_2)$ where every vertex satisfies $z \ge 1$.
+\end{example}
+
+% --- Worked Example 5 ---
+\begin{example}[Andrew's Monotone Chain Convex Hull + Shoelace Area on 7 Points]
+\textbf{Problem:} Find the strict CCW convex hull and exact area of $\{(0,2), (5,2), (4,0), (2,1), (7,2), (3,3), (4,5)\}$.
+
+\textbf{Step 1 --- Lexicographic Sort by $(x, y)$:}
+\[
+    (0,2),\;\; (2,1),\;\; (3,3),\;\; (4,0),\;\; (4,5),\;\; (5,2),\;\; (7,2).
+\]
+
+\textbf{Step 2 --- Lower Hull ($L$) Left-to-Right (pop while $\operatorname{orient} \le 0$):}
+$[(0,2)] \to [(0,2),(2,1)] \to [(0,2),(2,1),(3,3)]$ ($\operatorname{orient}=+5$) $\xrightarrow{(4,0)}$ pop $(3,3)$ ($\operatorname{orient}=-5$), pop $(2,1)$ ($\operatorname{orient}=0$), push $(4,0) \implies [(0,2),(4,0)] \xrightarrow{(4,5)} [(0,2),(4,0),(4,5)]$ ($\operatorname{orient}=+20$) $\xrightarrow{(5,2)}$ pop $(4,5)$ ($\operatorname{orient}=-5$), push $(5,2)$ ($\operatorname{orient}=+10$) $\xrightarrow{(7,2)}$ pop $(5,2)$ ($\operatorname{orient}=-4$), push $(7,2) \implies L = [(0,2), (4,0), (7,2)]$.
+
+\textbf{Step 3 --- Upper Hull ($U$) Right-to-Left:}
+$[(7,2)] \to [(7,2),(5,2)] \xrightarrow{(4,5)}$ $\operatorname{orient}((7,2),(5,2),(4,5)) = -6 \le 0 \implies$ pop $(5,2)$, push $(4,5) \implies [(7,2),(4,5)]$. Next $(4,0)$ ($\operatorname{orient} = +15$) is pushed, then $(3,3)$ pops $(4,0)$ ($\operatorname{orient} = -5$) and stays ($\operatorname{orient} = +9$). Then $(2,1)$ pops $(3,3)$ ($\operatorname{orient} = 0$) and stays ($\operatorname{orient} = +18$). Finally $(0,2)$ pops $(2,1)$ ($\operatorname{orient} = -10$) and stays ($\operatorname{orient} = +21$), leaving $U = [(7,2), (4,5), (0,2)]$.
+
+\textbf{Step 4 --- Merge \& Shoelace Area:}
+$\mathcal{H} = [(0,2), (4,0), (7,2), (4,5)]$. Compute twice-area:
+\[
+    2A = \bigl(0\cdot 0 - 2\cdot 4\bigr) + \bigl(4\cdot 2 - 0\cdot 7\bigr) + \bigl(7\cdot 5 - 2\cdot 4\bigr) + \bigl(4\cdot 2 - 5\cdot 0\bigr) = -8 + 8 + 27 + 8 = 35 \implies \text{Area} = 17.5.
+\]
+\end{example}
+
+% --- Worked Example 6 ---
+\begin{example}[Sweep-and-Prune Broad-Phase AABB Overlap on 5 Colliders]
+\textbf{Problem:} Find all overlapping AABB pairs among $A=[1,5]\times[1,4]$, $B=[3,7]\times[3,6]$, $C=[4,8]\times[0,2]$, $D=[6,10]\times[4,7]$, and $E=[9,12]\times[1,3]$ (already sorted by $x_{\min}$).
+
+\begin{enumerate}[itemsep=1pt]
+    \item \textbf{Arrive $A$ ($x_{\min} = 1$):} $\mathcal{A} = \emptyset \to \{A\}$.
+    \item \textbf{Arrive $B$ ($x_{\min} = 3$):} $A$ stays ($5 \ge 3$). Test $Y$: $[1,4] \cap [3,6] = [3,4] \ne \emptyset \implies$ \textbf{emit $(A, B)$}. $\mathcal{A} = \{A, B\}$.
+    \item \textbf{Arrive $C$ ($x_{\min} = 4$):} $A, B$ stay. Test $Y$: vs.\ $A$ ($[1,4] \cap [0,2] \ne \emptyset$) $\implies$ \textbf{emit $(A, C)$}; vs.\ $B$ ($[3,6] \cap [0,2] = \emptyset$) $\implies$ skip. $\mathcal{A} = \{A, B, C\}$.
+    \item \textbf{Arrive $D$ ($x_{\min} = 6$):} \textbf{Expire $A$} ($5 < 6$)! Test surviving $\{B, C\}$: vs.\ $B$ ($[3,6] \cap [4,7] \ne \emptyset$) $\implies$ \textbf{emit $(B, D)$}; vs.\ $C$ ($[0,2] \cap [4,7] = \emptyset$) $\implies$ skip. $\mathcal{A} = \{B, C, D\}$.
+    \item \textbf{Arrive $E$ ($x_{\min} = 9$):} \textbf{Expire $B$ ($7 < 9$) and $C$ ($8 < 9$)}! Test surviving $\{D\}$: vs.\ $D$ ($[4,7] \cap [1,3] = \emptyset$) $\implies$ skip. $\mathcal{A} = \{D, E\}$.
+\end{enumerate}
+\textbf{Final overlapping pairs:} $(A, B)$, $(A, C)$, and $(B, D)$---found in just $6$ $Y$-interval checks instead of $\binom{5}{2} = 10$ pairwise checks (and saving 99\%+ on large maps).
+\end{example}
+
+% ============================================================================
+\section{Modern C++23 Implementations}
+\label{sec:cpp_impl}
+% ============================================================================
+
+Every listing below is standalone C++23 (\texttt{-std=c++23 -Wall -Wextra} clean, zero \texttt{using namespace std;}), uses \texttt{[[nodiscard]]} and \texttt{constexpr} where appropriate, and guards all degenerate inputs (zero-area triangles, parallel rays, $N \le 2$ point clouds, and collinear polygons).
+
+% --- Listing 1 ---
+\subsection{Vectors, Exact Orientation, and Barycentric Coordinates}
+
+Use \texttt{int64\_t} for exact 2D integer predicates (or cast to \texttt{\_\_int128} when coordinates exceed $10^9$). The \texttt{barycentric} function returns \texttt{std::nullopt} if the triangle is degenerate ($2\Delta = 0$) so callers can never divide by zero.
+
+\begin{lstlisting}[caption={2D/3D Vectors, Exact Integer Orientation, and Safe Barycentric Coordinates (C++23)}]
+#include <array>
+#include <cstdint>
+#include <optional>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr Vec2i operator+(Vec2i o) const noexcept { return {x + o.x, y + o.y}; }
+    constexpr Vec2i operator-(Vec2i o) const noexcept { return {x - o.x, y - o.y}; }
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+struct Vec3 {
+    double x{};
+    double y{};
+    double z{};
+
+    constexpr Vec3 operator+(Vec3 o) const noexcept { return {x + o.x, y + o.y, z + o.z}; }
+    constexpr Vec3 operator-(Vec3 o) const noexcept { return {x - o.x, y - o.y, z - o.z}; }
+    constexpr Vec3 operator*(double s) const noexcept { return {x * s, y * s, z * s}; }
+};
+
+[[nodiscard]] constexpr std::int64_t dot(Vec2i a, Vec2i b) noexcept {
+    return a.x * b.x + a.y * b.y;
+}
+
+[[nodiscard]] constexpr std::int64_t cross(Vec2i a, Vec2i b) noexcept {
+    return a.x * b.y - a.y * b.x;
+}
+
+// Exact signed turn test for |x|, |y| <= 1e9 (use __int128 for larger ranges).
+[[nodiscard]] constexpr std::int64_t orient(Vec2i a, Vec2i b, Vec2i c) noexcept {
+    return cross(b - a, c - a);
+}
+
+[[nodiscard]] constexpr double dot(Vec3 a, Vec3 b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+[[nodiscard]] constexpr Vec3 cross(Vec3 a, Vec3 b) noexcept {
+    return {
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    };
+}
+
+// Returns {alpha, beta, gamma} for P inside/relative to triangle (a, b, c),
+// or std::nullopt if triangle is degenerate (zero signed area).
+[[nodiscard]] constexpr std::optional<std::array<double, 3>>
+barycentric(Vec2i a, Vec2i b, Vec2i c, Vec2i p) noexcept {
+    const std::int64_t area2 = orient(a, b, c);
+    if (area2 == 0) {
+        return std::nullopt;
+    }
+    const double inv = 1.0 / static_cast<double>(area2);
+    return std::array<double, 3>{
+        static_cast<double>(orient(b, c, p)) * inv,
+        static_cast<double>(orient(c, a, p)) * inv,
+        static_cast<double>(orient(a, b, p)) * inv
+    };
+}
+\end{lstlisting}
+
+% --- Listing 2 ---
+\subsection{Top-Left Fill Rule and Integer Edge-Function Rasterizer}
+
+Precomputing the three biases ($0$ for top-left edges, $-1$ otherwise) before scanning the triangle's bounding box keeps the inner pixel loop completely branchless and exact.
+
+\begin{lstlisting}[caption={Top-Left Fill Rule and Exact Integer Pineda Triangle Rasterizer (C++23)}]
+#include <algorithm>
+#include <cstdint>
+#include <vector>
+
+struct Pt2i {
+    std::int64_t x{};
+    std::int64_t y{};
+};
+
+[[nodiscard]] constexpr std::int64_t orient2(Pt2i a, Pt2i b, Pt2i c) noexcept {
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+// Y-up CCW convention: left edge goes down (dy < 0); top edge goes left (dy == 0, dx < 0).
+[[nodiscard]] constexpr bool is_top_left_edge(Pt2i u, Pt2i v) noexcept {
+    const std::int64_t dx = v.x - u.x;
+    const std::int64_t dy = v.y - u.y;
+    return (dy < 0) || (dy == 0 && dx < 0);
+}
+
+// Returns all integer grid samples owned by CCW front-facing triangle (a, b, c).
+[[nodiscard]] inline std::vector<Pt2i> rasterize_triangle_pixels(Pt2i a, Pt2i b, Pt2i c) {
+    std::vector<Pt2i> pixels;
+    if (orient2(a, b, c) <= 0) {
+        return pixels; // Backface culled or degenerate
+    }
+
+    const std::int64_t bias_ab = is_top_left_edge(a, b) ? 0 : -1;
+    const std::int64_t bias_bc = is_top_left_edge(b, c) ? 0 : -1;
+    const std::int64_t bias_ca = is_top_left_edge(c, a) ? 0 : -1;
+
+    const std::int64_t min_x = std::min({a.x, b.x, c.x});
+    const std::int64_t max_x = std::max({a.x, b.x, c.x});
+    const std::int64_t min_y = std::min({a.y, b.y, c.y});
+    const std::int64_t max_y = std::max({a.y, b.y, c.y});
+
+    for (std::int64_t y = min_y; y <= max_y; ++y) {
+        for (std::int64_t x = min_x; x <= max_x; ++x) {
+            const Pt2i p{x, y};
+            const std::int64_t e_ab = orient2(a, b, p) + bias_ab;
+            const std::int64_t e_bc = orient2(b, c, p) + bias_bc;
+            const std::int64_t e_ca = orient2(c, a, p) + bias_ca;
+            if ((e_ab | e_bc | e_ca) >= 0) {
+                pixels.push_back(p);
+            }
+        }
+    }
+    return pixels;
+}
+\end{lstlisting}
+
+% --- Listing 3 ---
+\subsection{Exact 2D Segment Intersection and 3D M\"oller--Trumbore Ray--Triangle}
+
+Notice how \texttt{sign\_of} normalizes orientation values to $\{-1, 0, +1\}$ so checking opposite signs (\texttt{s1 * s2 < 0}) can never overflow even when raw orientation values are near \texttt{INT64\_MAX}.
+
+\begin{lstlisting}[caption={Exact 2D Segment Intersection and 3D Moller-Trumbore Ray-Triangle Hit (C++23)}]
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <optional>
+
+struct P2 {
+    std::int64_t x{};
+    std::int64_t y{};
+};
+
+struct V3 {
+    double x{}, y{}, z{};
+    constexpr V3 operator-(V3 o) const noexcept { return {x - o.x, y - o.y, z - o.z}; }
+};
+
+[[nodiscard]] constexpr int sign_of(std::int64_t v) noexcept {
+    return (v > 0) - (v < 0);
+}
+
+[[nodiscard]] constexpr std::int64_t orient_p2(P2 a, P2 b, P2 c) noexcept {
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+[[nodiscard]] constexpr bool on_segment(P2 a, P2 p, P2 b) noexcept {
+    return p.x >= std::min(a.x, b.x) && p.x <= std::max(a.x, b.x) &&
+           p.y >= std::min(a.y, b.y) && p.y <= std::max(a.y, b.y);
+}
+
+[[nodiscard]] constexpr bool segments_intersect(P2 a, P2 b, P2 c, P2 d) noexcept {
+    const int s1 = sign_of(orient_p2(a, b, c));
+    const int s2 = sign_of(orient_p2(a, b, d));
+    const int s3 = sign_of(orient_p2(c, d, a));
+    const int s4 = sign_of(orient_p2(c, d, b));
+
+    if (s1 * s2 < 0 && s3 * s4 < 0) return true;
+    if (s1 == 0 && on_segment(a, c, b)) return true;
+    if (s2 == 0 && on_segment(a, d, b)) return true;
+    if (s3 == 0 && on_segment(c, a, d)) return true;
+    if (s4 == 0 && on_segment(c, b, d)) return true;
+    return false;
+}
+
+[[nodiscard]] constexpr double dot3(V3 a, V3 b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+[[nodiscard]] constexpr V3 cross3(V3 a, V3 b) noexcept {
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
+
+struct RayHit {
+    double t{}; // Ray distance along D (t >= 0)
+    double u{}; // Barycentric weight of V1
+    double v{}; // Barycentric weight of V2 (V0 weight is 1 - u - v)
+};
+
+// Two-sided Moller-Trumbore ray-triangle intersection.
+[[nodiscard]] inline std::optional<RayHit> ray_triangle_intersect(
+    V3 origin, V3 dir, V3 v0, V3 v1, V3 v2, double eps = 1e-9) noexcept {
+    const V3 e1 = v1 - v0;
+    const V3 e2 = v2 - v0;
+    const V3 pvec = cross3(dir, e2);
+    const double det = dot3(e1, pvec);
+    if (std::abs(det) < eps) {
+        return std::nullopt; // Ray parallel to triangle plane
+    }
+
+    const double inv_det = 1.0 / det;
+    const V3 tvec = origin - v0;
+    const double u = dot3(tvec, pvec) * inv_det;
+    if (u < -eps || u > 1.0 + eps) {
+        return std::nullopt;
+    }
+
+    const V3 qvec = cross3(tvec, e1);
+    const double v = dot3(dir, qvec) * inv_det;
+    if (v < -eps || u + v > 1.0 + eps) {
+        return std::nullopt;
+    }
+
+    const double t = dot3(e2, qvec) * inv_det;
+    if (t < 0.0) {
+        return std::nullopt; // Triangle is behind ray origin
+    }
+    return RayHit{t, u, v};
+}
+\end{lstlisting}
+
+% --- Listing 4 ---
+\subsection{Sutherland--Hodgman Half-Plane Polygon Clipping}
+
+Passing the half-plane predicate as a linear signed-distance callable \texttt{eval\_plane} makes one single function handle near-plane clipping ($z - z_{\text{near}} \ge 0$), frustum planes, and 2D screen bounds cleanly while interpolating every vertex attribute.
+
+\begin{lstlisting}[caption={Sutherland-Hodgman Half-Plane Clipping with Attribute Interpolation (C++23)}]
+#include <cstddef>
+#include <vector>
+
+struct ClipVertex {
+    double x{}, y{}, z{};
+    double u{}, v{}; // Texture coordinates (or any linear attribute)
+};
+
+[[nodiscard]] constexpr ClipVertex lerp_vertex(const ClipVertex& a,
+                                               const ClipVertex& b,
+                                               double t) noexcept {
+    return {
+        a.x + t * (b.x - a.x),
+        a.y + t * (b.y - a.y),
+        a.z + t * (b.z - a.z),
+        a.u + t * (b.u - a.u),
+        a.v + t * (b.v - a.v)
+    };
+}
+
+// Clips a convex polygon against the linear half-plane eval_plane(v) >= 0.
+template <typename PlaneFn>
+[[nodiscard]] std::vector<ClipVertex> clip_polygon_halfplane(
+    const std::vector<ClipVertex>& poly, PlaneFn eval_plane) {
+    std::vector<ClipVertex> out;
+    const std::size_t n = poly.size();
+    if (n == 0) {
+        return out;
+    }
+    out.reserve(n + 1);
+
+    for (std::size_t i = 0; i < n; ++i) {
+        const ClipVertex& s = poly[i];
+        const ClipVertex& e = poly[(i + 1) % n];
+        const double fs = eval_plane(s);
+        const double fe = eval_plane(e);
+        const bool in_s = (fs >= 0.0);
+        const bool in_e = (fe >= 0.0);
+
+        if (in_s && in_e) {
+            out.push_back(e);
+        } else if (in_s && !in_e) {
+            out.push_back(lerp_vertex(s, e, fs / (fs - fe)));
+        } else if (!in_s && in_e) {
+            out.push_back(lerp_vertex(s, e, fs / (fs - fe)));
+            out.push_back(e);
+        }
+    }
+    return out;
+}
+
+// Convenience wrapper: clip against near plane z >= z_near.
+[[nodiscard]] inline std::vector<ClipVertex> clip_near_plane(
+    const std::vector<ClipVertex>& poly, double z_near) {
+    return clip_polygon_halfplane(
+        poly, [z_near](const ClipVertex& v) noexcept { return v.z - z_near; });
+}
+\end{lstlisting}
+
+% --- Listing 5 ---
+\subsection{Andrew's Monotone Chain Convex Hull, Shoelace Area, and Sweep-and-Prune}
+
+The hull function deduplicates points, guards $N \le 2$ and all-collinear inputs (both for strict and non-strict boundary policies), and pairs cleanly with exact twice-area and $O(N \log N + K)$ broad-phase AABB overlap detection.
+
+\begin{lstlisting}[caption={Andrew's Monotone Chain Convex Hull, Shoelace 2A, and Sweep-and-Prune (C++23)}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <ranges>
+#include <utility>
+#include <vector>
+
+struct Point2i {
+    std::int64_t x{};
+    std::int64_t y{};
+    constexpr auto operator<=>(const Point2i&) const = default;
+};
+
+[[nodiscard]] constexpr std::int64_t orient_pt(Point2i a, Point2i b, Point2i c) noexcept {
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+// Exact twice signed area (> 0 for CCW, < 0 for CW).
+[[nodiscard]] inline std::int64_t polygon_area2(const std::vector<Point2i>& poly) noexcept {
+    const std::size_t n = poly.size();
+    if (n < 3) return 0;
+    std::int64_t sum = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const Point2i& a = poly[i];
+        const Point2i& b = poly[(i + 1) % n];
+        sum += a.x * b.y - a.y * b.x;
+    }
+    return sum;
+}
+
+// Andrew's Monotone Chain: returns CCW convex hull in O(N log N).
+[[nodiscard]] inline std::vector<Point2i> convex_hull(
+    std::vector<Point2i> pts, bool keep_collinear = false) {
+    std::ranges::sort(pts);
+    auto [first, last] = std::ranges::unique(pts);
+    pts.erase(first, last);
+    if (pts.size() <= 1) return pts;
+
+    auto should_pop = [keep_collinear](Point2i a, Point2i b, Point2i c) noexcept {
+        const std::int64_t o = orient_pt(a, b, c);
+        return keep_collinear ? (o < 0) : (o <= 0);
+    };
+
+    std::vector<Point2i> lower;
+    lower.reserve(pts.size());
+    for (const Point2i& p : pts) {
+        while (lower.size() >= 2 && should_pop(lower[lower.size() - 2], lower.back(), p)) {
+            lower.pop_back();
+        }
+        lower.push_back(p);
+    }
+
+    if (keep_collinear && lower.size() == pts.size()) {
+        return lower; // Guard: all points are collinear
+    }
+
+    std::vector<Point2i> upper;
+    upper.reserve(pts.size());
+    for (const Point2i& p : pts | std::views::reverse) {
+        while (upper.size() >= 2 && should_pop(upper[upper.size() - 2], upper.back(), p)) {
+            upper.pop_back();
+        }
+        upper.push_back(p);
+    }
+
+    lower.pop_back();
+    upper.pop_back();
+    lower.insert(lower.end(), upper.begin(), upper.end());
+    return lower;
+}
+
+struct AABB {
+    int id{};
+    double min_x{}, max_x{};
+    double min_y{}, max_y{};
+};
+
+// Sweep-and-Prune broad-phase AABB overlap detection in O(N log N + K).
+[[nodiscard]] inline std::vector<std::pair<int, int>> sweep_and_prune_aabb(
+    std::vector<AABB> boxes) {
+    std::ranges::sort(boxes, {}, &AABB::min_x);
+    std::vector<AABB> active;
+    std::vector<std::pair<int, int>> overlaps;
+
+    for (const AABB& curr : boxes) {
+        // Expire boxes whose right edge finished strictly before curr.min_x
+        std::erase_if(active, [&](const AABB& b) noexcept {
+            return b.max_x < curr.min_x;
+        });
+        for (const AABB& b : active) {
+            if (b.min_y <= curr.max_y && curr.min_y <= b.max_y) {
+                const int u = std::min(b.id, curr.id);
+                const int v = std::max(b.id, curr.id);
+                overlaps.emplace_back(u, v);
+            }
+        }
+        active.push_back(curr);
+    }
+    return overlaps;
+}
+\end{lstlisting}
+
+% ============================================================================
+\section{Problem Pattern Recognition}
+\label{sec:patterns_rec}
+% ============================================================================
+
+When facing a geometry problem or engine task, run this 3-step check:
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Is it a discrete yes/no predicate or an exact area?} Stay 100\% in integers (\texttt{orient}, \texttt{segments\_intersect}, Shoelace $2A$, Winding Number, Monotone Chain)---zero floats, zero \texttt{atan2}!
+    \item \textbf{Is it a continuous intersection, clipping, or rendering step?} Use linear parametric formulas ($R(t) = O + t\vec{D}$, $t = \frac{f(S)}{f(S)-f(E)}$, barycentric weights) and guard against zero denominators ($|\det| < \varepsilon$, $2\Delta = 0$).
+    \item \textbf{Are there $N \ge 10^4$ shapes or queries?} Never run $O(N^2)$ pairwise tests! Sort by $x$ for a \textbf{Sweep Line / Sweep-and-Prune}, or binary search a convex fan in $O(\log N)$.
+\end{enumerate}
+
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+``left or right turn'', ``collinear'', ``clockwise / CCW'' & Exact signed turn test without slopes or trigonometry. & Orientation Predicate \\
+``fill triangle pixels'', ``blend UV / depth'', ``backface cull'' & Half-space edge tests + opposite sub-triangle weight ratios. & Pineda + Barycentrics \\
+``shared triangle seams double-blend / show cracks'' & Asymmetric shared-edge tie-breaking ($0$ vs.\ $-1$ bias). & Top-Left Fill Rule \\
+``do two segments cross?'', ``laser hits 3D triangle'' & Straddling signs (+ bbox) or 1-pass $3\times 3$ ray solve. & Segment / M\"oller--Trumbore \\
+``triangle behind camera ($z \le 0$)'', ``cut by half-plane'' & Slice convex polygon edges before perspective divide. & Sutherland--Hodgman \\
+``area of polygon'', ``is point inside fence?'' & Signed origin-triangle sum; winding count or $O(\log N)$ fan. & Shoelace / Winding / Fan BS \\
+``smallest fence around points'', ``2D convex collision'' & Tight rubber-band boundary; 1D edge-normal shadow gap. & Monotone Chain / SAT \\
+``all overlapping rectangles / hitboxes'' ($N \le 10^5$) & Sort intervals by $x_{\min}$, expire inactive, test $Y$ on active. & Sweep-and-Prune (SAP) \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}\endgroup
+
+% ============================================================================
+\section{Summary and Complexity Reference}
+\label{sec:summary}
+% ============================================================================
+
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.5cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Dot / Cross / \texttt{orient}$(A,B,C)$ & $O(1)$ & $O(1)$ & Angle sign, turn direction, signed triangle area. \\
+Pineda + Barycentrics + Top-Left & $O(B_w \cdot B_h)$ & $O(1)$ & Rasterizing a triangle over its bounding box $B_w \times B_h$. \\
+2D Segment Intersection & $O(1)$ & $O(1)$ & Exact crossing / endpoint / collinear check on 2 segments. \\
+M\"oller--Trumbore Ray--Triangle & $O(1)$ & $O(1)$ & 3D mouse picking, hitscan, or BVH leaf raytracing. \\
+Sutherland--Hodgman (1 plane) & $O(V)$ & $O(V)$ & Clipping a $V$-vertex convex polygon against 1 half-plane. \\
+Shoelace Area / Winding Number & $O(N)$ & $O(1)$ & Exact polygon area ($2A$) or general point-in-polygon. \\
+Point in Convex Polygon & $O(\log N)$ & $O(1)$ & Many point-inclusion queries against a static convex hull. \\
+Andrew's Monotone Chain Hull & $O(N \log N)$ & $O(N)$ & Tight CCW convex boundary around $N$ 2D points. \\
+SAT 2D Convex Collision & $O((N{+}M)^2)^*$ & $O(1)$ & Exact overlap test for two convex polygons ($N, M$ edges). \\
+Sweep-and-Prune (2D AABBs) & $O(N \log N {+} K)$ & $O(N)$ & Broad-phase collision finding $K$ overlapping boxes. \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}\endgroup
+{\footnotesize\color{codegray}$^*$Testing each of $N{+}M$ edge normals projects $N{+}M$ vertices ($O((N{+}M)^2)$, tiny in practice for $4$--$12$ vertex game colliders).}
+
+% ============================================================================
+\section{Glossary}
+\label{sec:glossary}
+% ============================================================================
+
+\subsection*{Core Concepts}
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{Point vs.\ Vector}: A point is a fixed position; a vector is a directed displacement arrow ($B - A$).
+    \item \textbf{Collinear}: Three or more points that lie on the exact same straight line ($\operatorname{orient} = 0$).
+    \item \textbf{Degenerate Triangle}: A triangle with zero area ($2\Delta = 0$) because its three vertices are collinear (or two coincide).
+    \item \textbf{Counterclockwise (CCW) / Clockwise (CW)}: Winding order around a polygon; in Y-up coordinates, CCW gives positive signed area and left turns.
+    \item \textbf{Backface Culling}: Skipping triangles whose projected signed area has the wrong sign ($2\Delta \le 0$), meaning they face away from the camera.
+    \item \textbf{Barycentric Coordinates}: Three weights $(\alpha, \beta, \gamma)$ summing to $1$ that express any point $P$ as a weighted blend of triangle corners $A, B, C$.
+    \item \textbf{Top-Left Fill Rule}: Tie-breaking convention that assigns shared edges strictly to the one triangle treating the edge as a top or left boundary, preventing double-draws and hairline cracks.
+    \item \textbf{Half-Plane}: All points on one side of a straight line (in 2D) or flat plane (in 3D), defined by a linear inequality $f(P) \ge 0$.
+    \item \textbf{Convex Polygon / Convex Hull}: A polygon with no inward dents; the convex hull is the smallest convex polygon enclosing a set of points.
+    \item \textbf{Winding Number}: Net number of counterclockwise revolutions a polygon's boundary makes around a test point ($0$ outside, non-zero inside).
+    \item \textbf{Separating Axis Theorem (SAT)}: Two convex shapes do not intersect if and only if their 1D projections are disjoint along at least one edge normal.
+    \item \textbf{AABB (Axis-Aligned Bounding Box)}: Tightest upright rectangle $[x_{\min}, x_{\max}] \times [y_{\min}, y_{\max}]$ enclosing an object for fast broad-phase pruning.
+\end{itemize}
+
+\subsection*{Mathematical Symbols}
+\begin{itemize}[itemsep=2pt]
+    \item $\vec{a} \cdot \vec{b}$: Dot product ($a_x b_x + a_y b_y$ in 2D; $+ a_z b_z$ in 3D); equals $|\vec{a}||\vec{b}|\cos\theta$.
+    \item $\vec{a} \times \vec{b}$: 2D cross (wedge) product $a_x b_y - a_y b_x$ (signed parallelogram area), or 3D perpendicular vector.
+    \item $\operatorname{orient}(A, B, C)$: Exact turn predicate $(B - A) \times (C - A)$; equals twice the signed area of $\triangle ABC$.
+    \item $2\Delta,\; E_{AB}(P)$: Twice signed triangle area and Pineda edge function $\operatorname{orient}(A, B, P)$.
+    \item $(\alpha, \beta, \gamma)$: Barycentric coordinates of $P$ in $\triangle ABC$ ($\alpha + \beta + \gamma = 1$).
+    \item $R(t) = O + t\vec{D}$: Parametric 3D ray with origin $O$, direction $\vec{D}$, and distance parameter $t \ge 0$.
+    \item $2A = \sum (x_i y_{i+1} - y_i x_{i+1})$: Exact Shoelace twice-signed polygon area.
+    \item $\varepsilon$: Small floating-point tolerance (e.g., $10^{-9}$) used strictly for terminal float degeneracy guards, never inside \texttt{std::sort}.
+\end{itemize}
+
+% ============================================================================
+\section{Further Reading}
+\label{sec:further_reading}
+% ============================================================================
+
+\subsection*{Free Online Resources (Start Here)}
+\begin{itemize}
+    \item \textbf{CP-Algorithms --- Geometry Section} (\texttt{cp-algorithms.com/geometry/}) --- Clean derivations for orientation predicates, segment intersection, convex hull, and half-plane intersections.
+    \item \textbf{Fabian Giesen, \emph{Triangle Rasterization in Practice}} (\texttt{fgiesen.wordpress.com}) --- The clearest real-world guide to Pineda edge functions, fixed-point coordinates, and the Top-Left Fill Rule.
+    \item \textbf{Scratchapixel} (\texttt{scratchapixel.com}) --- Visual, step-by-step walkthroughs of rasterization, barycentric interpolation, perspective correction, and M\"oller--Trumbore ray--triangle intersection.
+    \item \textbf{Gabriel Gambetta, \emph{Computer Graphics from Scratch}} (\texttt{gabrielgambetta.com}) --- Accessible programmer-first introduction to software raytracing, rasterizing, and clipping.
+    \item \textbf{Project Euler} (\texttt{projecteuler.net}) --- Try Problem~102 (Triangle Containment via exact orientation / barycentric signs) and Problem~165 (Exact Segment Intersections).
+\end{itemize}
+
+\subsection*{Books (When You Are Ready to Go Deeper)}
+\begin{itemize}
+    \item \textbf{C.\ Ericson, \emph{Real-Time Collision Detection}} --- \emph{Intermediate.} The industry-standard bible for game-engine collision math (SAT, Sweep-and-Prune, BVHs, ray tests, and numerical robustness).
+    \item \textbf{M.\ de Berg et al., \emph{Computational Geometry: Algorithms and Applications}} --- \emph{Intermediate--Advanced.} Classic textbook covering sweep-line segment intersection, Voronoi diagrams, and Delaunay triangulations.
+    \item \textbf{P.\ Shirley \& S.\ Marschner, \emph{Fundamentals of Computer Graphics}} --- \emph{Beginner--Intermediate.} Clear visual foundation for 3D transforms, rasterization, and raytracing.
+\end{itemize}
+
+% ============================================================================
+\section*{Practice Sheet: Mixed Pen-and-Paper Drills}
+\addcontentsline{toc}{section}{Practice Sheet: Mixed Pen-and-Paper Drills}
+\markboth{Practice Sheet: Mixed Pen-and-Paper Drills}{}
+% ============================================================================
+
+Work these six cold-start problems on scratch paper without looking back at the subsections. Every mode from the chapter is represented.
+
+\begin{tryitbox}{Derive}{Shoelace Signed Area and Orientation Detection}{ex9}
+Compute $2A$ by hand using the Shoelace formula for the 5-vertex polygon $(0,0) \to (4,0) \to (5,3) \to (2,5) \to (-1,2)$.
+(a) What is the exact area $A$, and is the polygon wound CCW or CW?
+(b) What happens to $2A$ if you reverse the vertex order, and how can a mesh loader use that sign to detect inside-out 2D polygons automatically?
+\end{tryitbox}
+
+\begin{tryitbox}{Debug}{Broken Convex Hull Sort Comparator}{ex10}
+A teammate implements Andrew's Monotone Chain but sorts points \textbf{only by $x$} (forgetting to break ties by $y$). Trace their algorithm with strict popping ($\operatorname{orient} \le 0$) on the 4-point input sorted by $x$ only:
+\[
+    (0, 2),\;\; (0, 0),\;\; (0, 4),\;\; (4, 2).
+\]
+What wrong vertex list does their broken code return, and why does adding secondary $y$-sorting fix it?
+\end{tryitbox}
+
+\begin{tryitbox}{Trace}{M\"oller--Trumbore Ray--Triangle Hit Check}{ex11}
+Given triangle $V_0 = (0, 0, 6)$, $V_1 = (6, 0, 6)$, $V_2 = (0, 6, 6)$ and ray $O = (2, 1, 0)$, $\vec{D} = (0, 0, 1)$, trace M\"oller--Trumbore by hand to compute $\vec{P}$, $\det$, $u$, $\vec{Q}$, $v$, and $t$. Verify that the ray hit point $O + t\vec{D}$ matches $V_0 + u\vec{E}_1 + v\vec{E}_2$.
+\end{tryitbox}
+
+\begin{tryitbox}{Twist}{Separating Axis Theorem (SAT) 1D Shadow Proof}{ex12}
+Square $A$ has corners $(0,0), (3,0), (3,3), (0,3)$ and triangle $C$ has corners $(2,5), (5,2), (6,5)$.
+(a) Compute their 1D dot-product shadow intervals along axis $\vec{n}_1 = (1, 0)$ (the $X$-axis) and $\vec{n}_2 = (0, 1)$ (the $Y$-axis). Notice that their AABBs overlap!
+(b) Now project both shapes onto the triangle's diagonal edge normal $\vec{n}_3 = (1, 1)$. Prove via SAT that $A$ and $C$ do \textbf{not} collide.
+\end{tryitbox}
+
+\begin{tryitbox}{Edge Cases}{Degenerate Triangles and Winding Boundaries}{ex13}
+(a) What happens if you feed the three collinear vertices $A = (1, 2), B = (3, 4), C = (5, 6)$ into a naive barycentric function that does not check $2\Delta = 0$?
+(b) In Dan Sunday's Winding Number test, why must you check ``is $P$ on any polygon edge?'' \emph{before} running the upward/downward ray-crossing loop?
+\end{tryitbox}
+
+\begin{tryitbox}{Triage}{Cold-Start Tool Selection for Geometry \& Engine Tasks}{ex14}
+For each scenario, name the exact algorithm and target complexity:
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item You have a fixed convex security perimeter with $N = 10^5$ corners and must answer $Q = 10^5$ GPS queries asking whether a drone is inside the perimeter.
+    \item Your 2D bullet-hell game updates $N = 20{,}000$ moving rectangular hitboxes every frame and needs all overlapping pairs.
+    \item A 3D software renderer draws a giant floor triangle with two vertices at $z = +5$ and one vertex behind the camera at $z = -0.5$.
+\end{enumerate}
+\end{tryitbox}
+
+% ============================================================================
+\section*{Solutions to Pen-and-Paper Exercises}
+\addcontentsline{toc}{section}{Solutions to Pen-and-Paper Exercises}
+\markboth{Solutions to Pen-and-Paper Exercises}{}
+% ============================================================================
+
+\begin{enumerate}[itemsep=4pt]
+    \item \label{sol:ex1}\textbf{Exercise 1 (Trace) --- Dot and 2D Cross Product Signs:}
+    (a) $\vec{u} \cdot \vec{v} = 4(-2) + 1(3) = -8 + 3 = -5 < 0$, so the angle is \textbf{obtuse} ($> 90^\circ$).
+    (b) $\vec{u} \times \vec{v} = 4(3) - 1(-2) = 12 + 2 = +14 > 0$, so $\vec{v}$ lies to the \textbf{left (CCW)} of $\vec{u}$, and the triangle area is $\frac{14}{2} = 7$.
+    \trapnote{Forgetting the minus sign in $a_x b_y - a_y b_x$ (turning $12 - (-2)$ into $10$) or forgetting to divide the parallelogram area by $2$ for triangle area.}
+
+    \item \label{sol:ex2}\textbf{Exercise 2 (Debug) --- Overflowing \texttt{int32\_t} and Broken Fuzzy Comparators:}
+    (a) Exact value is $50000 \times 50000 = 2{,}500{,}000{,}000 > 2{,}147{,}483{,}647$; in 32-bit two's-complement wraparound this becomes $-1{,}794{,}967{,}296 < 0$, falsely classifying a CCW left turn as a CW right turn! Fix: use \texttt{int64\_t}.
+    (b) Take $a = 0.0$, $b = 0.8 \times 10^{-6}$, $c = 1.6 \times 10^{-6}$: $|a-b| \le 10^{-6}$ and $|b-c| \le 10^{-6}$, yet $|a-c| = 1.6 \times 10^{-6} > 10^{-6}$.
+    \trapnote{Assuming ``coordinates fit in \texttt{int}'' means their cross-product squares also fit in \texttt{int}; squaring doubles the required bit width!}
+
+    \item \label{sol:ex3}\textbf{Exercise 3 (Trace) --- Barycentric Weights and Depth Interpolation:}
+    (a) $2\Delta = \operatorname{orient}((0,0),(4,0),(0,4)) = 16$. $E_{BC}(P) = (-4)(1) - (4)(-3) = 8$, $E_{CA}(P) = (0)(-3) - (-4)(1) = 4$, $E_{AB}(P) = (4)(1) - (0)(1) = 4$ (sum $8+4+4=16$).
+    (b) $(\alpha, \beta, \gamma) = (\frac{8}{16}, \frac{4}{16}, \frac{4}{16}) = (\frac{1}{2}, \frac{1}{4}, \frac{1}{4})$. Linear depth: $\frac{1}{2}(2) + \frac{1}{4}(10) + \frac{1}{4}(6) = 1 + 2.5 + 1.5 = 5$.
+    \trapnote{Pairing $\alpha$ (weight of $A$) with edge $AB$ instead of the \emph{opposite} edge $BC$.}
+
+    \item \label{sol:ex4}\textbf{Exercise 4 (Edge Cases) --- Shared-Edge and Corner Ownership:}
+    (a) $P = (2,2)$: owned by \textbf{$T_1$ only} ($T_1$'s diagonal $(4,4)\to(0,0)$ has $e_y = -4 < 0$, top-left bias $0$; $T_2$'s has $e_y = +4 > 0$, bias $-1$).
+    (b) $Q = (2,0)$: owned by \textbf{neither} (bottom edge $(0,0)\to(4,0)$ has $e_y = 0, e_x > 0$, bias $-1$, so $E + \text{bias} = -1 < 0$; the tile below owns it).
+    (c) $R = (0,2)$: owned by \textbf{$T_2$ only} (left edge $(0,4)\to(0,0)$ has $e_y = -4 < 0$, bias $0$).
+    (d) $S = (0,4)$: owned by \textbf{$T_2$ only} (both incident edges of $T_2$---top $(4,4)\to(0,4)$ and left $(0,4)\to(0,0)$---are top-left with bias $0$, and $E_{00\to 44}(0,4) = +16 > 0$).
+    \trapnote{Forgetting that a corner pixel belongs to a triangle only when \emph{every} edge touching that corner satisfies $E + \text{bias} \ge 0$.}
+
+    \item \label{sol:ex5}\textbf{Exercise 5 (Edge Cases) --- Collinear Segments and Backward Rays:}
+    (a) All four orientations $o_1 = o_2 = o_3 = o_4 = 0$, but every \texttt{on\_segment} bounding-box test fails $\implies$ \textbf{No intersection}.
+    (b) All orientations are $0$, and $(2,2)$ satisfies \texttt{on\_segment}((0,0),(2,2),(4,4)) $\implies$ \textbf{Intersects}.
+    (c) $\vec{E}_1 = (4,0,0), \vec{E}_2 = (0,4,0), \vec{P} = (-4,0,0), \det = -16, \vec{T} = (1,1,5), u = \frac{1}{4}$. Then $\vec{Q} = (1,1,5) \times (4,0,0) = (0, 20, -4)$, giving $v = \frac{-4}{-16} = \frac{1}{4}$ and $t = \frac{4(20)}{-16} = -5 < 0$. Because $t < 0$, the triangle is \textbf{behind} the ray origin $\implies$ \textbf{Not a valid hit}!
+    \trapnote{Checking only $u, v \ge 0$ and $u + v \le 1$ while forgetting $t \ge 0$ causes objects behind the camera to block mouse clicks!}
+
+    \item \label{sol:ex6}\textbf{Exercise 6 (Trace) --- Sutherland--Hodgman Clip Against $z \ge 1$:}
+    $f(A) = -3$ (OUT), $f(B) = +3$ (IN), $f(C) = +1$ (IN).
+    (1) $A \to B$ (OUT $\to$ IN): $t = \frac{-3}{-3-3} = \frac{1}{2} \implies I_1 = (3,\; 1.5,\; 1,\; u=0.5)$; emit $I_1$, then $B = (6, 3, 4, 1)$.
+    (2) $B \to C$ (IN $\to$ IN): emit $C = (0, 6, 2, 1)$.
+    (3) $C \to A$ (IN $\to$ OUT): $t = \frac{1}{1-(-3)} = \frac{1}{4} \implies I_2 = (0,\; 4.5,\; 1,\; u=0.75)$; emit $I_2$.
+    Output quad: $[(3, 1.5, 1, 0.5),\; (6, 3, 4, 1),\; (0, 6, 2, 1),\; (0, 4.5, 1, 0.75)]$.
+    \trapnote{Computing $t = f(S)/(f(S) + f(E))$ instead of $f(S)/(f(S) - f(E))$, which divides by zero when $f(S) = -f(E)$!}
+
+    \item \label{sol:ex7}\textbf{Exercise 7 (Twist) --- Strict vs.\ Non-Strict Hull and All-Collinear Input:}
+    (a) Strict ($\le 0$): $[(0,0), (4,0), (4,4), (0,4)]$.
+    (b) Non-strict ($< 0$): $[(0,0), (2,0), (4,0), (4,4), (0,4)]$ (keeps boundary point $(2,0)$, still discards interior point $(2,2)$).
+    (c) On $(0,0),(1,1),(2,2),(3,3)$ with $< 0$, both $L$ and $U$ keep all 4 points, so naive $L[:-1] + U[:-1]$ returns $[(0,0),(1,1),(2,2),(3,3),(2,2),(1,1)]$ (duplicate interior points!). Checking \texttt{lower.size() == pts.size()} returns the clean $4$-point chain $[(0,0),(1,1),(2,2),(3,3)]$.
+    \trapnote{Forgetting the all-collinear guard when enabling \texttt{keep\_collinear = true}, creating a folded double-covered polygon.}
+
+    \item \label{sol:ex8}\textbf{Exercise 8 (Trace) --- Sweep-and-Prune Event Trace on 4 AABBs:}
+    $B_1$ arrives ($x=0$): $\mathcal{A}=\{B_1\}$.
+    $B_2$ arrives ($x=2$): none expire; $Y$ $[0,3] \cap [4,6] = \emptyset$; $\mathcal{A}=\{B_1, B_2\}$.
+    $B_3$ arrives ($x=3$): none expire; $Y$ overlaps $B_1$ ($[2,3]$) and $B_2$ ($[4,5]$) $\implies$ \textbf{emit $(B_1, B_3), (B_2, B_3)$}; $\mathcal{A}=\{B_1, B_2, B_3\}$.
+    $B_4$ arrives ($x=6$): \textbf{expire $B_1$ ($4<6$) and $B_3$ ($5<6$)}; $B_2$ stays ($6 \ge 6$) and $Y$ overlaps ($[4,6]$) $\implies$ \textbf{emit $(B_2, B_4)$}; $\mathcal{A}=\{B_2, B_4\}$.
+    Final pairs: $(B_1, B_3), (B_2, B_3), (B_2, B_4)$.
+    \trapnote{Expiring with \texttt{b.max\_x <= curr.min\_x} instead of strict \texttt{<}, which misses boundary-touching pair $(B_2, B_4)$ at $x = 6$.}
+
+    \item \label{sol:ex9}\textbf{Exercise 9 (Derive) --- Shoelace Signed Area and Orientation Detection:}
+    (a) $2A = (0\cdot 0 - 0\cdot 4) + (4\cdot 3 - 0\cdot 5) + (5\cdot 5 - 3\cdot 2) + (2\cdot 2 - 5\cdot(-1)) + ((-1)\cdot 0 - 2\cdot 0) = 0 + 12 + 19 + 9 + 0 = +40$, so $A = 20$ and the polygon is \textbf{CCW}.
+    (b) Reversing vertex order negates every cross term, giving $2A = -40 < 0$. A loader simply checks \texttt{if (polygon\_area2(poly) < 0) std::ranges::reverse(poly);} to enforce CCW winding!
+    \trapnote{Dropping the wrap-around last edge $(P_{N-1} \to P_0)$ in the sum (it happens to be $0$ here because $P_0 = (0,0)$, but fails whenever $P_0 \ne (0,0)$!).}
+
+    \item \label{sol:ex10}\textbf{Exercise 10 (Debug) --- Broken Convex Hull Sort Comparator:}
+    With input $[(0,2),(0,0),(0,4),(4,2)]$: while building the lower hull, $(0,4)$ gives $\operatorname{orient}((0,2),(0,0),(0,4)) = 0 \implies$ pops $(0,0)$, and then $(4,2)$ gives $\operatorname{orient}((0,2),(0,4),(4,2)) = -8 \implies$ pops $(0,4)$, leaving $L = [(0,2),(4,2)]$. Upper hull right-to-left gives $U = [(4,2),(0,4),(0,2)]$. Merging returns $[(0,2), (4,2), (0,4)]$---\textbf{completely dropping true hull corner $(0,0)$!} Sorting by $(x, y)$ puts $(0,0)$ first so the leftmost vertical edge starts at the bottom corner.
+    \trapnote{Sorting points with \texttt{a.x < b.x} instead of lexicographic \texttt{std::tie(a.x, a.y) < std::tie(b.x, b.y)} (or C++20 defaulted \texttt{<=>}).}
+
+    \item \label{sol:ex11}\textbf{Exercise 11 (Trace) --- M\"oller--Trumbore Ray--Triangle Hit Check:}
+    $\vec{E}_1 = (6,0,0), \vec{E}_2 = (0,6,0), \vec{P} = \vec{D} \times \vec{E}_2 = (-6,0,0), \det = -36$.
+    $\vec{T} = (2,1,-6) \implies u = \frac{2(-6)}{-36} = \frac{1}{3}$.
+    $\vec{Q} = \vec{T} \times \vec{E}_1 = (0,-36,-6) \implies v = \frac{-6}{-36} = \frac{1}{6}$ ($u+v = \frac{1}{2} \le 1$) and $t = \frac{6(-36)}{-36} = 6 \ge 0$.
+    Check: $O + 6\vec{D} = (2, 1, 6)$ and $V_0 + \frac{1}{3}(6,0,0) + \frac{1}{6}(0,6,0) = (2, 1, 6)$. Exact hit!
+    \trapnote{Assuming $\det < 0$ means a miss; for two-sided picking, negative $\det$ simply means the ray hit the back face, and both numerators and $\det$ are negative so $u, v, t$ stay positive.}
+
+    \item \label{sol:ex12}\textbf{Exercise 12 (Twist) --- SAT 1D Shadow Proof:}
+    (a) Along $(1,0)$: $A \to [0, 3]$, $C \to [2, 6]$ (overlap $[2, 3]$). Along $(0,1)$: $A \to [0, 3]$, $C \to [2, 5]$ (overlap $[2, 3]$).
+    (b) Along $\vec{n}_3 = (1, 1)$ (dot product $x + y$): $A$'s corners give $\{0, 3, 6, 3\} \to [0, 6]$; $C$'s corners give $\{7, 7, 11\} \to [7, 11]$. Because $6 < 7$, there is a strict separating gap, proving $A$ and $C$ do \textbf{not} collide!
+    \trapnote{Stopping after testing only the $X$ and $Y$ axes (AABB check); AABB overlap is necessary but not sufficient for rotated/diagonal convex shapes.}
+
+    \item \label{sol:ex13}\textbf{Exercise 13 (Edge Cases) --- Degenerate Triangles and Winding Boundaries:}
+    (a) $\operatorname{orient}((1,2),(3,4),(5,6)) = (2)(4) - (2)(4) = 0$, so dividing by $2\Delta = 0$ produces \texttt{Inf}/\texttt{NaN} (or integer division-by-zero crash!). Always guard \texttt{if (area2 == 0) return std::nullopt;}.
+    (b) Because the winding loop uses strict orientation signs and half-open $y$-intervals, a point lying \emph{on} a horizontal or top/right boundary edge gets $\text{wn} = 0$ (treated as outside) unless you run an explicit \texttt{on\_segment} boundary check first.
+    \trapnote{Assuming a winding-number loop automatically classifies boundary points consistently---always handle boundary points explicitly if they count as inside.}
+
+    \item \label{sol:ex14}\textbf{Exercise 14 (Triage) --- Cold-Start Tool Selection:}
+    (1) \textbf{$O(\log N)$ Point-in-Convex-Polygon Fan Binary Search} ($O(Q \log N)$ total).
+    (2) \textbf{Sweep-and-Prune (SAP)} on $X$-intervals ($O(N \log N + K)$, or near $O(N)$ per frame with insertion sort on coherent positions).
+    (3) \textbf{Sutherland--Hodgman Near-Plane Clipping} against $z \ge z_{\text{near}} > 0$ before perspective division ($O(1)$ per triangle, outputting a safe quad fanned into 2 triangles).
+    \trapnote{Running $O(N)$ winding number $Q$ times ($10^{10}$ ops TLE!) instead of $O(\log N)$ fan binary search on a convex polygon.}
+\end{enumerate}
+
+% ============================================================================
+\section*{Version History}
+\addcontentsline{toc}{section}{Version History}
+\markboth{Version History}{}
+% ============================================================================
+
+\begin{center}
+\begingroup
+\small
+\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\bfseries}l >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Date}} & \textcolor{primaryblue}{\textbf{Change}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+2026-11-29 & Document created. \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}
+\endgroup
+\end{center}
+
+\end{document}

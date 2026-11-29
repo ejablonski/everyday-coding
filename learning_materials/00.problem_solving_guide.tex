@@ -186,7 +186,7 @@
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-This is the single document you open when facing an unfamiliar algorithmic problem. Instead of teaching one technique deeply, it teaches you how to \emph{diagnose}: classify the output goal via a 5-branch triage tree, read input-size constraints backward to rule out slow complexities, match problem keywords across all 16 finished modules in one unified index, and practice cold-start triage on paper.
+This is the single document you open when facing an unfamiliar algorithmic problem. Instead of teaching one technique deeply, it teaches you how to \emph{diagnose}: classify the output goal via a 5-branch triage tree, read input-size constraints backward to rule out slow complexities, match problem keywords across all 17 finished modules in one unified index, and practice cold-start triage on paper.
 \end{overviewbox}
 
 \vspace{-5pt}
@@ -560,12 +560,28 @@ Scan the grouped tables below by the phrasing or symptom in your problem, then o
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
+\subsection[Geometry, Rasterization, Hulls, and Broad-Phase Collision (Module 17: Computational Geometry)]{Geometry, Rasterization, Hulls, and Broad-Phase Collision (\modlink{m17}{Module 17: Computational Geometry})}
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+``left/right turn'', ``collinear'', ``CCW / CW'' & Exact signed cross-product turn test without floats/slopes. & Orientation Predicate \\
+``fill triangle pixels'', ``blend UV / depth'', ``seams'' & Pineda edge functions, barycentric weights, and $0/{-}1$ tie-break. & Barycentrics + Top-Left Rule \\
+``do segments cross?'', ``3D ray hits triangle'' & Straddling orientation (+ bbox) or one-pass $3\times 3$ ray solve. & Segment / M\"oller--Trumbore \\
+``clip behind camera ($z \le 0$)'', ``cut by half-plane'' & Slice convex polygon edges linearly before perspective divide. & Sutherland--Hodgman Clipping \\
+``polygon area'', ``point inside fence / convex hull'' & Exact $2A$ Shoelace sum; Winding Number or $O(\log N)$ fan BS. & Shoelace / Winding / Fan BS \\
+``tightest fence'', ``2D convex / hitbox overlap'' & Lexicographic stack hull; SAT edge shadows; X-sweep AABBs. & Monotone Chain / SAT / SAP \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+
 % ============================================================================
 \section{Module Registry}
 \label{sec:registry}
 % ============================================================================
 
-All 16 core topic modules and both \texttt{00.*} meta guides are complete and print-ready.
+All 17 core topic modules and both \texttt{00.*} meta guides are complete and print-ready.
 
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.6cm} >{\raggedright\arraybackslash}X}
@@ -590,6 +606,7 @@ All 16 core topic modules and both \texttt{00.*} meta guides are complete and pr
 \modlink{m14}{14. Heaps \& Priority Queues} & Array binary heap ($2i{+}1, 2i{+}2$), $O(N)$ Floyd heapify, Top-$K$, $K$-way merge, Two-Heap median, lazy deletion. \\
 \modlink{m15}{15. Trees \& BSTs} & Tree invariants ($|E|=|V|{-}1$), Euler Tour flattening, Two-BFS/Tree DP diameter, Binary Lifting LCA, BSTs. \\
 \modlink{m16}{16. Fenwick \& Segment Trees} & $1$-based BIT (\texttt{i \& -i}), Two-BIT, BIT binary lifting, $2N$/$4N$ Segment Trees, custom monoids, Lazy Propagation. \\
+\modlink{m17}{17. Computational Geometry} & 2D/3D vectors, exact orientation, Pineda barycentrics, Top-Left fill rule, M\"oller--Trumbore, clipping, Shoelace, hulls, SAT, SAP. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -597,7 +614,7 @@ All 16 core topic modules and both \texttt{00.*} meta guides are complete and pr
 \section{Master Summary and Complexity Reference}
 % ============================================================================
 
-This multi-page table summarizes the time and space complexity of every core technique across Modules~01--16.
+This multi-page table summarizes the time and space complexity of every core technique across Modules~01--17.
 
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.8cm} >{\centering\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X}
@@ -654,6 +671,10 @@ Binary Lifting LCA / BST (\modlink{m15}{15}) & $O(N \log N)$ / $O(\log N)$ & $O(
 Fenwick Tree / Two-BIT (\modlink{m16}{16}) & $O(N)$ / $O(\log N)$ & $O(N)$ & Dynamic sums/XORs, inversions, or range-add + sum. \\
 BIT Binary Lifting (\modlink{m16}{16}) & $O(\log N)$ & $O(N)$ & $K$-th order statistic on non-negative frequency BIT. \\
 Segment Tree ($2N$/$4N$/Lazy) (\modlink{m16}{16}) & $O(N)$ / $O(\log N)$ & $O(N)$ & Any associative monoid or interleaved range updates/queries. \\
+Orientation / Segment / Ray (\modlink{m17}{17}) & $O(1)$ & $O(1)$ & Exact turns, 2D segment crossing, or M\"oller--Trumbore hit. \\
+Pineda Raster / Clipping (\modlink{m17}{17}) & $O(B_w B_h)$ / $O(V)$ & $O(1)$ / $O(V)$ & Barycentric + Top-Left fill or Sutherland--Hodgman plane clip. \\
+Shoelace / Winding / Convex PIP (\modlink{m17}{17}) & $O(N)$ / $O(\log N)$ & $O(1)$ & Exact polygon area ($2A$), general or convex point inclusion. \\
+Monotone Chain Hull / SAP (\modlink{m17}{17}) & $O(N \log N {+} K)$ & $O(N)$ & Tight 2D convex hull or broad-phase AABB overlap pairs. \\
 \end{xltabular}\endgroup
 {\footnotesize\color{codegray}$^*$In-place sorting uses $O(\log N)$ auxiliary stack space.}
 
@@ -675,6 +696,7 @@ Segment Tree ($2N$/$4N$/Lazy) (\modlink{m16}{16}) & $O(N)$ / $O(\log N)$ & $O(N)
     \item \textbf{Binary Heap / Floyd Heapify / Lazy Deletion}: Complete-tree flat array ($2i{+}1, 2i{+}2$), $O(N)$ bottom-up build, Two-Heap median, and tombstone pruning.
     \item \textbf{Euler Tour / Tree Diameter / Binary Lifting / BST}: Subtree-to-range flattening ($[\text{tin}, \text{tout}]$), longest tree path, $2^k$-ancestor LCA, and global ordered search trees.
     \item \textbf{Fenwick Tree (BIT) / Segment Tree / Lazy Propagation}: $1$-based lowbit prefix buckets ($i \mathbin{\&} -i$), $2N$/$4N$ monoid range trees, and deferred range-update tags (\texttt{apply}/\texttt{push}/\texttt{pull}).
+    \item \textbf{Orientation / Barycentrics / Top-Left Rule / Convex Hull / SAP}: Exact cross-product turn tests, Pineda sub-triangle weights, seam-free rasterization, Andrew's Monotone Chain, SAT shadow separation, and Sweep-and-Prune broad-phase AABBs.
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
@@ -687,6 +709,7 @@ Segment Tree ($2N$/$4N$/Lazy) (\modlink{m16}{16}) & $O(N)$ / $O(\log N)$ & $O(N)
     \item $\oplus,\; \mathbin{\&},\; \pi[i],\; Z[i],\; \Sigma,\; \mu,\; \lambda$: Bitwise XOR (also monoid merge in \modlink{m16}{Mod.~16}) / AND, KMP $\pi$-array, Z-array, alphabet size, and Floyd's tail/cycle lengths.
     \item $\text{tin}[v],\; \text{tout}[v],\; \operatorname{lca}(u, v),\; \text{up}[v][k]$: Euler Tour DFS timestamps, Lowest Common Ancestor, and $2^k$-th ancestor jump table.
     \item $\operatorname{lowbit}(i),\; \text{bit}[i],\; (S, \oplus, e),\; \text{lazy}[v]$: Lowest set bit $i \mathbin{\&} (-i)$, Fenwick bucket, associative monoid with identity $e$, and deferred Segment Tree tag.
+    \item $\vec{a} \cdot \vec{b},\; \vec{a} \times \vec{b},\; \operatorname{orient}(A,B,C),\; (\alpha,\beta,\gamma),\; 2A$: Dot product, 2D/3D cross product, signed turn test, barycentric weights, and exact Shoelace twice-area (\modlink{m17}{Mod.~17}).
 \end{itemize}
 
 % ============================================================================
@@ -799,6 +822,7 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 2026-11-26 & Promoted 16. Fenwick and Segment Trees to Available registry (completing all 16 core modules) and synced its pattern recognition rows, complexity entries, and glossary definitions. \\
 2026-11-29 & Cross-module math audit (Phase 6E): synced complexity table bounds (factorials $O(N{+}\log p)$, Segmented Sieve $+\sqrt{R}$, 2D Prefix $O(NM)$, TSP $N \le 18$, Kruskal space, BS $\log(\text{Range})$, Exact-$K$ space), unified $\text{up}[v][k]$ and $|E|=|V|-1$, disambiguated $\oplus$, and tightened Ex~1/Ex~3 solutions. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash modlink} clickable cross-module jump hooks across Signal Index, Registry, Complexity Table, and Solutions, plus \texttt{\textbackslash idxterm} index anchors. \\
+2026-11-29 & Added 17. Computational Geometry to Module Registry, Unified Signal Index, Master Complexity Reference, and Glossary. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
