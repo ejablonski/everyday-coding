@@ -1,0 +1,397 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Standalone Loader (skips preambles of included XX.*.tex modules verbatim) ---
+\usepackage[subpreambles=false]{standalone}
+
+% --- Core LaTeX Packages (union of all 18 canonical modules) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\renewcommand{\ttdefault}{txtt}
+\usepackage{upquote}
+\usepackage[margin=0.85in, headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[helvet]{sfmath}
+\usepackage{microtype}
+\DisableLigatures{encoding = *, family = tt*}
+\usepackage{parskip}
+\usepackage{needspace}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[explicit]{titlesec}
+\usepackage{titletoc}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{forest}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+\usepackage{hyperref}
+\usepackage[numbered, open=false, openlevel=0]{bookmark}
+
+% --- Unified Print-Safe Color Palette ---
+\definecolor{primaryblue}{RGB}{24, 75, 140}
+\definecolor{accentteal}{RGB}{15, 118, 110}
+\definecolor{accentamber}{RGB}{180, 83, 9}
+\definecolor{accentred}{RGB}{185, 28, 28}
+\definecolor{codebg}{RGB}{246, 248, 250}
+\definecolor{codeframe}{RGB}{204, 212, 220}
+\definecolor{codeink}{RGB}{24, 30, 38}
+\definecolor{codekw}{RGB}{126, 34, 206}
+\definecolor{codetype}{RGB}{0, 118, 138}
+\definecolor{codegreen}{RGB}{22, 138, 66}
+\definecolor{codeblue}{RGB}{15, 92, 212}
+\definecolor{codestr}{RGB}{194, 65, 12}
+\definecolor{codegray}{RGB}{105, 115, 125}
+
+% --- Global Typography & Spacing ---
+\linespread{1.08}
+\renewcommand{\arraystretch}{1.32}
+\setlength{\tabcolsep}{7pt}
+\setlist[itemize]{itemsep=3pt, topsep=4pt, leftmargin=1.5em}
+\setlist[enumerate]{itemsep=4pt, topsep=4pt, leftmargin=1.6em}
+
+% --- Running Header & Footer (Updated Dynamically per Module) ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{codegray}\textbf{Algorithms \& Data Structures --- Complete Study Guide}}
+\fancyhead[R]{\footnotesize\color{codegray}\nouppercase{\leftmark}}
+\fancyfoot[C]{\footnotesize\color{codegray}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{codeframe}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+\fancypagestyle{plain}{%
+    \fancyhf{}%
+    \fancyfoot[C]{\footnotesize\color{codegray}Page \thepage}%
+    \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Section & Subsection Styling ---
+\newcommand{\sectionbreak}{}
+\newcommand{\subsectionbreak}{\Needspace*{8\baselineskip}}
+
+\titleformat{\section}[block]
+  {\Large\bfseries\color{primaryblue}}
+  {}
+  {0pt}
+  {\colorbox{primaryblue}{\color{white}\bfseries\Large\;\thesection\;}\hspace{0.55em}#1}
+  [\vspace{4pt}{\color{primaryblue}\titlerule[1.4pt]}]
+\titlespacing*{\section}{0pt}{4pt}{14pt}
+
+\titleformat{name=\section,numberless}[block]
+  {\Large\bfseries\color{primaryblue}}
+  {}
+  {0pt}
+  {#1}
+  [\vspace{4pt}{\color{primaryblue}\titlerule[1.4pt]}]
+
+\titleformat{\subsection}[block]
+  {\large\bfseries\color{primaryblue!90!black}}
+  {}
+  {0pt}
+  {\begin{tcolorbox}[
+      enhanced, colback=primaryblue!6, colframe=primaryblue!6,
+      borderline west={3.5pt}{0pt}{primaryblue},
+      sharp corners=west, arc=2pt,
+      left=8pt, right=8pt, top=5pt, bottom=5pt,
+      boxsep=0pt, before skip=0pt, after skip=0pt
+  ]\large\bfseries\color{primaryblue!90!black}\thesubsection\hspace{0.55em}#1\end{tcolorbox}}
+\titlespacing*{\subsection}{0pt}{18pt}{8pt}
+
+\titleformat{name=\subsection,numberless}[block]
+  {\normalsize\bfseries\color{accentteal}}
+  {}
+  {0pt}
+  {#1}
+  [\vspace{2pt}{\color{accentteal!40}\titlerule[0.7pt]}]
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+% --- Master Table of Contents Styling (Part = Module, Section = Chapter Section) ---
+\setcounter{tocdepth}{1}
+\titlecontents{part}[0pt]
+  {\addvspace{9pt}\normalsize\bfseries\color{primaryblue}}
+  {}
+  {}
+  {\hfill\bfseries\color{primaryblue}\contentspage}
+  [\vspace{2pt}{\color{primaryblue!35}\hrule height 0.6pt}\vspace{2pt}]
+
+\titlecontents{section}[1.4em]
+  {\addvspace{1pt}\footnotesize}
+  {\contentslabel{1.4em}}
+  {\hspace*{-1.4em}\itshape\color{codegray}}
+  {\titlerule*[0.55pc]{.}\contentspage}
+
+% --- Canonical Shared TikZ Styles ---
+\tikzset{
+    lmbox/.style={draw=codeframe, fill=codebg, thick, rounded corners=2pt, inner sep=4pt, font=\small},
+    lmactive/.style={draw=primaryblue, fill=primaryblue!8, thick, rounded corners=2pt, inner sep=4pt, font=\small\bfseries, text=primaryblue},
+    lmaccepted/.style={draw=codegreen, fill=codegreen!10, thick, rounded corners=2pt, inner sep=4pt, font=\small\bfseries, text=codegreen},
+    lmpruned/.style={draw=red!70!black, fill=red!70!black!6, thick, dashed, rounded corners=2pt, inner sep=4pt, font=\small, text=red!70!black},
+    lmarrow/.style={-{Stealth[length=5pt]}, thick, primaryblue},
+    lmmuted/.style={-{Stealth[length=5pt]}, thick, codegray},
+    lmprunedarrow/.style={-{Stealth[length=5pt]}, thick, dashed, red!70!black}
+}
+
+% --- Hyperref & Collapsible PDF Bookmark Setup ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=primaryblue,
+    urlcolor=primaryblue,
+    bookmarksdepth=2,
+    pdftitle={Algorithms \& Data Structures --- Complete Study Guide (Modules 00--16)},
+    pdfauthor={Antigravity Engineering}
+}
+
+% --- Example Environment ---
+\theoremstyle{definition}
+\newtheorem{example}{Example}[section]
+
+% --- Semantic Narrative Beat Labels & Solution Trap Diagnostic ---
+\newcommand{\painbeat}{\textbf{\color{accentamber}The Problem:} }
+\newcommand{\ahabeat}{\textbf{\color{accentteal}The ``Aha!'' Insight:} }
+\newcommand{\examplebeat}{\textbf{\color{primaryblue}Mini-Example First:} }
+\newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
+\newcommand{\whybeat}{\textbf{\color{accentteal}Why This Exists:} }
+\newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
+\newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
+
+% --- Modern Semantic Cards ---
+\newtcolorbox{overviewbox}[1][What You'll Learn]{
+    enhanced,
+    colback=accentteal!5, colframe=accentteal!25,
+    borderline west={3.5pt}{0pt}{accentteal},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    fonttitle=\bfseries\color{accentteal},
+    title={#1},
+    attach title to upper={\par\vspace{3pt}}
+}
+
+\newtcolorbox{calloutbox}[1]{
+    enhanced,
+    colback=accentteal!5, colframe=accentteal!25,
+    borderline west={3.5pt}{0pt}{accentteal},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\bfseries\color{accentteal},
+    title={#1},
+    attach title to upper={\par\vspace{3pt}}
+}
+
+\newtcolorbox{formulabox}[1][Formula in Plain English]{
+    enhanced,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=6pt, bottom=6pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\small\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{2pt}}
+}
+
+\newtcolorbox{watchoutbox}[1][Watch Out --- When It Breaks]{
+    enhanced,
+    colback=accentamber!6, colframe=accentamber!30,
+    borderline west={3.5pt}{0pt}{accentamber},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\bfseries\color{accentamber},
+    title={#1},
+    attach title to upper={\par\vspace{3pt}}
+}
+
+% --- Local Symbol Mini-Table Environment ---
+\newenvironment{notationbox}[1][Symbols Used Here]{
+    \par\vspace{0.15cm}
+    \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
+    \begingroup
+    \footnotesize
+    \rowcolors{2}{codebg}{white}
+    \noindent\tabularx{\textwidth}{>{\raggedright\arraybackslash\bfseries}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.8cm}}
+    \arrayrulecolor{primaryblue}\toprule[1.1pt]
+    \rowcolor{primaryblue!10}
+    \textcolor{primaryblue}{\textbf{Symbol}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Example / Type}} \\
+    \arrayrulecolor{codeframe}\midrule[0.6pt]
+}{
+    \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+    \endtabularx
+    \endgroup
+    \vspace{0.2cm}\par
+}
+
+% --- Module Scoping & Globally Unique Hyperref Destinations ---
+\newcounter{lmmodule}
+\newcommand{\lmmodprefix}{m00}
+\renewcommand{\theHsection}{\arabic{lmmodule}.\arabic{section}}
+\renewcommand{\theHsubsection}{\arabic{lmmodule}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\theHfigure}{\arabic{lmmodule}.\arabic{figure}}
+\renewcommand{\theHtable}{\arabic{lmmodule}.\arabic{table}}
+\renewcommand{\theHexample}{\arabic{lmmodule}.\arabic{section}.\arabic{example}}
+\AtBeginDocument{\renewcommand{\theHlstlisting}{\arabic{lmmodule}.\arabic{lstlisting}}}
+
+% --- Print-First Pen-and-Paper Exercise Environment (Module-Scoped Solution Refs) ---
+\newcounter{exercise}
+\renewcommand{\theHexercise}{\arabic{lmmodule}.\arabic{exercise}}
+\newtcolorbox{tryitbox}[3]{
+    enhanced,
+    step=exercise,
+    colback=codegreen!3, colframe=codegreen!45,
+    colbacktitle=codegreen!14, coltitle=codegreen!85!black,
+    borderline west={3.5pt}{0pt}{codegreen},
+    arc=3pt, boxrule=0.6pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    toptitle=4pt, bottomtitle=4pt,
+    before skip=9pt, after skip=9pt,
+    fonttitle=\bfseries,
+    title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}Answer: p.~\pageref*{\lmmodprefix:sol:#3}}}
+}
+
+% --- Modern C++23 Code Listing Setup (Union of All Keywords) ---
+\lstset{
+    language=C++,
+    basicstyle=\small\ttfamily\color{codeink},
+    keywordstyle=\color{codekw}\bfseries,
+    morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires,consteval,constinit},
+    keywordstyle=[2]\color{codetype}\bfseries,
+    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,ranges,views,nodiscard,greater,less,plus,multiplies,numeric_limits,hash,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate},
+    moredelim=[l][\color{codeblue}\bfseries]{\#},
+    deletestring=[b]',
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codestr},
+    numberstyle=\tiny\color{codegray},
+    numbers=left,
+    numbersep=8pt,
+    xleftmargin=24pt,
+    framexleftmargin=22pt,
+    framexrightmargin=4pt,
+    framextopmargin=6pt,
+    framexbottommargin=6pt,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    aboveskip=14pt,
+    belowskip=12pt,
+    abovecaptionskip=6pt,
+    belowcaptionskip=8pt,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=t
+}
+\AddToHook{env/lstlisting/before}{\Needspace*{6\baselineskip}}
+
+% --- Automatic Per-Module Scoping for sol:* Labels (Zero Edits to Included Files) ---
+\makeatletter
+\def\lm@checksol#1sol:#2\@nil{%
+    \if\relax\detokenize{#1}\relax
+        \if\relax\detokenize{#2}\relax
+            \lmoriglabel{\lm@curlabel}%
+        \else
+            \lmoriglabel{\lmmodprefix:\lm@curlabel}%
+        \fi
+    \else
+        \lmoriglabel{\lm@curlabel}%
+    \fi
+}
+\newcommand{\lm@installhooks}{%
+    \let\lmoriglabel\label
+    \renewcommand{\label}[1]{%
+        \def\lm@curlabel{##1}%
+        \lm@checksol##1sol:\@nil
+    }%
+    \renewcommand{\tableofcontents}{}%
+}
+
+% --- Module Inclusion Helper ---
+% Usage: \includemodule{<prefix>}{<Running Header>}{<TOC & Bookmark Title>}{<filename>}
+\newcommand{\includemodule}[4]{%
+    \clearpage
+    \stepcounter{lmmodule}%
+    \renewcommand{\lmmodprefix}{#1}%
+    \setcounter{section}{0}%
+    \setcounter{subsection}{0}%
+    \setcounter{figure}{0}%
+    \setcounter{table}{0}%
+    \setcounter{lstlisting}{0}%
+    \setcounter{exercise}{0}%
+    \renewcommand{\sectionbreak}{}%
+    \fancyhead[L]{\footnotesize\color{codegray}\textbf{#2}}%
+    \markboth{#2}{}%
+    \phantomsection
+    \addcontentsline{toc}{part}{#3}%
+    \vspace*{1.6cm}%
+    \input{#4}%
+}
+\makeatother
+
+\begin{document}
+
+% ============================================================================
+% MASTER COVER PAGE
+% ============================================================================
+\thispagestyle{plain}
+\vspace*{1.2cm}
+\begin{tcolorbox}[
+    enhanced,
+    colback=primaryblue!6, colframe=primaryblue!25,
+    borderline west={6pt}{0pt}{primaryblue},
+    arc=5pt, boxrule=0.8pt,
+    left=18pt, right=18pt, top=18pt, bottom=18pt,
+    before skip=0pt, after skip=14pt
+]
+    {\small\bfseries\color{accentteal}COMPLETE STUDY COMPENDIUM \quad|\quad MODULES 00--16}\\[8pt]
+    {\Huge\bfseries\color{primaryblue}Algorithms, Mathematics \&}\\[4pt]
+    {\Huge\bfseries\color{primaryblue}Modern C++23 Study Guide}\\[10pt]
+    {\large\color{codegray}Unified Print \& Screen Edition: Decision Guide, C++23 Reference, and 16 Self-Contained Algorithmic Monographs}\\[10pt]
+    {\footnotesize\color{codegray}Compiled \today \quad|\quad 18 Modules \quad|\quad 112 Verified C++23 Listings \quad|\quad Math-Audited}
+\end{tcolorbox}
+
+\begin{overviewbox}[How to Navigate This Unified Edition]
+This master volume compiles all 18 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with one unified Table of Contents, collapsible PDF sidebar bookmarks (organized by module, section, and subsection), full-library text search, and global cross-module page numbers on every \texttt{Answer: p.~XX} exercise card. Start at \textbf{Module~00A (Problem-Solving Decision Guide)} to triage an unseen problem, keep \textbf{Module~00B (Modern C++23 Quick Reference)} handy for language idioms, and jump directly to any of \textbf{Modules~01--16} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
+\end{overviewbox}
+
+\clearpage
+\fancyhead[L]{\footnotesize\color{codegray}\textbf{Complete Study Guide}}
+\markboth{Master Table of Contents}{}
+\phantomsection
+\pdfbookmark[0]{Master Table of Contents}{master_toc}
+\tableofcontents
+
+% Install sol:* scoping hook and strip per-module mini-TOCs before importing modules
+\makeatletter
+\lm@installhooks
+\makeatother
+
+% ============================================================================
+% ALL 18 MODULES (INCLUDED VERBATIM WITHOUT MODIFYING SOURCE FILES)
+% ============================================================================
+\includemodule{m00a}{00A. Problem-Solving Decision Guide}{Module 00A: Problem-Solving Decision Guide}{00.problem_solving_guide.tex}
+\includemodule{m00b}{00B. Modern C++23 Quick Reference}{Module 00B: Modern C++23 Quick Reference}{00.cpp_reference.tex}
+\includemodule{m01}{01. Combinatorics \& Permutations}{Module 01: Combinatorics \& Permutations}{01.combinatorics_permutations.tex}
+\includemodule{m02}{02. Modular Arithmetic}{Module 02: Modular Arithmetic}{02.modular_arithmetic.tex}
+\includemodule{m03}{03. Number Theory}{Module 03: Number Theory}{03.number_theory.tex}
+\includemodule{m04}{04. Sequences \& Series}{Module 04: Sequences \& Series}{04.sequences_and_series.tex}
+\includemodule{m05}{05. Recursion \& Backtracking}{Module 05: Recursion \& Backtracking}{05.recursion_and_backtracking.tex}
+\includemodule{m06}{06. Dynamic Programming}{Module 06: Dynamic Programming}{06.dynamic_programming.tex}
+\includemodule{m07}{07. Graph Algorithms}{Module 07: Graph Algorithms}{07.graph_algorithms.tex}
+\includemodule{m08}{08. Binary Search}{Module 08: Binary Search}{08.binary_search.tex}
+\includemodule{m09}{09. String Algorithms}{Module 09: String Algorithms}{09.string_algorithms.tex}
+\includemodule{m10}{10. Greedy Algorithms}{Module 10: Greedy Algorithms}{10.greedy_algorithms.tex}
+\includemodule{m11}{11. Monotonic Stacks \& Queues}{Module 11: Monotonic Stacks \& Queues}{11.monotonic_stacks_and_queues.tex}
+\includemodule{m12}{12. Bit Manipulation \& Bitmasks}{Module 12: Bit Manipulation \& Bitmasks}{12.bit_manipulation_and_bitmasks.tex}
+\includemodule{m13}{13. Two Pointers \& Sliding Window}{Module 13: Two Pointers \& Sliding Window}{13.two_pointers_and_sliding_window.tex}
+\includemodule{m14}{14. Heaps \& Priority Queues}{Module 14: Heaps \& Priority Queues}{14.heaps_and_priority_queues.tex}
+\includemodule{m15}{15. Trees \& Binary Search Trees}{Module 15: Trees \& Binary Search Trees}{15.trees_and_bsts.tex}
+\includemodule{m16}{16. Fenwick \& Segment Trees}{Module 16: Fenwick \& Segment Trees}{16.fenwick_and_segment_trees.tex}
+
+\end{document}
