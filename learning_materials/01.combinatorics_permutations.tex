@@ -69,7 +69,7 @@
 
 % --- Section & Subsection Styling (High-Contrast + Per-Section Page Breaks) ---
 \newcommand{\sectionbreak}{}
-\newcommand{\subsectionbreak}{\Needspace*{8\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{11\baselineskip}}
 
 \titleformat{\section}[block]
   {\Large\bfseries\color{primaryblue}}
@@ -140,6 +140,7 @@
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
 \providecommand{\idxterm}[1]{}
+\providecommand{\modlink}[2]{#2}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -151,6 +152,20 @@
     fonttitle=\bfseries\color{accentteal},
     title={#1},
     attach title to upper={\par\vspace{3pt}}
+}
+
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
 }
 
 % --- Key Takeaway / Core Rule Box ---
@@ -194,6 +209,7 @@
 
 % --- Local Symbol Mini-Table Environment ---
 \newenvironment{notationbox}[1][Symbols Used Here]{
+    \Needspace*{7\baselineskip}
     \par\vspace{0.15cm}
     \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
     \begingroup
@@ -293,6 +309,52 @@
 \makeatother
 \tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+You do \textbf{not} need to remember high-school or university combinatorics to read this chapter. Every formula below is built from scratch out of basic counting and everyday programming habits. Here is the complete ground-up toolkit you will use throughout this module:
+
+\begin{enumerate}[itemsep=3pt, topsep=3pt]
+    \item \textbf{What Is a Factorial ($n!$) and Why Does It Explode?}
+    The exclamation mark $n!$ (read ``$n$ factorial'') simply means ``multiply every whole number from $1$ up to $n$'':
+    \[
+        n! = 1 \times 2 \times 3 \times \dots \times n
+        \qquad (\text{with } 0! = 1 \text{ by convention}).
+    \]
+    Think of it as a tiny loop starting at \texttt{ans = 1} and multiplying by \texttt{i = 1..n}. Memorize the first few small values so sanity-checks feel effortless:
+    $0! = 1,\; 1! = 1,\; 2! = 2,\; 3! = 6,\; 4! = 24,\; 5! = 120,\; 6! = 720$.
+    Factorials grow terrifyingly fast: $10! = 3{,}628{,}800$, $20! \approx 2.43 \times 10^{18}$ (barely fits in a signed 64-bit \texttt{int64\_t}, whose max is $\approx 9.22 \times 10^{18}$), and $21!$ already overflows!
+
+    \item \textbf{Big Greek Symbols ($\sum$ and $\prod$) Are Just \texttt{for} Loops:}
+    Math shorthand uses two giant letters so equations stay compact:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item \textbf{Sigma ($\sum$ = sum):} $\sum_{i=1}^{4} i^2 = 1^2 + 2^2 + 3^2 + 4^2 = 30$. In C++, that is literally \texttt{int sum = 0; for (int i = 1; i <= 4; ++i) sum += i * i;}.
+        \item \textbf{Capital Pi ($\prod$ = product):} $\prod_{i=1}^{4} i = 1 \times 2 \times 3 \times 4 = 24 = 4!$. In C++, start at \texttt{prod = 1} and multiply inside the loop.
+    \end{itemize}
+
+    \item \textbf{The 2$\times$2 Distinction That Drives Everything (Distinct vs.\ Identical):}
+    Almost every counting mistake comes from mixing up whether items or containers have unique IDs:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item \textbf{Distinct (labeled) items:} Named people like \texttt{Alice, Bob, Carol}---swapping Alice and Bob creates a different assignment.
+        \item \textbf{Identical (indistinguishable) items:} Plain chocolate coins or identical CPU jobs---swapping two identical coins changes nothing; only \emph{how many} land in each bin matters.
+        \item \textbf{Distinct vs.\ unlabeled bins:} Named queues (\texttt{Queue A, Queue B}) care which queue gets $3$ items; unlabeled piles on a table only care about the grouping itself.
+    \end{itemize}
+
+    \item \textbf{Fraction Cancellation with Factorials:}
+    Whenever you divide two factorials, the entire shared tail cancels out in one stroke! For example:
+    \[
+        \frac{7!}{4!} = \frac{7 \times 6 \times 5 \times (4 \times 3 \times 2 \times 1)}{4 \times 3 \times 2 \times 1} = 7 \times 6 \times 5 = 210.
+    \]
+    The same trick works with variables: $n! = n \cdot (n - 1)!$, so $\frac{n!}{(n - 1)!} = n$, and $(n + 1)! = (n + 1) \cdot n!$. We will use that exact cancellation to derive combinations and Catalan numbers.
+
+    \item \textbf{Basic Set Notation and Rounding:}
+    A \textbf{set} like $A = \{2, 4, 6\}$ is an unordered collection of unique elements (like \texttt{std::set}):
+    $|A| = 3$ is its size (\texttt{A.size()}), $A \cup B$ is the \textbf{union} (in $A$ OR $B$), and $A \cap B$ is the \textbf{intersection} (in BOTH $A$ AND $B$).
+    For rounding: \textbf{floor} $\lfloor x \rfloor$ rounds down ($\lfloor 3.9 \rfloor = 3$, i.e., integer division \texttt{a / b} for positive integers) and \textbf{ceiling} $\lceil x \rceil$ rounds up ($\lceil 3.1 \rceil = 4$, written \texttt{(a + b - 1) / b} in C++).
+
+    \item \textbf{Quick Preview of Modulo $10^9 + 7$:}
+    Because combinatorial counts overflow 64-bit integers quickly, Sections~4 and~6 often ask for answers \emph{modulo} a large prime $M = 10^9 + 7$ (taking remainders after $+, -, \times$, and replacing division by $k!$ with multiplying by its \emph{modular inverse}). You can read Sections~1--3 with zero modular math, and jump to \modlink{m02}{Module~02 (Modular Arithmetic)} whenever you want the full story on remainders and inverses.
+\end{enumerate}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -309,9 +371,9 @@ When a problem asks ``how many ways,'' your first job is deciding whether choice
 \begin{formulabox}[Rule of Product (AND) vs.\ Rule of Sum (OR)]
 \[
     \text{Sequential independent choices: } m \times n \qquad\qquad
-    \text{Mutually exclusive alternatives: } m + n
+    \text{Mutually exclusive (non-overlapping) alternatives: } m + n
 \]
-\textbf{Read this as:} If you perform task $A$ \emph{and then} task $B$, multiply their counts (like nested \texttt{for} loops). If you pick option $A$ \emph{or} option $B$ (never both), add their counts (like consecutive \texttt{for} loops).
+\textbf{Read this as:} If you perform task $A$ \emph{and then} task $B$, multiply their counts (like nested \texttt{for} loops). If you pick option $A$ \emph{or} option $B$---and both cannot happen at once (\textbf{mutually exclusive} / \textbf{disjoint})---add their counts (like consecutive \texttt{for} loops).
 \end{formulabox}
 
 \examplebeat
@@ -339,7 +401,7 @@ If $n$ items are placed into $m$ buckets and $n > m$, at least one bucket holds 
 
 \examplebeat
 \begin{itemize}
-    \item \textbf{Birth Months:} Among any $13$ people ($n = 13$) and $12$ calendar months ($m = 12$), at least two people must share a birth month.
+    \item \textbf{Birth Months:} Among any $13$ people ($n = 13$) and $12$ calendar months ($m = 12$), at least one month holds $\lceil 13 / 12 \rceil = 2$ people. With $25$ people, at least one month holds $\lceil 25 / 12 \rceil = 3$ people!
     \item \textbf{Duplicate in an Array:} Suppose an array holds $n + 1$ integers, each in the range $[1, n]$. Because there are $n + 1$ values and only $n$ distinct integers available, at least one integer \emph{must} appear twice.
 \end{itemize}
 
@@ -400,13 +462,18 @@ If you only fill $k$ slots out of $n$ items (such as awarding Gold, Silver, and 
 \textbf{Read this as:} Start at $n$ and multiply downward for $k$ steps. Dividing by $(n-k)!$ simply cancels the unused tail of $n!$.
 \end{formulabox}
 
-\examplebeat Awarding Gold, Silver, and Bronze medals among $10$ athletes gives $P(10, 3) = 10 \times 9 \times 8 = 720$ podiums.
+\examplebeat Awarding Gold, Silver, and Bronze medals among $10$ athletes gives:
+\[
+    P(10, 3) = \frac{10!}{(10 - 3)!} = \frac{10 \times 9 \times 8 \times 7!}{7!} = 10 \times 9 \times 8 = 720 \text{ podiums.}
+\]
 
 \begin{calloutbox}{Why Does $0! = 1$?}
 Think like a programmer: how many ways can you arrange an empty array \texttt{[]}? Exactly \textbf{one} way---do nothing and output \texttt{[]}. Setting $0! = 1$ also keeps $P(n, n) = n! / 0! = n!$ and $\binom{n}{0} = 1$ working cleanly without special cases.
 \end{calloutbox}
 
 \subsection{Multiset Permutations (With Identical Items)}
+
+A \textbf{multiset} is simply a collection where duplicate copies of the same item are allowed (such as the letters of \texttt{"AAB"} or \texttt{"MISSISSIPPI"}).
 
 \painbeat Applying $n!$ blindly to a word with repeated letters like \texttt{"AAB"} gives $3! = 6$ arrangements, even though there are only $3$ distinct strings: \texttt{AAB}, \texttt{ABA}, \texttt{BAA}.
 
@@ -428,17 +495,23 @@ Think like a programmer: how many ways can you arrange an empty array \texttt{[]
 \subsection{Derangements (No Fixed Points)}
 \idxterm{Derangements}
 
-A \textbf{derangement} is a permutation where \emph{no element lands in its original index} (for every $i$, $p[i] \neq i$). Imagine $n$ people tossing their coats into a pile and everyone walking away with someone else's coat.
+A \textbf{fixed point} of a permutation is an element that stays in its original slot ($p[i] = i$). A \textbf{derangement} is a permutation with \emph{zero} fixed points---nobody lands back in their own slot ($p[i] \neq i$ for every $i$). Imagine $n$ guests tossing their coats into a pile and everyone leaving with someone else's coat.
+
+\examplebeat List all $3! = 6$ permutations of $[1, 2, 3]$ and check which ones leave anyone at home:
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Has a fixed point (invalid):} $[\underline{1}, \underline{2}, \underline{3}]$,\; $[\underline{1}, 3, 2]$,\; $[3, \underline{2}, 1]$,\; $[2, 1, \underline{3}]$ (underlined item stayed home).
+    \item \textbf{Valid derangements ($D_3 = 2$):} $[2, 3, 1]$ and $[3, 1, 2]$.
+\end{itemize}
+Similarly, for $n = 1$ ($[1]$), $D_1 = 0$ (forced to stay home); for $n = 2$ ($[1, 2]$), only $[2, 1]$ works so $D_2 = 1$; and for an empty list ($n = 0$), $D_0 = 1$ (vacuously nobody is at home).
 
 \painbeat Checking every $n!$ permutation for fixed points takes $O(n \cdot n!)$ time, which explodes past $n = 12$.
 
-\ahabeat Track where item $n$ goes. It cannot stay at slot $n$, so it picks one of the $n - 1$ other slots---say slot $j$. Now only two mutually exclusive things can happen to item $j$:
+\ahabeat Picture $n = 4$ guests (\texttt{Alice, Bob, Carol, Dave}) taking coats $1, 2, 3, 4$. Track where \textbf{Dave} (item $n$) puts his coat: he cannot take coat $4$, so he picks one of the $n - 1 = 3$ other coats---say \textbf{Bob's} coat (slot $j$). Now only two mutually exclusive outcomes can happen to Bob:
 \begin{enumerate}
-    \item \textbf{Mutual swap:} Item $j$ jumps into slot $n$. Both $n$ and $j$ are now settled, leaving $n - 2$ remaining items to derange ($D_{n-2}$ ways).
-    \item \textbf{No swap:} Item $j$ is \emph{forbidden} from entering slot $n$. Think of slot $n$ as item $j$'s new ``forbidden home'': we now have $n - 1$ items, each forbidden from exactly one slot ($D_{n-1}$ ways).
+    \item \textbf{Mutual swap:} Bob takes Dave's coat (slot $n$). Both Dave and Bob are settled, leaving the other $n - 2$ guests (\texttt{Alice, Carol}) to derange their own coats ($D_{n-2}$ ways).
+    \item \textbf{No swap:} Bob is \emph{forbidden} from taking Dave's coat (slot $n$). Mentally stick Bob's name tag onto slot $n$ as Bob's new ``forbidden home'': we now have $n - 1$ guests (\texttt{Alice, Bob, Carol}), each forbidden from exactly one slot ($D_{n-1}$ ways)!
 \end{enumerate}
-
-\examplebeat For $n = 3$ items $[1, 2, 3]$, only $2$ permutations leave nobody at home: $[2, 3, 1]$ and $[3, 1, 2]$. Checking the recurrence with $D_0 = 1, D_1 = 0$: $D_2 = 1(0 + 1) = 1$, and $D_3 = 2(1 + 0) = 2$.
+Since Dave had $n - 1$ choices for $j$, multiplying gives $D_n = (n - 1)(D_{n-1} + D_{n-2})$. Sanity-check on $n = 3$: $D_3 = 2(D_2 + D_1) = 2(1 + 0) = 2$ (matches our hand list!).
 
 \begin{formulabox}[Derangements: Linear Recurrence \& Closed Form]
 \[
@@ -446,12 +519,19 @@ A \textbf{derangement} is a permutation where \emph{no element lands in its orig
     \qquad\qquad
     D_n = n! \sum_{i=0}^{n} \frac{(-1)^i}{i!}
 \]
-\textbf{Read this as:} Use the recurrence in code ($O(n)$ time, $O(1)$ space). The alternating sum comes from Inclusion-Exclusion (Section~3.5) and approaches $n! / e \approx 0.368 \cdot n!$.
+\textbf{Read this as:} Use the recurrence in code ($O(n)$ time, $O(1)$ space). The alternating sum comes from Inclusion-Exclusion (Section~3.5): for $n = 3$, $3!(1 - 1 + \tfrac{1}{2} - \tfrac{1}{6}) = 6(\tfrac{1}{3}) = 2$. As $n$ grows, that sum converges to $1/e \approx 0.3679$ (where $e \approx 2.71828$ is Euler's constant), so roughly $36.8\%$ of all permutations are derangements!
 \end{formulabox}
 
 \subsection{Circular Permutations and Flippable Bracelets}
 
 When seating $n$ people around a round table, rotating everyone one chair clockwise produces the exact same circular neighborhood. Since each circular layout corresponds to $n$ identical linear rotations, we fix one person as the ``north anchor'' and arrange the remaining $n - 1$ people in $(n - 1)!$ ways.
+
+\examplebeat For $n = 3$ friends $\{A, B, C\}$, the $3! = 6$ linear orders collapse into just $(3 - 1)! = 2$ round-table seatings:
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Table 1 (clockwise $A \to B \to C$):} \texttt{ABC}, \texttt{BCA}, \texttt{CAB} are all the same seating rotated.
+    \item \textbf{Table 2 (clockwise $A \to C \to B$):} \texttt{ACB}, \texttt{CBA}, \texttt{BAC} are the reverse circle.
+\end{itemize}
+If these $3$ items are beads on a \textbf{flippable bracelet}, flipping Table~1 over turns it into Table~2! Dividing by $2$ leaves $(3 - 1)!/2 = 1$ unique bracelet.
 
 \begin{formulabox}[Circular Tables vs.\ Flippable Bracelets]
 \begin{align*}
@@ -484,9 +564,17 @@ Evaluate these four boundary inputs by hand:
 \subsection{The Factorial Number System (Factoradic) and the $k$-th Permutation}
 \idxterm{Factoradic (Factorial Number System)}
 
+\textbf{Lexicographical order} simply means dictionary order: compare two sequences left-to-right at the first position where they differ (so \texttt{132} comes before \texttt{213}).
+
 \painbeat Suppose you need the $1{,}000{,}000$-th lexicographical permutation of $\{0, 1, \dots, 9\}$. Stepping through \texttt{std::ranges::next\_permutation} one million times wastes work and blows up completely if $n = 20$.
 
-\ahabeat Lexicographical permutations are grouped in huge sorted blocks! With $n$ items, the first $(n - 1)!$ permutations all start with the smallest item, the next $(n - 1)!$ start with the second-smallest item, and so on. Integer division $k / (n - 1)!$ jumps straight to the right block in one step, and the remainder $k \bmod (n - 1)!$ solves the remaining $n - 1$ slots recursively.
+\ahabeat Look at all $3! = 6$ permutations of $\{1, 2, 3\}$ sorted in dictionary order (with $0$-based ranks $k = 0 \dots 5$):
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Block 0 (starts with \texttt{1}, size $2! = 2$):} rank $0 \to \texttt{123}$,\; rank $1 \to \texttt{132}$.
+    \item \textbf{Block 1 (starts with \texttt{2}, size $2! = 2$):} rank $2 \to \texttt{213}$,\; rank $3 \to \texttt{231}$.
+    \item \textbf{Block 2 (starts with \texttt{3}, size $2! = 2$):} rank $4 \to \texttt{312}$,\; rank $5 \to \texttt{321}$.
+\end{itemize}
+Because every block has exact size $(n - 1)!$, integer division $k / (n - 1)!$ jumps straight to the right starting element in one step (e.g., for $k = 3$: $3 / 2! = 1 \implies$ index $1$ of $[1, 2, 3]$, which is \texttt{2}!), and the remainder $k \bmod (n - 1)!$ solves the remaining $n - 1$ slots the exact same way!
 
 \begin{formulabox}[Factorial Number System (Factoradic Representation)]
 Every $0$-based rank $k$ ($0 \le k < n!$) decomposes uniquely using factorial place values:
@@ -529,7 +617,11 @@ $\lfloor x \rfloor$ & Floor: largest integer $\le x$ (integer division for $x \g
 
 \ahabeat Every unordered team of size $k$ can be lined up in exactly $k!$ different orders. Therefore, the ordered count $P(n, k)$ equals the unordered count $\binom{n}{k}$ multiplied by $k!$. Dividing $P(n, k)$ by $k!$ removes the ordering completely.
 
-\examplebeat Choosing $k = 2$ teammates from $n = 4$ players $\{A, B, C, D\}$: there are $P(4, 2) = 4 \times 3 = 12$ ordered pairs (such as $(A,B)$ and $(B,A)$). Dividing by $2! = 2$ collapses each mirrored pair into one team, leaving $12 / 2 = 6$ teams.
+\examplebeat Choosing $k = 2$ teammates from $n = 4$ players $\{A, B, C, D\}$: there are $P(4, 2) = 4 \times 3 = 12$ ordered pairs, which bundle into $6$ mirrored pairs:
+\[
+    (A,B)/(B,A),\quad (A,C)/(C,A),\quad (A,D)/(D,A),\quad (B,C)/(C,B),\quad (B,D)/(D,B),\quad (C,D)/(D,C).
+\]
+Dividing by $2! = 2$ collapses each pair into one unordered team, leaving $12 / 2 = \mathbf{6}$ teams.
 
 \begin{formulabox}[Binomial Coefficient (``$n$ Choose $k$'')]
 \[
@@ -541,17 +633,17 @@ $\lfloor x \rfloor$ & Floor: largest integer $\le x$ (integer division for $x \g
 
 \noindent\textbf{Five Essential Identities to Recognize on Sight:}
 \begin{itemize}
-    \item \textbf{Symmetry:} $\binom{n}{k} = \binom{n}{n-k}$ (picking $k$ people to keep is identical to picking $n - k$ people to leave out).
-    \item \textbf{Pascal's Identity:} $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$ for $n \ge 1$ (focus on one person: either include them or exclude them).
-    \item \textbf{Row Sum:} $\sum_{k=0}^{n} \binom{n}{k} = 2^n$ (every element is independently either in or out of a subset).
-    \item \textbf{Vandermonde's Identity:} $\binom{m+n}{r} = \sum_{k=0}^{r} \binom{m}{k}\binom{n}{r-k}$ (choose $r$ total items from two pools of sizes $m$ and $n$).
-    \item \textbf{Hockey-Stick Identity:} $\sum_{i=r}^{n} \binom{i}{r} = \binom{n+1}{r+1}$ (summing down any diagonal of Pascal's Triangle).
+    \item \textbf{Symmetry:} $\binom{n}{k} = \binom{n}{n-k}$ (picking $k$ people to keep is identical to picking $n - k$ people to leave out; e.g., $\binom{5}{2} = \binom{5}{3} = 10$).
+    \item \textbf{Pascal's Identity:} $\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$ for $n \ge 1$ (focus on one person: either include them or exclude them; e.g., $\binom{4}{2} = \binom{3}{1} + \binom{3}{2} = 3 + 3 = 6$).
+    \item \textbf{Row Sum:} $\sum_{k=0}^{n} \binom{n}{k} = 2^n$ (every element is independently either in or out of a subset; e.g., for $n = 3$: $1 + 3 + 3 + 1 = 8 = 2^3$).
+    \item \textbf{Vandermonde's Identity:} $\binom{m+n}{r} = \sum_{k=0}^{r} \binom{m}{k}\binom{n}{r-k}$ (pick $r$ total people from $m$ engineers and $n$ designers by splitting $k$ engineers + $(r - k)$ designers; e.g., $m=3, n=2, r=2$: $\binom{5}{2} = 10 = \binom{3}{0}\binom{2}{2} + \binom{3}{1}\binom{2}{1} + \binom{3}{2}\binom{2}{0} = 1 + 6 + 3$).
+    \item \textbf{Hockey-Stick Identity:} $\sum_{i=r}^{n} \binom{i}{r} = \binom{n+1}{r+1}$ (summing straight down a diagonal of Pascal's Triangle and turning once to grab the answer---forming a hockey-stick shape; e.g., $\binom{2}{2} + \binom{3}{2} + \binom{4}{2} = 1 + 3 + 6 = 10 = \binom{5}{3}$).
 \end{itemize}
 
 \subsection{Pascal's Triangle and Manhattan Grid Lattice Duality}
 \idxterm{Pascal's Triangle}
 
-Pascal's Triangle places $\binom{n}{k}$ at row $n$, column $k$ ($0$-based), starting with $1$ at row $0$. Every interior number is the sum of the two numbers directly above it---which is Pascal's Identity drawn as a pyramid.
+In mathematics, \textbf{duality} means two problems that look completely different on the surface actually obey the exact same math underneath. Pascal's Triangle places $\binom{n}{k}$ at row $n$, column $k$ ($0$-based), starting with $1$ at row $0$. Every interior number is the sum of the two numbers directly above it---which is Pascal's Identity drawn as a pyramid.
 
 Notice what happens if you tilt Pascal's Triangle $45^\circ$ onto a 2D grid: the number of shortest paths from $(0,0)$ to $(r, c)$ moving only \textbf{Right} or \textbf{Down} satisfies the \emph{exact same} addition rule, because you can arrive at $(r, c)$ only from above or from the left!
 
@@ -676,7 +768,11 @@ Notice what happens if you tilt Pascal's Triangle $45^\circ$ onto a 2D grid: the
 
 \subsection{The Binomial Theorem}
 
-The Binomial Theorem explains why $\binom{n}{k}$ is called a \emph{binomial} coefficient: when you expand $(x + y)^n = (x + y)(x + y)\cdots(x + y)$, building the term $x^{n-k}y^k$ means choosing $y$ from exactly $k$ of the $n$ parentheses and $x$ from the rest.
+Why is $\binom{n}{k}$ called a \emph{binomial} coefficient? Expand $(x + y)^3$ by hand, picking either $x$ or $y$ from each of the $3$ parentheses:
+\[
+    (x + y)(x + y)(x + y) = xxx + \underbrace{xxy + xyx + yxx}_{3 \text{ ways to pick one } y} + \underbrace{xyy + yxy + yyx}_{3 \text{ ways to pick two } y\text{s}} + yyy = x^3 + 3x^2y + 3xy^2 + y^3.
+\]
+To build $x^{n-k}y^k$ in $(x + y)^n$, you simply choose which $k$ of the $n$ parentheses contribute a $y$ (and take $x$ from the remaining $n - k$)---giving exactly $\binom{n}{k}$ identical copies!
 
 \begin{formulabox}[The Binomial Theorem]
 \[
@@ -685,16 +781,27 @@ The Binomial Theorem explains why $\binom{n}{k}$ is called a \emph{binomial} coe
 \textbf{Read this as:} The coefficient in front of $x^{n-k}y^k$ counts the $\binom{n}{k}$ ways to pick which $k$ factors contribute a $y$.
 \end{formulabox}
 
-\examplebeat For $n = 4$: $(x + y)^4 = x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + y^4$. Plugging in $x = 1, y = 1$ immediately proves the row-sum identity $(1 + 1)^n = 2^n = \sum_{k=0}^{n}\binom{n}{k}$; plugging in $x = 1, y = -1$ (for $n \ge 1$) proves the alternating sum equals $0$.
+\examplebeat For $n = 4$, Row~4 of Pascal's Triangle ($1, 4, 6, 4, 1$) immediately writes $(x + y)^4 = x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + y^4$. Two clever substitutions prove famous identities in one line:
+\begin{itemize}[itemsep=1pt]
+    \item Set $x = 1, y = 1$: $(1 + 1)^n = 2^n = \sum_{k=0}^{n} \binom{n}{k} \cdot 1^{n-k} \cdot 1^k = \sum_{k=0}^{n} \binom{n}{k}$.
+    \item Set $x = 1, y = -1$ ($n \ge 1$): $(1 + (-1))^n = 0^n = 0 = \binom{n}{0} - \binom{n}{1} + \binom{n}{2} - \dots + (-1)^n \binom{n}{n}$ (check $n = 3$: $1 - 3 + 3 - 1 = 0$).
+\end{itemize}
 
 \subsection{Combinations with Repetition (Stars and Bars)}
 \idxterm{Stars and Bars}
 
 \painbeat Suppose you must distribute $n = 7$ identical cookies among $k = 3$ distinct children (where a child may receive $0$ cookies). Trying to enumerate tuples $(x_1, x_2, x_3)$ summing to $7$ becomes hopeless as soon as $n$ and $k$ grow.
 
-\ahabeat Line all $7$ cookies up as identical \textbf{stars} ($\star$) and drop $k - 1 = 2$ vertical \textbf{bars} ($|$) anywhere among them to slice the row into $3$ zones. Every placement of the $2$ bars in the $7 + 2 = 9$ total slots corresponds \emph{one-to-one} with a valid integer solution $(x_1, x_2, x_3)$!
+\ahabeat Start with a tiny case: $n = 3$ identical cookies ($\star$) and $k = 2$ children separated by $1$ divider bar ($|$). List all $4$ bar placements in $3 + 1 = 4$ slots:
+\[
+    \star\star\star\,|\; \leftrightarrow (3, 0), \qquad
+    \star\star\,|\,\star\; \leftrightarrow (2, 1), \qquad
+    \star\,|\,\star\star\; \leftrightarrow (1, 2), \qquad
+    |\,\star\star\star\; \leftrightarrow (0, 3).
+\]
+Notice the exact \textbf{bijection} (a perfect one-to-one pairing where every pattern on the left matches exactly one tuple on the right, with nothing left over): choosing which $k - 1$ of the $n + k - 1$ slots hold divider bars uniquely determines how many cookies each child gets!
 
-\examplebeat The string $\star\star\star\,|\,\star\star\,|\,\star\star$ encodes $(3, 2, 2)$, while $|\,|\,\star\star\star\star\star\star\star$ encodes $(0, 0, 7)$. Choosing which $2$ of the $9$ slots hold bars gives $\binom{9}{2} = 36$ distributions (Figure~\ref{fig:stars_and_bars}).
+\examplebeat For $n = 7$ cookies and $k = 3$ children ($2$ bars in $7 + 2 = 9$ slots), $\star\star\star\,|\,\star\star\,|\,\star\star$ encodes $(3, 2, 2)$, while $|\,|\,\star\star\star\star\star\star\star$ encodes $(0, 0, 7)$. Choosing $2$ bar slots out of $9$ gives $\binom{9}{2} = 36$ distributions (Figure~\ref{fig:stars_and_bars}).
 
 \begin{figure}[htbp]
 \centering
@@ -774,7 +881,15 @@ Find the number of integer solutions to $x_1 + x_2 + x_3 = 12$ subject to $x_1 \
     \item Adding back the triple overlap ($|A_{30}|$) restores $30$ to an exact count of \textbf{one} ($3 - 3 + 1 = 1$).
 \end{enumerate}
 
-In general, any element belonging to $m \ge 1$ sets gets counted $\binom{m}{1} - \binom{m}{2} + \binom{m}{3} - \dots = 1 - (1 - 1)^m = 1$ time. That alternating $+, -, +, -$ dance is \textbf{Inclusion-Exclusion}.
+Why does this alternating $+, -, +, \dots$ dance always land on \emph{exactly} $1$ for an element belonging to $m \ge 1$ sets? Start from our alternating Binomial Theorem identity (Section~3.3):
+\[
+    0 = (1 - 1)^m = \binom{m}{0} - \binom{m}{1} + \binom{m}{2} - \binom{m}{3} + \dots
+\]
+Since $\binom{m}{0} = 1$, move all the remaining terms to the left side:
+\[
+    \binom{m}{1} - \binom{m}{2} + \binom{m}{3} - \dots = \binom{m}{0} = 1.
+\]
+Sanity-check at $m = 3$: $\binom{3}{1} - \binom{3}{2} + \binom{3}{3} = 3 - 3 + 1 = 1$. That alternating sign rule is the \textbf{Principle of Inclusion-Exclusion}.
 
 \begin{formulabox}[Principle of Inclusion-Exclusion (PIE)]
 \[
@@ -792,7 +907,7 @@ In general, any element belonging to $m \ge 1$ sets gets counted $\binom{m}{1} -
     \item Singles: $|A_2| = 30,\; |A_3| = 20,\; |A_5| = 12$ (sum $= 62$).
     \item Pairs: $|A_6| = 10,\; |A_{10}| = 6,\; |A_{15}| = 4$ (sum $= 20$).
     \item Triple: $|A_{30}| = 2$.
-    \item Union: $62 - 20 + 2 = \mathbf{44}$ divisible by at least one; by complement, $60 - 44 = \mathbf{16}$ are coprime to $30$.
+    \item Union: $62 - 20 + 2 = \mathbf{44}$ divisible by at least one; by complement, $60 - 44 = \mathbf{16}$ are \textbf{coprime} to $30$ (sharing no common divisor $> 1$ with $30$).
 \end{itemize}
 
 \begin{tryitbox}{Trace}{3-Set PIE on Divisibility up to $30$}{ex5}
@@ -808,17 +923,57 @@ Use 3-set Inclusion-Exclusion on the integers $\{1, 2, \dots, 30\}$ to find:
 
 \begin{notationbox}[Symbols Used in Sections 3.6--3.8]
 $C_n$ & $n$-th Catalan number (valid balanced structures of size $n$) & $C_3 = 5,\; C_4 = 14$ \\
-$S(n, k)$ & Stirling number of the second kind (partitions of $n$ items into $k$ groups) & $S(3, 2) = 3$ \\
+$S(n, k)$ & Stirling number of the second kind (partitions of $n$ distinct items into $k$ unlabeled groups) & $S(3, 2) = 3$ \\
 $B_n$ & $n$-th Bell number (total partitions of $n$ distinct items into any \# of groups) & $B_3 = 5$ \\
 \end{notationbox}
 
-\painbeat Why do five seemingly unrelated problems---valid parentheses, unique Binary Search Trees (BSTs), polygon triangulations, non-crossing grid paths, and matrix chain parenthesizations---all yield the exact same sequence $1, 1, 2, 5, 14, 42, 132, \dots$?
+\examplebeat Before touching any formula, list every valid string made of $n$ pairs of balanced parentheses by hand:
+\begin{itemize}[itemsep=1pt]
+    \item $n = 0$: \texttt{""} (empty string) $\implies C_0 = \mathbf{1}$.
+    \item $n = 1$: \texttt{()} $\implies C_1 = \mathbf{1}$. (Notice \texttt{)(} is invalid because you close before opening!)
+    \item $n = 2$: \texttt{(())}, \texttt{()()} $\implies C_2 = \mathbf{2}$.
+    \item $n = 3$: \texttt{((()))}, \texttt{(()())}, \texttt{(())()}, \texttt{()(())}, \texttt{()()()} $\implies C_3 = \mathbf{5}$.
+\end{itemize}
+Think like a programmer verifying a string with a counter \texttt{balance = 0}: add $+1$ for \texttt{(} and $-1$ for \texttt{)}. A string of $n$ opens and $n$ closes is valid \textbf{if and only if} \texttt{balance} ends at $0$ and \textbf{never dips below $0$} at any prefix. For example, \texttt{())(()} has running balance $1, 0, \mathbf{-1}, 0, 1, 0$---it crashes at step $3$!
 
-\ahabeat There are two ways to see it, and each gives one of the two famous formulas:
-\begin{enumerate}
-    \item \textbf{Recursive Split (gives the recurrence):} Every valid string of $n + 1$ parenthesis pairs starts with \texttt{(} and has a unique matching \texttt{)}. Everything \emph{inside} that pair is a valid string of size $i$ ($C_i$ ways), and everything \emph{after} it is an independent valid string of size $n - i$ ($C_{n-i}$ ways). Summing over every split $i = 0 \dots n$ gives $C_{n+1} = \sum_{i=0}^{n} C_i C_{n-i}$.
-    \item \textbf{Reflection Principle (gives the closed form):} Draw \texttt{(} as a step \textbf{Right} and \texttt{)} as a step \textbf{Up} from $(0,0)$ to $(n,n)$. A string is valid iff its path never climbs above the diagonal $y = x$. Any \emph{bad} path first touches the forbidden line $y = x + 1$ at some point $P$. Reflect the entire suffix after $P$ across $y = x + 1$ (swapping Right and Up steps): the endpoint flips from $(n, n)$ to $(n - 1, n + 1)$! That creates a perfect 1-to-1 bijection between bad paths and \emph{all} paths to $(n - 1, n + 1)$ (Figure~\ref{fig:catalan_dyck}).
-\end{enumerate}
+\painbeat Brute-forcing all $\binom{2n}{n}$ ways to place $n$ opens and $n$ closes and filtering out the invalid strings takes exponential time. How do we count the exact sequence $1, 1, 2, 5, 14, 42, \dots$ directly?
+
+\ahabeat There are two clean ways to count valid strings, and each produces one of the two famous Catalan formulas:
+
+\noindent\textbf{Way 1 --- Recursive Split (builds the recurrence):}
+Every non-empty valid string starts with \texttt{(} and has a unique matching \texttt{)} where \texttt{balance} returns to $0$ for the first time:
+\[
+    \texttt{(}\;\underbrace{\text{INSIDE}}_{i \text{ pairs}}\;\texttt{)}\;\underbrace{\text{AFTER}}_{(n - 1) - i \text{ pairs}}.
+\]
+Both \texttt{INSIDE} and \texttt{AFTER} must themselves be valid balanced strings! Check this exact split on our $5$ strings for $n = 3$ (leaving $2$ pairs to split between \texttt{INSIDE} and \texttt{AFTER}):
+\begin{itemize}[itemsep=1pt]
+    \item $i = 0$ inside, $2$ after: \texttt{()} followed by \texttt{(())} or \texttt{()()} $\implies C_0 \cdot C_2 = 1 \times 2 = 2$ strings.
+    \item $i = 1$ inside, $1$ after: \texttt{(())} followed by \texttt{()} $\implies C_1 \cdot C_1 = 1 \times 1 = 1$ string.
+    \item $i = 2$ inside, $0$ after: \texttt{((()))} or \texttt{(()())} with nothing after $\implies C_2 \cdot C_0 = 2 \times 1 = 2$ strings.
+\end{itemize}
+Adding those three mutually exclusive buckets gives $C_3 = 2 + 1 + 2 = 5$! In general, splitting $n$ remaining pairs gives $C_{n+1} = \sum_{i=0}^{n} C_i \cdot C_{n-i}$.
+
+\noindent\textbf{Way 2 --- The Reflection Principle (builds the $O(1)$ closed form):}
+Draw \texttt{(} as one step \textbf{Right} ($x \mathrel{+}= 1$) and \texttt{)} as one step \textbf{Up} ($y \mathrel{+}= 1$) from $(0, 0)$ to $(n, n)$. There are $\binom{2n}{n}$ total paths. Staying at $\texttt{balance} = x - y \ge 0$ means the path \textbf{never climbs above the diagonal $y = x$}.
+
+How many paths are \textbf{bad}? Every bad path must touch the forbidden line $y = x + 1$ for the first time at some point $P$. For example, our invalid string \texttt{())(()} (\texttt{R U U R R U}) first hits $y = x + 1$ at $P = (1, 2)$, leaving the suffix \texttt{R R U} to $(3, 3)$. Flip every step in the suffix after $P$ (swap \texttt{R} $\leftrightarrow$ \texttt{U}): the suffix becomes \texttt{U U R} and the endpoint moves from $(3, 3)$ to $(2, 4)$!
+
+Notice this trick is 100\% reversible: \emph{every} path from $(0, 0)$ to $(n - 1, n + 1)$ starts below $y = x + 1$ and ends above it, so it must cross $y = x + 1$ at some first point $P$; flipping its suffix back recovers the exact original bad path! That reversible 1-to-1 pairing (a \textbf{bijection}) proves:
+\[
+    \text{Bad paths} = \text{all paths to }(n - 1, n + 1) = \binom{2n}{n - 1}
+    \quad \Longrightarrow \quad
+    C_n = \binom{2n}{n} - \binom{2n}{n - 1}
+\]
+(Figure~\ref{fig:catalan_dyck}). Now simplify that difference step by step using factorial cancellation ($n! = n \cdot (n - 1)!$ and $(n + 1)! = (n + 1) \cdot n!$):
+\begin{align*}
+    \binom{2n}{n} - \binom{2n}{n - 1}
+    &= \frac{(2n)!}{n!\,n!} - \frac{(2n)!}{(n - 1)!\,(n + 1)!} \\
+    &= \frac{(2n)!}{n!\,n!} - \frac{n}{n + 1} \cdot \frac{(2n)!}{n!\,n!}
+       \qquad \left(\text{multiply top and bottom of the 2nd fraction by } n\right) \\
+    &= \left(1 - \frac{n}{n + 1}\right)\binom{2n}{n}
+    = \frac{1}{n + 1}\binom{2n}{n}.
+\end{align*}
+Sanity-check at $n = 3$: $\binom{6}{3} - \binom{6}{2} = 20 - 15 = \mathbf{5}$, and $\frac{1}{3 + 1}\binom{6}{3} = \frac{20}{4} = \mathbf{5}$!
 
 \begin{figure}[htbp]
 \centering
@@ -911,13 +1066,13 @@ $B_n$ & $n$-th Bell number (total partitions of $n$ distinct items into any \# o
 \textbf{Read this as:} First few values are $C_0 = 1, C_1 = 1, C_2 = 2, C_3 = 5, C_4 = 14, C_5 = 42, C_6 = 132$.
 \end{formulabox}
 
-\noindent\textbf{Five Classic Problems Counted by $C_n$:}
+\noindent\textbf{Five Classic Problems Counted by $C_n$ (all obey the exact same left/right recursive split!):}
 \begin{itemize}
-    \item Valid strings of $n$ pairs of balanced parentheses (inside the first pair + after it).
-    \item Structurally unique Binary Search Trees (BSTs) with $n$ nodes (left subtree + right subtree).
-    \item Ways to triangulate a convex $(n + 2)$-gon using non-crossing diagonals.
-    \item Monotonic grid paths from $(0, 0)$ to $(n, n)$ that never rise above $y = x$.
-    \item Ways to fully parenthesize a product of $n + 1$ matrices or factors.
+    \item \textbf{Balanced parentheses:} Valid strings of $n$ pairs of \texttt{(} and \texttt{)} (inside the first pair + after it).
+    \item \textbf{Unique Binary Search Trees (BSTs):} Structurally distinct binary trees with $n$ nodes (pick a root; split remaining $n - 1$ nodes into left subtree + right subtree).
+    \item \textbf{Polygon triangulations:} Ways to slice a convex $(n + 2)$-sided polygon into triangles using non-crossing internal diagonals (for a pentagon, $n = 3$, there are $C_3 = 5$ ways to draw $2$ diagonals).
+    \item \textbf{Non-crossing grid paths (Dyck paths):} Shortest paths from $(0, 0)$ to $(n, n)$ moving Right/Up that never step above $y = x$.
+    \item \textbf{Parenthesizing a chain of multiplications:} Ways to group $n + 1$ factors using parentheses without changing order (for $3$ matrices $A, B, C$, $n = 2$: $(AB)C$ or $A(BC) \implies C_2 = 2$ ways).
 \end{itemize}
 
 \begin{tryitbox}{Derive}{Compute $C_3$ and $C_4$ via Splits and Closed Form}{ex6}
@@ -931,9 +1086,34 @@ Starting from $C_0 = 1, C_1 = 1, C_2 = 2$:
 \subsection{Stirling Numbers (Set Partitions) and Bell Numbers}
 \idxterm{Stirling Numbers}
 
-Stirling numbers of the second kind, written $S(n, k)$ or $\genfrac{\{}{\}}{0pt}{}{n}{k}$, count the ways to partition $n$ \textbf{distinct} items into exactly $k$ \textbf{non-empty, unlabeled} groups.
+In Stars and Bars (Section~3.4), we put \emph{identical} cookies into \emph{named} bins. Now flip both adjectives upside down: suppose you have $n$ \textbf{distinct} people (with names like \texttt{Alice, Bob, Carol}) and want to split them into $k$ \textbf{non-empty, unlabeled} teams.
 
-Look at the $n$-th item: either it starts a brand-new singleton group ($S(n - 1, k - 1)$ ways), or it joins one of the $k$ groups already built from the first $n - 1$ items ($k \cdot S(n - 1, k)$ ways).
+What does \textbf{unlabeled} mean? There is no ``Team~A'' or ``Team~B'' name tag---splitting into $\{\text{Alice}\}$ and $\{\text{Bob, Carol}\}$ is the exact same grouping as $\{\text{Bob, Carol}\}$ and $\{\text{Alice}\}$, and empty teams are forbidden. Mathematicians call this a \textbf{set partition}, and the count is the \textbf{Stirling number of the second kind}, written $S(n, k)$ or $\genfrac{\{}{\}}{0pt}{}{n}{k}$.
+
+\examplebeat List every possible way to partition $n = 3$ people $\{\text{A}, \text{B}, \text{C}\}$ into non-empty unlabeled teams:
+\begin{itemize}[itemsep=1pt]
+    \item $k = 1$ team: $\{\{\text{A, B, C}\}\}$ $\implies S(3, 1) = \mathbf{1}$.
+    \item $k = 2$ teams: $\{\{\text{A}\}, \{\text{B, C}\}\}$,\; $\{\{\text{B}\}, \{\text{A, C}\}\}$,\; $\{\{\text{C}\}, \{\text{A, B}\}\}$ $\implies S(3, 2) = \mathbf{3}$.
+    \item $k = 3$ teams: $\{\{\text{A}\}, \{\text{B}\}, \{\text{C}\}\}$ $\implies S(3, 3) = \mathbf{1}$.
+\end{itemize}
+What if you don't care how many teams there are (any $k$ from $1$ to $n$)? Just add all the rows! That total is the \textbf{Bell number} $B_n$: here $B_3 = S(3, 1) + S(3, 2) + S(3, 3) = 1 + 3 + 1 = \mathbf{5}$.
+
+\painbeat Listing partitions by hand explodes fast ($B_{10} = 115{,}975$). How do we compute $S(n, k)$ cleanly in code?
+
+\ahabeat Watch what happens when a $4^{\text{th}}$ person, \textbf{Dave (\texttt{D})}, walks into the room and we need $k = 2$ teams ($S(4, 2)$). Look only at Dave---he has two mutually exclusive choices:
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Dave works solo (forms a \emph{singleton}---a group of size $1$):} Then \texttt{A, B, C} must form the remaining $k - 1 = 1$ team ($S(3, 1) = 1$ way), giving $1$ partition:
+    \[
+        \{\{\text{D}\}, \{\text{A, B, C}\}\}.
+    \]
+    \item \textbf{Dave joins one of the $k = 2$ existing teams:} First partition \texttt{A, B, C} into $2$ teams ($S(3, 2) = 3$ ways). Because the $2$ teams contain different people, they are distinguishable to Dave, so he has $k = 2$ choices for each of the $3$ layouts ($2 \times 3 = 6$ partitions):
+    \begin{itemize}[itemsep=1pt]
+        \item From $\{\{\text{A}\}, \{\text{B, C}\}\}$: $\{\{\text{A, D}\}, \{\text{B, C}\}\}$ or $\{\{\text{A}\}, \{\text{B, C, D}\}\}$.
+        \item From $\{\{\text{B}\}, \{\text{A, C}\}\}$: $\{\{\text{B, D}\}, \{\text{A, C}\}\}$ or $\{\{\text{B}\}, \{\text{A, C, D}\}\}$.
+        \item From $\{\{\text{C}\}, \{\text{A, B}\}\}$: $\{\{\text{C, D}\}, \{\text{A, B}\}\}$ or $\{\{\text{C}\}, \{\text{A, B, D}\}\}$.
+    \end{itemize}
+\end{enumerate}
+Total: $S(4, 2) = S(3, 1) + 2 \cdot S(3, 2) = 1 + 6 = \mathbf{7}$! Notice why every partition appears \emph{exactly once}: in Choice~1 Dave is alone, and in Choice~2 Dave has at least one teammate.
 
 \begin{formulabox}[Stirling Numbers of the Second Kind \& Bell Numbers]
 \[
@@ -941,14 +1121,23 @@ Look at the $n$-th item: either it starts a brand-new singleton group ($S(n - 1,
     \qquad
     B_n = \sum_{k=0}^{n} S(n, k)
 \]
+\textbf{Read this as:} To split $n$ distinct items into $k$ non-empty unlabeled groups, item $n$ either joins one of $k$ existing groups ($k \cdot S(n - 1, k)$) or opens its own singleton group ($S(n - 1, k - 1)$).
 \textbf{Base cases:} $S(0, 0) = 1$;\; $S(n, 0) = 0$ for $n > 0$;\; $S(0, k) = 0$ for $k > 0$;\; and $S(n, k) = 0$ for $k > n$.
 \end{formulabox}
 
-\examplebeat Partitioning $\{a, b, c\}$ into $k = 2$ non-empty teams gives $S(3, 2) = 3$: $\{\{a\}, \{b, c\}\}$, $\{\{b\}, \{a, c\}\}$, and $\{\{c\}, \{a, b\}\}$. If the $k$ bins become \emph{distinct} (labeled) and every bin must still be non-empty (surjective functions), multiply by $k!$: there are $k! \cdot S(n, k)$ onto functions.
+\noindent\textbf{Why This Matters in Programming (and What If Bins Are Labeled?):}
+$S(n, k)$ counts ways to cluster $n$ distinct jobs or users into $k$ anonymous worker pools (or partition keys into $k$ non-empty equivalence classes). If the $k$ pools \emph{do} have distinct names (\texttt{Server 1} \dots \texttt{Server k}) and every server must receive at least one job---called a \textbf{surjection} (or \textbf{onto function}, meaning every output bin is hit at least once)---simply assign the $k$ server names to the $k$ unlabeled groups in $k!$ ways: there are $k! \cdot S(n, k)$ onto assignments!
+
+\begin{watchoutbox}[Watch Out --- Do Not Mix Up Stirling, Stars \& Bars, and Pascal]
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Stars \& Bars vs.\ Stirling:} Identical cookies into named children $\to$ Stars \& Bars ($\binom{n+k-1}{k-1}$). Named people into unnamed non-empty teams $\to$ Stirling ($S(n, k)$).
+    \item \textbf{Forgetting the multiplier $k$:} Dropping the $k$ in $k \cdot S(n - 1, k) + S(n - 1, k - 1)$ accidentally turns Stirling's recurrence into Pascal's $\binom{n}{k}$!
+\end{itemize}
+\end{watchoutbox}
 
 \subsection{Lattice Paths and Grid Walking}
 
-How many shortest paths travel from $(0, 0)$ to $(m, n)$ moving only Right ($m$ times) or Down ($n$ times)? Every path is simply a sequence of $m$ \texttt{R}s and $n$ \texttt{D}s, so by multiset permutations there are $\binom{m + n}{m} = \binom{m + n}{n}$ paths (for example, $(0, 0) \to (3, 2)$ has $\binom{5}{3} = 10$ paths).
+How many shortest paths travel from $(0, 0)$ to $(m, n)$ moving only Right ($m$ times) or Down ($n$ times)? Start with a tiny $2 \times 1$ grid ($2$ Rights, $1$ Down): there are $3$ paths---\texttt{RRD}, \texttt{RDR}, and \texttt{DRR}---which matches $\binom{2 + 1}{1} = 3$. In general, every path is simply a multiset permutation of $m$ \texttt{R}s and $n$ \texttt{D}s, giving $\binom{m + n}{m} = \binom{m + n}{n}$ paths (for example, $(0, 0) \to (3, 2)$ has $\binom{5}{3} = 10$ paths).
 
 When specific cells are blocked by obstacles, pure binomial formulas no longer apply directly; switch to grid DP $dp[r][c] = dp[r - 1][c] + dp[r][c - 1]$ with $dp[r][c] = 0$ on blocked cells (mirroring Figure~\ref{fig:pascal_grid_duality}).
 
@@ -961,7 +1150,7 @@ In real programming problems, writing down a closed-form formula is often only h
 \begin{notationbox}[Symbols Used in Section 4]
 $dp[n][k]$ & Number of valid arrangements/selections for $n$ items and parameter $k$ & $O(NK)$ table \\
 $M$ & Modulus used to keep huge counts inside 64-bit integers & $10^9 + 7$ \\
-$a^{-1} \bmod M$ & Modular multiplicative inverse: integer $x$ with $a \cdot x \equiv 1 \pmod M$ & Exists iff $\gcd(a, M) = 1$ \\
+$a^{-1} \bmod M$ & Modular multiplicative inverse: integer $x$ with $a \cdot x \equiv 1 \pmod M$ & Exists if and only if $\gcd(a, M) = 1$ \\
 \end{notationbox}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
@@ -998,7 +1187,14 @@ Item $n$ either opens a new group ($dp[n - 1][k - 1]$) or joins one of the $k$ e
 \]
 
 \noindent\textbf{3. Extremal Element Insertion (Visible Sticks / Stirling 1st Kind).}
-\painbeat Arrange $n$ sticks of heights $1 \dots n$ so exactly $k$ are visible from the left. Testing all $n!$ permutations is impossible for $n = 1000$.
+\painbeat Arrange $n$ sticks of heights $1 \dots n$ so that looking from the left, exactly $k$ sticks are visible (a stick is visible if it is taller than every stick in front of it). Testing all $n!$ permutations is impossible for $n = 1000$.
+
+\examplebeat Check all $3! = 6$ arrangements of heights $\{1, 2, 3\}$ (visible sticks underlined):
+\begin{itemize}[itemsep=1pt]
+    \item $k = 1$ visible ($2$ ways): $[\underline{3}, 1, 2]$,\; $[\underline{3}, 2, 1]$.
+    \item $k = 2$ visible ($3$ ways): $[\underline{2}, 1, \underline{3}]$,\; $[\underline{2}, \underline{3}, 1]$,\; $[\underline{1}, \underline{3}, 2]$.
+    \item $k = 3$ visible ($1$ way): $[\underline{1}, \underline{2}, \underline{3}]$.
+\end{itemize}
 
 \ahabeat Consider the \textbf{shortest stick} (height $1$). Because it is shorter than every other stick, it can \emph{never} hide anything behind it! Place the other $n - 1$ sticks first, then insert stick $1$:
 \begin{itemize}
@@ -1011,7 +1207,7 @@ Item $n$ either opens a new group ($dp[n - 1][k - 1]$) or joins one of the $k$ e
     dp[n][k] = dp[n - 1][k - 1] + (n - 1) \cdot dp[n - 1][k]
     \qquad (dp[0][0] = 1)
 \]
-\textbf{Read this as:} Inserting the smallest item either adds $+1$ to the visible/cycle count (front slot) or leaves it unchanged ($n - 1$ hidden slots).
+\textbf{Read this as:} Inserting the smallest item either adds $+1$ to the visible count (front slot) or leaves it unchanged ($n - 1$ hidden slots). In combinatorics, these exact numbers are called \textbf{unsigned Stirling numbers of the first kind} because they also count permutations of $n$ items that decompose into $k$ disjoint cycles.
 \end{formulabox}
 
 \noindent\textbf{4. Divide by Pivot (Catalan Convolution).}
@@ -1157,7 +1353,11 @@ buildPascalTriangle(int max_n, std::int64_t mod = 1'000'000'007LL) {
 
 \subsection{$O(1)$ Combination, Permutation, and Catalan Queries for Huge $N$}
 
-When $N$ reaches $10^5$ or $10^6$ under a \textbf{prime} modulus $M > N$ (such as $10^9 + 7$), precompute factorials forward in $O(N)$, invert only $N!$ once via Fermat's Little Theorem ($a^{M-2} \bmod M$, valid since $M \nmid N!$), and sweep backward using $(i!)^{-1} = ((i + 1)!)^{-1} \cdot (i + 1) \bmod M$ for $O(N + \log M)$ total setup.
+When $N$ reaches $10^5$ or $10^6$ under a \textbf{prime} modulus $M > N$ (such as $10^9 + 7$), precompute factorials forward in $O(N)$, invert only $N!$ once via Fermat's Little Theorem ($a^{M-2} \bmod M$, valid since $M \nmid N!$; see \modlink{m02}{Module~02}), and sweep backward in $O(N)$ using the identity:
+\[
+    (i!)^{-1} = \frac{1}{i!} = \frac{i + 1}{(i + 1) \cdot i!} = \frac{i + 1}{(i + 1)!} = ((i + 1)!)^{-1} \cdot (i + 1) \pmod M.
+\]
+Multiplying $((i + 1)!)^{-1}$ by $(i + 1)$ cancels the $(i + 1)$ factor in the denominator and hands you $(i!)^{-1}$ in one multiplication---giving $O(N + \log M)$ total setup!
 
 \begin{lstlisting}[caption={O(1) Combinatorial Queries via Precomputed Factorials and Modular Inverses}]
 #include <cstdint>
@@ -1435,7 +1635,7 @@ Inclusion-Exclusion over $m$ sets & $O(m \cdot 2^m)$ & $O(1)$ & Bitmask loop ($m
     \item \textbf{Derangement:} A permutation in which no element remains in its original position.
     \item \textbf{Dynamic Programming (DP):} Storing answers to overlapping subproblems in a table to count astronomical structures without brute-force enumeration.
     \item \textbf{Factoradic (Factorial Number System):} A mixed-radix number system with place values $0!, 1!, 2!, \dots$ that maps ranks directly to lexicographical permutations.
-    \item \textbf{Modular Multiplicative Inverse:} A number $x$ such that $a \cdot x \equiv 1 \pmod M$ (exists iff $\gcd(a, M) = 1$), allowing modular division via multiplication.
+    \item \textbf{Modular Multiplicative Inverse:} A number $x$ such that $a \cdot x \equiv 1 \pmod M$ (exists if and only if $\gcd(a, M) = 1$), allowing modular division via multiplication.
     \item \textbf{Multiset:} A collection allowing repeated copies of identical items (e.g., \texttt{"MISSISSIPPI"}).
     \item \textbf{Permutation:} An ordered arrangement of objects where changing order creates a distinct result.
     \item \textbf{Recurrence Relation:} A rule computing term $n$ from earlier terms (such as Pascal's Identity or $D_n$).
@@ -1647,6 +1847,7 @@ Compute the partial sums $T(n) = \sum_{i=2}^{n} \binom{i}{2}$ by hand for $n = 2
 2026-11-29 & Math audit (Phase 6A): fixed Ex~7 trace ($dp[3][2]=4$), Fig.~1 row-sum wording, modular inverse coprimality and $M > N$ preconditions, domain guards, PIE bitmask complexity, and Ex~12 error bound. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Zero-Assumed-Math mentoring overhaul (Phase 3.1): added \texttt{prereqbox} onboarding, rebuilt Catalan Numbers (hand-listed $C_1$--$C_3$, balance counter, reflection bijection, full algebra steps) and Stirling/Bell Numbers (\texttt{Alice, Bob, Carol, Dave} trace), and expanded Derangements, Factoradic, Binomial Theorem, Stars \& Bars, PIE, and Visible Sticks. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

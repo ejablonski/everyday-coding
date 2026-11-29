@@ -77,7 +77,7 @@
 
 % --- Section & Subsection Styling ---
 \newcommand{\sectionbreak}{}
-\newcommand{\subsectionbreak}{\Needspace*{8\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{11\baselineskip}}
 
 \titleformat{\section}[block]
   {\Large\bfseries\color{primaryblue}}
@@ -228,6 +228,7 @@
 
 % --- Local Symbol Mini-Table Environment ---
 \newenvironment{notationbox}[1][Symbols Used Here]{
+    \Needspace*{7\baselineskip}
     \par\vspace{0.15cm}
     \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
     \begingroup

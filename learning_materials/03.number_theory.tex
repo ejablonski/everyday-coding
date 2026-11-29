@@ -140,6 +140,7 @@
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
 \providecommand{\idxterm}[1]{}
+\providecommand{\modlink}[2]{#2}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -151,6 +152,20 @@
     fonttitle=\bfseries\color{accentteal},
     title={#1},
     attach title to upper={\par\vspace{3pt}}
+}
+
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
 }
 
 % --- Key Takeaway / Core Rule Box ---
@@ -194,6 +209,7 @@
 
 % --- Local Symbol Mini-Table Environment ---
 \newenvironment{notationbox}[1][Symbols Used Here]{
+    \Needspace*{7\baselineskip}
     \par\vspace{0.15cm}
     \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
     \begingroup
@@ -293,6 +309,41 @@
 \makeatother
 \tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+You do \textbf{not} need to remember university number theory or memorized identities to read this chapter. Every technique here grows straight out of whole-number division, exponents, and basic loops. Here is the complete ground-up toolkit you need before Section~1:
+
+\begin{enumerate}[itemsep=3pt, topsep=3pt]
+    \item \textbf{Exponents and the Zero-th Power ($p^0 = 1$):}
+    An exponent $p^a$ multiplies $a$ copies of $p$ together (e.g., $2^3 = 2 \times 2 \times 2 = 8$, $2^1 = 2$). What about $p^0$? Multiplying \emph{zero} copies of $p$ leaves the neutral multiplication identity $1$, so \textbf{$p^0 = 1$} for every prime $p$! Also remember that multiplying powers of the same base adds exponents: $2^2 \cdot 2^3 = 2^{2 + 3} = 2^5 = 32$.
+
+    \item \textbf{Product Notation ($\prod$) and Summation ($\sum$) Are \texttt{for} Loops:}
+    Math uses $\sum$ for adding a loop of terms and $\prod$ (capital Greek Pi) for multiplying a loop of terms:
+    \[
+        \prod_{i=1}^{3} (a_i + 1) = (a_1 + 1)(a_2 + 1)(a_3 + 1).
+    \]
+    In C++, start an accumulator at \texttt{ans = 1} and multiply inside a \texttt{for} loop.
+
+    \item \textbf{Square Roots, Floors, and Ceilings ($\sqrt{n},\; \lfloor x \rfloor,\; \lceil x \rceil$):}
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item $\lfloor x \rfloor$ (\textbf{floor}) rounds down to the nearest integer: $\lfloor \sqrt{35} \rfloor = 5$ because $5^2 = 25 \le 35 < 36 = 6^2$.
+        \item $\lceil x \rceil$ (\textbf{ceiling}) rounds up to the nearest integer: $\lceil 20 / 3 \rceil = 7$. For positive integers $a, b$ in C++, compute $\lceil a / b \rceil$ with zero floating-point error as \texttt{(a + b - 1) / b} (or \texttt{a / b + (a \% b != 0)} to avoid overflow on \texttt{a + b}).
+    \end{itemize}
+
+    \item \textbf{Logarithms ($\log_2 N$ and $\log\log N$ in Plain English):}
+    Think of $\log_2 N$ as ``how many times can you cut $N$ in half before reaching $1$?'' For $N = 10^9$, $\log_2 N \approx 30$ (only $30$ halvings!). Taking the logarithm \emph{twice} ($\log\log N$) shrinks it to $\log_2(30) \approx 5$---practically a tiny constant!
+
+    \item \textbf{Distributive Law (Expanding Parentheses):}
+    Remember how multiplying two sums pairs every term on the left with every term on the right:
+    \[
+        (1 + 2)(1 + 3) = 1 \cdot 1 + 1 \cdot 3 + 2 \cdot 1 + 2 \cdot 3 = 1 + 3 + 2 + 6 = 12.
+    \]
+    This single rule is the entire secret behind the divisor-sum formula $\sigma(n)$ in Section~2.4!
+
+    \item \textbf{Helpful Cross-Module Links:}
+    Divisor counting $\tau(n)$ uses the Rule of Product from \modlink{m01}{Module~01}, and Euler's Totient $\phi(n)$ pairs directly with Euler's Theorem and modular exponentiation in \modlink{m02}{Module~02}.
+\end{enumerate}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -317,7 +368,7 @@ When you divide any integer $a$ by a positive integer $b$, there is always a uni
 \[
     a = q \cdot b + r, \qquad 0 \le r < b.
 \]
-\textbf{Read this as:} ``Pack as many full copies of $b$ into $a$ as fit ($q$ copies). Whatever is left over is $r$, strictly smaller than $b$. If $r = 0$, we write $b \mid a$ ($b$ divides $a$, or $a$ is a multiple of $b$).''
+\textbf{Read this as:} ``Pack as many full copies of $b$ into $a$ as fit ($q$ copies). Whatever is left over is $r$, strictly smaller than $b$. If $r = 0$, we write $b \mid a$ ($b$ divides $a$, or $a$ is a multiple of $b$).'' Note that $b \mid a$ is a \textbf{true/false test} (\texttt{a \% b == 0} in C++), \emph{not} the fraction $b / a$!
 \end{formulabox}
 
 \noindent
@@ -463,13 +514,32 @@ Primes are the indivisible ``atoms'' of multiplication. Every integer $n \ge 2$ 
 
 Notice why this makes prime factorization so powerful: multiplication simply \emph{adds} exponents, divisibility ($d = \prod p_i^{b_i} \mid n$) simply checks $0 \le b_i \le a_i$ on every prime, $\gcd$ takes the \emph{minimum} exponent per prime, and $\operatorname{lcm}$ takes the \emph{maximum} exponent per prime!
 
+\examplebeat Compare $12 = 2^2 \cdot 3^1$ and $18 = 2^1 \cdot 3^2$:
+\begin{itemize}[itemsep=1pt]
+    \item $\gcd(12, 18) = 2^{\min(2, 1)} \cdot 3^{\min(1, 2)} = 2^1 \cdot 3^1 = \mathbf{6}$ (shared prime copies).
+    \item $\operatorname{lcm}(12, 18) = 2^{\max(2, 1)} \cdot 3^{\max(1, 2)} = 2^2 \cdot 3^2 = \mathbf{36}$ (enough prime copies to cover both).
+\end{itemize}
+
 \subsection{Counting Divisors: The \texorpdfstring{$\tau(n)$}{tau(n)} Function}
 
 \painbeat Suppose a problem asks for the number of divisors of $n = 2^{10} \cdot 3^5 \cdot 5^4$. Listing every divisor one by one is slow and unnecessary when you only need the count.
 
-\ahabeat Every divisor $d$ of $n = p_1^{a_1} \cdots p_k^{a_k}$ is built by independently choosing an exponent $b_i \in \{0, 1, \dots, a_i\}$ for each prime $p_i$. That gives $(a_i + 1)$ independent menu choices per prime!
+\examplebeat Factor $n = 12 = 2^2 \cdot 3^1$. To build \emph{any} divisor of $12$, you make two independent menu choices:
+\begin{itemize}[itemsep=1pt]
+    \item How many copies of $2$ to include: $0$, $1$, or $2$ copies ($2^0 = 1,\; 2^1 = 2,\; 2^2 = 4$) $\to$ \textbf{$2 + 1 = 3$ choices}.
+    \item How many copies of $3$ to include: $0$ or $1$ copy ($3^0 = 1,\; 3^1 = 3$) $\to$ \textbf{$1 + 1 = 2$ choices}.
+\end{itemize}
+Lay those choices out in a $3 \times 2$ multiplication grid:
+\[
+\begin{array}{c|ccc}
+    \times & 2^0 = 1 & 2^1 = 2 & 2^2 = 4 \\ \hline
+    3^0 = 1 & \mathbf{1} & \mathbf{2} & \mathbf{4} \\
+    3^1 = 3 & \mathbf{3} & \mathbf{6} & \mathbf{12}
+\end{array}
+\]
+Every cell is a unique divisor of $12$, and no divisor is missing! By the Rule of Product (\modlink{m01}{Module~01}), the total number of cells is $(2 + 1) \times (1 + 1) = 3 \times 2 = \mathbf{6}$ divisors.
 
-\examplebeat For $12 = 2^2 \cdot 3^1$, you pick how many $2$s to include ($0, 1,$ or $2$ --- $3$ choices) and how many $3$s ($0$ or $1$ --- $2$ choices). That yields $3 \times 2 = 6$ divisors: $\{1, 2, 4, 3, 6, 12\}$.
+\ahabeat In general, for $n = p_1^{a_1} \cdots p_k^{a_k}$, each prime $p_i$ offers $(a_i + 1)$ independent exponent choices ($0, 1, \dots, a_i$---the ``$+1$'' accounts for taking \emph{zero} copies, $p_i^0 = 1$). Multiplying all choice counts gives every divisor exactly once!
 
 \begin{formulabox}[Divisor Count Formula $\tau(n)$]
 \[
@@ -482,13 +552,19 @@ Notice why this makes prime factorization so powerful: multiplication simply \em
 
 \painbeat Adding all divisors of a large number directly can require iterating through hundreds or thousands of factors.
 
-\ahabeat Expanding the product of each prime's power sum algebraically distributes across every combination of exponents---generating \textbf{every divisor of $n$ exactly once}!
-
-\examplebeat For $12 = 2^2 \cdot 3^1$:
+\ahabeat Look back at the $3 \times 2$ grid for $12 = 2^2 \cdot 3^1$! If you expand $(1 + 2 + 4)(1 + 3)$ by the distributive law, you multiply every column choice by every row choice---summing \textbf{every single cell of the grid exactly once}:
 \[
-    (1 + 2 + 4)(1 + 3) = 1 + 3 + 2 + 6 + 4 + 12 = 7 \times 4 = 28.
+    (1 + 2 + 4)(1 + 3) = \underbrace{1(1 + 2 + 4)}_{\text{row 1: } 1 + 2 + 4} + \underbrace{3(1 + 2 + 4)}_{\text{row 2: } 3 + 6 + 12} = 7 \times 4 = \mathbf{28}.
 \]
-Each prime factor's parenthesis $1 + p + p^2 + \dots + p^a$ is a geometric series equal to $(p^{a+1} - 1)/(p - 1)$.
+What if a prime exponent $a$ is large? Each parenthesis $S = 1 + p + p^2 + \dots + p^a$ is a \textbf{geometric series}. Derive its shortcut in three lines of algebra by multiplying $S$ by $p$ and subtracting:
+\[
+\begin{array}{r@{\;}l}
+    p \cdot S &= \phantom{1 +{}} p + p^2 + \dots + p^a + p^{a + 1} \\
+    -\quad S &= 1 + p + p^2 + \dots + p^a \\ \midrule
+    (p - 1)S &= p^{a + 1} - 1 \quad \Longrightarrow \quad S = \dfrac{p^{a + 1} - 1}{p - 1}.
+\end{array}
+\]
+Sanity-check on $12 = 2^2 \cdot 3^1$: for $p = 2, a = 2$, $\frac{2^3 - 1}{2 - 1} = \frac{7}{1} = 7 = 1 + 2 + 4$; for $p = 3, a = 1$, $\frac{3^2 - 1}{3 - 1} = \frac{8}{2} = 4 = 1 + 3$; product $= 7 \times 4 = 28$!
 
 \begin{formulabox}[Sum of Divisors Formula $\sigma(n)$]
 \[
@@ -511,7 +587,7 @@ A \textbf{perfect number} is a positive integer equal to the sum of its \textbf{
     \item Check via $\sigma$: $\sigma(28) = (1 + 2 + 4)(1 + 7) = 7 \times 8 = 56 = 2 \times 28$. Confirmed!
 \end{enumerate}
 
-The first four perfect numbers are $6, 28, 496, 8128$. Every even perfect number has the form $2^{p-1}(2^p - 1)$ whenever $2^p - 1$ is a \textbf{Mersenne prime}. Note that $1$ is \emph{not} perfect because its proper divisor sum is $0 \neq 1$.
+The first four perfect numbers are $6, 28, 496, 8128$. Every even perfect number has the form $2^{p-1}(2^p - 1)$ whenever $2^p - 1$ is a \textbf{Mersenne prime} (a prime of the form $2^p - 1$: e.g., $p = 2 \to 2^1(3) = 6$, and $p = 3 \to 2^2(7) = 28$). Note that $1$ is \emph{not} perfect because its proper divisor sum is $0 \neq 1$.
 
 \begin{tryitbox}{Derive}{Which Numbers Have an Odd Number of Divisors?}{ex3}
 Compute $\tau(n)$ by hand for $n = 1, 2, 3, 4, 5, 6, 7, 8, 9$. Which values of $n$ have an \textbf{odd} divisor count? Explain why using both $\sqrt{n}$ pairing and the formula $\tau(n) = \prod(a_i + 1)$.
@@ -605,8 +681,16 @@ To simplify a fraction like $\frac{12}{18}$, divide numerator and denominator by
 \[
     \gcd(a, b) = \gcd(b,\; a \bmod b), \qquad \text{base case: } \gcd(a, 0) = |a|.
 \]
-\textbf{Read this as:} ``Keep replacing the larger number with its remainder modulo the smaller one until the remainder hits $0$; the last nonzero number is the GCD.'' Every two iterations cut $a$ at least in half, giving $O(\log \min(a, b))$ time!
+\textbf{Read this as:} ``Keep replacing the larger number with its remainder modulo the smaller one until the remainder hits $0$; the last nonzero number is the GCD.''
 \end{formulabox}
+
+\noindent\textbf{Why Is This Proof 100\% Exact (and Why Only $O(\log \min(a, b))$ Steps)?}
+Write $a = q \cdot b + r$, where $r = a \bmod b$ (so $r = a - q \cdot b$). Check both directions for any divisor $d$:
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Forward:} If $d$ divides both $a$ and $b$ ($a = du,\; b = dv$), then $r = a - qb = d(u - qv)$, so $d$ divides $r$ too!
+    \item \textbf{Backward:} Conversely, if $d$ divides both $b$ and $r$ ($b = dv,\; r = dw$), then $a = qb + r = d(qv + w)$, so $d$ divides $a$ too!
+\end{itemize}
+Because $(a, b)$ and $(b, r)$ share the \emph{exact same set of common divisors}, their largest common divisor must be identical! And why is it so fast? Whenever $a \ge b > 0$, the remainder $r = a \bmod b$ is \emph{strictly less than $a / 2$}: if $b \le a/2$ then $r < b \le a/2$, and if $b > a/2$ then $b$ fits once so $r = a - b < a/2$. Thus every two iterations cut the inputs at least in half, guaranteeing $O(\log \min(a, b))$ steps!
 
 \invariantbeat{Euclidean Loop} Before and after every step \texttt{(a, b) = (b, a \% b)}, the value $\gcd(a, b)$ stays identical to the original $\gcd(a_0, b_0)$, while $|b|$ strictly decreases toward $0$.
 
@@ -659,20 +743,29 @@ For any positive integer $n$, \textbf{Euler's Totient Function} $\phi(n)$ counts
 
 \painbeat Checking $\gcd(k, n) = 1$ for every $k$ from $1$ to $n$ takes $O(n \log n)$ time---far too slow when $n = 10^{12}$.
 
-\ahabeat Think in fractions of survivors! Among $\{1, \dots, n\}$, exactly $1/p$ of the numbers are divisible by a prime factor $p \mid n$, so the surviving fraction is $(1 - 1/p)$. Because divisibility by distinct primes is independent over $[1, n]$, multiplying those survivor fractions removes every multiple of any prime factor of $n$ cleanly!
+\examplebeat Before touching any formula, watch how crossing out prime multiples works by hand on $n = 12 = 2^2 \cdot 3^1$:
+\begin{enumerate}[itemsep=1pt]
+    \item \textbf{Start with all $12$ integers:} $\{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12\}$.
+    \item \textbf{Cross out multiples of $2$ (half of them):} removing $\{2, 4, 6, 8, 10, 12\}$ leaves $12 \times \left(1 - \frac{1}{2}\right) = 6$ odd survivors: $\{1, 3, 5, 7, 9, 11\}$.
+    \item \textbf{Cross out multiples of $3$ from those $6$ survivors:} look closely at $\{1, \mathbf{3}, 5, 7, \mathbf{9}, 11\}$---exactly $2$ out of $6$ (still \emph{exact} fraction $\frac{1}{3}$!) are multiples of $3$, because multiples of $6$ were already gone! Keeping the remaining $\frac{2}{3}$ leaves $6 \times \left(1 - \frac{1}{3}\right) = \mathbf{4}$ survivors: $\{1, 5, 7, 11\}$!
+\end{enumerate}
+You can verify why multiplying survivor fractions never double-removes multiples of $6$ by factoring the Inclusion-Exclusion count (\modlink{m01}{Module~01}):
+\[
+    12 - \frac{12}{2} - \frac{12}{3} + \frac{12}{6}
+    = 12\left(1 - \frac{1}{2} - \frac{1}{3} + \frac{1}{6}\right)
+    = 12\left(1 - \frac{1}{2}\right)\left(1 - \frac{1}{3}\right)
+    = 12 \cdot \frac{1}{2} \cdot \frac{2}{3} = \mathbf{4}.
+\]
 
-\examplebeat For $n = 72 = 2^3 \cdot 3^2$, the distinct prime factors are $2$ and $3$:
-\begin{itemize}
-    \item Keep non-multiples of $2$: $72 \times (1 - \tfrac{1}{2}) = 36$ numbers remain.
-    \item Of those $36$, keep non-multiples of $3$: $36 \times (1 - \tfrac{1}{3}) = 36 \times \tfrac{2}{3} = \mathbf{24}$.
-\end{itemize}
-Check: $72 - 36\text{ (evens)} - 12\text{ (odd multiples of 3)} = 24$!
+\ahabeat Because divisibility by distinct primes $p_1, p_2, \dots, p_k$ dividing $n$ splits $[1, n]$ into perfectly even proportions, multiplying the survivor fraction $(1 - 1/p)$ once per \emph{distinct} prime factor removes every non-coprime number cleanly (notice exponents like $2^2$ do not add extra factors---a number shares a factor with $2^2$ if and only if it is divisible by $2$!).
+On $n = 72 = 2^3 \cdot 3^2$, the distinct primes are still just $2$ and $3$:
+$72 \times (1 - \tfrac{1}{2})(1 - \tfrac{1}{3}) = 72 \times \tfrac{1}{2} \times \tfrac{2}{3} = \mathbf{24}$.
 
 \begin{formulabox}[Euler's Totient Product Formula]
 \[
     \phi(n) = n \cdot \prod_{\substack{p \mid n \\ p \text{ prime}}} \left(1 - \frac{1}{p}\right).
 \]
-\textbf{Read this as:} ``Start with $n$. For each \emph{distinct} prime $p$ dividing $n$, replace $\text{result}$ with $\text{result} - \text{result} / p$.'' Notice the integer division \texttt{result -= result / p} is always exact and avoids floating-point error!
+\textbf{Read this as:} ``Start with $R = n$. For each \emph{distinct} prime $p$ dividing $n$, update $R \leftarrow R - R / p$.'' Why? Algebraically $R \cdot (1 - \frac{1}{p}) = R - \frac{R}{p}$, and because each prime $p$ divides $n$ (and earlier updates only removed factors of \emph{other} primes), $R$ is guaranteed divisible by $p$---so integer division \texttt{result -= result / p} is 100\% exact with zero floating-point error!
 \end{formulabox}
 
 \subsection{Special Cases and Multiplicative Rules}
@@ -680,9 +773,9 @@ Check: $72 - 36\text{ (evens)} - 12\text{ (odd multiples of 3)} = 24$!
 Four identities save massive work on paper and in code:
 \begin{enumerate}
     \item \textbf{Prime $p$:} Every integer in $[1, p - 1]$ is coprime to $p$, so $\phi(p) = p - 1$.
-    \item \textbf{Prime power $p^k$:} Exactly $p^{k-1}$ integers in $[1, p^k]$ are multiples of $p$, leaving $\phi(p^k) = p^k - p^{k-1}$.
+    \item \textbf{Prime power $p^k$:} Among $\{1, 2, \dots, p^k\}$, the only numbers sharing a factor with $p^k$ are the multiples of $p$ ($1p, 2p, \dots, p^{k-1} \cdot p$)---there are $p^k / p = p^{k-1}$ of them, leaving $\phi(p^k) = p^k - p^{k-1}$ (e.g., $\phi(2^3) = 8 - 4 = 4$).
     \item \textbf{Multiplicative property:} Whenever $\gcd(a, b) = 1$, $\phi(a \cdot b) = \phi(a) \cdot \phi(b)$.
-    \item \textbf{Divisor sum identity (Gauss):} Summing $\phi(d)$ over all positive divisors of $n$ recovers $n$: $\sum_{d \mid n} \phi(d) = n$.
+    \item \textbf{Divisor sum identity (Gauss):} Summing $\phi(d)$ over all positive divisors of $n$ recovers $n$: $\sum_{d \mid n} \phi(d) = n$. Check on $n = 6$ (divisors $\{1, 2, 3, 6\}$): $\phi(1) + \phi(2) + \phi(3) + \phi(6) = 1 + 1 + 2 + 2 = 6$!
 \end{enumerate}
 
 \begin{watchoutbox}[Watch Out --- Multiplicativity Requires $\gcd(a, b) = 1$]
@@ -794,7 +887,15 @@ Primes in $[10^{12} - 10^6, 10^{12}]$ & Full $10^{12}$ sieve (1 TB RAM $\to$ MLE
 \end{figure}
 
 \begin{calloutbox}{Why Is $O(N \log\log N)$ Virtually Linear?}
-Each prime $p \le \sqrt{N}$ marks at most $N / p$ multiples. Summing over primes gives $N \cdot \left(\tfrac{1}{2} + \tfrac{1}{3} + \tfrac{1}{5} + \tfrac{1}{7} + \dots \right)$. By Mertens' theorem, the harmonic sum of primes grows like $\ln \ln N$---and for $N = 10^9$, $\ln\ln(10^9) \approx 3.03$! That means each array cell is touched only about $3$ times on average.
+Count how many cells the inner loop crosses out across all primes $p \le \sqrt{N}$: prime $2$ marks $\approx N/2$ cells, prime $3$ marks $\approx N/3$, prime $5$ marks $\approx N/5$, prime $7$ marks $\approx N/7$, and so on. Factoring out $N$ gives:
+\[
+    \text{Total marks} \le N \cdot \left(\frac{1}{2} + \frac{1}{3} + \frac{1}{5} + \frac{1}{7} + \frac{1}{11} + \dots \right).
+\]
+Summing reciprocals of \emph{all} integers ($1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{N}$, called the \textbf{harmonic sum}) already grows slowly like $\ln N$. Because primes become sparser and sparser as $N$ grows, summing $1/p$ over \emph{only primes} grows doubly logarithmically like $\ln(\ln N)$ (proven by Mertens' theorem). Look at the real numbers:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $N = 10^3 \implies \ln\ln N \approx 1.93$; \quad $N = 10^6 \implies \ln\ln N \approx 2.63$; \quad $N = 10^9 \implies \ln\ln N \approx 3.03$.
+\end{itemize}
+Even at one billion, each array slot is touched only about $3$ times on average---practically $O(N)$!
 \end{calloutbox}
 
 \begin{tryitbox}{Debug}{Sieve Inner-Loop Overflow and Start Index}{ex6}
@@ -810,7 +911,7 @@ Suppose someone writes a Sieve with 32-bit \texttt{int} variables: \texttt{for (
 
 \painbeat Answering $Q = 10^5$ prime-factorization queries on numbers $x \le 10^7$ via $O(\sqrt{x})$ trial division takes $\sim 3 \times 10^8$ operations and risks Time Limit Exceeded.
 
-\ahabeat Modify the Sieve of Eratosthenes to store \emph{which} smallest prime crossed out each number: \texttt{spf[x]} = smallest prime dividing $x$. Then factoring any $x$ simply divides repeatedly by \texttt{spf[x]} until $x = 1$---taking at most $\lfloor \log_2 x \rfloor \le 24$ steps!
+\ahabeat Modify the Sieve of Eratosthenes to store \emph{which} smallest prime crossed out each number: \texttt{spf[x]} = smallest prime dividing $x$. Then factoring any $x$ simply divides repeatedly by \texttt{spf[x]} until $x = 1$. Because every division divides $x$ by a prime $p \ge 2$ (cutting $x$ at least in half!), the loop runs in at most $\lfloor \log_2 x \rfloor \le 24$ steps for $x \le 10^7$!
 
 \examplebeat With \texttt{spf[60] = 2}, \texttt{spf[30] = 2}, \texttt{spf[15] = 3}, \texttt{spf[5] = 5}:
 \[
@@ -837,7 +938,7 @@ in just $4$ array lookups! Precomputation runs in $O(N \log\log N)$ time (a true
     \text{start}(p) = \max\!\left(p^2,\; \left\lceil \frac{L}{p} \right\rceil \cdot p\right),
     \qquad \text{window index} = \text{multiple} - L.
 \]
-\textbf{Read this as:} ``Round $L$ up to the next multiple of $p$, but never start below $p^2$ (otherwise when $L \le p$ you would accidentally cross out the prime $p$ itself!).''
+\textbf{Read this as:} ``Round $L$ up to the next multiple of $p$, but never start below $p^2$ (otherwise when $L \le p$ you would accidentally cross out the prime $p$ itself!).'' In code, find the first multiple $\ge L$ cleanly via remainder: if \texttt{L \% p == 0}, start at \texttt{L}; otherwise add \texttt{p - (L \% p)} (e.g., for $L = 20, p = 3$: $20 \bmod 3 = 2$, so add $3 - 2 = 1$ to jump straight to $21$!).
 \end{formulabox}
 
 \begin{watchoutbox}[Watch Out --- Clamping $L < 2$]
@@ -1464,7 +1565,7 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
 
     \item \label{sol:ex3}\textbf{Exercise 3 (Derive) --- Odd Divisor Counts:}
     $\tau(1 \dots 9) = 1, 2, 2, 3, 2, 4, 2, 4, 3$. Odd counts occur exactly at \textbf{perfect squares} ($1, 4, 9$).
-    By pairing, every $d \neq \sqrt{n}$ pairs with $n/d \neq d$ ($+2$), while $d = \sqrt{n}$ pairs with itself ($+1$). By formula, $\prod(a_i + 1)$ is odd iff every $a_i$ is even iff $n$ is a square.
+    By pairing, every $d \neq \sqrt{n}$ pairs with $n/d \neq d$ ($+2$), while $d = \sqrt{n}$ pairs with itself ($+1$). By formula, $\prod(a_i + 1)$ is odd if and only if every $a_i$ is even, which happens if and only if $n$ is a perfect square.
     \trapnote{Forgetting the \texttt{i != n / i} guard in a divisor loop, which double-counts $\sqrt{n}$ and makes perfect squares appear to have an even divisor count.}
 
     \item \label{sol:ex4}\textbf{Exercise 4 (Debug) --- Overflow Trap in Naive LCM:}
@@ -1551,6 +1652,7 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
 2026-11-29 & Math audit (Phase 6A): distinguished composite $46{,}341$ vs.\ prime $46{,}349$ and surviving primes $> \sqrt{\text{max\_n}}$ in Ex~6, added $(a, b) \neq (0, 0)$ guard on $\operatorname{lcm}$, fixed SPF op-count table, and defined $b_i$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Zero-Assumed-Math mentoring overhaul (Phase 3.1): added \texttt{prereqbox} onboarding, $3 \times 2$ divisor grid for $\tau(12)$ and $\sigma(12)$ with shift-and-subtract geometric sum derivation, two-way Euclidean GCD proof + $O(\log)$ halving proof, $n=12$ hand cross-out + PIE factoring for $\phi(n)$, and step-by-step Sieve $O(N \log\log N)$ intuition. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

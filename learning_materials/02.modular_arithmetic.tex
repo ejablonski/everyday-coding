@@ -140,6 +140,7 @@
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
 \providecommand{\idxterm}[1]{}
+\providecommand{\modlink}[2]{#2}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -151,6 +152,20 @@
     fonttitle=\bfseries\color{accentteal},
     title={#1},
     attach title to upper={\par\vspace{3pt}}
+}
+
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
 }
 
 % --- Key Takeaway / Core Rule Box ---
@@ -194,6 +209,7 @@
 
 % --- Local Symbol Mini-Table Environment ---
 \newenvironment{notationbox}[1][Symbols Used Here]{
+    \Needspace*{7\baselineskip}
     \par\vspace{0.15cm}
     \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
     \begingroup
@@ -287,6 +303,39 @@ Modular arithmetic is the math of remainders and wrap-around---you already use i
 \vspace{1pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+You do \textbf{not} need to remember abstract algebra or university number theory to master this chapter. Every theorem here grows out of elementary division with remainders and standard C++ integer math. Here is the complete warm-up toolkit before Section~1:
+
+\begin{enumerate}[itemsep=3pt, topsep=3pt]
+    \item \textbf{Integer Division, Quotient, and Remainder:}
+    Dividing any integer $a$ by a positive integer $m$ packs $q$ full copies of $m$ into $a$ with a leftover remainder $r$:
+    \[
+        a = q \cdot m + r, \qquad 0 \le r < m.
+    \]
+    For example, $17 = 3 \cdot 5 + 2$ (quotient $q = 3$, remainder $r = 2$). The mathematical symbol $\mathbb{Z}$ simply means ``all whole numbers'' $\{\dots, -2, -1, 0, 1, 2, \dots\}$.
+
+    \item \textbf{Divisibility Notation ($m \mid a$ Is a True/False Test, Not a Fraction!):}
+    A vertical bar $m \mid a$ reads ``$m$ divides $a$ evenly'' (in C++: \texttt{a \% m == 0}). Notice the order: the \emph{divisor} stands on the left! So $4 \mid 12$ is \textbf{true} ($12 = 3 \cdot 4$), while $5 \nmid 12$ (``$5$ does not divide $12$'') is \textbf{true}. Never confuse $m \mid a$ (boolean test) with $m / a$ (division).
+
+    \item \textbf{Prime, Composite, GCD, and Coprime:}
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item A \textbf{prime} ($2, 3, 5, 7, 11, \dots$) is an integer $> 1$ divisible only by $1$ and itself. A \textbf{composite} ($4, 6, 8, 9, 10, \dots$) splits into smaller factors.
+        \item $\gcd(a, b)$ is the \textbf{greatest common divisor}---the largest positive integer dividing both $a$ and $b$ (e.g., $\gcd(12, 18) = 6$).
+        \item Two integers are \textbf{coprime} (relatively prime) when $\gcd(a, b) = 1$, meaning they share \emph{no} common factor greater than $1$. Neither number needs to be prime: $8 = 2^3$ and $15 = 3 \cdot 5$ are coprime! (See \modlink{m03}{Module~03} for deep dives on primes and GCD.)
+    \end{itemize}
+
+    \item \textbf{Exponent Rules and Binary Powers:}
+    Binary exponentiation relies on just two high-school exponent rules:
+    \[
+        a^{x + y} = a^x \cdot a^y \qquad \text{and} \qquad (a^x)^2 = a^{2x}.
+    \]
+    Sanity-check: $2^{3 + 2} = 2^5 = 32 = 8 \times 4 = 2^3 \cdot 2^2$, and $(2^3)^2 = 8^2 = 64 = 2^6$. Since every integer $b$ splits into a sum of powers of $2$ (its binary bits), $a^b$ splits into a product of repeated squares!
+
+    \item \textbf{C++ Signed Integer Limits (Why Overflow Sneaks Up):}
+    A signed 32-bit \texttt{int} caps out at $2^{31} - 1 = 2{,}147{,}483{,}647 \approx 2.14 \times 10^9$. A signed 64-bit \texttt{std::int64\_t} caps out at $2^{63} - 1 \approx 9.22 \times 10^{18}$. In C++, signed integer overflow is \textbf{Undefined Behavior}---so multiplying two numbers around $10^9$ inside \texttt{int} breaks silently even if you apply \texttt{\% M} right after!
+\end{enumerate}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -302,17 +351,24 @@ Ordinary arithmetic stretches forever along an infinite number line. Modular ari
 $m$ (or $n$) & Positive integer \textbf{modulus} where numbers wrap around & $m = 12$ or $m = 10^9 + 7$ \\
 $a \equiv b \pmod m$ & ``$a$ is congruent to $b$ modulo $m$'' (same remainder) & $14 \equiv 2 \pmod{12}$ \\
 $m \mid (a - b)$ & ``$m$ divides $(a - b)$ evenly'' (zero remainder) & $12 \mid (14 - 2)$ \\
-$\mathbb{Z}/m\mathbb{Z}$ & Closed ring of the $m$ remainders $\{0, 1, \dots, m - 1\}$ & $\mathbb{Z}/12\mathbb{Z} = \{0, \dots, 11\}$ \\
+$\mathbb{Z}/m\mathbb{Z}$ & Closed clock system (ring) of the $m$ remainders $\{0, \dots, m - 1\}$ & $\mathbb{Z}/12\mathbb{Z} = \{0, \dots, 11\}$ \\
 \end{notationbox}
 
-Think of a standard 12-hour clock where $12$ is labeled $0$. If it is $9{:}00$ and $5$ hours pass, you land on $2{:}00$ rather than $14{:}00$ because $14$ wraps past $12$ with remainder $2$. Moving backwards $3$ hours from $0{:}00$ lands on $9{:}00$, so $-3 \equiv 9 \pmod{12}$.
+Think of a standard 12-hour clock where $12$ is labeled $0$. If it is $9{:}00$ and $5$ hours pass, you land on $2{:}00$ rather than $14{:}00$ because $14$ wraps past $12$ with remainder $2$. Why do we write a three-bar symbol $14 \equiv 2 \pmod{12}$ instead of $14 = 2$? Because $14$ and $2$ are different integers, yet they land on the \emph{exact same spot} on a 12-hour clock!
 
 \begin{formulabox}[Congruence Modulo $m$ in Plain English]
 \[
     a \equiv b \pmod m \quad \Longleftrightarrow \quad m \mid (a - b) \quad \Longleftrightarrow \quad \text{rem}(a, m) = \text{rem}(b, m)
 \]
-\textbf{Read this as:} Two integers $a$ and $b$ are congruent modulo $m$ when they sit at the exact same spot on an $m$-hour clock---equivalently, their difference $a - b$ is an exact multiple of $m$.
+\textbf{Read this as:} The double arrow $\Longleftrightarrow$ means ``if and only if'' (these three statements are 100\% equivalent). Two integers $a$ and $b$ are congruent modulo $m$ when they sit at the exact same spot on an $m$-hour clock---equivalently, their difference $a - b$ is an exact multiple of $m$.
 \end{formulabox}
+
+\noindent\textbf{Negative Modulo Intuition (Math vs.\ C++ \texttt{\%}):}
+What is $-17 \bmod 5$? Think of stepping forward by full $5$-hour laps until you land inside $[0, 4]$:
+\[
+    -17 \xrightarrow{+5} -12 \xrightarrow{+5} -7 \xrightarrow{+5} -2 \xrightarrow{+5} \mathbf{3}.
+\]
+In mathematical division, $-17 = (-4) \cdot 5 + \mathbf{3}$ (non-negative remainder $3 \in [0, 4]$). In C++, however, integer division \texttt{-17 / 5} truncates \emph{toward zero} to \texttt{-3}, forcing $-17 = (-3) \cdot 5 + (\mathbf{-2})$, so C++ evaluates \texttt{(-17) \% 5} as \texttt{-2}! Adding \texttt{m} once whenever \texttt{r < 0} repairs it to $-2 + 5 = 3$ (Figure~\ref{fig:mod-clock}).
 
 \begin{figure}[htbp]
 \centering
@@ -374,7 +430,7 @@ Think of a standard 12-hour clock where $12$ is labeled $0$. If it is $9{:}00$ a
 \label{fig:mod-clock}
 \end{figure}
 
-Every modulus $m$ partitions all integers into exactly $m$ disjoint buckets called \textbf{residue classes}: $[r] = \{r + k \cdot m \mid k \in \mathbb{Z}\}$. Two numbers in the same bucket behave identically under $+, -, \times$ modulo $m$.
+Every modulus $m$ partitions all integers into exactly $m$ disjoint buckets called \textbf{residue classes}: $[r] = \{r + k \cdot m \mid k \in \mathbb{Z}\}$. Mathematicians call this closed $m$-bucket system $\mathbb{Z}/m\mathbb{Z}$ a \textbf{ring} because you can add, subtract, and multiply any two buckets and always land cleanly inside another bucket of the same set!
 
 \subsection{Why Modular Arithmetic Matters in Programming}
 
@@ -411,15 +467,21 @@ This section builds every essential modular tool from small concrete cases: safe
 
 \painbeat Suppose you must compute $(10^8 \times 10^8 + 10^8) \bmod 7$. Computing the full product first overflows a 32-bit integer (and multiplying ten such numbers overflows even 64-bit \texttt{int64\_t}).
 
-\ahabeat Write any two integers as multiples of $m$ plus their remainders: $a = q_1 m + r_1$ and $b = q_2 m + r_2$. When you add, subtract, or multiply $a$ and $b$, every term containing a factor of $m$ disappears modulo $m$, leaving only $r_1 + r_2$, $r_1 - r_2$, or $r_1 \cdot r_2$!
+\ahabeat Write any two integers as multiples of $m$ plus their remainders: $a = q_1 m + r_1$ and $b = q_2 m + r_2$. Expand their product using ordinary high-school multiplication:
+\[
+    a \cdot b = (q_1 m + r_1)(q_2 m + r_2)
+    = q_1 q_2 m^2 + q_1 r_2 m + q_2 r_1 m + r_1 r_2
+    = \underbrace{(q_1 q_2 m + q_1 r_2 + q_2 r_1)\cdot m}_{\text{exact multiple of } m \text{ (remainder } 0)} + r_1 r_2.
+\]
+Every term containing $m$ vanishes modulo $m$, leaving only $r_1 \cdot r_2$! The exact same cancellation happens for $a + b = (q_1 + q_2)m + (r_1 + r_2)$ and $a - b = (q_1 - q_2)m + (r_1 - r_2)$.
 
-\examplebeat Test on $a = 17$ ($r_1 = 3$) and $b = 10$ ($r_2 = 3$) modulo $m = 7$:
+\examplebeat Test on $a = 17 = 2(7) + 3$ ($r_1 = 3$) and $b = 10 = 1(7) + 3$ ($r_2 = 3$) modulo $m = 7$:
 \begin{itemize}
     \item Product first: $(17 \times 10) \bmod 7 = 170 \bmod 7 = 2$.
     \item Reduce first: $((17 \bmod 7) \times (10 \bmod 7)) \bmod 7 = (3 \times 3) \bmod 7 = 9 \bmod 7 = 2$. Exact match!
 \end{itemize}
 
-\begin{formulabox}[Reduce-As-You-Go Rules (Homomorphic Compatibility)]
+\begin{formulabox}[Reduce-As-You-Go Rules (Remainders Survive $+, -, \times$)]
 If $a \equiv r_1 \pmod m$ and $b \equiv r_2 \pmod m$, then:
 \[
 \begin{aligned}
@@ -466,12 +528,13 @@ Instead of $12$ multiplications, we compute $a \to a^2 \to a^4 \to a^8$ (3 squar
         \bigl(a^{b/2} \bmod m\bigr)^2 \bmod m & \text{if } b > 0 \text{ is even}, \\
         \bigl(a \cdot (a^{(b-1)/2} \bmod m)^2\bigr) \bmod m & \text{if } b > 0 \text{ is odd},
     \end{cases}
-    \qquad (b \in \mathbb{Z}_{\ge 0},\; m \ge 1).
+    \qquad (\text{integer } b \ge 0,\; m \ge 1).
 \]
 \textbf{Read this as:} Inspect the lowest bit of $b$. If it is $1$, multiply \texttt{result} by \texttt{base}; then square \texttt{base} and shift $b$ right by $1$ bit, reducing modulo $m$ on every single multiplication.
 \end{formulabox}
 
-\invariantbeat{Binary Exponentiation} Before each iteration of the \texttt{while (exp > 0)} loop, $\text{result} \cdot \text{base}^{\text{exp}} \equiv a^{b} \pmod m$ (where $b \ge 0$ is the initial exponent).
+\invariantbeat{Binary Exponentiation} Before each iteration of the \texttt{while (exp > 0)} loop, $\text{result} \cdot \text{base}^{\text{exp}} \equiv a^{b} \pmod m$. Watch this stay glued to $a^{13}$ across Figure~\ref{fig:bin-exp}:
+$1 \cdot a^{13} = a \cdot (a^2)^6 = a \cdot (a^4)^3 = a^5 \cdot (a^8)^1 = a^{13} \cdot (a^8)^0 = a^{13}$.
 
 \begin{figure}[htbp]
 \centering
@@ -561,24 +624,47 @@ Write $13$ in binary ($1101_2$) and trace \texttt{result}, \texttt{base}, and \t
 
 \begin{notationbox}[Symbols Used in Modular Inverses]
 $a^{-1} \bmod m$ & Integer $x \in [0, m - 1]$ satisfying $a \cdot x \equiv 1 \pmod m$ & $3^{-1} \equiv 5 \pmod 7$ ($3 \times 5 = 15 \equiv 1$) \\
-$\gcd(a, m)$ & Greatest common divisor of $a$ and $m$ & $\gcd(a, m) = 1 \iff$ inverse exists \\
+$\gcd(a, m)$ & Greatest common divisor of $a$ and $m$ & $\gcd(a, m) = 1$ if and only if inverse exists \\
 $x, y$ & B\'{e}zout integers satisfying $a x + m y = \gcd(a, m)$ & $17(-5) + 43(2) = 1$ \\
 $p$ & Prime modulus (required for Fermat's Little Theorem) & $p = 10^9 + 7$ \\
 \end{notationbox}
 
 \painbeat To compute $(a / b) \bmod m$, you cannot divide directly. Searching every candidate $x \in \{1, \dots, m - 1\}$ until $b \cdot x \equiv 1 \pmod m$ takes $O(m)$ time---far too slow when $m = 10^9 + 7$.
 
-\ahabeat Division by $b$ is just multiplication by $b^{-1}$. When $\gcd(b, m) = 1$, there are two $O(\log m)$ ways to compute $b^{-1} \bmod m$:
-\begin{enumerate}
-    \item \textbf{Fermat's Little Theorem (Prime $p$ only):} Multiply the set $\{1, 2, \dots, p - 1\}$ by $a$ modulo $p$. Because $p$ is prime and $p \nmid a$, every product is distinct and nonzero---it is the \emph{exact same set} rearranged! Multiplying all $p - 1$ numbers together gives $(p - 1)! \equiv a^{p-1}(p - 1)! \pmod p$. Canceling $(p - 1)!$ yields $a^{p-1} \equiv 1 \pmod p$, so $a \cdot a^{p-2} \equiv 1 \pmod p$!
-    \item \textbf{Extended Euclidean Algorithm (Any modulus $m$ with $\gcd(a, m) = 1$):} By B\'{e}zout's Identity, Euclid's division steps can be reversed to find integers $x, y$ with $a x + m y = \gcd(a, m)$. When $\gcd(a, m) = 1$, taking both sides modulo $m$ wipes out $m y$, leaving $a x \equiv 1 \pmod m$!
-\end{enumerate}
+\ahabeat Division by $b$ is just multiplication by $b^{-1}$. When $\gcd(b, m) = 1$, there are two $O(\log m)$ methods to compute $b^{-1} \bmod m$:
 
-\examplebeat Test Fermat's permutation proof on $p = 5$ and $a = 2$:
+\noindent\textbf{Method 1 --- Fermat's Little Theorem (Prime modulus $p$ only):}
+Test $p = 5$ and $a = 2$ on the nonzero remainders $\{1, 2, 3, 4\}$:
 \[
-    \{1, 2, 3, 4\} \xrightarrow{\times 2 \bmod 5} \{2, 4, 1, 3\} \quad (\text{exact same set!}).
+    \{1, 2, 3, 4\} \xrightarrow{\times 2 \bmod 5} \{2, 4, 1, 3\} \quad (\text{the exact same } 4 \text{ numbers shuffled!}).
 \]
-So $2^{5 - 1} = 16 \equiv 1 \pmod 5$, and $2^{-1} \equiv 2^{5 - 2} = 8 \equiv \mathbf{3} \pmod 5$ (check: $2 \times 3 = 6 \equiv 1$).
+Multiply all four numbers on both sides together:
+\[
+    (2 \cdot 1)(2 \cdot 2)(2 \cdot 3)(2 \cdot 4) \equiv 1 \cdot 2 \cdot 3 \cdot 4 \pmod 5
+    \implies 2^4 \cdot 4! \equiv 1 \cdot 4! \pmod 5.
+\]
+Because $5$ is prime, $4! = 24$ shares no factor with $5$ ($\gcd(4!, 5) = 1$), so we may cleanly cancel $4!$ from both sides! That leaves $2^4 \equiv 1 \pmod 5$. In general, for any prime $p$ not dividing $a$:
+\[
+    a^{p - 1} \equiv 1 \pmod p \quad \Longrightarrow \quad a \cdot a^{p - 2} \equiv 1 \pmod p,
+\]
+so $a^{p - 2} \bmod p$ is literally $a^{-1}$! On our example: $2^{-1} \equiv 2^{5 - 2} = 8 \equiv \mathbf{3} \pmod 5$ (check: $2 \times 3 = 6 \equiv 1$).
+
+\noindent\textbf{Method 2 --- Extended Euclidean Algorithm (Any modulus $m$ with $\gcd(a, m) = 1$):}
+What if $m$ is composite, like finding $7^{-1} \bmod 10$? \textbf{B\'{e}zout's Identity} says Euclid's division steps can be reversed to write $\gcd(a, m)$ as a linear combination $a x + m y = \gcd(a, m)$. Watch this on $(a, m) = (7, 10)$:
+\begin{enumerate}[itemsep=1pt]
+    \item \textbf{Forward Euclid} (solve each line for its remainder):
+    \[
+        10 = 1 \cdot 7 + 3 \implies 3 = 10 - 1 \cdot 7,
+        \qquad\qquad
+        7 = 2 \cdot 3 + 1 \implies 1 = 7 - 2 \cdot 3.
+    \]
+    \item \textbf{Backward substitution} (plug $3 = 10 - 1 \cdot 7$ into the last equation):
+    \[
+        1 = 7 - 2 \cdot (10 - 1 \cdot 7) = 7 - 2 \cdot 10 + 2 \cdot 7 = \mathbf{3} \cdot 7 + (-2) \cdot 10.
+    \]
+    \item \textbf{Take both sides modulo $10$:} The $(-2) \cdot 10$ term vanishes cleanly modulo $10$, leaving $3 \cdot 7 \equiv 1 \pmod{10}$! Thus $7^{-1} \equiv \mathbf{3} \pmod{10}$ (check: $7 \times 3 = 21 \equiv 1 \pmod{10}$).
+\end{enumerate}
+\emph{Code intuition:} The iterative \texttt{ext\_gcd} function in Section~5 avoids recursion by tracking two variables \texttt{(old\_x, x)} representing each remainder as a combination of the original $a$ and $m$; whenever \texttt{old\_r} shrinks by \texttt{q * r}, subtracting \texttt{q * x} from \texttt{old\_x} keeps $a \cdot x_k + m \cdot y_k = r_k$ true at every single step!
 
 \begin{formulabox}[Two $O(\log m)$ Modular Inverse Methods]
 \[
@@ -616,7 +702,21 @@ $\phi(n)$ & Euler's Totient: count of integers in $[1, n]$ coprime to $n$ & $\ph
 
 \painbeat Suppose three independent periodic clocks (a 3-hour, a 5-hour, and a 7-hour clock) currently read $2$, $3$, and $2$. What time $x$ aligns all three clocks at once? Brute-forcing $x = 0, 1, 2, \dots$ fails completely if the product of moduli is $10^{18}$.
 
-\ahabeat Build orthogonal ``magic switches''! For each clock $i$, let $M_i = N / n_i$ be the product of all \emph{other} moduli, so $M_i \equiv 0 \pmod{n_j}$ for every $j \neq i$. Multiplying $M_i$ by its inverse $M_i^{-1} \bmod n_i$ makes the switch $e_i = M_i \cdot M_i^{-1}$ equal $1 \pmod{n_i}$ and $0$ modulo every other clock! Summing $\sum a_i e_i$ lets every clock see \emph{only} its own target remainder $a_i$!
+\examplebeat Start with just \textbf{two} small clocks: find $x$ such that $x \equiv 2 \pmod 3$ and $x \equiv 3 \pmod 5$.
+By hand, list numbers leaving remainder $2 \pmod 3$: $2, 5, \mathbf{8}, 11, 14, \dots$---and $8 \bmod 5 = 3$, so $x = \mathbf{8}$ works (repeating every $3 \times 5 = 15$ steps: $8, 23, 38, \dots$).
+
+Now ask: \emph{how can we construct $x = 8$ directly without scanning?} Build two independent ``magic switches''---each switch turns on ($= 1$) for its own clock while staying invisible ($= 0$) on the other clock:
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Switch 1 (for clock $3$):} Must be a multiple of $5$ (so $\equiv 0 \pmod 5$) that equals $1 \pmod 3$. Check multiples of $5$: $5 \equiv 2$, $\mathbf{10} \equiv 1 \pmod 3$. So $e_1 = 10$ ($= 5 \times 5^{-1} \bmod 3 = 5 \times 2$).
+    \item \textbf{Switch 2 (for clock $5$):} Must be a multiple of $3$ (so $\equiv 0 \pmod 3$) that equals $1 \pmod 5$. Check multiples of $3$: $3 \equiv 3$, $\mathbf{6} \equiv 1 \pmod 5$. So $e_2 = 6$ ($= 3 \times 3^{-1} \bmod 5 = 3 \times 2$).
+\end{itemize}
+Now dial in \emph{any} targets $(a_1, a_2) = (2, 3)$ by scaling each switch and adding:
+\[
+    x = 2 \cdot (10) + 3 \cdot (6) = 20 + 18 = 38 \equiv \mathbf{8} \pmod{15}.
+\]
+Check both clocks: $38 \bmod 3 = 2(1) + 3(0) = 2$ and $38 \bmod 5 = 2(0) + 3(1) = 3$!
+
+\ahabeat That exact same switch trick works for any $k$ pairwise coprime clocks! For clock $i$, let $M_i = N / n_i$ be the product of all \emph{other} moduli, so $M_i \equiv 0 \pmod{n_j}$ for every $j \neq i$. Multiplying $M_i$ by its inverse $M_i^{-1} \bmod n_i$ makes the switch $e_i = M_i \cdot (M_i^{-1} \bmod n_i)$ equal $1 \pmod{n_i}$ and $0$ modulo every other clock---completely independent (mathematicians call this \textbf{orthogonal})! Summing $\sum a_i e_i$ lets every clock see \emph{only} its own target remainder $a_i$ (Figure~\ref{fig:crt-clocks}).
 
 \begin{figure}[htbp]
 \centering
@@ -691,9 +791,19 @@ Check your final answer against both moduli.
 \subsection{Euler's Totient Function and Euler's Theorem}
 \idxterm{Euler's Theorem}
 
-\painbeat What if a problem asks for $a^B \bmod n$ where $n$ is \emph{composite} (say $n = 100$) or the exponent $B$ itself is a tower like $2^{10^{18}}$? Fermat's Little Theorem cannot help because $n$ is not prime.
+\painbeat What if a problem asks for $a^B \bmod n$ where $n$ is \emph{composite} (say $n = 10$ or $n = 100$) or the exponent $B$ itself is a tower like $2^{10^{18}}$? Fermat's Little Theorem cannot help because $n$ is not prime.
 
-\ahabeat Repeat Fermat's permutation trick, keeping \emph{only} the $\phi(n)$ numbers in $\{1, \dots, n\}$ that are coprime to $n$! When $\gcd(a, n) = 1$, multiplying those $\phi(n)$ numbers by $a$ modulo $n$ permutes them into the exact same set, proving $a^{\phi(n)} \equiv 1 \pmod n$!
+\examplebeat Watch what happens on composite $n = 10$. List $\{1, 2, \dots, 10\}$ and keep \textbf{only} the integers coprime to $10$ (no shared factor of $2$ or $5$):
+\[
+    \{1, 3, 7, 9\} \qquad (\text{count} = \phi(10) = 4).
+\]
+Now pick any base coprime to $10$, say $a = 3$, and multiply every survivor by $3 \pmod{10}$:
+\[
+    \{1, 3, 7, 9\} \xrightarrow{\times 3 \bmod 10} \{3, 9, 21, 27\} \bmod 10 = \{3, 9, 1, 7\} \quad (\text{exact same } 4 \text{ numbers shuffled!}).
+\]
+Multiply all four numbers on both sides: $3^4 \cdot (1 \cdot 3 \cdot 7 \cdot 9) \equiv (1 \cdot 3 \cdot 7 \cdot 9) \pmod{10}$. Since every factor in $1 \cdot 3 \cdot 7 \cdot 9$ is coprime to $10$, cancel that product from both sides to get $3^4 \equiv 1 \pmod{10}$ (check: $3^4 = 81 \equiv 1 \pmod{10}$!).
+
+\ahabeat Fermat's Little Theorem was never magic---it is simply the prime special case of \textbf{Euler's Theorem}! When $n = p$ is prime, every integer in $\{1, \dots, p - 1\}$ is coprime to $p$, so $\phi(p) = p - 1$, and $a^{\phi(p)} \equiv 1 \pmod p$ reduces right back to $a^{p - 1} \equiv 1 \pmod p$!
 
 \begin{formulabox}[Euler's Totient $\phi(n)$ and Euler's Theorem]
 \[
@@ -702,14 +812,14 @@ Check your final answer against both moduli.
     \text{When } \mathbf{\gcd(a, n) = 1}:\quad a^{\phi(n)} &\equiv 1 \pmod n \implies a^B \equiv a^{B \bmod \phi(n)} \pmod n
 \end{aligned}
 \]
-\textbf{Read this as:} $\phi(n)$ counts how many integers from $1$ to $n$ share no factor with $n$ (for prime $p$, $\phi(p) = p - 1$; for prime power $p^k$, $\phi(p^k) = p^{k-1}(p - 1)$). Whenever $a$ and $n$ are coprime, powers of $a$ reset every $\phi(n)$ steps!
+\textbf{Read this as:} $\phi(n)$ counts how many integers from $1$ to $n$ share no factor with $n$ (for prime $p$, $\phi(p) = p - 1$; for prime power $p^k$, $\phi(p^k) = p^{k-1}(p - 1)$; see \modlink{m03}{Module~03} for the step-by-step derivation of the product formula). Whenever $a$ and $n$ are coprime, powers of $a$ reset every $\phi(n)$ steps!
 \end{formulabox}
 
 \begin{watchoutbox}[Watch Out --- Exponent Reduction Strictly Requires $\gcd(a, n) = 1$!]
 Reducing $a^B \bmod n$ to $a^{B \bmod \phi(n)} \bmod n$ is \textbf{invalid} whenever $\gcd(a, n) > 1$!
 \begin{itemize}
     \item \textbf{Counterexample:} Take $a = 2, n = 4, B = 4$. Here $\phi(4) = 2$ and $4 \bmod 2 = 0$. The naive shortcut gives $2^0 = 1 \pmod 4$, whereas the true value is $2^4 = 16 \equiv \mathbf{0} \pmod 4$!
-    \item \textbf{Generalized rule (when $\gcd(a, n) > 1$ and $B \ge \phi(n)$):} Shift the exponent into the repeating tail via $a^B \equiv a^{\phi(n) + (B \bmod \phi(n))} \pmod n$.
+    \item \textbf{Generalized rule (when $\gcd(a, n) > 1$ and $B \ge \phi(n)$):} Powers of $a$ enter a repeating loop only \emph{after} a short warm-up prefix, so shift the exponent into the repeating tail via $a^B \equiv a^{\phi(n) + (B \bmod \phi(n))} \pmod n$. Check on $2^{10} \bmod 12$ ($\phi(12) = 4$): powers are $2^1=2,\; 2^2=4,\; 2^3=8,\; 2^4=4,\; 2^5=8, \dots$; the formula gives $2^{4 + (10 \bmod 4)} = 2^6 = 64 \equiv \mathbf{4} \pmod{12}$ (exact match!).
 \end{itemize}
 \end{watchoutbox}
 
@@ -740,7 +850,7 @@ ISBN-10 & Books & $\sum_{i=1}^{10} (11 - i) x_i \equiv 0 \pmod{11}$ \\
 ISBN-13 & Books & $\sum_{i=1}^{13} w_i x_i \equiv 0 \pmod{10}$ with alternating $w_i \in \{1, 3\}$ \\
 Luhn & Payment Cards & Double alternate digits (subtract 9 if $> 9$); sum $\equiv 0 \pmod{10}$ \\
 IBAN & Banking & Numeric account string $\bmod 97 \equiv 1$ \\
-CRC32 & Networks / Files & Remainder of polynomial division over $\mathbb{F}_2$ \\
+CRC32 & Networks / Files & Remainder of polynomial division over $\mathbb{F}_2$ (binary mod-$2$ arithmetic, where addition is XOR) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -1117,7 +1227,7 @@ Run through these three checks before picking a modular algorithm.
     \end{itemize}
     \item \textbf{Check the scale of $b$ and $n$:}
     \begin{itemize}
-        \item $n \le 10^6$ (many $\binom{n}{k} \bmod p$) $\to$ $O(n)$ precomputed factorials + inverse factorials (Module 01).
+        \item $n \le 10^6$ (many $\binom{n}{k} \bmod p$) $\to$ $O(n)$ precomputed factorials + inverse factorials (\modlink{m01}{Module~01}).
         \item $b \le 10^{18}$ $\to$ Binary exponentiation in $O(\log b)$ ($\le 60$ steps).
         \item $b > 10^{18}$ (e.g., power tower) $\to$ Reduce $b$ modulo $\phi(m)$ via Euler's Theorem (check $\gcd(a, m) = 1$!).
     \end{itemize}
@@ -1179,7 +1289,7 @@ Repunit remainder scan & $O(k)$ & $O(1)$ & Smallest all-ones multiple of $k$ \\
     \item \textbf{Coprime (Relatively Prime):} Two integers sharing no common positive divisor other than $1$ ($\gcd(a, b) = 1$).
     \item \textbf{Euler's Theorem:} Generalization of Fermat's Little Theorem: $a^{\phi(n)} \equiv 1 \pmod n$ whenever $\gcd(a, n) = 1$.
     \item \textbf{Fermat's Little Theorem:} For prime $p$ and $p \nmid a$, $a^{p-1} \equiv 1 \pmod p$, immediately giving $a^{-1} \equiv a^{p-2} \pmod p$.
-    \item \textbf{Modular Multiplicative Inverse:} An integer $x$ with $a \cdot x \equiv 1 \pmod m$; replaces division inside modular arithmetic (exists iff $\gcd(a, m) = 1$).
+    \item \textbf{Modular Multiplicative Inverse:} An integer $x$ with $a \cdot x \equiv 1 \pmod m$; replaces division inside modular arithmetic (exists if and only if $\gcd(a, m) = 1$).
     \item \textbf{Modulus ($m$ or $n$):} The positive integer at which clock arithmetic wraps back to $0$.
     \item \textbf{Overflow:} Exceeding the maximum value representable by a fixed-width integer type (e.g., $2^{31}-1$ for 32-bit \texttt{int}, $2^{63}-1$ for 64-bit \texttt{int64\_t}).
     \item \textbf{Repunit:} A base-10 integer consisting solely of the digit $1$ ($1, 11, 111, \dots$).
@@ -1356,7 +1466,7 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
 
     \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Multiplicative Order of $2 \bmod 7$:}
     Powers: $2^1 \equiv 2,\; 2^2 \equiv 4,\; 2^3 \equiv 1,\; 2^4 \equiv 2,\; 2^5 \equiv 4,\; 2^6 \equiv 1$.
-    \textbf{(1)} Order $d = \mathbf{3}$, which evenly divides $\phi(7) = 6$ (a consequence of Lagrange's Theorem).
+    \textbf{(1)} Order $d = \mathbf{3}$, which evenly divides $\phi(7) = 6$ (in group theory, Lagrange's Theorem guarantees the cycle length always divides the total count of coprime elements $\phi(n)$).
     \textbf{(2)} $1000 = 3 \times 333 + 1 \implies 2^{1000} = (2^3)^{333} \cdot 2^1 \equiv 1^{333} \cdot 2 = \mathbf{2} \pmod 7$.
     \trapnote{Assuming the shortest cycle always equals $\phi(p) = p - 1$---the true order can be any divisor of $p - 1$, though $a^{p - 1} \equiv 1$ always holds too!}
 \end{enumerate}
@@ -1383,6 +1493,7 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
 2026-11-29 & Math audit (Phase 6A): fixed Ex~8 overflow input ($a = 4 \times 10^9$), added $p \nmid a$ to Fermat formula box, added $b \ge 0, m \ge 1$ precondition, removed $b_0$ overload, and tightened CRT time bound to $O(k + \log N)$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Zero-Assumed-Math mentoring overhaul (Phase 3.1): added \texttt{prereqbox} onboarding, expanded negative modulo intuition, FOIL proof of modular multiplication, concrete Extended Euclid ($7^{-1} \bmod 10$) and Fermat ($p=5$) traces, 2-clock CRT walkthrough, composite $n=10$ Euler vs.\ Fermat walkthrough, and plain-English glosses. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
