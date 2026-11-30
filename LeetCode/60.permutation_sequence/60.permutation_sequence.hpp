@@ -27,7 +27,8 @@ struct Solution
     [[nodiscard]]
     static std::string getPermutation(int _n, int _k)
     {
-        auto nums = std::views::iota('1', '1' + _n) | std::ranges::to<std::string>();
+        auto nums = std::views::iota(static_cast<int>('1'), static_cast<int>('1') + _n) |
+                    std::ranges::to<std::string>();
 
         std::string result;
         int reminder = _k - 1;
