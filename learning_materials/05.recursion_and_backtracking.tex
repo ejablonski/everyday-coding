@@ -154,6 +154,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -288,6 +302,38 @@ Recursion solves a big problem by delegating a smaller copy of itself to the com
 \vspace{-5pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Backtracking is essentially a controlled search over combinatorial choices. You do \emph{not} need formal discrete math memorized beforehand---here is every counting formula, symbol, and C++ detail this chapter relies on, built from tiny $n = 3$ examples.
+
+\textbf{1. Sets vs.\ Sequences ($\{1, 2\}$ vs.\ $[1, 2]$) and Set Difference ($U \setminus S$):}
+\begin{itemize}
+    \item \textbf{Curly braces $\{1, 2\}$} denote an \emph{unordered set}: $\{1, 2\} = \{2, 1\}$ (order does not matter, no duplicate elements).
+    \item \textbf{Square brackets $[1, 2]$} denote an \emph{ordered sequence} (like a \texttt{std::vector}): $[1, 2] \neq [2, 1]$.
+    \item \textbf{Set difference $U \setminus S$} means ``every element of $U$ that is \emph{not} in $S$'' (the complement of $S$). For example, if $U = \{1, 2, 3\}$ and $S = \{2\}$, then $U \setminus S = \{1, 3\}$.
+\end{itemize}
+
+\textbf{2. The Three Combinatorial Sizes You Will See Constantly:}
+\begin{itemize}
+    \item \textbf{Subsets ($2^n$):} For each of $n$ items, make one yes/no choice ($2$ options). Multiplying gives $2 \times 2 \times \dots \times 2 = 2^n$. On $\{1, 2, 3\}$, there are $2^3 = 8$ subsets: $\emptyset, \{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}, \{1,2,3\}$. Note $2^0 = 1$ (an empty set still has $1$ subset: the empty subset $\emptyset$!).
+    \item \textbf{Permutations ($n!$):} To order $n$ distinct items in a line, pick from $n$ items for slot $1$, then $n - 1$ for slot $2$, down to $1$ for the last slot: $n! = n \times (n - 1) \times \dots \times 1$ (with $0! = 1$ by convention). On $[1, 2, 3]$, there are $3! = 3 \times 2 \times 1 = 6$ orderings. Notice how fast $n!$ explodes: at $n = 10$, $2^{10} = 1{,}024$ while $10! = 3{,}628{,}800$!
+    \item \textbf{Combinations ($\binom{n}{k}$, read ``$n$ choose $k$''):} Ways to pick $k$ items from $n$ when order does \emph{not} matter:
+    \[
+        \binom{n}{k} = \frac{n!}{k!\,(n - k)!}.
+    \]
+    Why divide by $k!$? Picking $k$ items in order gives $n(n - 1)\dots(n - k + 1) = \frac{n!}{(n - k)!}$, which counts every group of $k$ items in all $k!$ possible orders; dividing by $k!$ collapses those repeats. Check $\binom{4}{2} = \frac{4 \times 3}{2 \times 1} = 6$ pairs from $\{1, 2, 3, 4\}$: $\{1,2\}, \{1,3\}, \{1,4\}, \{2,3\}, \{2,4\}, \{3,4\}$.
+    \item \textbf{Catalan Numbers ($C_n$):} Counts valid balanced strings of $n$ bracket pairs: $C_1 = 1$ (\texttt{()}), $C_2 = 2$ (\texttt{(())}, \texttt{()()}), $C_3 = 5$. Formula $C_n = \frac{1}{n+1}\binom{2n}{n}$ is derived step by step in \textbf{Module 01 (Combinatorics)}.
+\end{itemize}
+
+\textbf{3. Tree Vocabulary \& C++ Mechanics Used Throughout:}
+\begin{itemize}
+    \item \textbf{Tree terms:} \emph{Root} = initial function call; \emph{parent/child} = caller/recursive subcall; \emph{siblings} = two choices made inside the same \texttt{for} loop at the same depth; \emph{leaf} = base-case call with no further recursion; \emph{depth $d$} = number of steps from root to leaf; \emph{branching factor $b$} = children spawned per node.
+    \item \textbf{Shared references (\texttt{std::vector<int>\&}):} Passing \texttt{current} by reference lets every recursive call mutate \emph{one} shared buffer in memory---which is fast, but requires undoing every \texttt{push\_back} with a matching \texttt{pop\_back} right after the subcall returns.
+    \item \textbf{Unsigned wrap-around:} C++ container sizes use unsigned \texttt{std::size\_t}. Evaluating \texttt{2 * n - 1} when \texttt{n == 0} yields $-1$, which wraps to $2^{64} - 1$ if passed to a vector constructor! Always guard $n \le 0$.
+\end{itemize}
+
+\textbf{Helpful Prior Modules:} \textbf{Module 01 (Combinatorics)} for full derivations of $\binom{n}{k}$ and $C_n$; \textbf{Module 04 (Sequences \& Series)} for the geometric sum $1 + 2 + 4 + \dots + 2^d = 2^{d+1} - 1$ behind recursion-tree sizes.
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -309,7 +355,7 @@ Before writing a single recursive function, you need a crisp mental model of \em
 
 \painbeat When function $A$ calls function $B$ and $B$ calls $C$, the CPU must remember each paused function's local variables and exact line number so it can resume seamlessly once the inner call returns.
 
-\ahabeat Your program maintains a hardware-managed \textbf{call stack} of \textbf{stack frames} (think of sticky notes stacked vertically). Calling a function \emph{pushes} a fresh sticky note on top; returning \emph{pops} the top note and resumes the note immediately underneath (Last-In, First-Out).
+\ahabeat Your program maintains a hardware-managed \textbf{call stack} of \textbf{stack frames} (think of sticky notes stacked vertically). Calling a function \emph{pushes} a fresh sticky note on top; returning \emph{pops} the top note and resumes the note immediately underneath---strict \textbf{Last-In, First-Out (LIFO)} order.
 
 \examplebeat Tracing \texttt{fac(4)} (where $n! = n \times (n - 1)!$ and $1! = 1$): the CPU pushes four sticky notes downward (\texttt{fac(4)} $\to$ \texttt{fac(3)} $\to$ \texttt{fac(2)} $\to$ \texttt{fac(1)}), hits the base case $1$, and unwinds upward, multiplying $1 \to 2 \to 6 \to 24$ (Figure~\ref{fig:call-stack}).
 
@@ -377,18 +423,42 @@ Default OS stack limits are typically $1$--$8$ MB. If each frame takes $f \appro
     \item \textbf{Strict progress:} Every recursive call moves the state strictly closer to a base case.
     \item \textbf{Self-delegation:} Combine the smaller subproblem's return value into the answer for the current call.
 \end{enumerate}
+Break Law~1 (omit the base case) or Law~2 (call \texttt{fac(n)} instead of \texttt{fac(n - 1)}, or pass a negative number when only checking \texttt{n == 0}), and the CPU pushes frames forever until it crashes with a stack overflow.
 
 \begin{tryitbox}{Trace}{Unwinding the Call Stack for power(2, 4)}{ex1}
 Trace \texttt{power(b, e)} defined by \texttt{power(b, 0) = 1} and \texttt{power(b, e) = b * power(b, e - 1)} for \texttt{power(2, 4)}. List every frame pushed during descent, state the peak stack depth, and list the return values as each frame pops.
 \end{tryitbox}
 
-\subsection{Recursion Trees and Redundant Work}
+\subsection{Recursion Trees, Branching Math \texorpdfstring{($2^n$ vs.\ $n!$)}{(Exponential vs. Factorial)}, and Redundant Work}
 
-\painbeat When a function makes \emph{two or more} recursive calls per invocation (branching factor $b \ge 2$), the call trace fans out into an exponential \textbf{recursion tree}.
+\painbeat When a function makes \emph{two or more} recursive calls per invocation (branching factor $b \ge 2$), the call trace fans out into an exponential \textbf{recursion tree}. Programmers often guess ``exponential'' loosely without knowing whether their tree has $2^n$, $n!$, or $n^n$ leaves---a difference between $1$ millisecond and a million years!
 
-\ahabeat Drawing the tree immediately exposes whether subproblems are \emph{independent} (good for divide-and-conquer / backtracking) or \emph{repeated} (signals Dynamic Programming).
+\ahabeat Count nodes level by level on $n = 3$ to see how the branching factor changes as you descend:
+\begin{itemize}
+    \item \textbf{Constant binary branching ($b = 2$ at every level --- Subsets):} Level $0$ has $1$ root, level $1$ has $2$ nodes, level $2$ has $4$, level $3$ has $8$. Summing the geometric series (Module 04) gives $1 + 2 + 4 + \dots + 2^n = 2^{n+1} - 1 = O(2^n)$ total calls (check $n = 3$: $1 + 2 + 4 + 8 = 15 = 2^4 - 1$).
+    \item \textbf{Shrinking branching ($n \to n - 1 \to \dots \to 1$ --- Permutations):} The root picks from $n$ unused items, each child picks from $n - 1$, and so on. Leaf count $= n \times (n - 1) \times \dots \times 1 = n!$ (check $n = 3$: $1$ root $\to 3$ children $\to 6$ grandchildren $\to 6$ leaves, total $16$ nodes).
+    \item \textbf{Unshrinking branching ($n$ choices at every level --- Repetition):} Picking freely from $n$ items at all $n$ slots produces $n \times n \times \dots \times n = n^n$ leaves (check $n = 3$: $3^3 = 27$).
+\end{itemize}
 
-\examplebeat For Fibonacci $\text{fib}(n) = \text{fib}(n-1) + \text{fib}(n-2)$ with $\text{fib}(0) = 0, \text{fib}(1) = 1$, Figure~\ref{fig:fib-tree} reveals that \texttt{fib(4)} computes \texttt{fib(2)} completely from scratch \emph{twice} and \texttt{fib(1)} \emph{three times}!
+\begin{center}
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.2cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{$n$}} & \textcolor{primaryblue}{\textbf{Subsets ($2^n$)}} & \textcolor{primaryblue}{\textbf{Permutations ($n!$)}} & \textcolor{primaryblue}{\textbf{Practical Backtracking Verdict}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$3$ & $8$ & $6$ & Tiny---easy to trace by hand on paper \\
+$5$ & $32$ & $120$ & Instant for both \\
+$10$ & $1{,}024$ & $3{,}628{,}800$ & $n!$ already hits millions (near the $1$-second cutoff) \\
+$15$ & $32{,}768$ & $1.31 \times 10^{12}$ & $2^n$ is trivial; $n!$ takes hours without heavy pruning \\
+$20$ & $1{,}048{,}576$ & $2.43 \times 10^{18}$ & $2^n$ still passes ($\sim 10^6$); $n!$ takes centuries \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+\end{center}
+
+Drawing the recursion tree also exposes whether subproblems are \emph{independent} (good for backtracking) or \emph{repeated} (signals Dynamic Programming).
+
+\examplebeat For Fibonacci $\text{fib}(n) = \text{fib}(n-1) + \text{fib}(n-2)$ with $\text{fib}(0) = 0, \text{fib}(1) = 1$, every node spawns at most $2$ children down to depth $n$, bounding the tree by $O(2^n)$ (its exact growth is $\Theta(\phi^n)$ where $\phi \approx 1.618$). Figure~\ref{fig:fib-tree} reveals \emph{why}: \texttt{fib(4)} computes \texttt{fib(2)} completely from scratch \emph{twice} and \texttt{fib(1)} \emph{three times}!
 
 \begin{figure}[htbp]
 \centering
@@ -500,15 +570,20 @@ void backtrack(State& state, ChoiceParams params, Results& results) {
 \textbf{Pruning} stops a recursive branch before it reaches a leaf. Every pruning rule falls into one of two categories:
 \begin{itemize}
     \item \textbf{Hard Feasibility Constraint:} Violating it makes every descendant invalid (e.g., \texttt{close > open}, or two queens on the same diagonal). Always safe and always speeds up search.
-    \item \textbf{Optimality Bound (Branch-and-Bound):} The partial path is legal, but even its best-case completion cannot beat the best solution already found (e.g., current path cost $\ge \text{best\_cost}$).
+    \item \textbf{Optimality Bound (Branch-and-Bound):} The partial path is legal, but even its best-case completion cannot beat the best solution already found (e.g., if your best route so far costs $12$ and the current partial route already spent $14$ with positive edge weights, abort immediately---it can never beat $12$).
 \end{itemize}
 
 \subsection{Generate Parentheses: Constraint Pruning Visualized}
 
-Consider generating all balanced strings of $n = 2$ pairs of parentheses ($2n = 4$ slots). At any prefix with \texttt{open} left brackets and \texttt{close} right brackets placed so far:
+\examplebeat Before drawing the decision tree, list the valid bracket strings by hand for tiny inputs:
+\begin{itemize}
+    \item $n = 1$ ($2$ characters): only \texttt{()} ($C_1 = 1$). Notice \texttt{)(} also has one \texttt{'('} and one \texttt{')'}, yet is invalid because at character $0$ we closed a bracket that was never opened!
+    \item $n = 2$ ($4$ characters): only \texttt{(())} and \texttt{()()} ($C_2 = 2$).
+\end{itemize}
+That tiny check reveals the exact prefix rule for any $n$: at a partial string with \texttt{open} left brackets and \texttt{close} right brackets placed so far:
 \begin{enumerate}
-    \item You may append \texttt{'('} only if $\text{open} < n$.
-    \item You may append \texttt{')'} only if $\text{close} < \text{open}$ (otherwise you create an unmatched closer).
+    \item You may append \texttt{'('} if and only if $\text{open} < n$ (never exceed $n$ openers).
+    \item You may append \texttt{')'} if and only if $\text{close} < \text{open}$ (never close more brackets than are currently open).
 \end{enumerate}
 
 Figure~\ref{fig:parens-tree} shows how checking these two rules at every node cuts off invalid subtrees immediately while leaving only the $C_2 = 2$ valid leaves.
@@ -560,8 +635,8 @@ Figure~\ref{fig:parens-tree} shows how checking these two rules at every node cu
     \node[anchor=west, draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=left, font=\scriptsize, inner sep=7pt, text width=5.75cm] at (9.15, 2.15) {
         {\footnotesize\bfseries\color{primaryblue}Backtracking Invariants ($n = 2$)}\\[5pt]
         \textbf{1.\ Feasibility Rules:}\\
-        Append \texttt{'('} iff $\text{open} < n$.\\
-        Append \texttt{')'} iff $\text{close} < \text{open}$.\\[5pt]
+        Append \texttt{'('} if and only if $\text{open} < n$.\\
+        Append \texttt{')'} if and only if $\text{close} < \text{open}$.\\[5pt]
         \textbf{2.\ Early Pruning ($\times$):}\\
         Dashed red branches stop immediately before descending into invalid subtrees.\\[5pt]
         \textbf{3.\ Rollback:}\\
@@ -594,7 +669,7 @@ Imagine finding valid permutations of $n = 10$ elements where placing \texttt{5}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash\bfseries}X}
-\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Family}} & \textcolor{primaryblue}{\textbf{Naive / Unpruned}} & \textcolor{primaryblue}{\textbf{Backtracking Trick}} & \textcolor{primaryblue}{\textbf{Key State}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
@@ -607,7 +682,7 @@ N-Queens & Scan $N \times N$ board per check & $O(N)$-space col/diag arrays & \t
 \end{tabularx}\endgroup
 
 \begin{itemize}
-    \item \textbf{Subsets (Power Set):} For each element, either \emph{include} it or \emph{exclude} it ($2^n$ leaves, Figure~\ref{fig:subsets-tree}).
+    \item \textbf{Subsets (Power Set):} There are two equivalent ways to enumerate all $2^n$ subsets of $[1, 2]$. The \emph{binary include/exclude tree} (Figure~\ref{fig:subsets-tree}) decides skip vs.\ take for one element per level and records subsets only at the $4$ leaves (\texttt{[]}, \texttt{[2]}, \texttt{[1]}, \texttt{[1, 2]}). The \emph{\texttt{start}-index \texttt{for}-loop tree} (Section~5.3) records \texttt{current} on \emph{every} node entry (preorder: \texttt{[]} $\to$ \texttt{[1]} $\to$ \texttt{[1, 2]} $\to$ \texttt{[2]})---and fits the universal loop template cleanly when adding duplicate skipping!
     \item \textbf{Combinations ($\binom{n}{k}$):} Order does not matter, so passing \texttt{start = i + 1} guarantees strictly increasing picks (never generating both $[1, 2]$ and $[2, 1]$).
     \item \textbf{Permutations ($n!$):} Order matters and every element is used once. Without a \texttt{used} array you would pick the same index twice and generate $n^n$ \textbf{permutations with repetition} instead of $n!$ permutations!
 \end{itemize}
@@ -622,6 +697,29 @@ Suppose \texttt{backtrackSubsets} on \texttt{[1, 2]} executes \texttt{current.pu
 \painbeat When the input has repeated values like \texttt{[1, 2, 2]}, standard backtracking treats the two \texttt{2}s at indices $1$ and $2$ as distinct and emits duplicate outputs like \texttt{[1, 2]} twice. Dumping outputs into a \texttt{std::set} wastes both time and memory.
 
 \ahabeat \textbf{Sort the input first} (\texttt{std::ranges::sort(nums)}) so identical values sit side-by-side. Then enforce one simple symmetry-breaking rule: \emph{never start a new sibling branch with a value identical to a sibling you already finished exploring at the same depth!}
+
+\examplebeat \textbf{Whiteboard Trace of Both Rules:} Tag equal elements with subscripts so you can watch which exact copy is chosen or skipped!
+
+\textbf{1.\ Subsets II on sorted \texttt{[1, $2_a$, $2_b$]} (\texttt{i > start \&\& nums[i] == nums[i - 1]}):}
+\begin{enumerate}
+    \item At root (\texttt{start = 0}), record \texttt{[]}. Loop \texttt{i = 0} chooses \texttt{1} and recurses with \texttt{start = 1}.
+    \item Inside \texttt{[1]} (\texttt{start = 1}), record \texttt{[1]}. Loop \texttt{i = 1} chooses $2_a$ and recurses with \texttt{start = 2}.
+    \item Inside \texttt{[1, $2_a$]} (\texttt{start = 2}), record \texttt{[1, 2]}. Now \texttt{i = 2} ($2_b$) has \texttt{i == start} (NOT \texttt{i > start}!), so $2_b$ \emph{is allowed}---recording \texttt{[1, 2, 2]}.
+    \item Unwind back to \texttt{[1]} (\texttt{start = 1}) and advance to \texttt{i = 2} ($2_b$). Now \texttt{i = 2 > start = 1} AND \texttt{nums[2] == nums[1]} $\implies$ \textbf{SKIP!} That avoids a duplicate \texttt{[1, 2]}.
+    \item Unwind to root (\texttt{start = 0}): \texttt{i = 1} ($2_a$) explores \texttt{[2]} and \texttt{[2, 2]}; then \texttt{i = 2} ($2_b$) has \texttt{i > 0} and \texttt{nums[2] == nums[1]} $\implies$ \textbf{SKIP!} All $6$ unique subsets emitted with zero duplicates.
+\end{enumerate}
+
+\textbf{2.\ Permutations II on sorted \texttt{[$1_a$, $1_b$, 2]} (\texttt{i > 0 \&\& nums[i] == nums[i - 1] \&\& !used[i - 1]}):}
+Every unique ordering of \texttt{[1, 1, 2]} appears twice if we distinguish $1_a$ and $1_b$: once with $1_a$ before $1_b$ (\texttt{[$1_a$, $1_b$, 2]}), and once with $1_b$ before $1_a$ (\texttt{[$1_b$, $1_a$, 2]}). To emit each unique permutation \emph{exactly once}, we lock identical copies into strict left-to-right index order: \textbf{you may only place $1_b$ if $1_a$ is already placed (\texttt{used[0] == true})!} Watch how \texttt{!used[i - 1]} enforces that rule:
+\begin{enumerate}
+    \item \textbf{At root} (\texttt{used = [F, F, F]}):
+    \begin{itemize}
+        \item \texttt{i = 0} ($1_a$): allowed $\to$ sets \texttt{used = [T, F, F]}. Deeper inside, when the loop reaches \texttt{i = 1} ($1_b$), \texttt{used[0]} is \texttt{true} (so \texttt{!used[0]} is \texttt{false}) $\implies$ $1_b$ \emph{is allowed}! This subtree cleanly emits \texttt{[$1_a$, $1_b$, 2]} and \texttt{[$1_a$, 2, $1_b$]}.
+        \item Back at root (\texttt{used = [F, F, F]} after rollback), \texttt{i = 1} ($1_b$): \texttt{nums[1] == nums[0]} AND \texttt{!used[0]} is \texttt{true} ($1_a$ was just tried and rolled back!) $\implies$ \textbf{SKIP!} This prunes the entire duplicate subtree (\texttt{[$1_b$, $1_a$, 2]} and \texttt{[$1_b$, 2, $1_a$]}) right at depth $1$.
+        \item \texttt{i = 2} (\texttt{2}): allowed $\to$ \texttt{used = [F, F, T]}. Deeper inside, \texttt{i = 0} ($1_a$) leads to \texttt{[2, $1_a$, $1_b$]}; then sibling \texttt{i = 1} ($1_b$) sees \texttt{!used[0] == true} $\implies$ \textbf{SKIP!}
+    \end{itemize}
+    \item Total unique permutations: \texttt{[1, 1, 2]}, \texttt{[1, 2, 1]}, \texttt{[2, 1, 1]} ($3!/2! = \mathbf{3}$). \emph{Why \texttt{!used[i - 1]} instead of \texttt{used[i - 1]}?} Flipping to \texttt{used[i - 1]} would still keep one ordering ($1_b$ before $1_a$), but \texttt{!used[i - 1]} cuts off dead duplicate branches higher up the tree!
+\end{enumerate}
 
 \begin{formulabox}[The Two Duplicate-Skipping Rules (After Sorting)]
 \begin{itemize}
@@ -659,7 +757,7 @@ Trace \texttt{factorial(4)} through descent and unwinding:
 \end{example}
 
 \begin{example}[Generate Parentheses for $n = 3$]
-The number of valid $n$-pair bracket strings equals the $n$-th Catalan number $C_n = \frac{1}{n+1}\binom{2n}{n}$. For $n = 3$, $C_3 = \frac{1}{4}\binom{6}{3} = \mathbf{5}$. Choosing \texttt{'('} before \texttt{')'} visits them in exact lexicographical order:
+The number of valid $n$-pair bracket strings equals the $n$-th Catalan number $C_n = \frac{1}{n+1}\binom{2n}{n}$. For $n = 3$, $C_3 = \frac{1}{4}\binom{6}{3} = \mathbf{5}$. Choosing \texttt{'('} before \texttt{')'} visits them in exact \textbf{lexicographical order} (dictionary order, where \texttt{'('} comes before \texttt{')'}):
 \[
     \texttt{((()))},\qquad \texttt{(()())},\qquad \texttt{(())()},\qquad \texttt{()(())},\qquad \texttt{()()()}.
 \]
@@ -972,7 +1070,19 @@ void backtrack_unique_perms(std::span<const int> nums,
 
 \subsection{Combinations with Remaining-Elements Pruning}
 
-Instead of blindly looping \texttt{i} up to \texttt{n}, compute \texttt{need = k - current.size()}. Any pick larger than \texttt{n - need + 1} leaves too few numbers remaining to reach size $k$ and is pruned immediately.
+Instead of blindly looping \texttt{i} up to \texttt{n}, stop as soon as too few numbers remain in $[i, n]$ to finish a combination of size $k$. Let us derive \texttt{max\_pick = n - need + 1} step by step on a tiny example first:
+\begin{enumerate}
+    \item \textbf{Concrete check ($n = 5,\; k = 3$):} Suppose \texttt{current} is empty, so $\text{need} = 3 - 0 = 3$ picks remain from $\{1, 2, 3, 4, 5\}$. Starting at $i = 3$ leaves $\{3, 4, 5\}$ ($3$ items $\implies$ \texttt{[3, 4, 5]} works). Starting at $i = 4$ leaves only $\{4, 5\}$ ($2 < 3$ items $\implies$ doomed!).
+    \item \textbf{General algebra (3 lines):} By the inclusive fencepost count (Module 04), the pool $[i, n]$ holds $\text{available} = n - i + 1$ integers. To finish, we require:
+    \[
+        n - i + 1 \ge \text{need}
+        \quad\Longrightarrow\quad
+        n + 1 - \text{need} \ge i
+        \quad\Longrightarrow\quad
+        i \le n - \text{need} + 1.
+    \]
+    \item \textbf{Sanity check:} For $n = 5,\; \text{need} = 3$, $i \le 5 - 3 + 1 = 3$ (matches!). Once $1$ element is picked ($\text{need} = 2$), $i \le 5 - 2 + 1 = 4$ (allows \texttt{[1, 4, 5]}, prunes $i = 5$).
+\end{enumerate}
 
 \begin{lstlisting}[caption={Combinations (n choose k) with Remaining-Elements Pruning}]
 #include <cstddef>
@@ -1013,7 +1123,12 @@ In \texttt{combinations(n = 6, k = 4)}, suppose you have already picked $1$ elem
 \subsection{N-Queens Constraint Satisfaction}
 \idxterm{N-Queens Problem}
 
-Tracking used columns and both diagonals in \textbf{$O(n)$-space lookup arrays} delivers \textbf{$O(1)$-time} attack checks: all cells on a main diagonal share constant $r - c$ (shifted by $+(n - 1)$ into $[0, 2n - 2]$), and all cells on an anti-diagonal share constant $r + c$. Guarding \texttt{n <= 0} prevents \texttt{2 * n - 1} from underflowing to a negative size.
+Tracking used columns and both diagonals in \textbf{$O(n)$-space lookup arrays} delivers \textbf{$O(1)$-time} attack checks. Why do $r - c + (n - 1)$ and $r + c$ identify every diagonal uniquely? Check a $4 \times 4$ board ($r, c \in \{0, 1, 2, 3\}$):
+\begin{itemize}
+    \item \textbf{Main diagonals ($\searrow$, top-left to bottom-right):} Stepping down-right adds $+1$ to both $r$ and $c$, so their difference $r - c$ stays constant---e.g., $(0,1), (1,2), (2,3)$ all give $r - c = -1$. Across a $4 \times 4$ board, $r - c$ spans $[0 - 3,\; 3 - 0] = [-3, +3]$. Adding the shift $+(n - 1) = +3$ maps $[-3, +3]$ cleanly to non-negative array indices $[0, 6]$ ($2n - 1 = 7$ diagonals).
+    \item \textbf{Anti-diagonals ($\swarrow$, top-right to bottom-left):} Stepping down-left adds $+1$ to $r$ and $-1$ to $c$, so their sum $r + c$ stays constant---e.g., $(0,2), (1,1), (2,0)$ all give $r + c = 2$, spanning $[0, 2n - 2] = [0, 6]$ directly.
+\end{itemize}
+Guarding \texttt{n <= 0} prevents \texttt{2 * n - 1} from underflowing to a negative size.
 
 \begin{lstlisting}[caption={N-Queens with O(1) Lookup Checks and Zero-Size Guard}]
 #include <cstddef>
@@ -1320,6 +1435,7 @@ For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengt
 2026-11-29 & Math audit (Phase 6C): added missing Level-4 \texttt{open > 2} pruned branches in Fig.~3 and Sol.~3, clarified Example~4.3 vs.\ Section~5.3 subset tree order, added $b \ge 2$ precondition on $O(b^d)$, and unified $O(n)$ notation. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3.2): added breakable \texttt{prereqbox} onboarding refresher, added $2^n$ vs.\ $n!$ recursion-tree branching math, added Subsets II and Permutations II (\texttt{!used[i - 1]}) whiteboard traces, derived remaining-elements bound and N-Queens diagonal shifts, and replaced \texttt{iff} in Fig.~3. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

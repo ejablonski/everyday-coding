@@ -131,10 +131,10 @@ Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audi
   - [ ] `02.modular_arithmetic.tex`: Audit congruence notation ($\equiv$), negative modulo intuition, **Extended Euclidean Algorithm** backward substitution trace, **Fermat's Little Theorem** vs. **Euler's Theorem**, and **CRT** (concrete clock-alignment walkthrough before general equations).
   - [ ] `03.number_theory.tex`: Audit **$\tau(n)$ / $\sigma(n)$** divisor formulas (show why multiplying `(exponent + 1)` counts all combinations on $12 = 2^2 \cdot 3^1$), **Euclidean Algorithm** proof intuition, **Euler's Totient $\phi(n)$** product formula (concrete $n = 12$ cross-out before $\prod (1 - 1/p)$), and Sieve complexity intuition.
 
-- [ ] **3.2 Batch M2 — Series, Recursion & Dynamic Programming (`04`, `05`, `06`):**
-  - [ ] `04.sequences_and_series.tex`: Audit sigma notation ($\sum$) warm-up from a `for`-loop analogy, Gauss pairing, sum of squares/cubes (explicitly note what needs memorizing vs. deriving), geometric shift-and-subtract algebra, 2D Prefix inclusion-exclusion visual intuition, and telescoping cancellation.
-  - [ ] `05.recursion_and_backtracking.tex`: Audit recursion tree branching math ($2^N$ vs. $N!$), duplicate-pruning condition (`nums[i] == nums[i-1] && !used[i-1]`) whiteboard trace, and remaining-elements bound arithmetic.
-  - [ ] `06.dynamic_programming.tex`: Audit state-transition notation, why 0/1 Knapsack loops backward vs. Coin Change forward, LCS/Edit Distance recurrence table reasoning, Interval DP loop-by-length indexing, and Bitmask DP notation.
+- [x] **3.2 Batch M2 — Series, Recursion & Dynamic Programming (`04`, `05`, `06`):**
+  - [x] `04.sequences_and_series.tex`: Audit sigma notation ($\sum$) warm-up from a `for`-loop analogy, Gauss pairing, sum of squares/cubes (explicitly note what needs memorizing vs. deriving), geometric shift-and-subtract algebra, 2D Prefix inclusion-exclusion visual intuition, and telescoping cancellation.
+  - [x] `05.recursion_and_backtracking.tex`: Audit recursion tree branching math ($2^N$ vs. $N!$), duplicate-pruning condition (`nums[i] == nums[i-1] && !used[i-1]`) whiteboard trace, and remaining-elements bound arithmetic.
+  - [x] `06.dynamic_programming.tex`: Audit state-transition notation, why 0/1 Knapsack loops backward vs. Coin Change forward, LCS/Edit Distance recurrence table reasoning, Interval DP loop-by-length indexing, and Bitmask DP notation.
 
 - [ ] **3.3 Batch M3 — Graphs, Binary Search & Strings (`07`, `08`, `09`):**
   - [ ] `07.graph_algorithms.tex`: Audit Handshaking Lemma ($\sum \deg(v) = 2|E|$), Dijkstra greedy proof intuition, Bellman-Ford $V-1$ bound, DSU inverse Ackermann $\alpha(V)$ plain-English intuition, and bipartite odd-cycle reasoning.
@@ -227,7 +227,7 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 2.1--2.4:** `17.computational_geometry.tex` (Full Monograph + 5 TikZ Diagrams + 14 Drills) | `[ ]` | `[ ]` (Python Math + Pass 5) | `[ ]` (C++23 + PDF) | `[ ]` |
 | **Ph 2.5:** Sync Module 17 into `00A`, `complete_study_guide.tex`, `SKILL.md` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **Ph 3.1:** Mentoring Pass M1 (`01`, `02`, `03` --- Catalan/Stirling/CRT/Totient) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
-| **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
