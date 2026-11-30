@@ -141,10 +141,10 @@ Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audi
   - [ ] `08.binary_search.tex`: Audit logarithm intuition ($\log_2 N$ as "how many halvings to reach 1"), half-open $[L, R)$ termination proof, `mid = L + (R - L) / 2` overflow intuition, and continuous bisection error bound ($1/2^{100}$).
   - [ ] `09.string_algorithms.tex`: Audit polynomial rolling hash modular arithmetic (base $B$, prefix shift $B^{r-l}$), KMP border fallback (`j = pi[j - 1]`), Z-box $[L, R]$ mirror intuition, and Manacher's mirror formula (`2*C - i`).
 
-- [ ] **3.4 Batch M4 — Greedy, Monotonic & Bitmasks (`10`, `11`, `12`):**
-  - [ ] `10.greedy_algorithms.tex`: Audit Exchange Argument & Stays-Ahead proof templates (concrete visual swap before abstract inequalities), Huffman tree cost identity, and circular gas-station prefix-minimum intuition.
-  - [ ] `11.monotonic_stacks_and_queues.tex`: Audit amortized $O(N)$ potential/token argument ("every item is pushed once and popped at most once"), duplicate tie-breaking strict vs. non-strict asymmetry (`<` vs. `<=`), and contribution span multiplication (`left * right`).
-  - [ ] `12.bit_manipulation_and_bitmasks.tex`: Audit Two's Complement negative-MSB arithmetic (concrete 4-bit examples for $-x = \sim x + 1$), why $x \mathbin{\&} (-x)$ isolates LSB, why $x \mathbin{\&} (x-1)$ clears LSB, why all-submasks sums to $3^N$ via the 3-choice binomial intuition, and step-by-step bit trace of Gosper's Hack.
+- [x] **3.4 Batch M4 — Greedy, Monotonic & Bitmasks (`10`, `11`, `12`):**
+  - [x] `10.greedy_algorithms.tex`: Audit Exchange Argument & Stays-Ahead proof templates (concrete visual swap before abstract inequalities), Huffman tree cost identity, and circular gas-station prefix-minimum intuition.
+  - [x] `11.monotonic_stacks_and_queues.tex`: Audit amortized $O(N)$ potential/token argument ("every item is pushed once and popped at most once"), duplicate tie-breaking strict vs. non-strict asymmetry (`<` vs. `<=`), and contribution span multiplication (`left * right`).
+  - [x] `12.bit_manipulation_and_bitmasks.tex`: Audit Two's Complement negative-MSB arithmetic (concrete 4-bit examples for $-x = \sim x + 1$), why $x \mathbin{\&} (-x)$ isolates LSB, why $x \mathbin{\&} (x-1)$ clears LSB, why all-submasks sums to $3^N$ via the 3-choice binomial intuition, and step-by-step bit trace of Gosper's Hack.
 
 - [ ] **3.5 Batch M5 — Two Pointers, Heaps & Trees (`13`, `14`, `15`):**
   - [ ] `13.two_pointers_and_sliding_window.tex`: Audit Floyd's Tortoise & Hare cycle-entry algebra ($2(\mu + x) = \mu + x + k\lambda \implies \mu = k\lambda - x$ step by step with concrete tiny loop!) and $\text{atMost}(K) - \text{atMost}(K-1)$ telescoping intuition.
@@ -229,7 +229,7 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 3.1:** Mentoring Pass M1 (`01`, `02`, `03` --- Catalan/Stirling/CRT/Totient) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
-| **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + Book) | `[ ]` |
 | **Ph 4.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |

@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -294,6 +308,23 @@
 \renewcommand{\addvspace}[1]{\lm@orig@addvspace{0.10em plus 1pt}}
 \makeatother
 \tableofcontents}
+
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Monotonic stacks and deques use almost no heavy math, yet small indexing or inequality slips cause 90\% of bugs. Here is every foundational tool this chapter assumes:
+\begin{itemize}
+    \item \textbf{Stack (LIFO) vs.\ Deque (Double-Ended Queue):} A \textbf{stack} (in C++, usually a plain \texttt{std::vector} using \texttt{push\_back}, \texttt{pop\_back}, and \texttt{back}) adds and removes from one end only---like a stack of plates (Last-In, First-Out). A \textbf{deque} (\texttt{std::deque}) supports $O(1)$ additions and removals at \emph{both} ends (\texttt{front} and \texttt{back})---like a corridor with doors on both sides.
+    \item \textbf{0-Based Range Counting (Inclusive vs.\ Strictly Between):} An array of length $N$ has indices $0, 1, \dots, N - 1$.
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item \emph{Inclusive range $[l, r]$}: contains $r - l + 1$ elements (check $[2, 4] = \{2, 3, 4\} \implies 4 - 2 + 1 = 3$).
+        \item \emph{Open range $(L, R)$ strictly between two blocking walls $L$ and $R$}: spans $[L + 1,\; R - 1]$, containing $(R - 1) - (L + 1) + 1 = R - L - 1$ elements (check between walls $1$ and $4$: $\{2, 3\} \implies 4 - 1 - 1 = 2$).
+        \item \emph{Sliding window of width $K$ ending at $i$}: covers $[i - K + 1,\; i]$, so any index $\le i - K$ has fallen off the left edge!
+    \end{itemize}
+    \item \textbf{Strict ($<, >$) vs.\ Non-Strict ($\le, \ge$) Comparisons:} Equal values pass non-strict checks ($5 \le 5$ is \texttt{true}) and fail strict checks ($5 < 5$ is \texttt{false}). Whenever an array has duplicates, choosing \texttt{<} vs.\ \texttt{<=} decides whether ties are double-counted, skipped, or partitioned cleanly.
+    \item \textbf{Contiguous Subarrays and How Many Exist:} A contiguous subarray $A[l \dots r]$ ($0 \le l \le r < N$) is any unbroken slice of $A$. Quick check on $N = 3$ ($[a, b, c]$): $3$ slices of length $1$ ($[a], [b], [c]$) $+$ $2$ of length $2$ ($[a, b], [b, c]$) $+$ $1$ of length $3$ ($[a, b, c]$) $= 6 = \frac{N(N+1)}{2}$.
+    \item \textbf{Amortized Complexity in Plain English:} ``Amortized $O(1)$ per step'' does \emph{not} mean every single loop iteration takes constant time. One step might pop $100$ items at once---yet if the \emph{combined} work across all $N$ steps is at most $2N$, the average work per element is still $O(1)$.
+    \item \textbf{Sentinels and Modular Arithmetic:} A \textbf{sentinel} is a dummy boundary value (such as height $-1$ placed at index $N$) added solely to force every real element to finish cleanly without special post-loop code. Taking large sums modulo $10^9 + 7$ keeps totals inside 64-bit integers (see Module~02).
+\end{itemize}
+\end{prereqbox}
 
 % Start every subsequent major section cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
@@ -461,16 +492,28 @@ $\text{left}_i,\;\text{right}_i$ & Choices for subarray start ($i - \text{PLE}[i
 
 \examplebeat Take $A = [2, 1, 2, 1]$ ($N = 4$, giving $10$ total contiguous subarrays). Two subarrays contain both $1$s: $[2, 1, 2, 1]$ and $[1, 2, 1]$.
 \begin{itemize}
-    \item Index $1$ ($A[1] = 1$) stops on the right at index $3$ (because $A[3] = 1 \le 1$). So index $1$ claims only the $4$ subarrays ending before index $3$.
-    \item Index $3$ ($A[3] = 1$) does \emph{not} stop on the left at index $1$ (because $1$ is not strictly less than $1$). So index $3$ claims $[2, 1, 2, 1]$ and $[1, 2, 1]$ uniquely!
+    \item Index $1$ ($A[1] = 1$) stops on the left at $\text{PLE}[1] = -1$ (none) and stops on the right at $\text{NLE}[1] = 3$ (because $A[3] = 1 \le 1$). Its valid subarray starts are $l \in \{0, 1\}$ ($2$ choices) and its valid ends are $r \in \{1, 2\}$ ($2$ choices). Every choice of $l$ pairs independently with every choice of $r$, forming a $2 \times 2$ grid of $4$ subarrays:
+    $$(0,1)\to[2,1],\quad (0,2)\to[2,1,2],\quad (1,1)\to[1],\quad (1,2)\to[1,2].$$
+    \item Index $3$ ($A[3] = 1$) does \emph{not} stop on the left at index $1$ (because $1$ is not strictly less than $1$), so $\text{PLE}[3] = -1$ and $\text{NLE}[3] = 4$. Its valid starts are $l \in \{0, 1, 2, 3\}$ ($4$ choices) and its only valid end is $r \in \{3\}$ ($1$ choice), giving $4 \times 1 = 4$ subarrays---uniquely claiming $[2, 1, 2, 1]$ and $[1, 2, 1]$!
 \end{itemize}
 
 \begin{formulabox}[Subarray Contribution Formula --- In Plain English]
 $$
-\text{count}_i = (i - \text{PLE}[i]) \times (\text{NLE}[i] - i)
+\text{left}_i = i - (\text{PLE}[i] + 1) + 1 = i - \text{PLE}[i], \qquad \text{right}_i = (\text{NLE}[i] - 1) - i + 1 = \text{NLE}[i] - i
 $$
-\textbf{Read this as:} \emph{(number of valid start positions on the left, including $i$)} $\times$ \emph{(number of valid end positions on the right, including $i$)}. Using strict $<$ on the left and non-strict $\le$ on the right assigns every tied subarray to its \textbf{last (rightmost)} minimum. (Swapping them to $\le$ left and $<$ right assigns ties to the \textbf{first} minimum instead.)
+$$
+\text{count}_i = \text{left}_i \times \text{right}_i = (i - \text{PLE}[i]) \times (\text{NLE}[i] - i)
+$$
+\textbf{Read this as:} Valid starts run from $\text{PLE}[i] + 1$ through $i$ (the $-1$ and $+1$ cancel cleanly!), and valid ends run from $i$ through $\text{NLE}[i] - 1$. Multiplying \emph{(start choices)} $\times$ \emph{(end choices)} counts every subarray in the pairing grid. Using strict $<$ on the left and non-strict $\le$ on the right assigns every tied subarray to its \textbf{last (rightmost)} minimum. (Swapping them to $\le$ left and $<$ right assigns ties to the \textbf{first} minimum instead.)
 \end{formulabox}
+
+\begin{calloutbox}{Stop Condition vs.\ \texttt{while}-Loop Pop Condition (Never Flip Them!)}
+The \texttt{while} loop pops everything that is \emph{not} a valid wall, so the pop condition is always the exact logical opposite of the stop condition:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Strict $\text{PLE}$ (stop at $A[\text{top}] < A[i]$)} $\implies$ \texttt{while (A[top] >= A[i]) pop();} (keeps only strictly smaller items).
+    \item \textbf{Non-strict $\text{NLE}$ (stop at $A[\text{top}] \le A[i]$)} $\implies$ \texttt{while (A[top] > A[i]) pop();} (stops as soon as an equal or smaller item sits on top).
+\end{itemize}
+\end{calloutbox}
 
 \begin{watchoutbox}[When It Breaks --- Symmetric Comparisons]
 Using the \emph{same} comparison on both sides always breaks when duplicates exist:
@@ -588,9 +631,9 @@ $\text{Width}$ & Number of contiguous bars strictly between $L$ and $R$ & $R - L
 
 \begin{formulabox}[Histogram Rectangle Formula --- In Plain English]
 $$
-\text{Width} = R - L - 1, \qquad \text{Area} = H[i] \times (R - L - 1)
+\text{Width} = (R - 1) - (L + 1) + 1 = R - L - 1, \qquad \text{Area} = H[i] \times (R - L - 1)
 $$
-\textbf{Read this as:} Count how many bars sit \emph{strictly between} the left shorter wall $L$ and the right shorter wall $R$, then multiply by bar $i$'s height. An increasing stack finds the global maximum in one pass: popping while $H[R] \le H[\text{top}]$ gives $L = \text{PSE}[i]$ (new stack top, or $-1$ if empty) and $R = \text{NLE}[i]$; on equal-height plateaus, the rightmost tied bar has $\text{NLE}[i] = \text{NSE}[i]$ and still achieves the full plateau width.
+\textbf{Read this as:} The valid bars run inclusively from $L + 1$ through $R - 1$ (check $L = 1, R = 4$: bars $\{2, 3\}$ give $(4 - 1) - (1 + 1) + 1 = 4 - 1 - 1 = 2$). Multiply that width by bar $i$'s height. An increasing stack finds the global maximum in one pass: popping while $H[R] \le H[\text{top}]$ gives $L = \text{PSE}[i]$ (new stack top, or $-1$ if empty) and $R = \text{NLE}[i]$; on equal-height plateaus, the rightmost tied bar has $\text{NLE}[i] = \text{NSE}[i]$ and still achieves the full plateau width.
 \end{formulabox}
 
 \begin{watchoutbox}[When It Breaks --- Missing Sentinel]
@@ -688,7 +731,7 @@ On a strictly descending list $[10^5, 10^5 - 1, \dots, 1]$, every element scans 
 $$
 (N - 1) + (N - 2) + \dots + 1 + 0 = \frac{N(N - 1)}{2} = O(N^2)
 $$
-\textbf{Read this as:} At $N = 10^5$, the inner loop runs about $5 \times 10^9$ comparisons---roughly $50\times$ slower than a typical $1$-second budget ($\approx 10^8$ operations).
+\textbf{Read this as:} Quick sanity check at $N = 4$: $3 + 2 + 1 + 0 = 6 = \frac{4 \times 3}{2}$. At $N = 10^5$, the inner loop runs about $5 \times 10^9$ comparisons---roughly $50\times$ slower than a typical $1$-second budget ($\approx 10^8$ operations).
 \end{formulabox}
 
 \begin{center}
@@ -701,7 +744,7 @@ $$
 \textcolor{primaryblue}{\textbf{Problem Class}} & \textcolor{primaryblue}{\textbf{Naive Approach}} & \textcolor{primaryblue}{\textbf{Monotonic Shortcut}} & \textcolor{primaryblue}{\textbf{Speedup}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 Nearest Extrema & Inner loop walks left/right per item & Stack keeps only undominated items & $O(N^2) \to O(N)$ \\
-Histogram Area & Test all $\binom{N + 1}{2}$ pairs of walls $[l, r]$ & Expand each bar $i$ to $\text{PSE}$ and $\text{NSE}$ & $O(N^2) \to O(N)$ \\
+Histogram Area & Test all $\frac{N(N + 1)}{2}$ pairs of walls $[l, r]$ & Expand each bar $i$ to $\text{PSE}$ and $\text{NSE}$ & $O(N^2) \to O(N)$ \\
 Sliding Window Max & Rescan $K$ items (or heap $O(\log K)$) & Deque drops expired front \& weak back & $O(NK) \to O(N)$ \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
@@ -721,14 +764,25 @@ for (int i = 0; i < n; ++i) {
 }
 \end{lstlisting}
 
-\ahabeat Stop counting ``worst work per iteration'' (yes, one step can pop $N - 1$ items!) and instead count \textbf{total actions per element} over the whole run:
+\ahabeat Stop counting ``worst work per iteration'' (yes, one step can pop $N - 1$ items!) and use the \textbf{2-Coin Token Rule}: hand every element \textbf{2 coins} the moment it enters the \texttt{for} loop.
 \begin{itemize}
-    \item Every index enters the stack \textbf{exactly once} ($N$ pushes total).
-    \item An index can only be popped if it is on the stack, so every index leaves \textbf{at most once} ($\le N$ pops total).
-    \item The inner \texttt{while} body runs once per pop.
+    \item \textbf{Coin 1} immediately pays for that element's single \texttt{push} ($N$ pushes total).
+    \item \textbf{Coin 2} stays taped to the element while it sits on the stack. Whenever a future element triggers a cascading \texttt{pop}, the popped element hands over its pre-paid Coin~2 to pay for its own eviction!
+    \item Because an item can enter only once and leave at most once, the bank never goes negative and at most $2N$ coins are ever minted!
 \end{itemize}
 
-Across the entire program, the loop executes at most $N$ pushes plus $N$ pops ($2N$ stack operations total), giving $O(N)$ overall time---an average (amortized) cost of $O(1)$ per item. The exact same $2N$ budget holds for the monotonic deque.
+\examplebeat \textbf{Token Trace on $A = [9, 6, 4, 2, 10]$ ($N = 5$):}
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $i = 0, 1, 2, 3$ ($9, 6, 4, 2$): each spends Coin~1 to push and parks Coin~2 on the stack. Stack holds $4$ items ($4$ saved coins).
+    \item $i = 4$ ($10$): pops $2, 4, 6, 9$ in a single 4-pop cascade ($4$ pops $+$ $1$ push $= 5$ actual ops)---yet $10$ spends only its own Coin~1 to push, while $2, 4, 6, 9$ each pay for their own pop with their saved Coin~2!
+\end{itemize}
+Total stack operations across the entire run: $5$ pushes $+ 4$ pops $= \mathbf{9} \le 2N - 1$.
+
+\begin{formulabox}[Amortized $O(1)$ Potential Function Check]
+$$\text{Let } \Phi = |\text{stack}| \text{ (saved coins on stack). If step } i \text{ does } p \text{ pops and } 1 \text{ push:}$$
+$$\text{Amortized Cost} = (\text{actual ops}) + \Delta\Phi = (1 + p) + (1 - p) = \mathbf{2} = O(1).$$
+\textbf{Read this as:} The \textbf{potential function} $\Phi$ is literally just the number of saved Coin-2 tokens sitting on the stack. Even on our worst cascade ($p = 4$ pops at $A[4] = 10$), actual operations $= 1 + 4 = 5$ and stack size drops by $\Delta\Phi = 1 - 4 = -3$, so $5 + (-3) = 2$! The $+p$ and $-p$ cancel identically at every step, proving $O(N)$ total time for both monotonic stacks and monotonic deques.
+\end{formulabox}
 
 \begin{tryitbox}{Derive}{Prove the Exact Push \& Pop Budget}{ex7}
 Run the left-to-right NGE loop mentally on $A = [10, 9, 8, 7, 6, 100]$ ($N = 6$):
@@ -1032,7 +1086,7 @@ $7$ & $73$ & $[6]$ & None & --- & $[6, 7]$ \\
 
 \textbf{Goal}: Remove exactly $K = 3$ digits from $S = \texttt{"1432219"}$ to make the smallest possible number.
 
-\textbf{Strategy}: A smaller digit on the left beats any digit change further right. Keep a non-decreasing stack of digits; whenever a smaller digit arrives and $K > 0$, pop the larger top digit and spend $1$ removal.
+\textbf{Strategy}: For equal-length numbers, numeric order matches \textbf{lexicographical} (dictionary, left-to-right) order: a smaller digit on the left beats any change further right (e.g., \texttt{"1219"} $<$ \texttt{"1229"} at the first differing digit). Keep a non-decreasing stack of digits; whenever a smaller digit arrives and $K > 0$, pop the larger top digit and spend $1$ removal.
 
 \begin{enumerate}
     \item \texttt{'1'}, \texttt{'4'}: push both. Stack: \texttt{"14"}, $K = 3$.
@@ -1586,6 +1640,7 @@ You want the longest contiguous subarray whose $\max - \min \le L$ (test on $A =
 2026-11-26 & Disabled T1 monospace ligatures and tightened cover/TOC layout for compact front-page fit. \\
 2026-11-29 & Math audit (Phase 6C): clarified single-pass Histogram $(\text{PSE}, \text{NLE})$ plateau behavior and strict stop condition, fixed Sol.~11(1) modular negation trap, updated pair count to $\binom{N+1}{2}$, added $N \ge 1$ guard on $2N-1$, and fixed array order in Sec.~1. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M4): added \texttt{prereqbox}, 2-coin token/potential $O(N)$ proof, concrete $2 \times 2$ subarray span grid with index cancellation, Stop-vs.-Pop condition rule, and plain-English term definitions. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
