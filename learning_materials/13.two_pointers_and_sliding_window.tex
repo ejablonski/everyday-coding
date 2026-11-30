@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{2pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -293,6 +307,18 @@
 \makeatother
 \tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Two-pointer and sliding-window code is short and fast, but off-by-one counts, unsigned underflow, and hidden monotonicity assumptions are where bugs hide. Here is every building block this chapter uses:
+\begin{itemize}
+    \item \textbf{Inclusive Window Length ($R - L + 1$):} A closed window $[L, R]$ includes \emph{both} endpoints $L$ and $R$. Quick checks: $[2, 4] = \{2, 3, 4\}$ has length $4 - 2 + 1 = 3$; a single element $[3, 3]$ has length $3 - 3 + 1 = 1$; an empty window where $L = R + 1$ has length $0$.
+    \item \textbf{Distinct Pairs $\binom{N}{2}$ vs.\ Contiguous Subarrays:} The binomial symbol $\binom{N}{2} = \frac{N(N - 1)}{2}$ counts all pairs of indices $(i, j)$ with $i < j$ (check $N = 4$: $3 + 2 + 1 = 6$ pairs). Contiguous subarrays $[l, r]$ ($l \le r$) also include the $N$ length-$1$ slices, giving $\frac{N(N + 1)}{2}$ total subarrays.
+    \item \textbf{What ``Monotonic'' Means for Windows:} A window measurement is \textbf{monotonic} when expanding $R$ pushes it in only \emph{one} predictable direction and shrinking $L$ pushes it in the opposite direction---for example, adding non-negative numbers can only raise or keep the sum, whereas a single negative number makes the sum bounce up and down!
+    \item \textbf{Clock / Modular Wrapping ($\bmod\,\lambda$):} In Floyd's cycle proof, stepping around a loop of length $\lambda$ works exactly like a clock with $\lambda$ hours: taking $k\lambda$ steps (any whole number $k$ of full laps) lands you right back on the exact same node where you started (see Module~02).
+    \item \textbf{Unsigned Underflow (\texttt{std::size\_t}):} An unsigned index cannot go negative---computing \texttt{0 - 1} wraps around to $2^{64} - 1$. Always guard \texttt{k == 0} before computing \texttt{k - 1}, and stop converging pointers at \texttt{left < right} so \texttt{right} never decrements past $0$.
+    \item \textbf{Amortized $O(N)$ Intuition:} A \texttt{while} loop inside a \texttt{for} loop stays $O(N)$ whenever the inner index $L$ moves strictly forward and never resets to $0$ (each element enters once and leaves at most once).
+\end{itemize}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -300,7 +326,7 @@
 \section{Foundations: Turning Quadratic Loops into Linear Scans}
 % ============================================================================
 
-Whenever a problem asks about pairs of elements $(i, j)$ or contiguous subarrays $A[L \dots R]$, the brute-force instinct is two nested loops: fix $i$, then scan every $j > i$. On an array of $N = 10^5$ elements, $\binom{N}{2} \approx 5 \times 10^9$ iterations take tens of seconds.
+Whenever a problem asks about pairs of elements $(i, j)$ or contiguous subarrays $A[L \dots R]$, the brute-force instinct is two nested loops: fix $i$, then scan every $j > i$. On an array of $N = 10^5$ elements, checking all $\binom{N}{2} = \frac{N(N - 1)}{2} \approx 5 \times 10^9$ pairs takes tens of seconds.
 
 Two-pointer and sliding-window techniques eliminate that inner rescan. Instead of restarting the second index from scratch every time the first index moves, you maintain a \textbf{monotonic state} so both indices move forward (or inward) without ever backing up.
 
@@ -554,7 +580,7 @@ $\mu,\, \lambda$ & Tail length before cycle entry ($\mu \ge 0$) and cycle length
 \invariantbeat{In-Place Filter / Deduplication} Before each iteration of $r$, the prefix $A[0 \dots w-1]$ contains all accepted elements from $A[0 \dots r-1]$ in their exact original order.
 
 \examplebeat To remove duplicates from a \textbf{sorted} array while keeping at most $k$ copies of any value ($k = 1$ for strict uniqueness, $k = 2$ for at most two copies), check a single condition:
-$$\text{For } k \ge 1:\quad \text{Keep } A[r] \quad \Longleftrightarrow \quad w < k \;\;\text{or}\;\; A[r] \ne A[w - k] \qquad (\text{if } k = 0,\text{ return } 0).$$
+$$\text{For } k \ge 1:\quad \text{Keep } A[r] \quad \text{if and only if} \quad w < k \;\;\text{or}\;\; A[r] \ne A[w - k] \qquad (\text{if } k = 0,\text{ return } 0).$$
 Because $A[0 \dots w-1]$ is already sorted and contains at most $k$ copies of any value, $A[r]$ can appear $k$ times already \emph{if and only if} $A[w - k] = A[r]$.
 
 \textbf{3-Way Partitioning (Dutch National Flag):} When partitioning an array of $\{0, 1, 2\}$ (or $<p$, $=p$, $>p$) in one pass, maintain three pointers so four regions hold before every step:
@@ -571,24 +597,32 @@ Trace the generalized sorted deduplication rule (\texttt{w < 2 || A[r] != A[w - 
 \subsection{Floyd's Tortoise and Hare (Cycle Detection and Entry Proof)}
 \idxterm{Floyd's Tortoise and Hare (Cycle Entry)}
 
-\painbeat You are given a linked list or a \textbf{functional graph} $x \mapsto f(x)$ (each node has exactly one outgoing edge, such as an index array representing pointers). How do you detect whether the path from node $0$ enters a cycle --- and find the \emph{exact entry node} --- using $O(1)$ extra memory (no hash set of visited nodes)?
+\painbeat You are given a linked list or a \textbf{functional graph} $x \mapsto f(x)$ (each node has at most one outgoing edge, such as an index array representing pointers). How do you detect whether the path from node $0$ enters a cycle --- and find the \emph{exact entry node} --- using $O(1)$ extra memory (no hash set of visited nodes)?
 
-\ahabeat Launch two pointers from the start node $0$: \texttt{slow} takes $1$ step per tick, and \texttt{fast} takes $2$ steps per tick.
-\begin{enumerate}[itemsep=2pt, topsep=2pt]
-    \item \textbf{Phase 1 (Guaranteed Collision):} If $\mu = 0$ (pure cycle), both start at the entry and collide after $t = \lambda$ ticks back at node $0$. For $\mu \ge 1$, once \texttt{slow} reaches the cycle entry at time $t = \mu$, \texttt{fast} is already inside the cycle; on every tick thereafter, \texttt{fast} closes the clockwise gap to \texttt{slow} by $2 - 1 = 1$ node modulo $\lambda$. Because that gap lies in $\{0, \dots, \lambda - 1\}$, they \emph{must} collide within at most $\lambda - 1$ extra ticks (never ``jumping over'' each other!).
-    \item \textbf{Phase 2 (Finding the Exact Cycle Entry):} Let $t \ge 1$ be the first meeting tick, where \texttt{slow} sits at offset $d \in [0, \lambda - 1]$ past the cycle entry. For $\mu \ge 1$, \texttt{slow} has not completed a full lap yet, so $t = \mu + d$ while \texttt{fast} walked $2t$ steps (and for $\mu = 0$, $t = \lambda$ and $d = 0$, so Phase~2 already starts with $p_1 = p_2 = 0$). Because both meet at the same cycle node, their distance difference is a positive multiple of $\lambda$:
+\ahabeat Launch two runners from node $0$: \texttt{slow} takes $1$ step per tick, and \texttt{fast} takes $2$ steps per tick. Once \texttt{slow} enters the loop, \texttt{fast} is already inside the loop and shrinks the clockwise gap to \texttt{slow} by $2 - 1 = 1$ node every tick---so \texttt{fast} can never ``jump over'' \texttt{slow} and \emph{must} collide within at most $\lambda - 1$ extra ticks (or at $t = \lambda$ when tail $\mu = 0$). Even better, the meeting spot secretly encodes the exact tail length $\mu$!
+
+\examplebeat \textbf{Watch a Concrete Tiny Loop Before Any Algebra:} Take the 6-node graph $0 \to 1 \to 2 \to 3 \to 4 \to 5 \to 2$ (tail $\mu = 2$, cycle $2 \to 3 \to 4 \to 5 \to 2$ of length $\lambda = 4$, Figure~\ref{fig:floyd_cycle}):
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Phase 1 (Meet inside the loop):} $t=1$: $(\text{slow}, \text{fast}) = (1, 2)$; $t=2$: $(2, 4)$; $t=3$: $(3, 2)$; $t=4$: $(4, 4)$ --- \textbf{collide at node $4$} (which sits $x = 2$ steps past entry node $2$!). Notice \texttt{slow} walked $\mu + x = 2 + 2 = 4$ steps, while \texttt{fast} walked $2(\mu + x) = 8$ steps---exactly $1$ full lap ($\lambda = 4$) ahead of \texttt{slow}!
+    \item \textbf{Phase 2 (Walk both at speed $1$):} Reset $p_1 = 0$ and leave $p_2 = 4$: tick $1 \implies (1, 5)$; tick $2 \implies (\mathbf{2}, \mathbf{2})$ --- \textbf{exact cycle entry found at node $2$!}
+\end{itemize}
+
+Now write down that exact step count in general for any $\mu \ge 1$ (when $\mu = 0$, they collide back at entry node $0$ after $t = \lambda$ ticks and Phase~2 finishes in $0$ steps). Let $x \in [0, \lambda - 1]$ (labeled $d$ in Figure~\ref{fig:floyd_cycle}) be how far \texttt{slow} has walked past the entry when they first collide:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \texttt{slow} has not finished a full lap yet, so $D_{\text{slow}} = \mu + x$.
+    \item \texttt{fast} runs at $2\times$ speed, so $D_{\text{fast}} = 2(\mu + x)$. Because both stand on the exact same cycle node, \texttt{fast} must be ahead by some whole number $k \ge 1$ of full laps: $D_{\text{fast}} = (\mu + x) + k\lambda$.
+    \item Equate both expressions for $D_{\text{fast}}$ and isolate $\mu$ step by step:
 \end{enumerate}
 
-\begin{formulabox}[Floyd's Cycle-Entry Distance Equation]
-$$2t - t \;=\; t \;=\; k\lambda \quad (k \ge 1) \qquad\Longrightarrow\qquad \mu + d \;=\; k\lambda \quad (\mu \ge 1) \qquad\Longrightarrow\qquad \mu \;=\; (k - 1)\lambda + (\lambda - d).$$
-\textbf{Read this as:} Reset one pointer to node $0$ and leave the other at the meeting node (offset $d$), then walk \emph{both} at speed $1$. After $\mu$ steps, the first pointer arrives at the cycle entry; meanwhile, the second pointer walks $(\lambda - d)$ steps to reach the entry, plus $(k - 1)$ full laps around the loop, landing on the \textbf{exact same entry node}!
+\begin{formulabox}[Floyd's Cycle-Entry Distance Algebra (Zero Magic Steps)]
+\begin{align*}
+    2(\mu + x) &= (\mu + x) + k\lambda && \text{(both express } D_{\text{fast}}\text{)} \\
+    \mu + x &= k\lambda && \text{(subtract } \mu + x \text{ from both sides)} \\
+    \mu &= k\lambda - x \;=\; (k - 1)\lambda + (\lambda - x). && \text{(subtract } x\text{; split off one lap } \lambda\text{)}
+\end{align*}
+\textbf{Sanity check on our tiny loop ($\mu = 2, \lambda = 4, x = 2, k = 1$):} $2(2 + 2) = 8 = (2 + 2) + 1 \cdot 4$, giving $\mu = 1(4) - 2 = 2 = 0 \cdot 4 + (4 - 2)$!\\
+\textbf{Read this as:} Reset $p_1$ to node $0$ and leave $p_2$ at the meeting node (offset $x$), then walk \emph{both} at speed $1$. After $\mu$ steps, $p_1$ arrives at the cycle entry; meanwhile, $p_2$ walks the remaining $(\lambda - x)$ steps to finish its current lap at the entry, plus $(k - 1)$ full laps around the clock, landing on the \textbf{exact same entry node}!
 \end{formulabox}
-
-\examplebeat Consider the functional graph $0 \to 1 \to 2 \to 3 \to 4 \to 5 \to 2$ (tail $\mu = 2$, cycle $2 \to 3 \to 4 \to 5 \to 2$ of length $\lambda = 4$, Figure~\ref{fig:floyd_cycle}).
-\begin{itemize}[itemsep=1pt, topsep=2pt]
-    \item \textbf{Phase 1:} $t=1$: $(\text{slow}, \text{fast}) = (1, 2)$; $t=2$: $(2, 4)$; $t=3$: $(3, 2)$; $t=4$: $(4, 4)$ \textbf{Meet at node $4$} ($d = 2$ steps past entry $2$, confirming $t = 4 = 1 \cdot \lambda$).
-    \item \textbf{Phase 2:} Reset $p_1 = 0$, keep $p_2 = 4$, step both by $1$: tick $1 \implies (1, 5)$; tick $2 \implies (2, 2)$ \textbf{Exact cycle entry found at node $2$!}
-\end{itemize}
 
 \begin{figure}[htbp]
 \centering
@@ -799,7 +833,15 @@ Trace Template~B (shortest subarray with sum $\ge 7$) on $A = [2, 3, 1, 2, 4, 3]
 
 Because ``exactly $K$'' is \textbf{not} monotonic! Shrinking $L$ can fix a window with $K + 1$ distinct elements, but once you reach $K$ distinct elements, shrinking $L$ further might \emph{keep} $K$ distinct elements (if $A[L]$ appears again later) or drop to $K - 1$. A single $L$ pointer cannot tell how many valid left endpoints exist for the current $R$.
 
-\ahabeat Replace ``exactly $K$'' with a \emph{monotonic} constraint: \textbf{at most $K$}. If $[L, R]$ is the longest window ending at $R$ with at most $K$ distinct items, then \emph{every} suffix $[i, R]$ for $i \in \{L, L+1, \dots, R\}$ also has at most $K$ distinct items! That gives exactly $R - L + 1$ valid subarrays ending at $R$. Subtract the subarrays with at most $K - 1$ to leave \emph{only} those with exactly $K$:
+\ahabeat Replace ``exactly $K$'' with a \emph{monotonic} constraint: \textbf{at most $K$}. If $[L, R]$ is the longest window ending at $R$ with at most $K$ distinct items, then \emph{every} suffix $[i, R]$ for $i \in \{L, L+1, \dots, R\}$ also has at most $K$ distinct items! That gives exactly $R - L + 1$ valid subarrays ending at $R$.
+
+\examplebeat \textbf{Why Subtraction Cancels Everything Below $K$ (Telescoping Buckets):} Let $E(c)$ be the number of subarrays with \emph{exactly} $c$ distinct values. Check the $6$ subarrays of tiny $A = [1, 2, 1]$:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $E(1) = 3$: $[1],\; [2],\; [1]$. \qquad $E(2) = 3$: $[1, 2],\; [2, 1],\; [1, 2, 1]$.
+    \item $\text{atMost}(2) = E(1) + E(2) = 3 + 3 = 6$, and $\text{atMost}(1) = E(1) = 3$.
+    \item Subtracting collapses the shared prefix like a telescope: $\text{atMost}(2) - \text{atMost}(1) = \bigl(E(1) + E(2)\bigr) - E(1) = E(2) = \mathbf{3}$!
+\end{itemize}
+In general, $\text{atMost}(K) - \text{atMost}(K - 1) = \bigl(E(1) + \dots + E(K - 1) + E(K)\bigr) - \bigl(E(1) + \dots + E(K - 1)\bigr) = E(K)$: every bucket strictly below $K$ appears once with $+$ and once with $-$ and vanishes!
 
 \begin{formulabox}[Exact-$K$ Subarray Decomposition]
 $$\text{exact}(K) \;=\; \text{atMost}(K) - \text{atMost}(K - 1), \qquad\text{where}\quad \text{atMost}(K) \;=\; \sum_{R=0}^{N-1} \bigl(R - L_K(R) + 1\bigr).$$
@@ -943,7 +985,7 @@ Start at $L = 0, R = 8$ and always advance whichever wall is shorter (breaking t
 \begin{example}[Finding a Duplicate Number via Floyd's Cycle Entry]
 An array of length $N + 1 = 7$ contains integers in $\{1, \dots, 6\}$ with one repeated value:
 $$A = [2, 6, 4, 1, 3, 1, 5] \quad (\text{indices } 0 \dots 6).$$
-Interpret $A$ as the functional graph $i \mapsto A[i]$. Since no value is $0$, node $0$ has in-degree $0$ and sits at the start of the tail, while the duplicated value ($1$, pointed to by both index $3$ and index $5$) is the \textbf{exact cycle entry}!
+Interpret $A$ as the functional graph $i \mapsto A[i]$. Since no value is $0$, node $0$ has \textbf{in-degree $0$} (zero incoming arrows pointing to it) and sits at the start of the tail, while the duplicated value ($1$, pointed to by both index $3$ and index $5$) is the \textbf{exact cycle entry}!
 
 \textbf{Implicit path:} $0 \to 2 \to 4 \to 3 \to \mathbf{1} \to 6 \to 5 \to \mathbf{1}$ (tail $\mu = 4$, cycle $\lambda = 3$).
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
@@ -1599,6 +1641,7 @@ For each problem ($N = 2 \times 10^5$), name the exact technique and its time/sp
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): fixed Sol.~4 $A[w-2]$ trace and Sol.~10 Template~A shrinking trace, refined Container dominance ($\le$, $h_i \ge 0$), Floyd $\mu = 0$ edge case, 3-Sum inner step, Fixed-Window read count ($9$), Min Window dropped chars, $k \ge 1$ dedup guard, and Exact-$K$ space bound. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M5): added \texttt{prereqbox}, step-by-step Floyd cycle-entry algebra $2(\mu+x)=\mu+x+k\lambda \implies \mu=k\lambda-x$ with concrete tiny loop first, $\text{atMost}(K)-\text{atMost}(K-1)$ bucket telescoping walkthrough, and plain-English symbol cleanup. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

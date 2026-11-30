@@ -154,6 +154,20 @@
     attach title to upper={\par\vspace{2pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -289,6 +303,18 @@ Trees are the cleanest kind of graph: connected, cycle-free, and equipped with e
 \vspace{-6pt}
 {\setlength{\parskip}{0pt}\let\oldaddvspace\addvspace\renewcommand{\addvspace}[1]{\oldaddvspace{0.18em plus 1pt}}\titlespacing*{\section}{0pt}{2pt}{6pt}\footnotesize\tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Trees connect graph traversal, prefix sums, and binary bit tricks into one clean toolkit. Here is every prerequisite term and convention used throughout this chapter:
+\begin{itemize}
+    \item \textbf{Graph Vocabulary ($V$, $E$, Connected, Acyclic, Simple Path):} A graph has a set of vertices $V$ (nodes) linked by edges $E$. A graph is \textbf{connected} if you can walk between any two vertices, \textbf{acyclic} if it has zero closed loops, and a \textbf{simple path} $u \leadsto v$ never visits the same vertex twice. The \textbf{degree} of a vertex is simply how many edges touch it.
+    \item \textbf{Depth vs.\ Height (0-Based Edge Count):} Both measure \textbf{edges}, not nodes! $\operatorname{depth}(\text{root}) = 0$ counts edges down from the root; $\operatorname{height}(\text{leaf}) = 0$ counts edges on the longest path down to a leaf.
+    \item \textbf{DFS and BFS Refresher (Module~07):} \textbf{DFS} dives deep down one branch before backtracking (using recursion or an explicit stack); \textbf{BFS} explores wave by wave in a queue, automatically finding shortest unweighted edge distances.
+    \item \textbf{1D Prefix Sums (Module~04):} Given an array $w[0 \dots N-1]$, building $P[0] = 0$ and $P[i + 1] = P[i] + w[i]$ lets you sum any closed slice $[l, r]$ in $O(1)$ time via $P[r + 1] - P[l]$.
+    \item \textbf{Powers of Two and Binary Bits (Module~12):} Every non-negative integer splits uniquely into powers of $2$ (e.g., $13 = 1101_2 = 8 + 4 + 1 = 2^3 + 2^2 + 2^0$). In C++20/23, \texttt{std::bit\_width(N)} returns $\lfloor \log_2 N \rfloor + 1$---the number of binary bits needed to write $N$.
+    \item \textbf{Open Intervals $(\text{lo}, \text{hi})$ vs.\ Closed Intervals $[\text{tin}, \text{tout}]$:} Parentheses exclude endpoints ($\text{lo} < x < \text{hi}$, used for strict BST validation); square brackets include both endpoints ($\text{tin} \le t \le \text{tout}$, used for Euler Tour subtrees).
+\end{itemize}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -316,7 +342,13 @@ Let $G = (V, E)$ be an undirected simple graph with $N = |V| \ge 1$ vertices. Th
     \item Between every pair of vertices $u, v \in V$, there exists a \textbf{unique simple path} $u \leadsto v$.
 \end{enumerate}
 
-The third property is the real superpower behind almost every algorithm in this module. Because paths never branch and rejoin, you never worry about shortest-vs.-longest cycle traps, exponential path counts, or keeping a global \texttt{visited[]} array during DFS.
+\examplebeat \textbf{Why Always $|E| = |V| - 1$? (Grow One Node at a Time):} Start with $N = 1$ isolated vertex ($0$ edges). Now attach vertices one by one to build any connected, cycle-free tree:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item Adding $0$ edges for a new vertex leaves it disconnected; adding $2$ or more edges connects it to two already-linked vertices and closes a cycle! So each new vertex demands \textbf{exactly $1$ new edge}.
+    \item Tiny check: $N = 1 \to 0$ edges; $N = 2 \to 1$ edge; $N = 3 \to 2$ edges; $N = 4 \to 3$ edges. After attaching $N - 1$ vertices, you always have $|E| = N - 1$ edges! (Equivalently, once you pick a root, every node \emph{except} the root owns exactly $1$ upward parent edge, giving $N - 1$ edges in total.)
+\end{itemize}
+
+The third property (unique simple path) is the real superpower behind almost every algorithm in this module. Because paths never branch and rejoin, you never worry about shortest-vs.-longest cycle traps, exponential path counts, or keeping a global \texttt{visited[]} array during DFS.
 
 \subsection{Rooted vs.\ Unrooted Trees}
 
@@ -342,7 +374,7 @@ A \textbf{binary tree} is a rooted tree where every node has at most two ordered
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 Full (Proper) & Every node has either $0$ or $2$ children (never $1$). & $\lfloor \log_2 N \rfloor \le H \le (N - 1)/2$ \\
 Complete & Every level except possibly the last is full; last level fills left-to-right. & Always $H = \lfloor \log_2 N \rfloor$ \\
-Perfect & Every internal node has $2$ children and all leaves share depth $H$. & $N = 2^{H+1} - 1 \iff H = \log_2(N{+}1) - 1$ \\
+Perfect & Every internal node has $2$ children and all leaves share depth $H$. & $N = 2^{H+1} - 1$, so $H = \log_2(N{+}1) - 1$ \\
 Skewed (Chain) & Every internal node has exactly $1$ child (degenerates to a linked list). & Worst case $H = N - 1$ \\
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
@@ -550,9 +582,15 @@ Recursive DFS on a skewed chain of $N = 10^5$ nodes pushes $10^5$ stack frames, 
 \label{fig:euler_tour}
 \end{figure}
 
+\textbf{Why does interval containment match ancestry in \emph{both} directions?} Picture DFS writing an opening parenthesis ``\texttt{(}'' when it enters a node and a closing parenthesis ``\texttt{)}'' when it finishes that node's entire subtree. Because recursion uses a stack (last in, first out), any subtree opened inside $u$ must close completely before $u$ closes---two intervals can never half-overlap! Check both directions on Figure~\ref{fig:euler_tour}:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{If $u$ is an ancestor of $v$:} DFS enters $u$ first ($\text{tin}[u] \le \text{tin}[v]$) and cannot finish $u$ until it finishes all of $v$'s subtree ($\text{tout}[v] \le \text{tout}[u]$). For $u = 2$ ($[3, 6]$) and $v = 6$ ($[5, 5]$): $3 \le 5$ and $5 \le 6$, so $[5, 5]$ sits completely inside $[3, 6]$.
+    \item \textbf{If $u$ is \emph{not} an ancestor of $v$:} Either $u$ and $v$ live in separate branches---so DFS finishes one completely before even entering the other, leaving their intervals disjoint (e.g., $u = 1$ has $[1, 2]$ and $v = 6$ has $[5, 5]$, where $5 \le 2$ fails)---or $v$ is a strict ancestor of $u$, so $v$ is entered strictly earlier ($\text{tin}[v] < \text{tin}[u]$, which fails $\text{tin}[u] \le \text{tin}[v]$).
+\end{itemize}
+
 \begin{formulabox}[Euler Tour Identities in Plain English]
 With $0$-based inclusive timestamps ($0 \le \text{tin}[v] \le \text{tout}[v] < N$):
-$$\operatorname{is\_ancestor}(u, v) \iff \text{tin}[u] \le \text{tin}[v] \;\text{ and }\; \text{tout}[v] \le \text{tout}[u]$$
+$$\operatorname{is\_ancestor}(u, v) \text{ holds if and only if } \text{tin}[u] \le \text{tin}[v] \;\text{ and }\; \text{tout}[v] \le \text{tout}[u]$$
 $$\operatorname{subtree\_size}(v) = \text{tout}[v] - \text{tin}[v] + 1, \qquad \operatorname{subtree\_sum}(v) = P[\text{tout}[v] + 1] - P[\text{tin}[v]].$$
 \textbf{Read this as:} Node $u$ is an ancestor of $v$ (including $u = v$) if and only if $v$'s interval sits completely inside $u$'s interval, just like nested matching parentheses. Any static subtree sum is then one prefix-sum subtraction!
 \end{formulabox}
@@ -596,10 +634,34 @@ $\text{up}[v][k]$ & The $2^k$-th ancestor of $v$ (clamped at root if $2^k > \ope
     \item Run a second BFS/DFS starting from $u$ and let $v$ be a vertex at maximum distance from $u$. Then $\operatorname{dist}(u, v)$ is the exact diameter $D$!
 \end{enumerate}
 
-\textbf{Why must $u$ be an endpoint of some diameter?} Suppose every edge has weight $w(e) \ge 0$, and let $a \leadsto b$ be any true diameter of length $D$. We prove directly that $u$ must be an endpoint of some diameter:
-\begin{itemize}
-    \item \emph{Case 1:} The path $s \leadsto u$ intersects $a \leadsto b$. Let $x$ be the \emph{first} vertex of $s \leadsto u$ that lies on $a \leadsto b$. Because $T$ is a tree, $s \leadsto x$ is a shared prefix of $s \leadsto u$, $s \leadsto a$, and $s \leadsto b$, and at least one of $x \leadsto a$ or $x \leadsto b$ is edge-disjoint from $x \leadsto u$; relabeling $a$ and $b$ if needed, assume $x \leadsto a$ is edge-disjoint from $x \leadsto u$. Since $u$ is furthest from $s$, $\operatorname{dist}(s, u) \ge \operatorname{dist}(s, b)$ cancels $\operatorname{dist}(s, x)$ to give $\operatorname{dist}(x, u) \ge \operatorname{dist}(x, b)$. Because $a \leadsto x$ and $x \leadsto u$ share only $x$, concatenating them forms a simple path $a \leadsto u$ of length $\operatorname{dist}(a, x) + \operatorname{dist}(x, u) \ge \operatorname{dist}(a, x) + \operatorname{dist}(x, b) = D$. Hence $a \leadsto u$ is itself a diameter!
-    \item \emph{Case 2:} $s \leadsto u$ and $a \leadsto b$ are vertex-disjoint. Since $T$ is connected and acyclic, there is a unique bridge path $x \leadsto y$ connecting $x \in (s \leadsto u)$ to $y \in (a \leadsto b)$ with $\operatorname{dist}(x, y) \ge 0$. Again $\operatorname{dist}(s, u) \ge \operatorname{dist}(s, b)$ cancels $\operatorname{dist}(s, x)$, giving $\operatorname{dist}(x, u) \ge \operatorname{dist}(x, y) + \operatorname{dist}(y, b) \ge \operatorname{dist}(y, b)$. Now consider the path $a \leadsto y \leadsto x \leadsto u$: its length is $\operatorname{dist}(a, y) + \operatorname{dist}(y, x) + \operatorname{dist}(x, u) \ge \operatorname{dist}(a, y) + \operatorname{dist}(y, b) = D$, so $a \leadsto u$ is again a diameter!
+\examplebeat \textbf{See it on a tiny Y-tree first.} Take a 7-node unweighted Y-shaped tree with stem $0{-}1$, short leg $1{-}2{-}3$ (length $2$), and long leg $1{-}4{-}5{-}6$ (length $3$).
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \emph{Pass~1 from $s = 0$:} distances are $d_1(3) = 1 + 2 = 3$ and $d_1(6) = 1 + 3 = 4$, so Pass~1 picks $u = 6$ (the tip of the longer leg).
+    \item \emph{Pass~2 from $u = 6$:} walking up the long leg to junction $1$ ($3$ edges) and down the short leg to $3$ ($2$ edges) finds $v = 3$ at distance $3 + 2 = \mathbf{5}$---the exact diameter!
+\end{itemize}
+Notice what happened at junction $1$: it was the first node where $s \leadsto u$ hit the true diameter $3 \leadsto 6$. Because $0 \leadsto 1$ was a shared prefix for both legs, being furthest from $0$ forced $u$ down the deeper branch $1 \leadsto 6$ instead of $1 \leadsto 3$.
+
+\textbf{Why must $u$ be an endpoint of some diameter?} Suppose every edge has weight $w(e) \ge 0$, and let $a \leadsto b$ be any true diameter of length $D$. We prove directly that $u$ must be an endpoint of some diameter by checking the two possible ways $s \leadsto u$ and $a \leadsto b$ can sit in the tree:
+\begin{itemize}[itemsep=4pt, topsep=2pt]
+    \item \textbf{Case 1: The path $s \leadsto u$ intersects $a \leadsto b$.} Let $x$ be the \emph{first} vertex of $s \leadsto u$ that lies on $a \leadsto b$. Because $T$ is a tree (no cycles), $s \leadsto x$ is a shared prefix of $s \leadsto u$, $s \leadsto a$, and $s \leadsto b$. Also, $x \leadsto u$ can share edges with at most one side of $a \leadsto b$ (entering both sides would create a cycle); swapping the names $a$ and $b$ if needed, suppose $x \leadsto a$ shares only vertex $x$ with $x \leadsto u$. Now do the algebra step by step:
+    \begin{enumerate}[itemsep=1pt, topsep=2pt]
+        \item Because $u$ is furthest from $s$: $\operatorname{dist}(s, u) \ge \operatorname{dist}(s, b)$.
+        \item Split both paths at $x$: $\operatorname{dist}(s, x) + \operatorname{dist}(x, u) \ge \operatorname{dist}(s, x) + \operatorname{dist}(x, b)$.
+        \item Subtract $\operatorname{dist}(s, x)$ from both sides: $\operatorname{dist}(x, u) \ge \operatorname{dist}(x, b)$.
+        \item Add $\operatorname{dist}(a, x)$ to both sides (valid because $a \leadsto x$ and $x \leadsto u$ meet only at $x$, forming a simple path $a \leadsto u$):
+        $$\operatorname{dist}(a, u) = \operatorname{dist}(a, x) + \operatorname{dist}(x, u) \ge \operatorname{dist}(a, x) + \operatorname{dist}(x, b) = \operatorname{dist}(a, b) = D.$$
+    \end{enumerate}
+    Since no simple path can exceed $D$, we have $\operatorname{dist}(a, u) = D$, so $u$ is a diameter endpoint!
+    \item \textbf{Case 2: The paths $s \leadsto u$ and $a \leadsto b$ are vertex-disjoint.} Because $T$ is connected and acyclic, there is a unique bridge path $x \leadsto y$ joining some $x \in (s \leadsto u)$ to some $y \in (a \leadsto b)$, with $\operatorname{dist}(x, y) \ge 0$.
+    \begin{enumerate}[itemsep=1pt, topsep=2pt]
+        \item Start from $\operatorname{dist}(s, u) \ge \operatorname{dist}(s, b)$ and split at $x$ and $y$:
+        $$\operatorname{dist}(s, x) + \operatorname{dist}(x, u) \ge \operatorname{dist}(s, x) + \operatorname{dist}(x, y) + \operatorname{dist}(y, b).$$
+        \item Subtract $\operatorname{dist}(s, x)$ and use $\operatorname{dist}(x, y) \ge 0$:
+        $$\operatorname{dist}(x, u) \ge \operatorname{dist}(x, y) + \operatorname{dist}(y, b) \ge \operatorname{dist}(y, b).$$
+        \item Measure the simple path $a \leadsto y \leadsto x \leadsto u$ (using $\operatorname{dist}(y, x) \ge 0$ a second time):
+        $$\operatorname{dist}(a, u) = \operatorname{dist}(a, y) + \operatorname{dist}(y, x) + \operatorname{dist}(x, u) \ge \operatorname{dist}(a, y) + 0 + \operatorname{dist}(y, b) = D.$$
+    \end{enumerate}
+    Again $\operatorname{dist}(a, u) = D$, so $u$ is a diameter endpoint!
 \end{itemize}
 Notice where non-negativity was essential: in Case~2 we used $\operatorname{dist}(x, y) \ge 0$ twice!
 
@@ -718,6 +780,14 @@ Consider the 5-node weighted tree with edges $0 \xrightarrow{+3} 1 \xrightarrow{
 
 \ahabeat Any jump distance $\Delta$ can be decomposed into powers of $2$ via its binary bits (Module~12). For example, climbing $13 = 8 + 4 + 1 = 2^3 + 2^2 + 2^0$ steps takes only $3$ jumps if every node pre-stores pointers to its $2^0, 2^1, 2^2, \dots, 2^{K-1}$-th ancestors!
 
+\examplebeat \textbf{Build the table by doubling on a 5-edge chain.} Consider the simple chain $0 \leftarrow 1 \leftarrow 2 \leftarrow 3 \leftarrow 4 \leftarrow 5$ rooted at $0$ (each node's parent is one to its left). Watch how node $5$ builds its power-of-2 jumps without ever walking step by step:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $k = 0$ ($2^0 = 1$ step up): $\text{up}[5][0] = 4$ (just its direct parent).
+    \item $k = 1$ ($2^1 = 2$ steps up): take \emph{two} $1$-step jumps---from $5$ jump $1$ step to $\text{up}[5][0] = 4$, then from $4$ jump $1$ step to $\text{up}[4][0] = 3$. So $\text{up}[5][1] = 3$.
+    \item $k = 2$ ($2^2 = 4$ steps up): take \emph{two} $2$-step jumps---from $5$ jump $2$ steps to $\text{up}[5][1] = 3$, then from $3$ jump $2$ steps to $\text{up}[3][1] = 1$. So $\text{up}[5][2] = 1$.
+\end{itemize}
+Because $2^{k-1} + 2^{k-1} = 2^k$, each new column doubles the reach of the previous column in one table lookup! Now climb $d = 5$ steps from node $5$: write $5$ in binary as $5 = (101)_2 = 2^2 + 2^0 = 4 + 1$. Take the $2^2$-jump ($5 \to \text{up}[5][2] = 1$), then the $2^0$-jump ($1 \to \text{up}[1][0] = 0$)---reaching root $0$ in $2$ hops instead of $5$.
+
 \begin{formulabox}[Binary Lifting Table and LCA Distance Formulas]
 Let $K = \lfloor \log_2 N \rfloor + 1$ (in C++23, \texttt{std::bit\_width(n)}). Root the tree at $r$ with $\text{up}[r][0] = r$ (self-loop at the root) and $\text{up}[v][0] = \operatorname{parent}(v)$ for $v \ne r$. For $k = 1, \dots, K - 1$:
 $$\text{up}[v][k] \;=\; \text{up}\!\bigl[\,\text{up}[v][k - 1]\,\bigr][k - 1]$$
@@ -732,7 +802,7 @@ $$\operatorname{dist}(u, v) \;=\; \operatorname{depth}[u] + \operatorname{depth}
     \item \textbf{Jump together from largest bit down:} For $k = K - 1$ \textbf{down to} $0$, if $\text{up}[u][k] \ne \text{up}[v][k]$, lift both: $u \gets \text{up}[u][k]$ and $v \gets \text{up}[v][k]$. After the loop, $u$ and $v$ sit \emph{immediately below} their LCA, so return $\text{up}[u][0]$.
 \end{enumerate}
 
-\invariantbeat{Step 3 Binary Jump} Before and after each bit $k$ from $K - 1$ down to $0$, $u$ and $v$ remain distinct ($u \ne v$) and at equal depth strictly below $\operatorname{lca}(u, v)$. By testing powers of $2$ from largest to smallest, we greedily climb the exact distance $(\operatorname{depth}[u] - \operatorname{depth}[\operatorname{lca}] - 1)$ in binary!
+\invariantbeat{Step 3 Binary Jump} Before and after each bit $k$ from $K - 1$ down to $0$, $u$ and $v$ remain distinct ($u \ne v$) and at equal depth strictly below $\operatorname{lca}(u, v)$. By testing powers of $2$ from largest to smallest, we greedily climb the exact distance $(\operatorname{depth}[u] - \operatorname{depth}[\operatorname{lca}] - 1)$ in binary! For instance, if $u$ and $v$ sit $5$ edges below their LCA, the target climb is $5 - 1 = 4 = (100)_2$: $k = 2$ ($2^2 = 4$) sees distinct ancestors and jumps both up by $4$ (landing $1$ edge below the LCA), while $k = 1$ ($2$) and $k = 0$ ($1$) would land at or above the LCA where their ancestors match, so both are skipped.
 
 \begin{figure}[htbp]
 \centering
@@ -855,7 +925,7 @@ $h$ & Height of the BST ($\lfloor \log_2 N \rfloor \le h \le N - 1$). & Controls
 
 \begin{formulabox}[Global BST Invariant and Validation Equivalence]
 A binary tree is a valid strict BST if and only if for every node $v$:
-$$\forall x \in \operatorname{left}(v),\; x < \operatorname{key}(v) \qquad\text{and}\qquad \forall y \in \operatorname{right}(v),\; \operatorname{key}(v) < y.$$
+$$\text{every } x \in \operatorname{left}(v) \text{ has } x < \operatorname{key}(v) \qquad\text{and}\qquad \text{every } y \in \operatorname{right}(v) \text{ has } \operatorname{key}(v) < y.$$
 Equivalently: (1) every node $v$ satisfies $\text{lo} < \operatorname{key}(v) < \text{hi}$ when bounds narrow as $(\text{lo}, \operatorname{key}(v))$ going left and $(\operatorname{key}(v), \text{hi})$ going right; \textbf{or} (2) its \textbf{in-order traversal} is strictly increasing.
 \end{formulabox}
 
@@ -1682,6 +1752,7 @@ For each disguised problem ($N, Q = 10^5$), name the exact technique and target 
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): repaired Two-BFS Diameter Case~1 proof (first intersection + edge-disjoint branch, direct proof), fixed Ex~3 Bug~1 minimal 4-node counterexample, tightened Step~3 Binary Lifting invariant, unified $\text{up}[v][k]$ notation, and fixed $|E| = N - 1$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Zero-assumed-math mentoring audit (Phase~3 Batch~M5): added \texttt{prereqbox} basics primer, concrete $|E| = |V| - 1$ grow-by-one intuition, two-direction Euler Tour parenthesis-nesting walkthrough, concrete Y-tree + numbered Two-BFS diameter proof, 5-edge chain Binary Lifting doubling/binary jump trace, and replaced dense math quantifiers with plain English. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

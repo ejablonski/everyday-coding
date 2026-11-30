@@ -146,10 +146,10 @@ Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audi
   - [ ] `11.monotonic_stacks_and_queues.tex`: Audit amortized $O(N)$ potential/token argument ("every item is pushed once and popped at most once"), duplicate tie-breaking strict vs. non-strict asymmetry (`<` vs. `<=`), and contribution span multiplication (`left * right`).
   - [ ] `12.bit_manipulation_and_bitmasks.tex`: Audit Two's Complement negative-MSB arithmetic (concrete 4-bit examples for $-x = \sim x + 1$), why $x \mathbin{\&} (-x)$ isolates LSB, why $x \mathbin{\&} (x-1)$ clears LSB, why all-submasks sums to $3^N$ via the 3-choice binomial intuition, and step-by-step bit trace of Gosper's Hack.
 
-- [ ] **3.5 Batch M5 — Two Pointers, Heaps & Trees (`13`, `14`, `15`):**
-  - [ ] `13.two_pointers_and_sliding_window.tex`: Audit Floyd's Tortoise & Hare cycle-entry algebra ($2(\mu + x) = \mu + x + k\lambda \implies \mu = k\lambda - x$ step by step with concrete tiny loop!) and $\text{atMost}(K) - \text{atMost}(K-1)$ telescoping intuition.
-  - [ ] `14.heaps_and_priority_queues.tex`: Audit $0$-based index arithmetic ($2i+1, 2i+2, (i-1)/2$) and Floyd's $O(N)$ heapify geometric-series work sum (concrete 15-node tree count before $\sum h/2^h \le 2$).
-  - [ ] `15.trees_and_bsts.tex`: Audit $|E| = |V| - 1$ intuition, Euler Tour $[\text{tin}, \text{tout}]$ containment equivalence, Two-BFS diameter proof, and Binary Lifting `up[v][k] = up[up[v][k-1]][k-1]` (powers-of-2 binary decomposition of jump distance $d$).
+- [x] **3.5 Batch M5 — Two Pointers, Heaps & Trees (`13`, `14`, `15`):**
+  - [x] `13.two_pointers_and_sliding_window.tex`: Audit Floyd's Tortoise & Hare cycle-entry algebra ($2(\mu + x) = \mu + x + k\lambda \implies \mu = k\lambda - x$ step by step with concrete tiny loop!) and $\text{atMost}(K) - \text{atMost}(K-1)$ telescoping intuition.
+  - [x] `14.heaps_and_priority_queues.tex`: Audit $0$-based index arithmetic ($2i+1, 2i+2, (i-1)/2$) and Floyd's $O(N)$ heapify geometric-series work sum (concrete 15-node tree count before $\sum h/2^h \le 2$).
+  - [x] `15.trees_and_bsts.tex`: Audit $|E| = |V| - 1$ intuition, Euler Tour $[\text{tin}, \text{tout}]$ containment equivalence, Two-BFS diameter proof, and Binary Lifting `up[v][k] = up[up[v][k-1]][k-1]` (powers-of-2 binary decomposition of jump distance $d$).
 
 - [ ] **3.6 Batch M6 — Range Trees, Geometry & Meta Guides (`16`, `17`, `00A`, `00B`) + Full Compendium Rebuild:**
   - [ ] `16.fenwick_and_segment_trees.tex`: Audit "Invertible Group vs. Associative Monoid" (disarm abstract algebra names completely using `+` vs. `min` examples!), Fenwick `lowbit(i)` responsibility intervals, Two-BIT algebraic derivation (step-by-step expansion of $\sum (i \cdot d_i)$!), and Lazy Propagation `apply`/`push`/`pull` tag composition.
@@ -230,7 +230,7 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
-| **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `DONE (2026-11-29)` | `DONE (2026-11-29)` (Pass 5 + Python) | `DONE (2026-11-29)` (PDF + PNG) | `DONE (2026-11-29)` |
 | **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + Book) | `[ ]` |
 | **Ph 4.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
 | **Ph 4.2:** Katas Batch 4B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
