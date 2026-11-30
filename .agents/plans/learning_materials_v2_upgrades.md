@@ -136,10 +136,10 @@ Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audi
   - [ ] `05.recursion_and_backtracking.tex`: Audit recursion tree branching math ($2^N$ vs. $N!$), duplicate-pruning condition (`nums[i] == nums[i-1] && !used[i-1]`) whiteboard trace, and remaining-elements bound arithmetic.
   - [ ] `06.dynamic_programming.tex`: Audit state-transition notation, why 0/1 Knapsack loops backward vs. Coin Change forward, LCS/Edit Distance recurrence table reasoning, Interval DP loop-by-length indexing, and Bitmask DP notation.
 
-- [ ] **3.3 Batch M3 — Graphs, Binary Search & Strings (`07`, `08`, `09`):**
-  - [ ] `07.graph_algorithms.tex`: Audit Handshaking Lemma ($\sum \deg(v) = 2|E|$), Dijkstra greedy proof intuition, Bellman-Ford $V-1$ bound, DSU inverse Ackermann $\alpha(V)$ plain-English intuition, and bipartite odd-cycle reasoning.
-  - [ ] `08.binary_search.tex`: Audit logarithm intuition ($\log_2 N$ as "how many halvings to reach 1"), half-open $[L, R)$ termination proof, `mid = L + (R - L) / 2` overflow intuition, and continuous bisection error bound ($1/2^{100}$).
-  - [ ] `09.string_algorithms.tex`: Audit polynomial rolling hash modular arithmetic (base $B$, prefix shift $B^{r-l}$), KMP border fallback (`j = pi[j - 1]`), Z-box $[L, R]$ mirror intuition, and Manacher's mirror formula (`2*C - i`).
+- [x] **3.3 Batch M3 — Graphs, Binary Search & Strings (`07`, `08`, `09`):**
+  - [x] `07.graph_algorithms.tex`: Audit Handshaking Lemma ($\sum \deg(v) = 2|E|$), Dijkstra greedy proof intuition, Bellman-Ford $V-1$ bound, DSU inverse Ackermann $\alpha(V)$ plain-English intuition, and bipartite odd-cycle reasoning.
+  - [x] `08.binary_search.tex`: Audit logarithm intuition ($\log_2 N$ as "how many halvings to reach 1"), half-open $[L, R)$ termination proof, `mid = L + (R - L) / 2` overflow intuition, and continuous bisection error bound ($1/2^{100}$).
+  - [x] `09.string_algorithms.tex`: Audit polynomial rolling hash modular arithmetic (base $B$, prefix shift $B^{r-l}$), KMP border fallback (`j = pi[j - 1]`), Z-box $[L, R]$ mirror intuition, and Manacher's mirror formula (`2*C - i`).
 
 - [ ] **3.4 Batch M4 — Greedy, Monotonic & Bitmasks (`10`, `11`, `12`):**
   - [ ] `10.greedy_algorithms.tex`: Audit Exchange Argument & Stays-Ahead proof templates (concrete visual swap before abstract inequalities), Huffman tree cost identity, and circular gas-station prefix-minimum intuition.
@@ -228,7 +228,7 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 2.5:** Sync Module 17 into `00A`, `complete_study_guide.tex`, `SKILL.md` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **Ph 3.1:** Mentoring Pass M1 (`01`, `02`, `03` --- Catalan/Stirling/CRT/Totient) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.2:** Mentoring Pass M2 (`04`, `05`, `06` --- Series/Backtracking/DP) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
-| **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
+| **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + PNG) | `[ ]` |
 | **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + Book) | `[ ]` |

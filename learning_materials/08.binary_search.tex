@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -287,6 +301,18 @@ Binary search is the discipline of eliminating half of your remaining candidates
 \vspace{-5pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Binary search is one of the cleanest tools in computer science, yet almost every bug comes from a tiny misunderstanding of logarithms, bracket notation, or integer limits. Here is everything you need up front:
+\begin{itemize}
+    \item \textbf{What $\log_2 N$ Means in Plain English:} Don't let the word ``logarithm'' intimidate you. $\log_2 N$ simply answers one everyday question: \emph{``How many times can I cut $N$ in half before reaching $1$?''} (Equivalently, \emph{``What power of $2$ equals $N$?''}) Quick checks: $2^3 = 8 \implies \log_2 8 = 3$; $2^4 = 16 \implies \log_2 16 = 4$; $2^{10} = 1{,}024 \approx 10^3 \implies \log_2(10^3) \approx 10$. Every extra factor of $1{,}000$ adds only $10$ more halvings!
+    \item \textbf{Floor ($\lfloor x \rfloor$) and Ceiling ($\lceil x \rceil$) Brackets:} $\lfloor x \rfloor$ rounds \emph{down} to the nearest integer (matching C++ integer division for non-negative numbers: $\lfloor 7 / 2 \rfloor = 3$). $\lceil x \rceil$ rounds \emph{up} to the nearest integer ($\lceil 7 / 2 \rceil = 4$).
+    \item \textbf{Closed $[L, R]$ vs.\ Half-Open $[L, R)$ Intervals:} A square bracket \texttt{[} or \texttt{]} \emph{includes} that endpoint; a parenthesis \texttt{)} \emph{stops just before} that endpoint. So $[0, 5)$ means indices $\{0, 1, 2, 3, 4\}$ (length $5 - 0 = 5$, matching C++'s \texttt{begin()}/\texttt{end()} convention), whereas $[0, 4]$ means the exact same five indices with both ends included.
+    \item \textbf{Monotonic Predicates (\texttt{FFFTTT} or \texttt{TTTFFF}):} A \textbf{predicate} $P(x)$ is just a yes/no function returning \texttt{bool}. Calling $P$ \textbf{monotonic} means once the answer flips from \texttt{false} to \texttt{true}, it \emph{never flips back} (e.g., if a truck of capacity $10$ tons fits every box, then capacities $11, 12, 13, \dots$ all work too).
+    \item \textbf{Integer Overflow \& Unsigned Underflow:} A 32-bit signed \texttt{int} caps at $2^{31} - 1 = 2{,}147{,}483{,}647$; adding two big \texttt{int}s overflows (Undefined Behavior in C++!). An unsigned \texttt{std::size\_t} cannot hold negative values, so computing \texttt{0 - 1} wraps around to $2^{64} - 1 \approx 1.84 \times 10^{19}$.
+    \item \textbf{Floating-Point Precision (\texttt{double}) \& ULP:} A C++ \texttt{double} stores numbers in binary scientific notation with $53$ bits of precision ($\approx 15$--$17$ decimal digits). The smallest possible gap between two adjacent \texttt{double} values at a given scale is called \textbf{1 ULP} (Unit in the Last Place)---like the finest tick mark on a ruler.
+\end{itemize}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -305,7 +331,9 @@ $x^*$ & Exact monotonic transition boundary (first \texttt{true} or last \texttt
 
 \subsection{Logarithmic Growth: Why \texorpdfstring{$O(\log N)$}{O(log N)} Changes Everything}
 
-Halving a search space of $100$ items takes at most $7$ steps ($100 \to 50 \to 25 \to 12 \to 6 \to 3 \to 1 \to 0$). Even at astronomical scales, binary search finishes in microseconds:
+\examplebeat \textbf{Counting Halvings on Tiny Numbers:} Start with $N = 8$ items and repeatedly cut the remaining pile in half: $8 \to 4 \to 2 \to 1$ takes exactly $\mathbf{3}$ cuts (because $2^3 = 8$, so $\log_2 8 = 3$). Starting from $N = 16$ takes $4$ cuts ($2^4 = 16$), and starting from $N = 100$ takes at most $7$ steps ($100 \to 50 \to 25 \to 12 \to 6 \to 3 \to 1 \to 0$, because $2^6 = 64 < 100 < 128 = 2^7$).
+
+Because $2^{10} = 1{,}024 \approx 10^3$, multiplying the search space by $1{,}000$ adds only $\approx 10$ extra checks ($10^6 \approx 2^{20}$, $10^9 \approx 2^{30}$, $10^{18} \approx 2^{60}$). Even at astronomical scales, binary search finishes in microseconds:
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
@@ -329,13 +357,21 @@ $10^{18}$ (Quintillion) & Centuries of compute & $\approx 60$ checks (Microsecon
     \item \textbf{Off-by-One Infinite Loops:} Mixing closed-interval updates with \texttt{while (L < R)} freezes when $R = L + 1$ and $\text{mid} = L$ sets $L = \text{mid}$ forever!
 \end{enumerate}
 
-\ahabeat Pair C++20's \texttt{std::midpoint(L, R)} (equivalent to $L + (R - L)/2$, never overflows!) with the \textbf{Half-Open Interval $[L, R)$} convention:
+\ahabeat First, why does $L + (R - L)/2$ give the exact same midpoint without ever overflowing for $0 \le L \le R$? Check the two-step algebra:
+$$L + \frac{R - L}{2} = \frac{2L}{2} + \frac{R - L}{2} = \frac{2L + R - L}{2} = \frac{L + R}{2}.$$
+Sanity-check on our overflow case $L = 1.5 \times 10^9,\; R = 1.8 \times 10^9$: instead of summing to $3.3 \times 10^9$, we first subtract $R - L = 3 \times 10^8$, halve it to $1.5 \times 10^8$, and add $L + 1.5 \times 10^8 = \mathbf{1.65 \times 10^9}$---every intermediate value stays safely inside 32-bit \texttt{int}! In C++20 and later, \texttt{std::midpoint(L, R)} does this safely even when $L$ is negative and $R$ is positive.
+
+Pairing \texttt{std::midpoint(L, R)} with the \textbf{Half-Open Interval $[L, R)$} convention eliminates infinite loops permanently:
 
 \begin{formulabox}[The Half-Open $[L, R)$ First-True Invariant]
 $$\text{Init: } [L, R) = [0, N), \quad \text{Loop: } \texttt{while (L < R)}, \quad \text{mid} = \texttt{std::midpoint(L, R)}$$
 $$\text{If } P(\text{mid}) \text{ is true: } R = \text{mid}; \qquad \text{else: } L = \text{mid} + 1; \qquad \text{Return } L.$$
-\textbf{Read this as:} Since $\text{mid} = \lfloor (L + R) / 2 \rfloor$ always satisfies $L \le \text{mid} < R$ whenever $L < R$, \emph{both} branches strictly shrink $R - L$: setting $R = \text{mid}$ drops $R$, and setting $L = \text{mid} + 1$ raises $L$. Infinite loops and unsigned \texttt{mid - 1} underflow are \textbf{mathematically impossible}!
+\textbf{Why Termination Is 100\% Guaranteed:} Let the current interval width be $d = R - L \ge 1$. Because integer division rounds down, $0 \le \lfloor d / 2 \rfloor \le d - 1$. Adding $L$ to all three parts gives:
+$$L \le \text{mid} \le L + (d - 1) = R - 1 < R.$$
+Therefore \emph{both} branches strictly shrink the width $R - L$: setting $R = \text{mid}$ lowers $R$ by at least $1$, and setting $L = \text{mid} + 1$ raises $L$ by at least $1$. Infinite loops and unsigned \texttt{mid - 1} underflow are \textbf{mathematically impossible}!
 \end{formulabox}
+
+\examplebeat \textbf{Testing the Tightest Boundary ($R = L + 1$):} On $[4, 5)$ (width $d = 1$), $\text{mid} = 4 + \lfloor 1 / 2 \rfloor = 4$. If $P(4)$ is \texttt{true}, $R = 4 \implies [4, 4)$ (width drops $1 \to 0$, loop ends!). If $P(4)$ is \texttt{false}, $L = 4 + 1 = 5 \implies [5, 5)$ (width drops $1 \to 0$, loop ends!).
 
 \invariantbeat{Half-Open First-True} Every index $< L$ is guaranteed \texttt{false}; every index $\ge R$ is guaranteed \texttt{true}. When $L == R$, $L$ is the exact first \texttt{true} index (or $N$ if none exists).
 
@@ -495,7 +531,7 @@ $$\text{count}(X) = \texttt{upper\_bound}(A, X) - \texttt{lower\_bound}(A, X)$$
 \examplebeat \textbf{Half-Open $[0, 7)$ Trace for $A = [1, 2, 4, 4, 4, 6, 7],\; X = 4$:}
 \begin{itemize}
     \item \texttt{lower\_bound(4)} ($A[\text{mid}] \ge 4$): $[0, 7) \xrightarrow{\text{mid}=3,\; 4 \ge 4} [0, 3) \xrightarrow{\text{mid}=1,\; 2 < 4} [2, 3) \xrightarrow{\text{mid}=2,\; 4 \ge 4} [2, 2) \implies \mathbf{2}$.
-    \item \texttt{upper\_bound(4)} ($A[\text{mid}] > 4$): $[0, 7) \xrightarrow{\text{mid}=3,\; 4 \ngtr 4} [4, 7) \xrightarrow{\text{mid}=5,\; 6 > 4} [4, 5) \xrightarrow{\text{mid}=4,\; 4 \ngtr 4} [5, 5) \implies \mathbf{5}$.
+    \item \texttt{upper\_bound(4)} ($A[\text{mid}] > 4$): $[0, 7) \xrightarrow{\text{mid}=3,\; 4 \le 4} [4, 7) \xrightarrow{\text{mid}=5,\; 6 > 4} [4, 5) \xrightarrow{\text{mid}=4,\; 4 \le 4} [5, 5) \implies \mathbf{5}$.
 \end{itemize}
 
 \begin{tryitbox}{Trace}{Lower Bound vs.\ Upper Bound on 2, 4, 4, 4, 7}{ex2}
@@ -681,11 +717,12 @@ Trace rotated binary search on $A = [6, 7, 1, 2, 3, 4, 5]$ for \textbf{(a)} targ
 
 \subsection{Peak Elements via Slope Analysis}
 
-Given an array where adjacent elements never tie ($A[i] \neq A[i+1]$) and virtual endpoints are $-\infty$, compare $A[\text{mid}]$ with $A[\text{mid} + 1]$:
+Given an array where adjacent elements never tie ($A[i] \neq A[i+1]$) and virtual endpoints outside the array are $-\infty$, compare $A[\text{mid}]$ with $A[\text{mid} + 1]$:
 \begin{itemize}
     \item If $A[\text{mid}] < A[\text{mid} + 1]$ (rising slope), walking uphill guarantees a peak to the \textbf{right}: $L = \text{mid} + 1$.
     \item Otherwise (falling slope), $\text{mid}$ itself or an element to its \textbf{left} is a peak: $R = \text{mid}$.
 \end{itemize}
+\textbf{Why walking uphill can never miss a peak:} Because the array is finite and drops to $-\infty$ past index $N - 1$, stepping right onto a taller neighbor leaves only two possibilities---either the values eventually step back down at some index (making the element right before the drop taller than both neighbors!), or they keep climbing all the way to $A[N - 1]$ (which beats both $A[N - 2]$ and the virtual $-\infty$ right boundary!). By symmetry, the same guarantee holds to the left on a falling slope.
 
 \examplebeat \textbf{Trace on $A = [1, 2, 1, 3, 5, 6, 4]$ ($L = 0, R = 6$):}
 \begin{enumerate}
@@ -702,9 +739,19 @@ How can you use half-open style \texttt{while (L < R)} comparing $A[\text{mid}]$
 \subsection{Continuous (Floating-Point) Binary Search}
 \idxterm{Binary Search!Continuous Bisection}
 
-\painbeat Running \texttt{while (left < right)} or an overly tiny \texttt{while (right - left > 1e-18)} on IEEE 754 \texttt{double} values loops forever once \texttt{right - left} shrinks to one unit in the last place (ULP) and \texttt{(left + right) / 2} rounds back to an endpoint!
+\painbeat Running \texttt{while (left < right)} or an overly tiny \texttt{while (right - left > 1e-18)} on IEEE 754 \texttt{double} values loops forever once \texttt{right - left} shrinks to \textbf{1 ULP} (Unit in the Last Place---the smallest gap between two adjacent representable \texttt{double} numbers at that scale, like asking a ruler whose finest tick is $1\text{ mm}$ to distinguish $0.001\text{ mm}$)! At that point, \texttt{(left + right) / 2} rounds back to either \texttt{left} or \texttt{right}, and the loop never moves again.
 
-\ahabeat Run a \textbf{fixed iteration count} of $60$ to $80$ loops. After $80$ halvings, the interval width shrinks by a factor of $2^{80} \approx 1.2 \times 10^{24}$---far exceeding IEEE 754 \texttt{double}'s 53-bit significand precision ($\approx 2.2 \times 10^{-16}$)---with zero risk of floating-point stall!
+\ahabeat Run a \textbf{fixed iteration count} of $80$ to $100$ loops instead of an epsilon \texttt{while}-condition! Every iteration cuts the bracket width exactly in half:
+
+\begin{formulabox}[Continuous Bisection Error Bound After $k$ Iterations]
+$$\text{width}_k = \frac{R_0 - L_0}{2^k}$$
+\textbf{Sanity-check on concrete $k$ (starting from $[L_0, R_0]$ of width $1$):}
+\begin{itemize}
+    \item $k = 1$: width $= 1/2 = 0.5$; \quad $k = 10$: width $= 1/1{,}024 \approx 10^{-3}$.
+    \item $k = 80$: width $= 1/2^{80} \approx 8.3 \times 10^{-25}$ (shrinks by $2^{80} \approx 1.2 \times 10^{24}$).
+    \item $k = 100$: width $= 1/2^{100} \approx 7.9 \times 10^{-31}$---so even if the initial bracket spans $R_0 - L_0 = 10^9$, after $100$ halvings the error bound is $10^9 / 2^{100} \approx 7.9 \times 10^{-22}$, crushing \texttt{double}'s 53-bit relative precision ($\approx 2.2 \times 10^{-16}$) with zero risk of infinite-loop stall!
+\end{itemize}
+\end{formulabox}
 
 \examplebeat \textbf{Computing $\sqrt{2}$ via $f(x) = x^2 - 2 = 0$ on $[1.0, 2.0]$:}
 \begin{center}
@@ -728,9 +775,11 @@ How can you use half-open style \texttt{while (L < R)} comparing $A[\text{mid}]$
 
 Two common matrix variants leverage binary search:
 \begin{itemize}
-    \item \textbf{Globally sorted $M \times N$ matrix} (every row's first element exceeds the previous row's last): map virtual 1D index $\text{mid} \in [0, M \cdot N)$ to $(\text{mid} / N,\; \text{mid} \bmod N)$ for $O(\log(M \cdot N))$ lookup.
-    \item \textbf{$k$-th smallest in row-sorted matrix:} Binary search the \emph{value range} $[\text{min}, \text{max}]$; for candidate \texttt{mid}, sum \texttt{upper\_bound(row, mid)} across all $M$ rows in $O(M \log N)$ per check ($O(M \log N \log(\text{Range}))$ total).
+    \item \textbf{Globally sorted $M \times N$ matrix} (every row's first element exceeds the previous row's last): treat the grid as one flattened sorted array of length $M \cdot N$. Each full row holds $N$ columns, so virtual 1D index $\text{mid} \in [0, M \cdot N)$ maps directly to row $r = \lfloor \text{mid} / N \rfloor$ (full rows passed) and column $c = \text{mid} \bmod N$ (offset inside that row), giving $O(\log(M \cdot N))$ lookup.
+    \item \textbf{$k$-th smallest in row-sorted matrix:} When rows are sorted individually (without global row-to-row ordering), binary search the \emph{value range} $[\text{min}, \text{max}]$; for candidate \texttt{mid}, sum \texttt{upper\_bound(row, mid)} across all $M$ rows to count how many matrix entries are $\le \text{mid}$ in $O(M \log N)$ per check ($O(M \log N \log(\text{Range}))$ total).
 \end{itemize}
+
+\examplebeat \textbf{Flattening Sanity Check on a $2 \times 3$ Matrix ($M = 2,\; N = 3$):} For \texttt{[[1, 3, 5], [7, 9, 11]]}, virtual 1D indices are $0, 1, 2$ (row $0$) and $3, 4, 5$ (row $1$). Index $\text{mid} = 4$ maps to row $r = \lfloor 4 / 3 \rfloor = 1$ and column $c = 4 \bmod 3 = 1$, reading \texttt{mat[1][1] = 9}---matching the 5th element (0-indexed $4$) of the flattened list $[1, 3, 5, 7, 9, 11]$!
 
 \begin{tryitbox}{Debug}{Why Epsilon Loops Hang on Large Doubles}{ex7}
 An engineer searches for $\sqrt{10^9} \approx 31{,}622.78$ on $[0, 10^9]$ using \texttt{while (right - left > 1e-12)}. Using IEEE 754 \texttt{double}'s 53-bit significand precision, explain why this loop can hang forever and write the safe replacement loop header.
@@ -763,6 +812,8 @@ A machine processes $N = 4$ batches $[3, 6, 7, 11]$ within $H = 8$ hours; speed 
 
 \begin{calloutbox}{Exact Integer Ceiling Division Without Floating-Point Precision Loss}
 Never write \texttt{std::ceil(static\_cast<double>(A) / B)} for 64-bit integers---\texttt{double} loses exact integer precision past $2^{53} \approx 9 \times 10^{15}$! For integers $A \ge 0,\; B \ge 1$, use exact integer division: $\lceil A / B \rceil = \lfloor (A + B - 1) / B \rfloor$ (or $1 + \lfloor (A - 1) / B \rfloor$ for $A \ge 1,\; B \ge 1$ to prevent $A + B$ overflow).
+
+\textbf{Why adding $B - 1$ works:} Check $B = 3$. For an exact multiple $A = 6$, adding $B - 1 = 2$ gives $\lfloor 8 / 3 \rfloor = \mathbf{2}$ (just $1$ short of bumping up!). For any non-multiple such as $A = 7$ (remainder $1$), adding $2$ tips it right into the next multiple: $\lfloor 9 / 3 \rfloor = \mathbf{3}$!
 \end{calloutbox}
 
 % ============================================================================
@@ -775,7 +826,7 @@ Find how many times $X = 7$ occurs in sorted $A = [1, 3, 5, 7, 7, 7, 9, 11]$ ($N
     \item \textbf{Lower Bound ($A[\text{mid}] \ge 7$):}
     $[0, 8) \xrightarrow{\text{mid}=4,\; 7 \ge 7} [0, 4) \xrightarrow{\text{mid}=2,\; 5 < 7} [3, 4) \xrightarrow{\text{mid}=3,\; 7 \ge 7} [3, 3) \implies \mathbf{3}$.
     \item \textbf{Upper Bound ($A[\text{mid}] > 7$):}
-    $[0, 8) \xrightarrow{\text{mid}=4,\; 7 \ngtr 7} [5, 8) \xrightarrow{\text{mid}=6,\; 9 > 7} [5, 6) \xrightarrow{\text{mid}=5,\; 7 \ngtr 7} [6, 6) \implies \mathbf{6}$.
+    $[0, 8) \xrightarrow{\text{mid}=4,\; 7 \le 7} [5, 8) \xrightarrow{\text{mid}=6,\; 9 > 7} [5, 6) \xrightarrow{\text{mid}=5,\; 7 \le 7} [6, 6) \implies \mathbf{6}$.
     \item \textbf{Count:} $6 - 3 = \mathbf{3}$ occurrences (indices $3, 4, 5$).
 \end{enumerate}
 \end{example}
@@ -1317,6 +1368,7 @@ Count the maximum number of \texttt{while (L < R)} loop iterations executed by \
 2026-11-26 & Disabled T1 monospace ligatures, fit TOC cleanly onto Page 1, and fixed all overfull horizontal lines across prose, Complexity table, and Solutions. \\
 2026-11-29 & Math audit (Phase 6C): fixed Ex~7 IEEE~754 ULP ($2^{14-52} \approx 3.64 \times 10^{-12}$), fencepost/overflow clarity, integer ceiling floor/domain guards, Example~4.4 $N = 0$ guard, Sol.~1 \texttt{!P(x)} off-by-one, and table notation. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M3): added breakable \texttt{prereqbox} onboarding card, expanded $\log_2 N$ halving intuition, explicit $L + (R - L)/2$ overflow algebra, half-open $[L, R)$ termination proof with $R = L + 1$ boundary check, Peak Element finite-array uphill guarantee, Continuous Bisection ULP and $1/2^{80}$/$1/2^{100}$ error bound derivation, 2D matrix flattening and integer ceiling sanity checks, and replaced \texttt{\textbackslash ngtr} with plain comparisons. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

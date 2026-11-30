@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -287,6 +301,23 @@ Graphs model every network of pairwise relationships---road maps, social ties, b
 \vspace{-5pt}
 {\setlength{\parskip}{0pt}\linespread{0.95}\footnotesize\tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+New to graph theory or dusty on graph notation? Every concept used in this module translates directly to everyday C++ containers and simple counting:
+\begin{itemize}
+    \item \textbf{Vertices, Edges, and Set Size ($|V|, |E|$):} A \textbf{graph} $G = (V, E)$ is just a collection of dots (\textbf{vertices} or \textbf{nodes} $V$) connected by lines (\textbf{edges} $E$). The vertical bars around a set simply mean ``how many items are in it''---just like \texttt{.size()} in C++. So $|V|$ is the number of nodes and $|E|$ is the number of edges.
+    \item \textbf{Two-Way vs.\ One-Way Links \& Degrees:} An \textbf{undirected} edge $(u, v)$ is a two-way street (if $u$ connects to $v$, then $v$ connects to $u$); a \textbf{directed} edge $u \to v$ is a one-way arrow. The \textbf{degree} $\deg(v)$ counts how many edges touch node $v$. On a directed graph (\textbf{digraph}), we split this into \textbf{in-degree} $\deg^-(v)$ (arrows pointing \emph{into} $v$) and \textbf{out-degree} $\deg^+(v)$ (arrows leaving $v$).
+    \item \textbf{Three C++ Containers That Power Everything Here:}
+    \begin{itemize}
+        \item \textbf{FIFO Queue} (\texttt{std::queue}): First-In, First-Out, like a coffee-shop line. Drives \textbf{BFS} so nodes are explored layer by layer in order of hop distance.
+        \item \textbf{LIFO Stack} (\texttt{std::stack} or the function call stack): Last-In, First-Out, like a stack of plates. Drives \textbf{DFS} to plunge deep down one branch before backtracking.
+        \item \textbf{Min-Heap} (\texttt{std::priority\_queue} with \texttt{std::greater<>}): Always hands you the \emph{smallest} item currently waiting in $O(\log N)$ time. Drives \textbf{Dijkstra's algorithm}.
+    \end{itemize}
+    \item \textbf{Why $O(V + E)$ Matters vs.\ $O(V^2)$:} A \textbf{sparse} graph (like a road network with $V = 10^5$ intersections and $E = 2 \times 10^5$ streets) has far fewer edges than the maximum possible $\approx V^2$ pairs. An $O(V + E)$ algorithm performs $\sim 3 \times 10^5$ operations (milliseconds), whereas $O(V^2)$ performs $10^{10}$ operations (timeout and out-of-memory crash).
+    \item \textbf{Why \texttt{INF = INT64\_MAX / 2} (Not \texttt{INT64\_MAX}):} Shortest-path algorithms mark unreachable nodes with a huge placeholder ``infinity'' (\texttt{INF}) and test expressions like \texttt{dist[u] + weight}. Adding a positive weight to \texttt{INT64\_MAX} causes signed integer overflow (Undefined Behavior in C++, wrapping to a huge negative number!). Halving it to \texttt{INT64\_MAX / 2} ($\approx 4.6 \times 10^{18}$) still dwarfs any realistic path sum while leaving plenty of headroom for safe addition.
+    \item \textbf{Helpful Prior Modules:} Recursive call-stack intuition from \textbf{Module 05 (Recursion \& Backtracking)} makes DFS feel natural, and layer-by-layer DP thinking from \textbf{Module 06 (Dynamic Programming)} directly explains Bellman-Ford and Floyd-Warshall.
+\end{itemize}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -314,12 +345,22 @@ Four binary questions classify almost every graph you will meet:
     \item \textbf{Trees as Special Graphs:} A \textbf{tree} is a connected, undirected, acyclic graph with $|V| \ge 1$. Every tree on $|V| \ge 1$ vertices has \textbf{exact} edge count $|E| = |V| - 1$: adding any edge forms a cycle, and deleting any edge disconnects it.
 \end{enumerate}
 
-\begin{formulabox}[Handshaking Lemma in Plain English]
-$$\sum_{v \in V} \deg(v) = 2|E|$$
-\textbf{Read this as:} Because every undirected edge has two endpoints, adding up every vertex's neighbor count counts each edge exactly twice. That is why iterating over every neighbor list in an adjacency list takes $O(V + E)$ total time, not $O(V \cdot E)$!
-\end{formulabox}
+\examplebeat \textbf{Counting Stick Ends Before Any Formula:} Picture $4$ towns ($0, 1, 2, 3$) joined by $4$ wooden road-sticks: $(0,1),\; (0,2),\; (1,2),\; (2,3)$ ($|E| = 4$). Walk into each town and count how many stick ends arrive there:
+\begin{itemize}
+    \item Town $0$ sees $2$ ends (from $1, 2$); Town $1$ sees $2$ ends (from $0, 2$); Town $2$ sees $3$ ends (from $0, 1, 3$); Town $3$ sees $1$ end (from $2$).
+    \item Add all four town counts: $2 + 2 + 3 + 1 = \mathbf{8} = 2 \times 4$.
+\end{itemize}
+Why did we get \emph{exactly} $2 \times 4$? Because every wooden stick has \textbf{two ends}---summing endpoints across all towns counts every stick once at its left end and once at its right end!
 
-\examplebeat On a 4-node undirected graph with edges $(0,1), (0,2), (1,2), (2,3)$ ($|E| = 4$), degrees are $\deg(0) = 2,\; \deg(1) = 2,\; \deg(2) = 3,\; \deg(3) = 1$, summing to $2 + 2 + 3 + 1 = 8 = 2 \times 4$.
+\begin{formulabox}[Handshaking Lemma in Plain English]
+$$\text{Undirected: } \sum_{v \in V} \deg(v) = 2|E| \qquad\qquad \text{Directed: } \sum_{v \in V} \deg^+(v) = \sum_{v \in V} \deg^-(v) = |E|$$
+\textbf{Read this as:}
+\begin{itemize}
+    \item \textbf{Undirected:} Every undirected edge touches two vertices, so adding every vertex's neighbor count equals $2|E|$.
+    \item \textbf{Directed:} Every one-way arrow has one tail (adds $+1$ to out-degree $\deg^+$) and one head (adds $+1$ to in-degree $\deg^-$), so both sums equal $|E|$.
+    \item \textbf{Why Nested Graph Loops Are $O(V + E)$, Not $O(V \cdot E)$:} In C++, writing an outer loop \texttt{for (int u = 0; u < V; ++u)} with an inner loop \texttt{for (int v : adj[u])} looks like a nested loop, but the inner body executes only $\sum_{u} \deg(u) = 2|E|$ (undirected) or $|E|$ (directed) times across the \emph{entire} run. Adding the $V$ outer iterations gives $O(V + E)$ total time!
+\end{itemize}
+\end{formulabox}
 
 \subsection{Graph Representations in Code}
 
@@ -627,7 +668,7 @@ A programmer tests directed cycle detection on the diamond DAG ($0 \to 1,\; 0 \t
 Many problems give an $R \times C$ matrix where each cell $(r, c)$ is an implicit vertex linked to its four cardinal neighbors. Rather than writing four copy-pasted \texttt{if} blocks, iterate over direction offsets:
 \begin{itemize}
     \item \textbf{Row and Column Offsets:} $\Delta r = [-1,\; 1,\; 0,\; 0]$ and $\Delta c = [0,\; 0,\; -1,\; 1]$ (Up, Down, Left, Right).
-    \item \textbf{Boundary Check:} Neighbor $(r + \Delta r[k],\; c + \Delta c[k])$ is valid iff $0 \le nr < R$, $0 \le nc < C$, the cell is passable, and it is unvisited.
+    \item \textbf{Boundary Check:} Neighbor $(r + \Delta r[k],\; c + \Delta c[k])$ is valid if and only if $0 \le nr < R$, $0 \le nc < C$, the cell is passable, and it is unvisited.
 \end{itemize}
 
 \examplebeat \textbf{Counting Islands on a $4 \times 4$ Grid:} Consider land (\texttt{1}) and water (\texttt{0}), connected 4-directionally:
@@ -722,7 +763,7 @@ Figure~\ref{fig:graph-kahn-dag} walks through Kahn's algorithm on the 5-package 
         \textbf{2. Cycle Detection Criterion:}\\
         $\bullet$ Nodes inside a cycle never drop to $\deg^- = 0$.\\
         $\bullet$ Queue empties early with unprocessed nodes.\\
-        $\bullet$ $\mathbf{|\text{Order}| < |V| \iff \text{Cycle Exists!}}$
+        $\bullet$ \textbf{$|\text{Order}| < |V|$ if and only if a cycle exists!}
     };
 
     \draw[draw=codeframe!60] (8.62, -0.46) -- (14.92, -0.46);
@@ -735,7 +776,7 @@ Figure~\ref{fig:graph-kahn-dag} walks through Kahn's algorithm on the 5-package 
 
     \draw[draw=codeframe!60] (8.62, -2.62) -- (14.92, -2.62);
     \node[anchor=north west, font=\scriptsize, text=primaryblue, align=left, text width=6.3cm] at (8.62, -2.80) {
-        \textbf{Tip:} Swapping \texttt{std::queue} for a min-heap yields the \emph{lexicographically smallest} topological order in $O(V \log V + E)$ (each vertex is pushed/popped at most once).
+        \textbf{Tip:} Swapping \texttt{std::queue} for a min-heap yields the \emph{lexicographically smallest} (dictionary-first, smallest node ID first) order in $O(V \log V + E)$.
     };
 \end{tikzpicture}
 \caption{Kahn's in-degree BFS topological sort on a 5-node DAG. Decrementing $\deg^-$ peels away satisfied prerequisites layer by layer and detects any cycle via $|\text{Order}| < |V|$.}
@@ -758,7 +799,12 @@ $\infty$ (\texttt{INF}) & Overflow-safe unreachable distance sentinel & \texttt{
 
 \painbeat When roads have different travel times, a 2-hop highway ($1 + 1 = 2$ min) beats a 1-hop traffic jam ($10$ min). Unweighted BFS minimizes edge count, not total weight!
 
-\ahabeat \textbf{Dijkstra's Algorithm} greedily expands the unsettled vertex $u$ with the \textbf{smallest tentative distance $d[u]$} using a min-heap. Because every future edge has weight $w \ge 0$, no alternate detour through other unsettled vertices (all having distance $\ge d[u]$) can ever shrink $d[u]$ further!
+\ahabeat \textbf{Dijkstra's Algorithm} greedily expands the unsettled vertex $u$ with the \textbf{smallest tentative distance $d[u]$} using a min-heap, and immediately locks $d[u]$ as final. Why can we trust that greedy lock without checking every other path? Walk through the 3-step proof by contradiction:
+\begin{enumerate}
+    \item Suppose $u$ is the vertex just popped from the min-heap with tentative distance $d[u]$, and imagine some undiscovered shorter route from source $s$ to $u$.
+    \item Follow that hypothetical detour starting from $s$ (which is already settled) toward $u$ (unsettled). It must leave the settled region for the \emph{first time} by stepping into some unsettled vertex $x$. Because the min-heap always picks the smallest unsettled distance, $x$ must satisfy $d[x] \ge d[u]$.
+    \item Every remaining edge along the detour from $x$ to $u$ has weight $w \ge 0$, so the detour's total length is at least $d[x] + 0 \ge d[u]$. No alternate path can ever beat $d[u]$! (And this immediately reveals \emph{why} a single negative edge $w < 0$ destroys the proof: $d[x] + w$ \emph{can} drop below $d[u]$.)
+\end{enumerate}
 
 \begin{formulabox}[Edge Relaxation Rule]
 $$\text{if } d[u] + w(u, v) < d[v] \implies d[v] = d[u] + w(u, v),\quad \text{push } (d[v],\; v) \text{ to min-heap}$$
@@ -853,6 +899,13 @@ Construct your own 3-vertex directed graph ($A, B, C$) with a single negative ed
 
 \ahabeat Once you assign person $0$ to Team $0$ (Blue), every rival of person $0$ is \emph{forced} onto Team $1$ (Teal), every rival of theirs is forced back onto Team $0$, and so on. Running BFS or DFS 2-coloring determines bipartiteness in linear $O(V + E)$ time---and fails \textbf{if and only if} the graph contains an \textbf{odd-length cycle} (Figure~\ref{fig:graph-bipartite}).
 
+\examplebeat \textbf{Why Even Cycles Pass and Odd Cycles Always Collide:} Every edge you cross flips your team color ($0 \to 1$ or $1 \to 0$).
+\begin{itemize}
+    \item \textbf{Even cycle ($C_4$: $0 - 1 - 2 - 3 - 0$, length $4$):} Start at node $0$ with Color $0$. After $4$ flips you trace $0 \to 1 \to 0 \to 1 \to \mathbf{0}$, arriving back at node $0$ expecting Color $0$---a perfect match!
+    \item \textbf{Odd cycle ($C_3$: $0 - 1 - 2 - 0$, length $3$):} Start at node $0$ with Color $0$. After $3$ flips you trace $0 \to 1 \to 0 \to \mathbf{1}$, arriving back at node $0$ demanding Color $1$---colliding head-on with Color $0$!
+\end{itemize}
+Because any odd length $2k + 1$ flips your color an odd number of times, you \emph{must} create a \textbf{monochromatic} (same-color) conflict edge somewhere along the cycle.
+
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
@@ -909,7 +962,7 @@ Construct your own 3-vertex directed graph ($A, B, C$) with a single negative ed
         \textbf{Conflict Step-by-Step:}\\
         1. Color $0 \leftarrow$ Blue; neighbors $1, 2 \leftarrow$ Teal.\\
         2. Edge $(1, 2)$ connects two \textbf{Teal} vertices!\\
-        $\implies$ Monochromatic edge proves \textbf{NOT bipartite}.
+        $\implies$ Same-color edge proves \textbf{NOT bipartite}.
     };
 
     \draw[fill=red!70!black!8, draw=red!70!black, rounded corners=2pt, thick] (8.10, -2.55) rectangle (14.90, -1.98);
@@ -917,7 +970,7 @@ Construct your own 3-vertex directed graph ($A, B, C$) with a single negative ed
 
     \draw[draw=codeframe!60] (8.10, -2.76) -- (14.90, -2.76);
     \node[anchor=north west, font=\scriptsize, text=primaryblue, align=left, text width=6.7cm] at (8.10, -2.92) {
-        \textbf{Odd-Cycle Theorem:} An undirected graph is bipartite $\iff$ it contains zero odd-length cycles. Check \emph{every} connected component!
+        \textbf{Odd-Cycle Theorem:} An undirected graph is bipartite if and only if it has zero odd-length cycles. Check \emph{every} component!
     };
 \end{tikzpicture}
 \caption{Bipartite 2-coloring verification. Left: valid bipartition into Color 0 (Blue) and Color 1 (Teal). Right: an odd cycle ($C_3$) forces a monochromatic conflict edge shown in dashed red.}
@@ -943,8 +996,14 @@ $\alpha(V)$ & Inverse Ackermann function: $\alpha(V) \le 4$ for every input up t
 \ahabeat Two ideas make \textbf{Kruskal's MST Algorithm} run in $O(E \log E)$:
 \begin{enumerate}
     \item \textbf{MST Cut Property:} Processing edges in ascending weight order and accepting every edge $(u, v)$ that joins two distinct components is provably optimal (each accepted edge is a lightest link crossing the cut $(C_u, V \setminus C_u)$ separating $u$'s current component from all remaining vertices).
-    \item \textbf{Disjoint Set Union (DSU):} Tracks connected components as parent-pointer trees. Combining \textbf{Path Compression} (flattening lookup chains directly to the root, Figure~\ref{fig:graph-dsu-compress}) \emph{and} \textbf{Union by Rank/Size} (attaching the shorter tree under the taller root) achieves $O(\alpha(V))$ amortized time per operation!
+    \item \textbf{Disjoint Set Union (DSU):} Tracks connected components as parent-pointer trees. Combining \textbf{Path Compression} (flattening lookup chains directly to the root, Figure~\ref{fig:graph-dsu-compress}) \emph{and} \textbf{Union by Rank/Size} (always attaching the shorter/smaller tree under the taller/larger root) achieves $O(\alpha(V))$ \textbf{amortized} time per operation---meaning the \emph{average} cost per operation over a long sequence is near-constant, because any occasional deep lookup flattens its chain so future lookups finish in $1$ hop!
 \end{enumerate}
+
+\begin{calloutbox}{What Is $\alpha(V)$ in Plain English (And Why We Need Both Optimizations)?}
+\textbf{Inverse Ackermann $\alpha(V)$:} First picture the \textbf{Ackermann function} $A(k, k)$, which grows unimaginably fast: $A(1, 1) = 3$, $A(2, 2) = 7$, $A(3, 3) = 61$, and already by $k = 4$, $A(4, 2) = 2^{65536} - 3 \approx 2 \times 10^{19728}$---far larger than the number of atoms in the observable universe ($\approx 10^{80}$)! The \emph{inverse} function $\alpha(V)$ asks the reverse question: ``how big does $k$ need to be before $A(k, k) \ge V$?'' Because $k = 4$ already dwarfs every dataset that could ever fit in memory, $\alpha(V) \le 4$ for every practical graph---so DSU runs in effectively \textbf{$O(1)$ constant time} per operation!
+
+\textbf{Why both optimizations matter:} \emph{Union by Rank/Size} alone guarantees that a tree only grows taller when two equal-height trees merge (doubling the node count at each height step, so height stays $\le \lfloor \log_2 V \rfloor$). Adding \emph{Path Compression} collapses traversed chains straight to the root, driving the combined amortized cost from $O(\log V)$ all the way down to $O(\alpha(V))$.
+\end{calloutbox}
 
 \begin{figure}[htbp]
 \centering
@@ -1039,13 +1098,40 @@ What single one-line change turns Kruskal's algorithm into a \textbf{Maximum Spa
 \subsection{Bellman-Ford and Floyd-Warshall}
 \idxterm{Bellman-Ford Algorithm}\idxterm{Floyd-Warshall Algorithm}
 
-\textbf{Bellman-Ford ($O(V \cdot E)$ time, $O(V)$ space):} Any simple shortest path has at most $|V| - 1$ edges. Relaxing \emph{every} edge $|V| - 1$ times propagates optimal distances even across negative edge weights. If a $|V|$-th sweep still relaxes any reachable edge, a \textbf{negative-weight cycle} exists!
+\painbeat Dijkstra fails whenever an edge has a \textbf{negative weight} (such as a financial rebate, downhill energy recovery, or arbitrage log-rate), and running Dijkstra from every vertex separately is cumbersome when you want \emph{every} pair $(i, j)$ at once on a small dense graph.
 
-\textbf{Floyd-Warshall ($O(V^3)$ time, $O(V^2)$ space):} Computes all-pairs shortest paths when $|V| \le 400$ using 3 nested loops:
+\ahabeat \textbf{Bellman-Ford ($O(V \cdot E)$ time, $O(V)$ space):} Instead of locking vertices greedily like Dijkstra, Bellman-Ford relaxes \emph{every} edge in the graph repeatedly for $|V| - 1$ full sweeps. Why is $|V| - 1$ sweeps always enough (when no negative cycle exists)?
+\begin{enumerate}
+    \item \textbf{Simple-Path Edge Bound:} A \textbf{simple path} visits no vertex twice (walking around a non-negative cycle only adds wasted cost). A path through at most $|V|$ distinct vertices contains at most $\mathbf{|V| - 1}$ edges (for example, on $|V| = 4$ vertices, the longest simple chain $0 \to 1 \to 2 \to 3$ has $3 = 4 - 1$ edges).
+    \item \textbf{Layer-by-Layer Guarantee:} After sweep $k$, every shortest path using at most $k$ edges is guaranteed exact! Even in the worst possible edge ordering, each sweep extends settled paths by at least one more hop.
+    \item \textbf{Why Sweep $|V|$ Detects Negative Cycles:} If a $|V|$-th sweep still shrinks some \texttt{dist[v]}, we just discovered a strictly cheaper walk using $|V|$ edges. A walk of $|V|$ edges visits $|V| + 1$ vertices on only $|V|$ distinct nodes, so it \emph{must} repeat a vertex---proving it looped around a cycle whose total weight is strictly negative! (Always guard \texttt{if (dist[u] != INF)} so adding a negative edge to \texttt{INF} never triggers a false relaxation.)
+\end{enumerate}
+
+\examplebeat \textbf{Worst-Case Reverse-Edge Trace on $|V| = 4$ Nodes:} Consider the chain $0 \xrightarrow{+2} 1 \xrightarrow{+3} 2 \xrightarrow{-1} 3$ with edges stored in \emph{reverse} order: \texttt{[(2->3, -1), (1->2, 3), (0->1, 2)]}, starting from \texttt{dist = [0, INF, INF, INF]}:
+\begin{center}
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.3cm}}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Sweep}} & \textcolor{primaryblue}{\textbf{Relaxations Fired (Testing Edges in Reverse Order)}} & \textcolor{primaryblue}{\textbf{\texttt{dist[0..3]} After Sweep}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Init & Source $0$ set to $0$; all others unreachable (\texttt{INF}) & $[0, \infty, \infty, \infty]$ \\
+1 & $(2\!\to\!3)$ skipped; $(1\!\to\!2)$ skipped; $(0\!\to\!1)$ sets $d[1] = 0 + 2 = 2$ & $[0, 2, \infty, \infty]$ \;(1-hop exact) \\
+2 & $(2\!\to\!3)$ skipped; $(1\!\to\!2)$ sets $d[2] = 2 + 3 = 5$; $(0\!\to\!1)$ unchanged & $[0, 2, 5, \infty]$ \;(2-hop exact) \\
+3 ($V\!-\!1$) & $(2\!\to\!3)$ sets $d[3] = 5 + (-1) = \mathbf{4}$; remaining edges unchanged & $[0, 2, 5, 4]$ \;(all 3-hop exact!) \\
+4 ($V$-th) & Zero edges relax $\implies$ \textbf{no reachable negative cycle} & Confirmed optimal! \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+\end{center}
+Notice that even though edge $(2 \to 3)$ had weight $-1$, Bellman-Ford settled every shortest path cleanly by sweep $|V| - 1 = 3$.
+
+\textbf{Floyd-Warshall ($O(V^3)$ time, $O(V^2)$ space):} Computes \emph{all-pairs} shortest paths when $|V| \le 400$ using 3 nested loops:
 \begin{formulabox}[Floyd-Warshall Transition ($k$ MUST Be Outermost!)]
 $$\text{For } k = 0 \dots V-1:\quad \text{for } i:\quad \text{for } j:\quad d[i][j] = \min\big(d[i][j],\; d[i][k] + d[k][j]\big)$$
-\textbf{Read this as:} After iteration $k$, $d[i][j]$ holds the shortest path from $i$ to $j$ using only intermediate vertices from $\{0, \dots, k\}$.
+\textbf{Read this as:} After outer iteration $k$, $d[i][j]$ holds the shortest path from $i$ to $j$ allowed to pass through intermediate ``bridge'' vertices from $\{0, \dots, k\}$.
 \end{formulabox}
+
+\breaksbeat \textbf{Why Putting $k$ Inside $(i, j)$ Breaks:} Consider $4$ vertices with edges $0 \xrightarrow{1} 3 \xrightarrow{1} 2 \xrightarrow{1} 1$ (true shortest path $0 \to 1$ has cost $3$). If you mistakenly loop \texttt{for i: for j: for k}, when the loops evaluate $(i = 0, j = 1)$ near the start, neither $d[0][2]$ (via $3$) nor $d[3][1]$ (via $2$) has been computed yet---both are still $\infty$, so $d[0][1]$ stays $\infty$ forever and $(0, 1)$ is never revisited! Keeping $k$ \textbf{outermost} guarantees that all shorter bridge paths using $\{0, \dots, k - 1\}$ are finished before vertex $k$ is unlocked as a bridge.
 
 \begin{calloutbox}{Shortest-Path Algorithm Selector}
 \begin{itemize}
@@ -1064,7 +1150,7 @@ $$\text{For } k = 0 \dots V-1:\quad \text{for } i:\quad \text{for } j:\quad d[i]
 
 Brute-force path enumeration fails for three structural reasons:
 \begin{enumerate}
-    \item \textbf{Factorial Path Explosion:} A complete graph on $V = 20$ nodes contains over $20! \approx 2.4 \times 10^{18}$ simple paths ($20!$ directed Hamiltonian paths alone).
+    \item \textbf{Factorial Path Explosion:} A complete graph on $V = 20$ nodes contains over $20! \approx 2.4 \times 10^{18}$ simple paths ($20!$ directed \textbf{Hamiltonian paths}---paths that visit every vertex exactly once---alone).
     \item \textbf{Infinite Loops on Cycles:} Traversing without a \texttt{visited} / color state bounces endlessly around cycles until stack overflow.
     \item \textbf{Repeated Pairwise Scans:} Testing connectivity for every pair $(u, v)$ independently costs $O(V^2 (V + E))$; a single DFS/BFS component sweep costs $O(V + E)$.
 \end{enumerate}
@@ -1465,6 +1551,7 @@ Checks every connected component so disconnected odd cycles are never missed.
 Uses C++23 \texttt{std::ranges::iota} in DSU and \texttt{std::ranges::sort} with a member projection in Kruskal's MST, returning \texttt{std::nullopt} if the graph is disconnected.
 
 \begin{lstlisting}[caption={Disjoint Set Union with path compression and union by rank}]
+#include <algorithm>
 #include <cstddef>
 #include <numeric>
 #include <utility>
@@ -1914,6 +2001,7 @@ State the exact bug that occurs when each guard below is omitted:
 2026-11-26 & Disabled T1 monospace ligatures (fixing \texttt{>>} rendering), fit TOC onto Page 1, and tightened Worked Examples 7--8 to eliminate a 2-line widow page. \\
 2026-11-29 & Math audit (Phase 6C): tightened cycle/tree definitions, added \texttt{Pop C} in Fig.~2 BFS trace, tightened min-heap Kahn's bound to $O(V \log V + E)$, fixed MST Cut Property, Fig.~6 labels, $O(\alpha(V))$ notation, $K_{20}$ path bound, and Sol.~13(3) sign. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M3): added breakable \texttt{prereqbox} onboarding card, expanded Handshaking Lemma with stick-counting and directed sum, added Dijkstra 3-step contradiction proof, bipartite even/odd parity trace, DSU inverse Ackermann $\alpha(V)$ and amortized intuition, full Bellman-Ford $V - 1$ reverse-edge trace and Floyd-Warshall $k$-outermost counterexample, replaced \texttt{iff}/\texttt{\textbackslash iff} symbols with plain English, and defined unfamiliar terms on first use. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
