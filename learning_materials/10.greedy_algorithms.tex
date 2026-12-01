@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -281,11 +295,23 @@
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-Greedy algorithms build a solution one irreversible step at a time, always picking whatever looks best right now without backtracking or exploring all branches. When a problem supports it, this drops exponential $O(2^N)$ or quadratic $O(N^2)$ searches down to a blazing $O(N \log N)$ sort or $O(N)$ linear pass---but when the structure does not support it, greedy silently returns the wrong answer. You will learn how to \emph{prove} a greedy rule works (Exchange Argument and Greedy Stays Ahead), spot Dynamic Programming traps, and master five patterns: Interval Scheduling/Partitioning, Fractional Knapsack, Huffman/Rope Merging, Two-Pointer Matching, and Furthest-Reach Horizon Tracking.
+Greedy algorithms build a solution one irreversible step at a time, always picking whatever looks best right now without backtracking or exploring all branches. When a problem supports it, this drops exponential $O(2^N)$ or quadratic $O(N^2)$ searches down to a blazing $O(N \log N)$ sort or $O(N)$ linear pass---but when the structure does not support it, greedy silently returns the wrong answer. You will learn how to \emph{prove} a greedy rule works (Exchange Argument and Greedy Stays Ahead), spot Dynamic Programming traps, and master six patterns: Interval Scheduling/Partitioning, Fractional Knapsack, Huffman/Rope Merging, Two-Pointer Matching, Furthest-Reach Horizon Tracking, and Circular Prefix-Minimum Reset.
 \end{overviewbox}
 
 \vspace{-4pt}
 {\setlength{\parskip}{0pt}\small\tableofcontents}
+
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Greedy code is usually short, so the real skill is reading intervals, inequalities, and small proof arguments with complete confidence. Here is every building block this chapter relies on:
+\begin{itemize}
+    \item \textbf{Half-Open Intervals $[s, f)$ vs.\ Closed Intervals $[s, f]$:} A square bracket \texttt{[} includes that endpoint; a parenthesis \texttt{)} stops \emph{just before} it. So two half-open meetings $[1, 4)$ and $[4, 7)$ do \emph{not} overlap---a meeting ending at 4:00 frees the room right at 4:00 for the next one ($s_{\text{next}} \ge f_{\text{prev}}$). By contrast, closed intervals $[1, 4]$ and $[4, 7]$ share point $4$ and require strict inequality ($s_{\text{next}} > f_{\text{prev}}$).
+    \item \textbf{Proof by Induction (The Domino Principle):} Whenever we say ``by induction on step $k$,'' think of lining up dominoes. You prove two tiny facts: (1) the first domino falls (step $k = 1$ holds), and (2) whenever domino $k - 1$ falls, it knocks over domino $k$. Together, those two facts guarantee the claim holds for \emph{every} step $k = 1, 2, 3, \dots$ without checking them one by one.
+    \item \textbf{Min-Heap (\texttt{std::priority\_queue} with \texttt{std::greater<>}):} A min-heap is a dynamic container that lets you inspect the \emph{smallest} stored item in $O(1)$ time and insert or remove items in $O(\log N)$ time (see Module~14 for how binary heaps work internally). In C++, \texttt{std::priority\_queue<int>} defaults to a \emph{max}-heap, so we pass \texttt{std::greater<>} to flip it into a \emph{min}-heap.
+    \item \textbf{Strict Weak Ordering and \texttt{NaN} Safety:} Standard sorting (\texttt{std::ranges::sort}) expects a consistent ``comes-before'' comparator: no item may come before itself ($a < a$ is always \texttt{false}), and ordering must be transitive. Computing \texttt{0.0 / 0.0} produces floating-point \texttt{NaN} (Not a Number), which returns \texttt{false} for \emph{every} comparison and triggers Undefined Behavior inside sort.
+    \item \textbf{Summation ($\sum$) and Running Balance (Prefix Sum):} The symbol $\sum_{i=1}^{N} x_i$ is just mathematical shorthand for a \texttt{for}-loop adding \texttt{x[1] + x[2] + ... + x[N]} (see Module~04). A \textbf{prefix sum} $P_k = \sum_{i=0}^{k-1} d_i$ tracks your running total after the first $k$ steps (like a fuel gauge reading after passing $k$ stations).
+    \item \textbf{Runtime Scale ($N = 10^5$):} An $O(N)$ pass takes $\approx 10^5$ steps and an $O(N \log N)$ sort takes $\approx 1.7 \times 10^6$ steps (both finish in milliseconds), whereas $O(N^2) \approx 10^{10}$ steps or $O(2^N)$ exhaustively checking subsets times out immediately.
+\end{itemize}
+\end{prereqbox}
 
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
@@ -328,9 +354,16 @@ Greedy & Commit to one locally best choice; never look back. & $O(N)$ or $O(N \l
 
 \painbeat The hardest part of greedy algorithms is not writing the code---the code is often 10 lines long. The danger is inventing a plausible-sounding sorting rule that passes your first two test cases and silently fails on the third.
 
-\ahabeat You do not need formal academic math to trust a greedy rule. Almost every greedy algorithm in programming is proven by one of two concrete, mechanical recipes: the \textbf{Exchange Argument} or \textbf{Greedy Stays Ahead}.
+\ahabeat You do not need heavy academic machinery to trust a greedy rule. Almost every greedy algorithm in programming is proven by one of two concrete, mechanical recipes: the \textbf{Exchange Argument} or \textbf{Greedy Stays Ahead}. Always test each recipe on a tiny 3-item example first before writing general symbols!
 
 \textbf{Recipe 1: The Exchange Argument (The ``Swap Test'').}
+
+\examplebeat \textbf{Concrete Swap Before Symbols:} Suppose someone claims an optimal 3-meeting schedule $O^* = \{o_1 = [2, 6),\; o_2 = [6, 9),\; o_3 = [9, 12)\}$, while our earliest-finish greedy rule picked $g_1 = [1, 4)$ first. Look at what happens when we yank $o_1 = [2, 6)$ out of $O^*$ and plug $g_1 = [1, 4)$ into its slot (Figure~\ref{fig:exchange_argument}):
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item Does $g_1$ collide with $o_2 = [6, 9)$? No! Because $g_1$ finishes at $4 \le 6$, we actually \emph{gained} $+2$ units of free slack $[4, 6)$ before $o_2$ starts.
+    \item Did we lose any meetings? No! Our modified schedule $O' = \{[1, 4),\; [6, 9),\; [9, 12)\}$ still has $|O'| = |O^*| = 3$ valid meetings.
+\end{itemize}
+That single concrete swap generalizes directly into the 4-step Exchange Argument recipe:
 \begin{enumerate}
     \item Assume some globally optimal solution $O^*$ exists, and compare it with your greedy solution $G$.
     \item Find the \emph{first} step $j$ where $O^*$ picked a different choice ($o_j$) instead of your greedy choice ($g_j$).
@@ -338,10 +371,19 @@ Greedy & Commit to one locally best choice; never look back. & $O(N)$ or $O(N \l
     \item Show two things: (a) $O'$ is still \emph{valid} (no new conflicts or constraint violations), and (b) $O'$ is \emph{at least as good} as $O^*$ (same or better value/count/cost).
 \end{enumerate}
 
-If every difference can be swapped away without hurting optimality, then $G$ is guaranteed to be just as good as $O^*$!
+If every difference can be swapped away without hurting optimality, repeating the swap step by step turns $O^*$ into $G$ with zero loss---proving $G$ is optimal!
 
-\textbf{Recipe 2: Greedy Stays Ahead.}
-Track a single scoreboard metric after step $k$ (for example, the finish time of the $k$-th chosen interval, or the furthest index reached after $k$ jumps). Prove by induction that after every step $k$, your greedy solution's scoreboard is \emph{at least as favorable} as any optimal solution's scoreboard at step $k$.
+\textbf{Recipe 2: Greedy Stays Ahead (The ``Scoreboard'' Recipe).}
+
+\examplebeat \textbf{Concrete 3-Step Scoreboard:} Consider six meetings: $[1, 3)$, $[2, 5)$, $[3, 6)$, $[5, 8)$, $[6, 9)$, and $[8, 10)$. Earliest-finish greedy picks $G = \{[1, 3),\; [3, 6),\; [6, 9)\}$ (finishes at $3, 6, 9$), while an alternative valid schedule picks $O^* = \{[2, 5),\; [5, 8),\; [8, 10)\}$ (finishes at $5, 8, 10$). Compare their finish-time scoreboards side by side:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item After $k = 1$ meeting: $f(g_1) = 3 \le 5 = f(o_1)$ (greedy finishes earlier).
+    \item After $k = 2$ meetings: $f(g_2) = 6 \le 8 = f(o_2)$ (still ahead!).
+    \item After $k = 3$ meetings: $f(g_3) = 9 \le 10 = f(o_3)$ (still ahead!).
+\end{itemize}
+Why does staying ahead prove $O^*$ can \emph{never} fit more meetings than $G$? Suppose for contradiction that $O^*$ squeezed in a 4th meeting $o_4$ starting at $s(o_4) \ge f(o_3)$. Because $f(g_3) \le f(o_3) \le s(o_4)$, that exact same meeting $o_4$ was \emph{also} free for greedy to pick after $g_3$---contradicting that greedy stopped at $3$!
+
+In general, pick one scoreboard metric after step $k$ (e.g., finish time of the $k$-th interval, or furthest index reached after $k$ jumps) and prove by induction that greedy's scoreboard stays at least as favorable as any optimal solution's scoreboard at every step $k$.
 
 \begin{figure}[htbp]
 \centering
@@ -397,7 +439,7 @@ Never assume greedy works just because a problem asks for a minimum or maximum! 
 
 \examplebeat Consider two famous greedy traps:
 \begin{itemize}
-    \item \textbf{Non-Canonical Coin Change}: Given coin denominations $\{1, 3, 4\}$ and target amount $6$, the largest-coin-first greedy rule takes $4$, leaving $2$, forcing $1 + 1$ ($3$ coins total). Dynamic Programming tests every coin and finds $3 + 3$ ($2$ coins).
+    \item \textbf{Non-Canonical Coin Change}: A \textbf{canonical} coin system (like US coins $\{1, 5, 10, 25\}$) is one where grabbing the largest coin always uses the fewest coins. For the \emph{non-canonical} coins $\{1, 3, 4\}$ and target amount $6$, largest-coin-first takes $4$, leaving $2$, forcing $1 + 1$ ($3$ coins total). Dynamic Programming tests every coin and finds $3 + 3$ ($2$ coins).
     \item \textbf{0/1 Knapsack (Indivisible Items)}: With capacity $W = 50$ and items $A(v{=}60, w{=}10)$, $B(v{=}100, w{=}20)$, $C(v{=}120, w{=}30)$, sorting by value/weight density ($6, 5, 4$) greedily picks $A + B$ for value $160$ and wastes $20\text{ kg}$ of capacity. Picking $B + C$ fills all $50\text{ kg}$ for value $220$!
 \end{itemize}
 
@@ -459,7 +501,7 @@ Suppose you want to select the maximum number of non-overlapping intervals on a 
 \section{Core Greedy Techniques}
 % ============================================================================
 
-Every major greedy problem falls into one of five core templates. Read each subsection's 4-beat origin story to see \emph{why} the specific sorting key or heap rule works---and exactly where edge cases bite.
+Every major greedy problem falls into one of six core templates. Read each subsection's 4-beat origin story to see \emph{why} the specific sorting key or heap rule works---and exactly where edge cases bite.
 
 \subsection{Interval Scheduling and Interval Partitioning}
 \idxterm{Interval Scheduling \& Partitioning}
@@ -495,7 +537,7 @@ $K$ & Minimum rooms (partitions) needed to host \emph{all} events & Equals peak 
 
 \begin{formulabox}[Minimum Meeting Rooms Formula]
 $$K_{\min} = \max_{t \in \mathbb{R}} \big|\{\, i : s_i \le t < f_i \,\}\big|$$
-\textbf{Read this as:} The minimum number of rooms equals the \emph{maximum number of meetings overlapping at the same instant} (the peak depth). Because our algorithm opens a new room only when all existing rooms overlap with the incoming meeting at time $s_i$, it never allocates more rooms than this unavoidable lower bound.
+\textbf{Read this as:} Pick any moment $t$ on the timeline ($t \in \mathbb{R}$ means any real timestamp); the vertical bars $|\{\dots\}|$ count how many meetings $i$ are running at instant $t$. The minimum number of rooms equals the \emph{highest count across all instants $t$} (peak overlap depth). Because our algorithm opens a new room only when all existing rooms overlap with the incoming meeting at time $s_i$, it never allocates more rooms than this unavoidable lower bound.
 \end{formulabox}
 
 \examplebeat Meetings $[0, 30), [5, 10), [15, 20)$ sorted by start time:
@@ -606,11 +648,19 @@ $H$ & Min-heap storing all active rope lengths / subtree weights & \texttt{std::
 
 \painbeat You have $N$ ropes of lengths $L_1, \dots, L_N$. Connecting two ropes of lengths $a$ and $b$ costs $a + b$ and produces one new rope of length $a + b$. What if you just sort once and merge left-to-right? On $[3, 4, 5, 6]$, linear merging computes $(3{+}4){=}7$, then $(7{+}5){=}12$, then $(12{+}6){=}18$, for total cost $7 + 12 + 18 = 37$---which is \emph{not} optimal!
 
-\ahabeat Every time a rope is part of a merge, its original length gets paid \emph{again}. If original rope $L_i$ sits at depth $d_i$ in the binary merge tree, it contributes $L_i \cdot d_i$ to the total cost. By the Exchange Argument, the two \textbf{smallest} remaining pieces must be merged deepest (first)---and because a newly merged rope can be \emph{larger} than other unmerged ropes, we re-insert it into a \textbf{min-heap} so we always extract the two smallest \emph{current} pieces.
+\ahabeat Every time a rope is part of a merge, its original length gets paid \emph{again}. First see this on a tiny 3-rope example $[2, 3, 5]$ before writing any general sum:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item Merge $2$ and $3$ (cost $2 + 3 = 5$), then merge the resulting $5$-rope with $5$ (cost $(2 + 3) + 5 = 10$).
+    \item Add both merge costs and collect matching terms:
+    $$(2 + 3) + \big((2 + 3) + 5\big) = 2 \cdot \mathbf{2} + 3 \cdot \mathbf{2} + 5 \cdot \mathbf{1} = 4 + 6 + 5 = 15.$$
+    \item Why did $2$ and $3$ get multiplied by $2$, while $5$ was multiplied by $1$? Because $2$ and $3$ survived \textbf{2 merges} (depth $d = 2$ in the merge tree), whereas $5$ survived only \textbf{1 merge} (depth $d = 1$)!
+    \item \textbf{Concrete Exchange Check:} If you wrongly put heavy rope $5$ at depth $2$ and light rope $2$ at depth $1$, cost jumps to $5(2) + 3(2) + 2(1) = 18$. Swapping them saves $(5 \cdot 1 + 2 \cdot 2) - (5 \cdot 2 + 2 \cdot 1) = 9 - 12 = \mathbf{-3}$!
+\end{itemize}
+Because a newly merged rope can be \emph{larger} than other unmerged ropes, we re-insert it into a \textbf{min-heap} so we always extract the two smallest \emph{current} pieces.
 
 \begin{formulabox}[Weighted Path Length Identity (Huffman / Rope Cost)]
 $$\text{Total Merge Cost} = \sum_{\text{all merges}} (a + b) = \sum_{i=1}^{N} L_i \cdot d_i$$
-\textbf{Read this as:} Summing every internal merge cost gives the exact same number as multiplying each original rope length (or character frequency in Huffman compression) by how many merges it lived through. Minimizing cost means pushing heavy items toward the top (small $d_i$) and light items to the bottom (large $d_i$).
+\textbf{Read this as:} Summing every internal merge cost gives the exact same number as multiplying each original rope length (or character frequency in Huffman compression) by how many merges $d_i$ it lived through. Minimizing cost means pushing heavy items toward the top (small $d_i$) and light items to the bottom (large $d_i$).
 \end{formulabox}
 
 \examplebeat Re-run $[3, 4, 5, 6]$ with a min-heap:
@@ -637,7 +687,7 @@ $S[0 \dots n{-}1]$ & Sorted array of supplies (e.g., worker strengths or cookies
 $i, j$ & Current demand pointer ($i$) and supply pointer ($j$) & Each advances $O(1)$ per step \\
 \end{notationbox}
 
-\painbeat Suppose you have $m$ tasks requiring minimum skill $D[i]$ and $n$ workers with skill $S[j]$, where each worker can take at most one task. Checking every worker-task assignment is a bipartite matching problem; even naive greedy matching without sorting wastes a level-$10$ worker on a level-$1$ task.
+\painbeat Suppose you have $m$ tasks requiring minimum skill $D[i]$ and $n$ workers with skill $S[j]$, where each worker can take at most one task. Checking every worker-task assignment is a \textbf{bipartite matching} problem (pairing items from one group with items from a second group); even naive greedy matching without sorting wastes a level-$10$ worker on a level-$1$ task.
 
 \ahabeat Sort both arrays in ascending order. Try to satisfy the \emph{easiest remaining task} $D[i]$ using the \emph{weakest worker} $S[j]$ who can handle it ($S[j] \ge D[i]$). If $S[j] < D[i]$, worker $j$ cannot handle task $i$---nor any harder task $D[k > i]$---so discarding worker $j$ loses nothing.
 
@@ -674,17 +724,17 @@ $E_{\text{cur}}$ & Right boundary of the current jump layer (for min jumps) & Tr
 
 \begin{formulabox}[Horizon Expansion Invariant]
 \begin{gather*}
-    \text{Start with } R_{\max} = 0;\text{ reachable iff for each } i = 0, \dots, N - 1: \\
+    \text{Start with } R_{\max} = 0;\text{ the end is reachable if and only if for each } i = 0, \dots, N - 1: \\
     i \le R_{\max} \text{ holds before updating } R_{\max} \leftarrow \max(R_{\max},\; i + A[i]).
 \end{gather*}
 \textbf{Read this as:} As long as your walking index $i$ never steps past the furthest horizon $R_{\max}$ unlocked by earlier squares, square $i$ is guaranteed to be reachable. Every time $i$ reaches the edge $E_{\text{cur}}$ of the current jump, spend $+1$ jump and push the edge out to $E_{\text{cur}} \leftarrow R_{\max}$.
 \end{formulabox}
 
-\examplebeat On $A = [2, 3, 1, 1, 4]$ (target index $4$), start with $E_{\text{cur}} = 0$, $R_{\max} = 0$, $\text{jumps} = 0$:
+\examplebeat On $A = [2, 3, 1, 1, 4]$ (target index $4$), jump waves expand as Wave~0 $= \{0\}$, Wave~1 $= \{1, 2\}$, Wave~2 $= \{3, 4\}$. Starting with $E_{\text{cur}} = 0$, $R_{\max} = 0$, $\text{jumps} = 0$:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item $i = 0$: $R_{\max} = \max(0, 0{+}2) = 2$. Hit $i == E_{\text{cur}}$ $\to$ $\text{jumps} = 1$, $E_{\text{cur}} = 2$.
-    \item $i = 1$: $R_{\max} = \max(2, 1{+}3) = 4$. (Still inside jump~1's boundary $E_{\text{cur}} = 2$.)
-    \item $i = 2$: $R_{\max} = \max(4, 2{+}1) = 4$. Hit $i == E_{\text{cur}}$ $\to$ $\text{jumps} = 2$, $E_{\text{cur}} = 4 \ge N{-}1$ (done!).
+    \item $i = 0$: $R_{\max} = \max(0, 0{+}2) = 2$. Hit $i == E_{\text{cur}}$ (end of Wave~0) $\to$ $\text{jumps} = 1$, $E_{\text{cur}} = 2$.
+    \item $i = 1$: $R_{\max} = \max(2, 1{+}3) = 4$. (Still inside Wave~1's boundary $E_{\text{cur}} = 2$.)
+    \item $i = 2$: $R_{\max} = \max(4, 2{+}1) = 4$. Hit $i == E_{\text{cur}}$ (end of Wave~1) $\to$ $\text{jumps} = 2$, $E_{\text{cur}} = 4 \ge N{-}1$ (done!).
 \end{itemize}
 Contrast with $A = [3, 2, 1, 0, 4]$: at $i = 0, 1, 2, 3$, $R_{\max}$ stays stuck at $3$. When $i = 4 > R_{\max} = 3$, we immediately know index $4$ is unreachable.
 
@@ -695,6 +745,33 @@ In the minimum-jumps loop, stop at $i < N - 1$ (not $i < N$)! If $E_{\text{cur}}
 \begin{tryitbox}{Trace}{Minimum Jumps Horizon}{ex6}
 Trace the minimum-jumps horizon algorithm on $A = [2, 3, 0, 1, 4]$ for $i = 0, 1, 2, 3$. Write down the values of $R_{\max}$, $E_{\text{cur}}$, and \texttt{jumps} after each step.
 \end{tryitbox}
+
+\subsection{Circular Gas-Station Tour (Prefix-Minimum Reset)}
+\idxterm{Circular Gas-Station Tour}
+
+\begin{notationbox}[Symbols Used in Circular Tour]
+$g_i,\; c_i$ & Fuel gained at station $i$ and fuel burned driving $i \to (i+1) \bmod N$ & Non-negative integers \\
+$d_i$ & Net fuel change at station $i$: $d_i = g_i - c_i$ & Positive = surplus, negative = drain \\
+$P_k$ & Running prefix sum starting from $0$: $P_0 = 0,\; P_k = \sum_{i=0}^{k-1} d_i$ & Fuel curve allowing temporary debt \\
+\end{notationbox}
+
+\painbeat $N$ gas stations sit on a circular track. You start with an empty tank at some station $s$, pick up $g_i$ liters, and spend $c_i$ liters driving to the next station without ever dipping below $0$. Trying all $N$ starting stations in a nested loop takes $O(N^2)$ time.
+
+\ahabeat First check the obvious global budget: if total net fuel $\sum_{i=0}^{N-1} d_i < 0$, the full loop burns more fuel than all stations supply combined, so \emph{no} start works. Whenever total net fuel is $\ge 0$, a valid start \textbf{always exists}---and sits right after the deepest valley of the prefix-sum fuel curve!
+
+\examplebeat \textbf{Concrete 5-Station Fuel Curve:} Let $\text{gas} = [3, 1, 2, 5, 4]$ and $\text{cost} = [2, 4, 3, 2, 3]$. The net deltas are $d = [+1, -3, -1, +3, +1]$ (total surplus $= +1 \ge 0$). Pretend you start at station $0$ with an unlimited ``fuel credit card'' and record your running balance $P_k$ before entering station $k$:
+$$P_0 = 0 \xrightarrow{+1} P_1 = +1 \xrightarrow{-3} P_2 = -2 \xrightarrow{-1} \mathbf{P_3 = -3} \xrightarrow{+3} P_4 = 0 \xrightarrow{+1} P_5 = +1.$$
+The deepest valley is $P_3 = -3$ (reached right before entering station $3$). Now start at station $3$ instead of $0$: every point on the fuel curve shifts upward by $+3$! Check the real tank starting at station $3$ around the ring:
+$$\text{start } 3:\; 0 \xrightarrow{+3} 3 \xrightarrow{+1} 4 \xrightarrow{+1} 5 \xrightarrow{-3} 2 \xrightarrow{-1} 1 \quad (\text{never dips below } 0!).$$
+
+\begin{formulabox}[Prefix-Minimum Shift and Greedy Reset Equivalence]
+$$\text{If } \sum_{i=0}^{N-1} d_i \ge 0, \quad \text{starting at } s = \arg\min_{0 \le k < N} P_k \text{ keeps tank } \ge 0 \text{ at every station.}$$
+\textbf{Read this as:} Here $\arg\min_{0 \le k < N} P_k$ simply means \emph{``the station index $s$ where the running balance $P_k$ hits its lowest value.''} Starting at $s$ shifts every later balance $P_j$ ($j \ge s$) to $P_j - P_s \ge 0$ (since $P_s$ is the global minimum!), and after wrapping around past $N - 1$, earlier stations $j < s$ sit at $P_j + (P_N - P_s) \ge P_j - P_s \ge 0$ because $P_N = \sum d_i \ge 0$. Equivalently, in the \textbf{Greedy Reset} scan, if starting at \texttt{start} first goes negative at station $i$, then no intermediate station $m \in (\text{start}, i]$ can survive past $i$ either: you arrived at $m$ with tank $T \ge 0$, so starting fresh at $m$ with $0 \le T$ leaves you with \emph{even less} fuel at $i$. Thus resetting \texttt{start = i + 1} and \texttt{tank = 0} skips all doomed starts in one $O(N)$ pass!
+\end{formulabox}
+
+\begin{watchoutbox}[Watch Out --- Forgetting the Global Total Check]
+The Greedy Reset loop always ends with some candidate \texttt{start} index, even when no valid tour exists (e.g., $d = [-5, +1]$ ends at \texttt{start = 1} with final \texttt{tank = +1}, yet wrapping around hits $-4 < 0$!). Always track \texttt{total\_surplus += d[i]} across the whole array and return ``impossible'' if \texttt{total\_surplus < 0}.
+\end{watchoutbox}
 
 % ============================================================================
 \section{Key Algorithmic Patterns}
@@ -1351,7 +1428,7 @@ A single server must execute $N$ jobs with durations $t_1, \dots, t_N$ back-to-b
     \emph{Scenario A}: \textbf{Greedy} (sort balloons by $x_{\text{end}}$ ascending and shoot at the earliest $x_{\text{end}}$---identical to Interval Scheduling!).
     \emph{Scenario B}: \textbf{Dynamic Programming} (greedy picks $7 + 1 + 1 + 1 = 4$ stamps; optimal DP picks $5 + 5 = 2$ stamps).
     \emph{Scenario C}: \textbf{Greedy} (Fractional Knapsack: sort canisters descending by energy per liter).
-    \trapnote{Misclassifying ``minimum arrows'' as minimum rooms: shooting one arrow through overlapping balloons is the dual of picking maximum disjoint intervals (sort by \emph{end} coordinate).}
+    \trapnote{Misclassifying ``minimum arrows'' as minimum rooms: shooting one arrow through overlapping balloons is the mirror image (dual) of picking maximum disjoint intervals (sort by \emph{end} coordinate).}
 
     \item \label{sol:ex10}\textbf{Exercise 10 (Trace) --- Circular Gas Station Tour:}
     Deltas $g_i - c_i = [-2, -2, -2, +3, +3]$. Total sum $= 0 \ge 0$, so a solution exists.
@@ -1375,7 +1452,7 @@ A single server must execute $N$ jobs with durations $t_1, \dots, t_N$ back-to-b
 
     \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Shortest Processing Time First:}
     (1) On $[5, 2, 3]$: sorted ascending $[2, 3, 5]$ gives completion times $2 + 5 + 10 = \mathbf{17}$ (minimum); descending $[5, 3, 2]$ gives $5 + 8 + 10 = 23$.
-    (2) Swapping an adjacent inverted pair $(t_a, t_b)$ with $t_a > t_b$ leaves all jobs before and after unchanged, while changing the pair's combined completion contribution by $(t_b - t_a) < 0$ (strictly smaller!). Repeating swaps transforms any schedule into ascending order.
+    (2) Let $S$ be the total time of all jobs before $(a, b)$. Before swapping, $a$ and $b$ finish at $(S + t_a)$ and $(S + t_a + t_b)$, summing to $2S + 2t_a + t_b$. After swapping to $(b, a)$, they finish at $(S + t_b)$ and $(S + t_b + t_a)$, summing to $2S + 2t_b + t_a$ (and every later job still starts at $S + t_a + t_b$). Subtracting gives $(2S + 2t_b + t_a) - (2S + 2t_a + t_b) = t_b - t_a < 0$ (e.g., swapping $(5, 2)$ in $[5, 2, 3]$ drops total from $22$ to $19$, a change of $2 - 5 = -3$). Repeating swaps transforms any schedule into ascending order.
     \trapnote{Adding job durations instead of cumulative completion times---each job's duration is paid once for itself and once for every job waiting behind it.}
 \end{enumerate}
 
@@ -1401,6 +1478,7 @@ A single server must execute $N$ jobs with durations $t_1, \dots, t_N$ back-to-b
 2026-11-26 & Disabled T1 monospace ligatures in preamble for clean \texttt{<<}/\texttt{>>}/\texttt{--} rendering. \\
 2026-11-29 & Math audit (Phase 6C): added Jump Horizon initialization and check-before-update order, added $w_i > 0$ guard on $\rho_i$, fixed Fig.~4 subscripts ($f_3, f_5$), Rope Merging table, $L_1$ indexing, and Exchange Argument index $j$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M4): added \texttt{prereqbox}, concrete Exchange/Stays-Ahead examples, 3-rope Huffman cost derivation, Section~2.6 Circular Gas-Station prefix-minimum walkthrough, explicit Sol.~14 swap algebra, and plain-English symbol definitions. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
