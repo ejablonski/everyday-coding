@@ -101,7 +101,7 @@ git branch -D lc-373
 - [x] **Q3.** [1354. Construct Target Array With Multiple Sums](https://leetcode.com/problems/construct-target-array-with-multiple-sums) (`Hard`) — `LeetCode/1354.construct_target_array_with_multiple_sums`
 
 ### String
-- [ ] **Q1.** [520. Detect Capital](https://leetcode.com/problems/detect-capital) (`Easy`) — `LeetCode/520.detect_capital`
+- [x] **Q1.** [520. Detect Capital](https://leetcode.com/problems/detect-capital) (`Easy`) — `LeetCode/520.detect_capital`
 - [ ] **Q2.** [482. License Key Formatting](https://leetcode.com/problems/license-key-formatting) (`Easy`) — `LeetCode/482.license_key_formatting`
 - [ ] **Q3.** [831. Masking Personal Information](https://leetcode.com/problems/masking-personal-information) (`Medium`) — `LeetCode/831.masking_personal_information`
 
