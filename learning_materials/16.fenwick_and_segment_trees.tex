@@ -154,6 +154,20 @@
     attach title to upper={\par\vspace{2pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -285,12 +299,46 @@
 \small Static prefix sums (Module~04) answer range sum queries in $O(1)$, but a single array update forces an $O(N)$ rebuild. This guide bridges \textbf{Prefix Sums} and \textbf{Bit Manipulation} (Module~12) to master the two workhorse dynamic range structures: \textbf{Fenwick Trees (Binary Indexed Trees)} for lightning-fast $O(\log N)$ prefix sums, inversion counting, and $O(\log N)$ order statistics, and \textbf{Segment Trees} (recursive $4N$, iterative $2N$, custom monoids, and \textbf{Lazy Propagation}) for arbitrary dynamic range updates and queries.
 \end{overviewbox}
 
-\vspace{-6pt}
+\vspace{-4pt}
 {\setlength{\parskip}{0pt}%
 \let\oldaddvspace\addvspace%
 \renewcommand{\addvspace}[1]{\oldaddvspace{0.18em plus 1pt}}%
 \titlespacing*{\section}{0pt}{2pt}{6pt}%
 \footnotesize\tableofcontents}
+
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+You do \textbf{not} need any abstract algebra or advanced math to master Fenwick and Segment Trees. Everything in this chapter is built from five simple programmer tools:
+
+\begin{enumerate}[itemsep=4pt, topsep=3pt]
+    \item \textbf{Prefix Sums \& Difference Arrays (Module~04 refresher):}
+    For a $1$-based array $A = [3, 1, 4, 2]$, the \textbf{prefix sum} array $P = [0, 3, 4, 8, 10]$ stores running totals from index $1$ up to $i$. Any subarray sum is a single subtraction:
+    $$A[2] + A[3] + A[4] = P[4] - P[1] = 10 - 3 = 7.$$
+    Going in the opposite direction, the \textbf{difference array} $D = [3, -2, 3, -2]$ records the step from each cell to the next ($D[1] = A[1]$ and $D[i] = A[i] - A[i - 1]$). Adding $+5$ to every element in $[2, 3]$ only edits two spots: $D[2] \mathrel{+}= 5$ and $D[4] \mathrel{-}= 5$. Every element $A[k]$ is still recovered by summing $D[1] + \dots + D[k]$.
+
+    \item \textbf{Binary Numbers \& Two's Complement \texttt{i \& (-i)} (Module~12 refresher):}
+    Every positive integer is a sum of powers of $2$ (for example, $6 = 4 + 2 = \texttt{0110}_2$). Computers store negative integers in \textbf{two's complement}: flip every bit ($\sim i$) and add $1$. Let's test $i = 6$ in 4 bits:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item $6 = \texttt{0110}_2$ \quad $\longrightarrow$ \quad flip bits: $\sim 6 = \texttt{1001}_2$ \quad $\longrightarrow$ \quad add $1$: $-6 = \texttt{1010}_2$.
+        \item Bitwise AND: $6 \mathbin{\&} (-6) = \texttt{0110}_2 \mathbin{\&} \texttt{1010}_2 = \texttt{0010}_2 = 2$.
+    \end{itemize}
+    Why does this always isolate the \textbf{lowest (rightmost) set $1$-bit}? Adding $1$ to $\sim i$ carries through all trailing $1$s (which were $0$s in $i$), flipping them back to $0$, and stops at the rightmost $0$ of $\sim i$ (which was the rightmost $1$ of $i$), turning it back to $1$. Every higher bit stays flipped and cancels under \texttt{\&}. So $\operatorname{lowbit}(i) = i \mathbin{\&} (-i)$ (or \texttt{i \& (\~{}i + 1)} for unsigned types like \texttt{std::size\_t}) always returns the rightmost power of $2$ in $i$.
+
+    \item \textbf{Logarithms ($\log_2 N$), Floors, and Ceilings:}
+    Think of $\log_2 N$ simply as \emph{``how many times can I cut $N$ in half before reaching $1$?''} Floor $\lfloor x \rfloor$ rounds down ($\lfloor 3.7 \rfloor = 3$); ceiling $\lceil x \rceil$ rounds up ($\lceil 3.1 \rceil = 4$). For $N = 10^5$, $\lceil \log_2 10^5 \rceil = 17$ (since $2^{16} = 65{,}536 < 10^5 \le 131{,}072 = 2^{17}$). An $O(\log N)$ operation therefore does roughly $17$ steps instead of $100{,}000$.
+
+    \item \textbf{Flat-Array Binary Tree Indexing (Module~14 refresher):}
+    Instead of allocating pointer nodes with \texttt{left}/\texttt{right}, Segment Trees pack a binary tree into a plain \texttt{std::vector} using $1$-based heap indices:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item Root sits at index $v = 1$.
+        \item Node $v$'s \textbf{left child} is at $2v$ (always \textbf{even}); its \textbf{right child} is at $2v + 1$ (always \textbf{odd}).
+        \item Node $v$'s \textbf{parent} is at $\lfloor v / 2 \rfloor$ (\texttt{v >> 1} in code).
+    \end{itemize}
+    Concrete check: node $3$ has children $2(3) = 6$ (left) and $2(3) + 1 = 7$ (right), and parent $\lfloor 3/2 \rfloor = 1$.
+
+    \item \textbf{Interval Brackets: Inclusive $[l, r]$ vs.\ Half-Open $[l, r)$:}
+    A square bracket includes the endpoint; a round parenthesis excludes it. Thus $[1, 4] = \{1, 2, 3, 4\}$ has length $4 - 1 + 1 = 4$, and $[1, 5) = \{1, 2, 3, 4\}$ has length $5 - 1 = 4$ (just like C++ iterator ranges \texttt{[begin, end)}). Recursive Segment Trees in this chapter use inclusive $[l, r]$; iterative $2N$ trees use half-open $[l, r)$.
+\end{enumerate}
+\end{prereqbox}
 
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -328,14 +376,44 @@ Lazy Segment Tree & $O(\log N)$ & $O(\log N)$ & $O(\log N)$ & Interleaved range 
 \end{tabularx}\endgroup
 \par\smallskip\noindent{\footnotesize\color{codegray}$^*$A single Difference BIT supports range-add + point-query; two BITs support range-add + range-sum (Section~2.2).}
 
-\subsection{Invertible Groups vs. Associative Monoids}
+\subsection{Invertible Groups vs. Associative Monoids (In Plain English)}
 \idxterm{Associative Monoid}
 
-Before coding a single line, ask one algebraic question: \emph{Can I undo a prefix?}
-\begin{itemize}
-    \item \textbf{Invertible operation (Fenwick Tree / Prefix Sums):} To answer $[l, r]$ from prefixes $[1, r]$ and $[1, l-1]$, you must subtract off the unwanted left part. Addition has subtraction ($(a + b) - a = b$) and bitwise XOR is its own inverse ($(a \oplus b) \oplus a = b$).
-    \item \textbf{Associative monoid (Segment Tree):} Only requires an associative binary merge operator (written $\oplus$ in Sections~3--4; distinct from bitwise XOR above) satisfying $(a \oplus b) \oplus c = a \oplus (b \oplus c)$ and an identity element $e$ with $e \oplus x = x \oplus e = x$. Examples: $\min$ ($e = +\infty$), $\max$ ($e = -\infty$), $\gcd$ ($e = 0$), sum ($e = 0$), matrix multiplication ($e = I$), and custom subarray structs.
+Textbooks classify range-query operations into two scary-sounding abstract algebra names: \textbf{invertible groups} and \textbf{associative monoids}. Ignore the academic jargon --- in programming, they are just two concrete questions you ask about your combine function before choosing between a Fenwick Tree and a Segment Tree.
+
+\textbf{Question 1: Can you ``undo'' a left prefix? (Invertible Operation / Group).}
+A Fenwick Tree only stores prefix summaries $[1, r]$. To answer an arbitrary middle range $[l, r]$, you take $[1, r]$ and \emph{undo} the unwanted prefix $[1, l - 1]$.
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Addition ($+$) is invertible:} Its undo button is subtraction. If $\text{sum}[1..5] = 20$ and $\text{sum}[1..2] = 7$, you recover $\text{sum}[3..5] = 20 - 7 = 13$ because $(a + b) - a = b$.
+    \item \textbf{Bitwise XOR ($\oplus$) is invertible:} XOR is its own undo button because $x \oplus x = 0$. Concrete check: $(5 \oplus 9) \oplus 5 = 12 \oplus 5 = 9$.
+    \item \textbf{Minimum ($\min$) is NOT invertible:} Once $\min(1, 8) = 1$ throws away the $8$, no arithmetic operation can recover $8$ from $1$ and $1$.
 \end{itemize}
+Whenever your operation has an undo button (plus associativity and a neutral zero), mathematicians call it an \textbf{invertible group} --- and a tiny Fenwick Tree is enough.
+
+\textbf{Question 2: Can you regroup parentheses, and is there a ``do-nothing'' value? (Associative Monoid).}
+A Segment Tree never subtracts prefixes; it splits $[l, r]$ into smaller disjoint pieces and merges them back together. To make that safe, your combine function (written $\oplus$ in Sections~3--4; distinct from bitwise XOR above) only needs two simple properties:
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Associative (parentheses do not matter):} $(a \oplus b) \oplus c = a \oplus (b \oplus c)$, so splitting an array into any left/right halves gives the exact same final result.
+    Check $\min$: $\min(\min(5, 2), 7) = \min(2, 7) = 2$ equals $\min(5, \min(2, 7)) = \min(5, 2) = 2$.
+    (By contrast, plain subtraction is \emph{not} associative: $(10 - 5) - 2 = 3$, whereas $10 - (5 - 2) = 7$.)
+    \item \textbf{Identity element $e$ (a neutral ``do-nothing'' value):} Merging $e$ with any $x$ leaves $x$ untouched: $e \oplus x = x \oplus e = x$. Segment Trees return $e$ whenever a branch lies completely outside the query interval $[l, r]$.
+\end{enumerate}
+Any type paired with an associative merge and an identity $e$ is called an \textbf{associative monoid}. Notice that \textbf{commutativity} ($a \oplus b = b \oplus a$) is \emph{not} required: $\min$ and $+$ are commutative, while string concatenation (\texttt{"ab" + "cd" != "cd" + "ab"}) and matrix multiplication are \emph{non-commutative} --- Segment Trees handle both as long as you merge left-to-right!
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.0cm} >{\centering\arraybackslash}p{1.9cm} >{\centering\arraybackslash}p{1.7cm} >{\centering\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Operation}} & \textcolor{primaryblue}{\textbf{Identity $e$}} & \textcolor{primaryblue}{\textbf{Invertible?}} & \textcolor{primaryblue}{\textbf{Commutative?}} & \textcolor{primaryblue}{\textbf{Check $e \oplus x = x$ / Lightest Tool}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Sum ($+$) & $0$ & Yes ($-$) & Yes & $0 + x = x$ \;\;$\to$\;\; Fenwick Tree (BIT) \\
+Bitwise XOR ($\oplus$) & $0$ & Yes ($\oplus$) & Yes & $0 \oplus x = x$ \;\;$\to$\;\; Fenwick Tree (BIT) \\
+Minimum ($\min$) & $+\infty$ & \textbf{No} & Yes & $\min(+\infty, x) = x$ \;\;$\to$\;\; Segment Tree \\
+Maximum ($\max$) & $-\infty$ & \textbf{No} & Yes & $\max(-\infty, x) = x$ \;\;$\to$\;\; Segment Tree \\
+GCD ($\gcd$) & $0$ & \textbf{No} & Yes & $\gcd(0, x) = x$ \;\;$\to$\;\; Segment Tree \\
+String concat / $2{\times}2$ matrix & \texttt{""} / $I$ & \textbf{No} & \textbf{No} & Preserve left-to-right order \;\;$\to$\;\; Segment Tree \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
 
 \begin{watchoutbox}[Watch Out --- Why Fenwick Trees Cannot Answer General Range Minimums]
 Suppose $A = [1, 8, 5, 9]$ ($1$-based) and you store prefix minimums: $\operatorname{pmin}(1) = 1$ and $\operatorname{pmin}(4) = 1$. Knowing $\min(A[1..1]) = 1$ and $\min(A[1..4]) = 1$ gives \textbf{zero information} about $\min(A[2..4]) = 5$: the value $1$ at index $1$ swallowed the larger elements to its right, and $\min$ has no inverse to ``un-minimum'' it. A Fenwick Tree can only compute prefix minimums $[1, r]$ (when elements only decrease); for arbitrary $[l, r]$ range minimums or point increases, you \textbf{must} use a Segment Tree.
@@ -367,30 +445,48 @@ $\operatorname{prefix}(r)$ & Running sum $A[1] + A[2] + \dots + A[r]$ ($\operato
 \subsection{Responsibility Intervals and the Magic of \texorpdfstring{$\operatorname{lowbit}(i)$}{lowbit(i)}}
 \idxterm{Fenwick Tree (BIT)}
 
-\painbeat A binary tree over $N$ elements normally needs $2N$ or $4N$ nodes. Can we throw away every right-child sum (since right child $=$ parent $-$ left child) and store only $N$ carefully chosen partial sums?
+\painbeat A binary tree over $N$ elements normally needs $2N$ or $4N$ nodes. Can we throw away every right-child sum (since right child $=$ parent $-$ left child) and pack the entire dynamic prefix-sum hierarchy into exactly $N$ array slots?
 
-\ahabeat Write any $1$-based index $i$ in binary. Its lowest set bit $\operatorname{lowbit}(i) = i \mathbin{\&} (-i)$ is a power of two ($1, 2, 4, 8, \dots$). Define bucket $\text{bit}[i]$ to own the half-open-length block of exactly $\operatorname{lowbit}(i)$ elements ending at $i$:
+\ahabeat Write each $1$-based index $i$ in binary and look at its rightmost $1$-bit, $\operatorname{lowbit}(i) = i \mathbin{\&} (-i)$ (from the refresher above). That number is always a power of $2$ ($1, 2, 4, 8, \dots$). Give bucket $\text{bit}[i]$ ownership of the exact block of $\operatorname{lowbit}(i)$ consecutive elements \textbf{ending at $i$}.
+
+\examplebeat Before writing a single sigma symbol, list out every bucket's exact ownership for $N = 8$:
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.2cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{$i$}} & \textcolor{primaryblue}{\textbf{Binary}} & \textcolor{primaryblue}{\textbf{$\operatorname{lowbit}(i)$}} & \textcolor{primaryblue}{\textbf{Interval Owned}} & \textcolor{primaryblue}{\textbf{Elements Summed in $\text{bit}[i]$}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+1 & \texttt{0001} & $1$ & $[1, 1]$ & $A[1]$ \\
+2 & \texttt{0010} & $2$ & $[1, 2]$ & $A[1] + A[2]$ \\
+3 & \texttt{0011} & $1$ & $[3, 3]$ & $A[3]$ \\
+4 & \texttt{0100} & $4$ & $[1, 4]$ & $A[1] + A[2] + A[3] + A[4]$ \\
+5 & \texttt{0101} & $1$ & $[5, 5]$ & $A[5]$ \\
+6 & \texttt{0110} & $2$ & $[5, 6]$ & $A[5] + A[6]$ \\
+7 & \texttt{0111} & $1$ & $[7, 7]$ & $A[7]$ \\
+8 & \texttt{1000} & $8$ & $[1, 8]$ & $A[1] + \dots + A[8]$ \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+
+Notice two extraordinary patterns right off that tiny table:
+\begin{itemize}[itemsep=2pt, topsep=3pt]
+    \item \textbf{Querying $\operatorname{prefix}(7)$ (peel off lowest $1$-bit):} Start at $7 = \texttt{0111}_2$ ($\text{bit}[7]$ covers $[7, 7]$). Subtract $\operatorname{lowbit}(7) = 1$ to jump right past $[7, 7]$ to $6 = \texttt{0110}_2$ ($\text{bit}[6]$ covers $[5, 6]$). Subtract $\operatorname{lowbit}(6) = 2$ to land on $4 = \texttt{0100}_2$ ($\text{bit}[4]$ covers $[1, 4]$). Subtract $\operatorname{lowbit}(4) = 4$ to hit $0$ and stop! Those three bars tile $[1, 7] = [1, 4] \cup [5, 6] \cup [7, 7]$ with zero gaps and zero overlap.
+    \item \textbf{Updating $A[3]$ (add lowest $1$-bit):} Which rows in the table contain $A[3]$? Look down the right column: \textbf{only} $i = 3, 4, 8$! Now watch what happens when we repeatedly add $\operatorname{lowbit}(i)$ in binary starting from $i = 3$:
+    $$3\;(\texttt{0011}_2) \xrightarrow{+\,1} 4\;(\texttt{0100}_2) \xrightarrow{+\,4} 8\;(\texttt{1000}_2) \xrightarrow{+\,8} 16 > 8\;\text{(stop)}.$$
+    Adding $\operatorname{lowbit}(i)$ triggers a binary carry across the lowest run of $1$-bits, clearing them to $0$ and flipping the next $0$-bit to $1$. That strictly doubles (or more) $\operatorname{lowbit}(i)$, expanding the bar strictly to the right while keeping its left edge at or before $i$ --- landing on the exact next covering bucket every single time!
+\end{itemize}
+
 \begin{formulabox}[Fenwick Responsibility Interval \& Two-Line Operations]
 $$\text{bit}[i] = \sum_{k = i - \operatorname{lowbit}(i) + 1}^{i} A[k], \qquad \operatorname{lowbit}(i) = i \mathbin{\&} (-i)$$
 \textbf{Read this as:}
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{Prefix query $\operatorname{prefix}(r)$:} Read $\text{bit}[r]$ (covers the last $\operatorname{lowbit}(r)$ items), then strip that lowest set bit via \texttt{r -= r \& (-r)} to land exactly one slot before that block! Repeat until $r = 0$.
-    \item \textbf{Point add $\text{add}(i, \delta)$:} Add $\delta$ to $\text{bit}[i]$, then jump to the next larger covering bucket via \texttt{i += i \& (-i)}. Repeat while $i \le N$.
+    \item \textbf{Prefix query $\operatorname{prefix}(r)$:} Read $\text{bit}[r]$ (covers the last $\operatorname{lowbit}(r)$ items), then strip that lowest set bit via \texttt{r -= r \& (-r)} to land exactly one slot before that block. Repeat until $r = 0$ (at most $\lfloor \log_2 N \rfloor + 1$ steps).
+    \item \textbf{Point add $\text{add}(i, \delta)$:} Add $\delta$ to $\text{bit}[i]$, then climb to the next covering bucket via \texttt{i += i \& (-i)}. Repeat while $i \le N$ (at most $\lfloor \log_2 N \rfloor + 1$ steps).
     \item \textbf{Range sum $[l, r]$:} Return $\operatorname{prefix}(r) - \operatorname{prefix}(l - 1)$.
 \end{itemize}
 \end{formulabox}
 
-Why does stripping the lowest set bit partition $[1, r]$ cleanly? Take $r = 7 = \texttt{0111}_2$:
-\begin{itemize}
-    \item $7 = \texttt{0111}_2$ ($\operatorname{lowbit}=1$) owns $[7, 7]$; subtract $1 \to 6 = \texttt{0110}_2$.
-    \item $6 = \texttt{0110}_2$ ($\operatorname{lowbit}=2$) owns $[5, 6]$; subtract $2 \to 4 = \texttt{0100}_2$.
-    \item $4 = \texttt{0100}_2$ ($\operatorname{lowbit}=4$) owns $[1, 4]$; subtract $4 \to 0$ (stop).
-\end{itemize}
-Because $[1, 4] \cup [5, 6] \cup [7, 7] = [1, 7]$ with zero gaps and zero overlap, summing $\text{bit}[7] + \text{bit}[6] + \text{bit}[4]$ returns the exact prefix sum! And since $r$ has at most $\lfloor \log_2 N \rfloor + 1$ set bits, the query loop runs at most $\lfloor \log_2 N \rfloor + 1$ times.
-
-Why does \texttt{i += i \& (-i)} visit \emph{every} bucket that covers $i$? Adding $\operatorname{lowbit}(i)$ triggers a binary carry that clears the lowest run of $1$-bits and sets the next $0$-bit to $1$, strictly increasing $\operatorname{lowbit}(i)$ while pushing the interval start $i - \operatorname{lowbit}(i) + 1$ weakly left and the end $i$ strictly right --- landing on the exact immediate parent bucket that covers $i$!
-
-\examplebeat Consider the $1$-based array $A = [3, 2, -1, 6, 5, 4, -3, 3]$ ($N = 8$). Figure~\ref{fig:fenwick_intervals} displays every bucket's exact responsibility bar alongside both a query trace and an update trace.
+Now plug concrete numbers into our $N = 8$ layout: $A = [3, 2, -1, 6, 5, 4, -3, 3]$. Figure~\ref{fig:fenwick_intervals} displays every bucket's exact responsibility bar alongside both the query trace \texttt{prefix(7)} and the update trace \texttt{add(3, +4)}.
 
 \begin{figure}[htbp]
 \centering
@@ -517,17 +613,45 @@ Why is this exact? When the loop reaches index $i$, every smaller bucket whose i
 \end{itemize}
 Then \texttt{point\_query(k)} is simply $\operatorname{prefix}_D(k)$ in $O(\log N)$!
 
-\textbf{Range-Add + Range-Sum (Two-BIT Identity).} What if you need \emph{both} range-add and range-sum without writing a Lazy Segment Tree? Sum the difference identity $A[k] = \sum_{i=1}^{k} D[i]$ over $k = 1 \dots p$ and swap the order of summation:
+\textbf{Range-Add + Range-Sum (Two-BIT Identity).} What if you need \emph{both} range-add and range-sum without writing a Lazy Segment Tree? Let's derive the trick on a tiny concrete prefix $p = 4$ first, before touching any $\sum$ notation!
+
+Because every cell is a prefix sum of differences ($A[k] = D[1] + \dots + D[k]$), write out $A[1]$ through $A[4]$ stacked vertically:
+$$\begin{aligned}
+A[1] &= D[1] \\
+A[2] &= D[1] + D[2] \\
+A[3] &= D[1] + D[2] + D[3] \\
+A[4] &= D[1] + D[2] + D[3] + D[4]
+\end{aligned}$$
+Now sum all four rows by counting down each column: $D[1]$ appears $4$ times, $D[2]$ appears $3$ times, $D[3]$ appears $2$ times, and $D[4]$ appears $1$ time! So for $p = 4$:
+$$A[1] + A[2] + A[3] + A[4] = 4\,D[1] + 3\,D[2] + 2\,D[3] + 1\,D[4].$$
+In general, for any prefix length $p$, term $D[i]$ appears in rows $k = i, i + 1, \dots, p$, which is $(p - i + 1)$ times.
+
+\painbeat We cannot store $(p - i + 1)\,D[i]$ directly inside a single Fenwick Tree, because the weight $(p - i + 1)$ depends on the query position $p$, which changes on every query!
+
+\ahabeat Split the factor $(p - i + 1)$ into a part that depends \emph{only} on $p$ and a part that depends \emph{only} on $i$. There are two algebraically identical ways to do this:
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Write $p - i + 1 = (p + 1) - i$:} Distribute $D[i]$ and split the sum:
+    $$\sum_{i=1}^{p} (p - i + 1)\,D[i] = \sum_{i=1}^{p} \bigl((p + 1)\,D[i] - i \cdot D[i]\bigr) = (p + 1)\sum_{i=1}^{p} D[i] - \sum_{i=1}^{p} (i \cdot D[i]).$$
+    \item \textbf{Or group $p - i + 1 = p - (i - 1)$ (equivalently shifting one copy of $\sum D[i]$):}
+    $$\begin{aligned}
+    (p + 1)\sum_{i=1}^{p} D[i] - \sum_{i=1}^{p} i\,D[i]
+    &= p\sum_{i=1}^{p} D[i] + \sum_{i=1}^{p} D[i] - \sum_{i=1}^{p} i\,D[i] \\
+    &= p\sum_{i=1}^{p} D[i] - \sum_{i=1}^{p} (i - 1)\,D[i].
+    \end{aligned}$$
+\end{enumerate}
+Sanity check both forms on $p = 4$: Form~1 gives $5(D[1]+D[2]+D[3]+D[4]) - (1D[1]+2D[2]+3D[3]+4D[4]) = 4D[1]+3D[2]+2D[3]+1D[4]$; Form~2 gives $4(D[1]+D[2]+D[3]+D[4]) - (0D[1]+1D[2]+2D[3]+3D[4]) = 4D[1]+3D[2]+2D[3]+1D[4]$ --- identical! We use Form~2 below (keeping coefficients slightly smaller at $i = 1$).
+
 \begin{formulabox}[Two-BIT Range-Add + Range-Sum Formula]
-$$\sum_{k=1}^{p} A[k] = \sum_{k=1}^{p} \sum_{i=1}^{k} D[i] = \sum_{i=1}^{p} (p - i + 1)\, D[i] = p \sum_{i=1}^{p} D[i] - \sum_{i=1}^{p} (i - 1)\, D[i]$$
+$$\sum_{k=1}^{p} A[k] = \sum_{i=1}^{p} (p - i + 1)\, D[i] = p \sum_{i=1}^{p} D[i] - \sum_{i=1}^{p} (i - 1)\, D[i]$$
 \textbf{Read this as:} Maintain two Fenwick Trees: $B_1$ stores $D[i]$ and $B_2$ stores $(i - 1)\,D[i]$.
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{Range add $+\delta$ on $[l, r]$:} update $B_1$ with $(l, +\delta)$ and $(r+1, -\delta)$; update $B_2$ with $(l, +\delta(l-1))$ and $(r+1, -\delta r)$ (whenever $r + 1 \le N$).
-    \item \textbf{Prefix sum $[1, p]$:} return $p \cdot \operatorname{prefix}_{B_1}(p) - \operatorname{prefix}_{B_2}(p)$.
+    \item \textbf{Range add $+\delta$ on $[l, r]$:} We add $+\delta$ to $D[l]$ and $-\delta$ to $D[r + 1]$. Because $B_2$ scales every entry at index $i$ by $(i - 1)$, index $l$ receives $+\delta(l - 1)$, while index $r + 1$ receives $-\delta((r + 1) - 1) = -\delta r$ (whenever $r + 1 \le N$).
+    \item \textbf{Prefix sum $[1, p]$:} Return $p \cdot \operatorname{prefix}_{B_1}(p) - \operatorname{prefix}_{B_2}(p)$.
+    \item \textbf{Range sum $[l, r]$:} Return $\operatorname{prefix}(r) - \operatorname{prefix}(l - 1)$.
 \end{itemize}
 \end{formulabox}
 
-\examplebeat Start with six zeros $A = [0, 0, 0, 0, 0, 0]$. Apply \texttt{range\_add(2, 5, +3)} then \texttt{range\_add(4, 6, +2)}, producing logical array $A = [0, 3, 3, 5, 5, 2]$. At $p = 5$: $D[1..5] = [0, 3, 0, 2, 0]$, so $\operatorname{prefix}_{B_1}(5) = 5$ and $\operatorname{prefix}_{B_2}(5) = 1 \cdot 3 + 3 \cdot 2 = 9$. The formula gives $5 \cdot 5 - 9 = 16$, matching $0 + 3 + 3 + 5 + 5 = 16$!
+\examplebeat Start with six zeros $A = [0, 0, 0, 0, 0, 0]$. Apply \texttt{range\_add(2, 5, +3)} then \texttt{range\_add(4, 6, +2)}, producing logical array $A = [0, 3, 3, 5, 5, 2]$. At $p = 5$: $D[1..5] = [0, 3, 0, 2, 0]$, so $\operatorname{prefix}_{B_1}(5) = 3 + 2 = 5$ and $\operatorname{prefix}_{B_2}(5) = (2 - 1)\cdot 3 + (4 - 1)\cdot 2 = 1 \cdot 3 + 3 \cdot 2 = 9$. The formula gives $5 \cdot 5 - 9 = 16$, matching $0 + 3 + 3 + 5 + 5 = 16$! (And Form~1 checks out too: $(5 + 1)\cdot 5 - (2\cdot 3 + 4\cdot 2) = 30 - 14 = 16$.)
 
 \begin{tryitbox}{Debug}{Spot Two Bugs in a Broken Fenwick Snippet}{ex3}
 A programmer wrote the following $0$-based Fenwick helper for array size $n$:
@@ -543,7 +667,11 @@ Identify \textbf{both} bugs and give the smallest concrete input that triggers e
 
 \painbeat Suppose $\text{bit}[1..N]$ stores non-negative frequencies of values $1 \dots N$ and you want the $K$-th smallest element --- i.e., the smallest index $p$ such that $\operatorname{prefix}(p) \ge K$. Running binary search on $p \in [1, N]$ and calling $\operatorname{prefix}(\text{mid})$ inside each step takes $O(\log N) \times O(\log N) = O(\log^2 N)$.
 
-\ahabeat Every Fenwick bucket at an aligned power-of-two jump \texttt{pos + step} \emph{already} stores the exact disjoint sum of the block $(\text{pos},\; \text{pos} + \text{step}]$! Start with $\text{pos} = 0$ and $\text{step} = 2^{\lfloor \log_2 N \rfloor}$ (computed in C++20 via \texttt{std::bit\_floor(n)}). At each bit from high to low:
+\ahabeat Start at $\text{pos} = 0$ and test powers of $2$ from largest to smallest: $\text{step} = 2^{\lfloor \log_2 N \rfloor}, \dots, 4, 2, 1$ (computed in C++20 via \texttt{std::bit\_floor(n)}). Why does $\text{bit}[\text{pos} + \text{step}]$ cover the \emph{exact} untouched slice $(\text{pos},\; \text{pos} + \text{step}]$?
+
+\examplebeat Suppose $\text{pos} = 4 = \texttt{0100}_2$ (we already committed $[1, 4]$) and we now test $\text{step} = 2 = \texttt{0010}_2$. Because every bit already set in $\text{pos}$ is strictly larger than $\text{step}$, adding them gives $\text{pos} + \text{step} = 6 = \texttt{0110}_2$, whose lowest set bit is \emph{exactly} $\text{step} = 2$! Therefore $\text{bit}[6]$ owns $[6 - 2 + 1,\; 6] = [5, 6]$ --- picking up immediately after $\text{pos} = 4$ with zero overlap and zero gap!
+
+At each descending power of $2$:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item Check if $\text{pos} + \text{step} \le N$ \textbf{and} $\text{bit}[\text{pos} + \text{step}] < K$.
     \item If true, this entire block still leaves us strictly below $K$: commit the jump $\text{pos} \mathrel{+}= \text{step}$ and subtract $K \mathrel{-}= \text{bit}[\text{pos}]$.
@@ -552,7 +680,7 @@ Identify \textbf{both} bugs and give the smallest concrete input that triggers e
 \invariantbeat{BIT Binary Lifting} At every step, $\text{pos}$ is the largest committed prefix whose sum is strictly less than the original target $K_{\text{orig}}$, and $K$ equals $K_{\text{orig}} - \operatorname{prefix}(\text{pos}) > 0$. When the loop ends, $\text{pos} + 1$ is the exact first index with $\operatorname{prefix}(p) \ge K_{\text{orig}}$ (or $N + 1$ if total sum $< K_{\text{orig}}$), in a single $O(\log N)$ pass!
 
 \begin{watchoutbox}[Watch Out --- Non-Negative Weights Are Mandatory for Binary Lifting]
-BIT binary lifting assumes $\operatorname{prefix}(p)$ is \textbf{monotonically non-decreasing} ($A[i] \ge 0$ for all $i$). Suppose $A = [5, -4, 3, 2]$ ($1$-based), whose prefix sums are $[5, 1, 4, 6]$ and BIT array is $\text{bit} = [5, 1, 3, 6]$. Seeking the first prefix $\ge 4$ (true answer: index $1$, where $\operatorname{prefix}(1) = 5$):
+BIT binary lifting assumes $\operatorname{prefix}(p)$ is \textbf{monotonically non-decreasing} --- in plain English, prefix sums never go down as $p$ increases, which holds when every $A[i] \ge 0$. Suppose instead $A = [5, -4, 3, 2]$ ($1$-based), whose prefix sums dip from $5$ down to $1$ ($[5, 1, 4, 6]$) and whose BIT array is $\text{bit} = [5, 1, 3, 6]$. Seeking the first prefix $\ge 4$ (true answer: index $1$, where $\operatorname{prefix}(1) = 5$):
 \begin{itemize}[itemsep=1pt, topsep=1pt]
     \item $\text{step} = 4$: $\text{bit}[4] = 6 \not< 4 \to$ skip.
     \item $\text{step} = 2$: $\text{bit}[2] = 1 < 4 \to$ \textbf{jumps to $\text{pos} = 2$}, $K \leftarrow 3$ (leaps straight over index $1$!).
@@ -658,9 +786,11 @@ When querying $[l, r]$ at node $v$ owning $[tl, tr]$, exactly three cases exist:
 
 \textbf{Why does a query take $O(\log N)$ time?} At any single tree depth, at most \emph{two} nodes can partially overlap $[l, r]$: the unique node straddling left boundary $l$, and the unique node straddling right boundary $r$. Every node strictly between them is fully covered (stops immediately), and every node outside is disjoint (stops immediately). Because at most $2$ nodes per level split into $2$ children each ($1$ node at depth $0$, at most $2$ at depth $1$, and at most $4$ at each deeper level), a query visits \textbf{at most $4 \lceil \log_2 N \rceil - 1 < 4 \lceil \log_2 N \rceil$} nodes for $N \ge 2$ (and $1$ node for $N = 1$)!
 
-\textbf{Why allocate $4N$ memory (never $2N$)?} Every split halves the segment length, so all leaves sit at depth $d \le \lceil \log_2 N \rceil$. Let $P = 2^{\lceil \log_2 N \rceil}$ be the smallest power of $2$ with $P \ge N$. Then $P \le 2N - 2$ for every $N \ge 2$ (and $P = 1$ for $N = 1$), so the maximum $1$-based heap index ever reached is:
-$$v_{\max} \le 2^{\lceil \log_2 N \rceil + 1} - 1 = 2P - 1 < 4N.$$
-As Figure~\ref{fig:segtree_recursive} already proved for $N = 6$, the deepest leaf sits at $v = 13 > 2N = 12$, so a $2N$-sized recursive array causes an out-of-bounds buffer overflow!
+\textbf{Why allocate $4N$ memory (never $2N$)?} Every split halves the segment length, so all leaves sit at depth $d \le \lceil \log_2 N \rceil$. Let $P = 2^{\lceil \log_2 N \rceil}$ be the smallest power of $2$ with $P \ge N$. For any $N \ge 2$, the previous power of $2$ is strictly smaller than $N$:
+$$\frac{P}{2} < N \implies \frac{P}{2} \le N - 1 \implies P \le 2N - 2.$$
+A full binary tree with $P$ leaves on its deepest level has maximum $1$-based index $2P - 1$, so:
+$$v_{\max} \le 2^{\lceil \log_2 N \rceil + 1} - 1 = 2P - 1 \le 2(2N - 2) - 1 = 4N - 5 < 4N.$$
+Check on $N = 6$: $P = 8 \le 2(6) - 2 = 10$, giving $v_{\max} \le 2(8) - 1 = 15 < 24 = 4N$. As Figure~\ref{fig:segtree_recursive} already proved for $N = 6$, the deepest leaf sits at $v = 13 > 2N = 12$, so a $2N$-sized recursive array causes an out-of-bounds buffer overflow!
 
 \begin{tryitbox}{Derive}{Exact Maximum Heap Index in a Recursive Segment Tree}{ex5}
 Using the standard split $tm = \lfloor (tl + tr) / 2 \rfloor$ with root $v = 1$ covering $[0, N - 1]$:
@@ -679,11 +809,11 @@ Using the standard split $tm = \lfloor (tl + tr) / 2 \rfloor$ with root $v = 1$ 
 $$\text{tree}[i] = \text{tree}[2i] \oplus \text{tree}[2i + 1].$$
 Notice that even when $N$ is \emph{not} a power of $2$, every internal node still represents a contiguous (or wrap-split, still disjoint!) partition of leaves, and every leaf's ancestors are reached simply by dividing by $2$ (\texttt{pos >>= 1})!
 
-To answer a \textbf{half-open} query $[l, r)$ ($0 \le l \le r \le N$): shift both endpoints to the leaf layer ($l \mathrel{+}= N$, $r \mathrel{+}= N$). While $l < r$:
+To answer a \textbf{half-open} query $[l, r)$ ($0 \le l \le r \le N$): shift both endpoints to the leaf layer ($l \mathrel{+}= N$, $r \mathrel{+}= N$). Recall from the flat-array indexing refresher that every \textbf{even} node $2p$ is a left child and every \textbf{odd} node $2p + 1$ is a right child. While $l < r$:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item If $l$ is \textbf{odd} (\texttt{l \& 1}), node $l$ is a right child whose left sibling lies \emph{outside} $[l, r)$. We cannot climb to its parent, so we consume $\text{tree}[l]$ into $\text{res}_L$ and step right (\texttt{l++}).
-    \item If $r$ is \textbf{odd} (\texttt{r \& 1}), then $r - 1$ is an \emph{even} left child inside $[l, r)$ whose right sibling $r$ lies outside. Decrement \texttt{--r} and prepend $\text{tree}[r]$ onto $\text{res}_R$.
-    \item Both $l$ and $r$ are now even; climb one level via \texttt{l >>= 1; r >>= 1;}.
+    \item If $l$ is \textbf{odd} (\texttt{l \& 1}), node $l$ is a right child whose left sibling $l - 1$ lies \emph{outside} $[l, r)$. Climbing to its parent would accidentally include $l - 1$, so we collect $\text{tree}[l]$ into $\text{res}_L$ and step right (\texttt{l++}).
+    \item If $r$ is \textbf{odd} (\texttt{r \& 1}), remember $r$ is \emph{exclusive}: the last included node $r - 1$ is an \emph{even} left child whose right sibling $r$ lies outside $[l, r)$. Decrement \texttt{--r} and prepend $\text{tree}[r]$ onto $\text{res}_R$.
+    \item Both $l$ and $r$ are now even; climb one level to their parents via \texttt{l >>= 1; r >>= 1;}.
 \end{itemize}
 
 \begin{figure}[htbp]
@@ -775,16 +905,31 @@ Build an iterative $2N$ \textbf{Range Sum} Segment Tree on $A = [4, 9, 3, 6, 2, 
 
 \subsection{Custom Monoid Nodes: Maximum Subarray Sum in a Range}
 
-Segment Trees shine brightest when a single scalar cannot merge two halves. Suppose you must support point updates and answer: \emph{``What is the maximum sum of a non-empty contiguous subarray inside $[l, r]$?''}
+\painbeat Segment Trees shine brightest when a single number cannot merge two halves. Suppose you must support point updates and answer: \emph{``What is the maximum sum of a non-empty contiguous subarray inside $[l, r]$?''}
 
-Knowing only the best subarray inside left half $L$ and right half $R$ is insufficient, because the winning subarray might \textbf{cross the midpoint} (a suffix of $L$ glued to a prefix of $R$). Augment each node with four integers: $(\text{total},\; \text{pref},\; \text{suff},\; \text{best})$:
+Storing only each half's best subarray sum fails immediately. Look at $A = [2, -1, 3, -4]$ split into $L = [2, -1]$ (best $= 2$) and $R = [3, -4]$ (best $= 3$). Neither half's best sum is the true answer: the winning subarray $[2, -1, 3]$ has sum $\mathbf{4}$, because it \textbf{crosses the boundary} between $L$ and $R$!
+
+\ahabeat Any crossing subarray is just a \textbf{suffix} of $L$ (a contiguous slice glued to $L$'s right edge) stitched to a \textbf{prefix} of $R$ (a contiguous slice glued to $R$'s left edge). To maintain those edge slices recursively, store a 4-integer struct at every node:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item $\text{total}$: sum of the entire segment.
+    \item $\text{pref}$: best non-empty subarray sum starting at the segment's \emph{left} edge.
+    \item $\text{suff}$: best non-empty subarray sum ending at the segment's \emph{right} edge.
+    \item $\text{best}$: best non-empty subarray sum anywhere inside the segment.
+\end{itemize}
+
+\examplebeat Test this 4-tuple on $L = [2, -1]$ and $R = [3, -4]$ before writing the general equations:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $L = [2, -1]$: $\text{total} = 1$, $\text{pref} = 2$ ($[2]$), $\text{suff} = 1$ ($[2, -1]$ beats $[-1]$), $\text{best} = 2 \implies (1, 2, 1, 2)$.
+    \item $R = [3, -4]$: $\text{total} = -1$, $\text{pref} = 3$ ($[3]$), $\text{suff} = -1$ ($[3, -4]$ beats $[-4]$), $\text{best} = 3 \implies (-1, 3, -1, 3)$.
+    \item Merge $L \oplus R$: $\text{total} = 1 + (-1) = 0$; best prefix is $\max(2,\; 1 + 3) = 4$ (all of $L$ plus $R$'s prefix $[3]$); best suffix is $\max(-1,\; (-1) + 1) = 0$; best overall is $\max(2,\; 3,\; 1 + 3) = \mathbf{4}$ (matching $[2, -1, 3]$)!
+\end{itemize}
 
 \begin{formulabox}[Maximum Subarray Sum Monoid Merge ($L \oplus R$)]
 $$\begin{aligned}
 \text{total} &= L.\text{total} + R.\text{total}, & \text{pref} &= \max(L.\text{pref},\; L.\text{total} + R.\text{pref}), \\
 \text{suff} &= \max(R.\text{suff},\; R.\text{total} + L.\text{suff}), & \text{best} &= \max(L.\text{best},\; R.\text{best},\; L.\text{suff} + R.\text{pref}).
 \end{aligned}$$
-\textbf{Read this as:} A single leaf $x$ is $(x, x, x, x)$. The crossing candidate is always the best suffix of $L$ plus the best prefix of $R$. Because $\text{pref}$ and $\text{suff}$ are order-sensitive, this monoid is \textbf{non-commutative} --- so an iterative tree \emph{must} use $\text{res}_L$ and $\text{res}_R$ (or use an \texttt{optional} / sentinel identity)!
+\textbf{Read this as:} A single leaf $x$ starts as $(x, x, x, x)$. The best prefix either stays inside $L$ or takes \emph{all} of $L$ plus $R$'s best prefix; symmetrically for the best suffix; and the best subarray is in $L$, in $R$, or crosses the seam ($L.\text{suff} + R.\text{pref}$). Because $\text{pref}$ and $\text{suff}$ depend on left-vs-right order, this monoid is \textbf{non-commutative} --- so an iterative tree \emph{must} use separate $\text{res}_L$ and $\text{res}_R$ accumulators (with an \texttt{optional} / sentinel identity)!
 \end{formulabox}
 
 % ============================================================================
@@ -803,11 +948,12 @@ $\text{pull}(v)$ & Recomputes $\text{tree}[v] = \text{tree}[2v] \oplus \text{tre
 
 \painbeat Suppose you need to add $+\delta$ to every element in $[l, r]$ and also query range sums (or range minimums) on arbitrary intervals. Updating every leaf in $[l, r]$ one by one takes $O((r - l + 1) \log N) = O(N \log N)$ per update --- slower than a plain loop!
 
-\ahabeat Treat a Segment Tree node like a busy manager. When a range update $[l, r]$ completely covers node $v$'s interval $[tl, tr]$:
+\ahabeat Treat a Segment Tree node like a busy manager who delegates work only when forced to. Every Lazy Segment Tree boils down to three tiny helper verbs --- \texttt{apply}, \texttt{push}, and \texttt{pull}:
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
-    \item \textbf{Update \texttt{tree[v]} immediately} so node $v$'s own summary is $100\%$ up to date (for range-add + range-sum, add $\delta \cdot (tr - tl + 1)$; for range-add + range-min, add $\delta$).
-    \item \textbf{Stash an IOU note in \texttt{lazy[v]}} (if $v$ is not a leaf, $tl < tr$) remembering that $v$'s children have not heard about $+\delta$ yet, and \textbf{stop recursing}!
-    \item \textbf{Pay the IOU only on demand (\texttt{push}):} Whenever a later update or query must descend into $2v$ and $2v + 1$, call \texttt{push(v)} \emph{before} stepping down so both children receive the pending update and $\text{lazy}[v]$ resets to empty.
+    \item \textbf{\texttt{apply(v, tl, tr, tag)} (Update self + stash IOU):} When a range update $[l, r]$ completely covers node $v$'s interval $[tl, tr]$, update \texttt{tree[v]} \emph{immediately} so $v$'s own summary is $100\%$ accurate, stash an IOU note in \texttt{lazy[v]} (if $v$ is not a leaf, $tl < tr$) remembering that $v$'s children have not heard about the update yet, and \textbf{stop recursing}!
+    \emph{Concrete check on $[2, 1, 4]$ (length $3$, sum $7$, min $1$) with $+\delta = +3$:} the block becomes $[5, 4, 7]$. Its \textbf{sum} rises by $\delta \cdot (tr - tl + 1) = 3 \times 3 = +9$ ($7 \to 16$), while its \textbf{min} rises by just $+\delta = +3$ ($1 \to 4$) --- no length multiplier!
+    \item \textbf{\texttt{push(v, tl, tr)} (Pay the IOU right before descending):} Whenever a later update or query has only a \emph{partial} overlap and must step down into $2v$ and $2v + 1$, call \texttt{push(v)} \emph{first}. It calls \texttt{apply} on both children with \texttt{lazy[v]} and resets \texttt{lazy[v]} to empty.
+    \item \textbf{\texttt{pull(v)} (Refresh parent on the way back up):} After recursive updates finish on children $2v$ and $2v + 1$, recompute $\text{tree}[v] = \text{tree}[2v] \oplus \text{tree}[2v + 1]$.
 \end{enumerate}
 
 \invariantbeat{Lazy Propagation} Before and after every top-level operation, $\text{tree}[v]$ ALWAYS equals the exact aggregate of $[tl, tr]$ incorporating all updates whose tags sit at or below $v$ (so $\text{tree}[v]$ already includes $\text{lazy}[v]$), while $\text{lazy}[v]$ represents pending updates not yet reflected in $v$'s strict descendants.
@@ -901,18 +1047,20 @@ Start with a Lazy Range-Add + Range-Sum Segment Tree over $A = [1, 3, 2, 5, 4, 2
 \idxterm{Range-Assign Sentinel Trap}
 
 \begin{watchoutbox}[Watch Out --- Why \texttt{if (lazy[v] != 0)} Silently Breaks Range Assignment!]
-For range addition, $0$ is the identity update ($x + 0 = x$), so checking \texttt{if (lazy[v] != 0)} safely detects whether a tag is pending. For \textbf{range assignment} (\texttt{set A[l..r] = val}), however, \texttt{val = 0} is a \textbf{real, destructive update}!
+For range addition, $0$ is the do-nothing update ($x + 0 = x$), so checking \texttt{if (lazy[v] != 0)} safely detects whether a tag is pending. For \textbf{range assignment} (\texttt{set A[l..r] = val}), however, \texttt{val = 0} is a \textbf{real, destructive update}!
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item If you test \texttt{lazy[v] != 0}, calling \texttt{range\_assign([0, 1], 0)} stores \texttt{0} in \texttt{lazy[v]}, which \texttt{push} mistakes for ``no pending update'' --- leaving children stuck at their stale non-zero values!
+    \item \textbf{Tiny crash trace:} Start with $A = [10, 20]$ (root $v = 1\,[0, 1]$ has leaves $v = 2 \to 10$ and $v = 3 \to 20$). Call \texttt{range\_assign([0, 1], 0)}: root updates $\text{tree}[1] = 0$ and writes $\text{lazy}[1] = 0$, leaving leaves stale at $10$ and $20$. Next call \texttt{query([0, 0])}: \texttt{push(1)} checks \texttt{lazy[1] != 0}, sees \texttt{0 == 0}, \textbf{skips the push}, and returns stale leaf \textbf{$10$} instead of \textbf{$0$}!
     \item \textbf{Fix:} Store \texttt{std::optional<int64\_t> lazy[v]} (or a parallel \texttt{bool has\_lazy[v]}) so ``no pending tag'' (\texttt{std::nullopt}) is completely distinct from ``assign to 0'' (\texttt{0}).
 \end{itemize}
 \end{watchoutbox}
 
-\textbf{Composing Multiple Tag Types.} When a problem mixes two update kinds --- e.g., both \emph{range assign} and \emph{range add}, or an affine map $x \mapsto a \cdot x + b$ --- always verify how a new tag composes onto an existing tag on the same node:
+\textbf{Composing Multiple Tag Types (Order Matters!).} Suppose a node already carries a pending old tag (which has \emph{not} been pushed to its children yet), and a new range update arrives on the exact same node. Before writing code, test the composition on a single concrete number $x$:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \textbf{New assign overwrites old add:} Setting \texttt{assign = c} wipes any previous \texttt{add} tag to $0$.
-    \item \textbf{New add shifts old assign:} If an \texttt{assign = c} tag is already pending, adding $\delta$ simply shifts it to \texttt{assign = c + delta}; otherwise it accumulates into \texttt{add += delta}.
-    \item \textbf{Affine composition:} Applying $(a_2, b_2)$ after $(a_1, b_1)$ produces $a_2(a_1 x + b_1) + b_2 = (a_2 a_1)x + (a_2 b_1 + b_2)$.
+    \item \textbf{Old \texttt{add(+3)}, then new \texttt{assign(7)}:} Starting at $x = 10$, adding $3$ gives $13$, then assigning $7$ overwrites everything to $\mathbf{7}$! Rule: a new \texttt{assign = c} completely wipes any old \texttt{add} tag to $0$.
+    \item \textbf{Old \texttt{assign(7)}, then new \texttt{add(+3)}:} Starting at $x = 10$, assigning $7$ gives $7$, then adding $3$ gives $\mathbf{10}$! Rule: if an \texttt{assign = c} tag is already pending, adding $\delta$ simply shifts it to \texttt{assign = c + delta}; otherwise accumulate into \texttt{add += delta}.
+    \item \textbf{Affine map ($x \mapsto a \cdot x + b$, i.e., ``scale by $a$, then shift by $b$''):} Both range-add ($a = 1, b = \delta$) and range-assign ($a = 0, b = c$) are special cases of a single affine tag $(a, b)$! Suppose old tag $(a_1, b_1) = (2, 3)$ is followed by new tag $(a_2, b_2) = (5, 1)$. On $x = 4$: first $2(4) + 3 = 11$, then $5(11) + 1 = \mathbf{56}$. In general, substitute $y = a_1 x + b_1$ into $a_2 y + b_2$ and distribute $a_2$:
+    $$a_2(a_1 x + b_1) + b_2 = (a_2 a_1)\,x + (a_2 b_1 + b_2).$$
+    Sanity check our numbers: $(a_2 a_1, a_2 b_1 + b_2) = (5 \cdot 2,\; 5 \cdot 3 + 1) = (10, 16)$, and $10(4) + 16 = \mathbf{56}$ --- exact match!
 \end{itemize}
 
 \begin{tryitbox}{Twist}{Adapt Lazy Propagation to Range-Assign + Range-Min}{ex8}
@@ -1489,15 +1637,16 @@ Euler Tour + BIT / SegTree & $O(N)$ / $O(\log N)$ & $O(N)$ & Dynamic subtree upd
 
 \subsection*{Core Concepts}
 \begin{itemize}[itemsep=3pt]
-    \item \textbf{Associative Monoid}: A set $S$ with binary merge $\oplus$ satisfying $(a \oplus b) \oplus c = a \oplus (b \oplus c)$ and an identity element $e$ such that $e \oplus x = x \oplus e = x$. Sufficient for Segment Trees.
+    \item \textbf{Affine Map ($x \mapsto a x + b$)}: A linear scale-then-shift update (multiply by $a$, then add $b$). Unifies range addition ($a = 1, b = \delta$) and range assignment ($a = 0, b = c$) under one lazy tag pair $(a, b)$.
+    \item \textbf{Associative Monoid}: A data type paired with a combine function $\oplus$ where parentheses do not matter ($(a \oplus b) \oplus c = a \oplus (b \oplus c)$) and a neutral ``do-nothing'' identity value $e$ ($e \oplus x = x \oplus e = x$). Everything a Segment Tree needs.
     \item \textbf{Binary Lifting on BIT}: Descending powers of two from $2^{\lfloor \log_2 N \rfloor}$ to $1$ to find the smallest prefix with sum $\ge K$ in $O(\log N)$ instead of $O(\log^2 N)$. Requires $A[i] \ge 0$.
     \item \textbf{Coordinate Compression}: Mapping arbitrary values (e.g., $\pm 10^9$) to dense $1$-based ranks $1 \dots M$ via sorting and deduplication so they can index directly into a BIT or Segment Tree.
     \item \textbf{Difference BIT}: Storing the difference array $D[i] = A[i] - A[i-1]$ in a Fenwick Tree so range additions become two $O(\log N)$ point updates.
     \item \textbf{Fenwick Tree (Binary Indexed Tree / BIT)}: A $1$-based flat array where $\text{bit}[i]$ stores the partial sum over $[i - \operatorname{lowbit}(i) + 1,\, i]$, supporting $O(\log N)$ point add and prefix sum.
-    \item \textbf{Invertible Operation}: An operation admitting subtraction/undo (e.g., $+, \oplus$) so $[l, r]$ can be computed from $\operatorname{prefix}(r)$ and $\operatorname{prefix}(l - 1)$.
+    \item \textbf{Invertible Operation (Group)}: An operation with an ``undo'' inverse (such as $+$ with $-$, or bitwise XOR with itself) so $[l, r]$ can be recovered from $\operatorname{prefix}(r)$ and $\operatorname{prefix}(l - 1)$.
     \item \textbf{Iterative $2N$ Segment Tree}: A bottom-up flat array placing leaves at $[N, 2N - 1]$ and internal nodes at $[1, N - 1]$, answering half-open $[l, r)$ queries without recursion.
     \item \textbf{Lazy Propagation}: Deferring range updates at fully covered Segment Tree nodes via \texttt{lazy[v]} tags and pushing them to children only when a future operation descends below $v$.
-    \item \textbf{Lowbit}: The value of the least significant set bit of a positive integer $i$, computed as $i \mathbin{\&} (-i)$ (or \texttt{i \& (\~{}i + 1)} for unsigned types).
+    \item \textbf{Lowbit}: The value of the least significant (rightmost) set $1$-bit of a positive integer $i$, computed as $i \mathbin{\&} (-i)$ (or \texttt{i \& (\~{}i + 1)} for unsigned types).
     \item \textbf{\texttt{apply} / \texttt{push} / \texttt{pull}}: The three canonical Lazy Segment Tree primitives: apply a tag to node $v$, push $v$'s pending tag to children $2v$ and $2v+1$, and pull children's aggregates back into $v$.
     \item \textbf{Recursive $4N$ Segment Tree}: A top-down binary tree with root $v = 1$ over $[0, N - 1]$ splitting at $tm = \lfloor (tl + tr)/2 \rfloor$, requiring $4N$ storage to stay bounds-safe for all $N$.
 \end{itemize}
@@ -1704,6 +1853,7 @@ In a recursive Segment Tree, prove in 3--4 crisp steps why any query $[l, r]$ vi
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): tightened recursive query visit bound to $4\lceil \log_2 N \rceil - 1$ for $N \ge 2$ (and $1$ for $N = 1$) with exact depth-$0$/depth-$1$ count in Sol.~14, disambiguated $\oplus$, and removed ``static'' from Ex~13(2). \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-12-01 & Mentoring audit (Phase 3.6): added \texttt{prereqbox} onboarding, disarmed Group/Monoid jargon, added $N=8$ Fenwick table, step-by-step Two-BIT algebra, $4N$ derivation, max-subarray trace, and Lazy tag-composition walkthroughs. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

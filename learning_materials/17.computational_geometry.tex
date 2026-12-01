@@ -382,7 +382,7 @@ $\theta$ & Angle from $\vec{a}$ to $\vec{b}$ & $0^\circ \le \theta \le 180^\circ
     \item $\vec{c} = (0, 4)$ (straight left): $\vec{a} \cdot \vec{c} = 3(0) + 0(4) = 0$ (\textbf{right} angle $= 90^\circ$, perpendicular!).
     \item $\vec{d} = (-1, 2)$ (back-left): $\vec{a} \cdot \vec{d} = 3(-1) + 0(2) = -3 < 0$ (\textbf{obtuse} angle $> 90^\circ$, behind!).
 \end{enumerate}
-Now check the \textbf{2D cross product} (also called the \textbf{wedge product} or \textbf{$2\times 2$ determinant}) of $\vec{a} = (3, 0)$ and $\vec{u} = (1, 2)$:
+Now check the \textbf{2D cross product} (also called the \textbf{wedge product} or \textbf{$2\times 2$ determinant} $\begin{vmatrix} a_x & u_x \\ a_y & u_y \end{vmatrix} = a_x u_y - a_y u_x$) of $\vec{a} = (3, 0)$ and $\vec{u} = (1, 2)$:
 \[
     \vec{a} \times \vec{u} = a_x u_y - a_y u_x = 3(2) - 0(1) = +6.
 \]
@@ -474,7 +474,7 @@ Suppose coordinates satisfy $|x|, |y| \le M$. Then each difference $|b_x - a_x|$
 \end{calloutbox}
 
 \begin{watchoutbox}[Watch Out --- Why \texttt{std::abs(a - b) <= eps} Crashes \texttt{std::sort}]
-When floats are unavoidable, beginners often write ``fuzzy equality'' \texttt{eq(a, b) = (std::abs(a - b) <= 1e-6)} and use it inside a comparator for \texttt{std::sort}. That breaks \textbf{transitivity}: with $a = 0$, $b = 0.8 \times 10^{-6}$, and $c = 1.6 \times 10^{-6}$, we have $a \approx b$ and $b \approx c$, yet $a \not\approx c$! Because \texttt{std::sort} requires strict weak ordering (see \modlink{m00b}{Module~00B}), a fuzzy comparator triggers \textbf{undefined behavior} (infinite loops or out-of-bounds memory reads). \textbf{Rule:} keep sort keys exact (no $\varepsilon$ in comparators), and use $\varepsilon$ strictly for terminal geometric hit tests like ray--triangle parallel checks ($|\det| < \varepsilon$).
+When floats are unavoidable, beginners often write ``fuzzy equality'' \texttt{eq(a, b) = (std::abs(a - b) <= 1e-6)} and use it inside a comparator for \texttt{std::sort}. That breaks \textbf{transitivity} (the rule that if $a$ ties with $b$ and $b$ ties with $c$, then $a$ must tie with $c$): with $a = 0$, $b = 0.8 \times 10^{-6}$, and $c = 1.6 \times 10^{-6}$, we have $a \approx b$ and $b \approx c$, yet $a \not\approx c$! Because \texttt{std::sort} requires strict weak ordering (explained from scratch in \modlink{m00b}{Module~00B}), a fuzzy comparator triggers \textbf{undefined behavior} (infinite loops or out-of-bounds memory reads). \textbf{Rule:} keep sort keys exact (no $\varepsilon$ in comparators), and use $\varepsilon$ strictly for terminal geometric hit tests like ray--triangle parallel checks ($|\det| < \varepsilon$).
 \end{watchoutbox}
 
 \begin{tryitbox}{Debug}{32-Bit Overflow and Broken Fuzzy Comparators}{ex2}
@@ -651,19 +651,19 @@ Look at the directed edge vectors around both triangles:
 Under the \textbf{Top-Left Fill Rule}, $T_1$ accepts $E = 0$ on the diagonal (so $T_1$ owns pixels $(1,1)$, $(2,2)$, and $(3,3)$) while $T_2$ requires $E > 0$ (skipping the diagonal). Every pixel in the square $[0..3] \times [1..4]$ is drawn \emph{exactly once}!
 
 \begin{formulabox}[Top-Left Fill Rule \& Branchless Integer Bias]
-For a CCW triangle in \textbf{Y-up} coordinates, directed edge $\vec{e} = V_2 - V_1 = (e_x, e_y)$ is a \textbf{top-left edge} if:
+For a CCW triangle in \textbf{Y-up} coordinates, directed edge $\vec{e} = V_2 - V_1 = (e_x, e_y)$ is a \textbf{top-left edge} if and only if:
 \[
-    \text{is\_top\_left}_{\text{Y-up}}(\vec{e}) \iff (e_y < 0) \;\lor\; (e_y = 0 \;\land\; e_x < 0).
+    (e_y < 0) \quad\text{or}\quad (e_y = 0 \text{ and } e_x < 0).
 \]
-\textbf{Read this as:} A \textbf{left edge} goes downward ($e_y < 0$), and a \textbf{top edge} is strictly horizontal going left ($e_y = 0, e_x < 0$). Because flipping $\vec{e} \mapsto -\vec{e}$ always negates the non-zero component, exactly one side of any shared non-degenerate edge satisfies this rule.
+\textbf{Read this as:} A \textbf{left edge} goes downward ($e_y < 0$), and a \textbf{top edge} is strictly horizontal going left ($e_y = 0$ and $e_x < 0$). Because flipping $\vec{e} \mapsto -\vec{e}$ always negates the non-zero component, exactly one side of any shared non-degenerate edge satisfies this rule.
 
 \medskip
 \textbf{Branchless Inner-Loop Trick (Fixed-Point / Integer Coordinates):}
-Before scanning pixels, compute $\text{bias}_i = 0$ if edge $i$ is top-left, else $\text{bias}_i = -1$. Then pixel $P$ is owned if and only if:
+Before scanning pixels, compute $\text{bias}_i = 0$ if edge $i$ is top-left, else $\text{bias}_i = -1$. Then pixel $P$ is owned if and only if all three biased edge functions are non-negative:
 \[
-    E_0(P) + \text{bias}_0 \ge 0 \quad\land\quad E_1(P) + \text{bias}_1 \ge 0 \quad\land\quad E_2(P) + \text{bias}_2 \ge 0.
+    E_0(P) + \text{bias}_0 \ge 0, \qquad E_1(P) + \text{bias}_1 \ge 0, \qquad E_2(P) + \text{bias}_2 \ge 0.
 \]
-\emph{Screen-space Y-down note (Direct3D / Vulkan / classic framebuffers):} when $+y$ points downward and front faces are wound CW on screen, a left edge goes \emph{upward} ($e_y < 0$) and a top edge goes \emph{right} ($e_y = 0 \land e_x > 0$).
+\emph{Screen-space Y-down note (Direct3D / Vulkan / classic framebuffers):} when $+y$ points downward and front faces are wound CW on screen, a left edge goes \emph{upward} ($e_y < 0$) and a top edge goes \emph{right} ($e_y = 0$ and $e_x > 0$).
 \end{formulabox}
 
 \begin{figure}[htbp]
@@ -762,7 +762,7 @@ Compute $o_1 = \operatorname{orient}(A, B, C)$, $o_2 = \operatorname{orient}(A, 
     \item \textbf{Proper crossing:} $o_1$ and $o_2$ have strictly opposite signs, \textbf{and} $o_3$ and $o_4$ have strictly opposite signs; \textbf{OR}
     \item \textbf{Endpoint / Collinear touch:} Any $o_k = 0$ and the corresponding tested endpoint lies within the other segment's axis-aligned bounding box:
     \[
-        \text{on\_segment}(U, P, V) \iff \min(u_x, v_x) \le p_x \le \max(u_x, v_x) \;\land\; \min(u_y, v_y) \le p_y \le \max(u_y, v_y).
+        \text{on\_segment}(U, P, V):\quad \min(u_x, v_x) \le p_x \le \max(u_x, v_x) \;\;\text{and}\;\; \min(u_y, v_y) \le p_y \le \max(u_y, v_y).
     \]
 \end{enumerate}
 \end{formulabox}
@@ -771,27 +771,44 @@ Compute $o_1 = \operatorname{orient}(A, B, C)$, $o_2 = \operatorname{orient}(A, 
 
 \painbeat For 3D mouse picking, laser hitscans, and raytracing, you shoot a ray $R(t) = O + t\vec{D}$ ($t \ge 0$) at a 3D triangle $(V_0, V_1, V_2)$. The naive two-step approach first computes the triangle's plane equation, finds where the ray hits the infinite plane, and then projects everything down to 2D to test if the point is inside the triangle. That wastes memory storing plane normals and does extra projection work.
 
-\ahabeat \textbf{M\"oller--Trumbore (1997)} solves for the hit distance $t$ and the triangle's barycentric coordinates $(u, v)$ in \textbf{one single step} with zero plane precomputation!
+\ahabeat \textbf{M\"oller--Trumbore (1997)} solves for the hit distance $t$ and the triangle's barycentric coordinates $(u, v)$ in \textbf{one single step} with zero plane precomputation---using only the dot and cross product properties we already learned in Section~\ref{subsec:dot_cross}!
 
 Write any point on the triangle starting from corner $V_0$ as:
 \[
     P(u, v) = V_0 + u(V_1 - V_0) + v(V_2 - V_0) = V_0 + u\vec{E}_1 + v\vec{E}_2,
 \]
-where the point stays inside the triangle if and only if $u \ge 0$, $v \ge 0$, and $u + v \le 1$ (notice the third weight is $w = 1 - u - v \ge 0$). Setting the ray equal to the triangle point gives a $3 \times 3$ linear system in three unknowns $(t, u, v)$:
+where the point stays inside the triangle if and only if $u \ge 0$, $v \ge 0$, and $u + v \le 1$ (notice the third weight is $w = 1 - u - v \ge 0$). Setting the ray equal to the triangle point gives one 3D vector equation in three unknowns $(t, u, v)$:
 \[
     O + t\vec{D} = V_0 + u\vec{E}_1 + v\vec{E}_2
     \;\implies\;
     -t\vec{D} + u\vec{E}_1 + v\vec{E}_2 = O - V_0 = \vec{T}.
 \]
-Now we solve for $t, u, v$ without any magic steps! Recall that the \textbf{scalar triple product} $(\vec{a} \times \vec{b}) \cdot \vec{c}$ equals the signed volume of the 3D box formed by $\vec{a}, \vec{b}, \vec{c}$---which is \emph{also} the determinant $\det[\vec{a},\; \vec{b},\; \vec{c}]$! And cycling the three vectors keeps the volume identical: $(\vec{a} \times \vec{b}) \cdot \vec{c} = (\vec{b} \times \vec{c}) \cdot \vec{a} = (\vec{c} \times \vec{a}) \cdot \vec{b}$.
-
-By \textbf{Cramer's Rule} (each unknown equals a ratio of two $3\times 3$ box volumes where the right-hand side $\vec{T}$ replaces that unknown's column; cycling vectors and absorbing the minus sign via $-(\vec{E}_1 \times \vec{E}_2) \cdot \vec{D} = (\vec{D} \times \vec{E}_2) \cdot \vec{E}_1$):
-\begin{align*}
-    \det &= \det[-\vec{D},\; \vec{E}_1,\; \vec{E}_2] = (\vec{D} \times \vec{E}_2) \cdot \vec{E}_1 = \vec{E}_1 \cdot \vec{P}, \qquad \text{where } \vec{P} = \vec{D} \times \vec{E}_2, \\
-    u &= \frac{\det[-\vec{D},\; \vec{T},\; \vec{E}_2]}{\det} = \frac{(\vec{D} \times \vec{E}_2) \cdot \vec{T}}{\det} = \frac{\vec{T} \cdot \vec{P}}{\det}, \\
-    v &= \frac{\det[-\vec{D},\; \vec{E}_1,\; \vec{T}]}{\det} = \frac{(\vec{T} \times \vec{E}_1) \cdot \vec{D}}{\det} = \frac{\vec{D} \cdot \vec{Q}}{\det}, \qquad \text{where } \vec{Q} = \vec{T} \times \vec{E}_1, \\
-    t &= \frac{\det[\vec{T},\; \vec{E}_1,\; \vec{E}_2]}{\det} = \frac{(\vec{T} \times \vec{E}_1) \cdot \vec{E}_2}{\det} = \frac{\vec{E}_2 \cdot \vec{Q}}{\det}.
-\end{align*}
+\textbf{How do we solve for $u, v, t$ without memorizing linear algebra?} Use two elementary rules:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Perpendicular elimination:} For any two vectors $\vec{a}, \vec{b}$, their cross product $\vec{a} \times \vec{b}$ is perpendicular to \emph{both}, so $\vec{a} \cdot (\vec{a} \times \vec{b}) = 0$ and $\vec{b} \cdot (\vec{a} \times \vec{b}) = 0$. Dotting our equation with the cross product of two column vectors wipes those two unknowns out in one shot!
+    \item \textbf{Signed box volume (scalar triple product):} $(\vec{a} \times \vec{b}) \cdot \vec{c}$ equals (base parallelogram area) $\times$ (perpendicular height) $=$ the signed volume of the 3D box spanned by $\vec{a}, \vec{b}, \vec{c}$ (the $3\times 3$ determinant $\det[\vec{a}, \vec{b}, \vec{c}]$). Rotating the three vectors cyclically keeps the same box: $(\vec{a} \times \vec{b}) \cdot \vec{c} = (\vec{b} \times \vec{c}) \cdot \vec{a} = (\vec{c} \times \vec{a}) \cdot \vec{b}$. Swapping any two vectors flips the sign.
+\end{itemize}
+Now eliminate two unknowns at a time (which also yields the classic Cramer's Rule formulas):
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Find $u$ (dot both sides with $\vec{P} = \vec{D} \times \vec{E}_2$, killing $t$ and $v$):}
+    \[
+        -t\underbrace{(\vec{D}\cdot\vec{P})}_{0} + u(\vec{E}_1 \cdot \vec{P}) + v\underbrace{(\vec{E}_2\cdot\vec{P})}_{0} = \vec{T}\cdot\vec{P}
+        \;\implies\;
+        \det = \vec{E}_1 \cdot \vec{P}, \qquad u = \frac{\vec{T}\cdot\vec{P}}{\det}.
+    \]
+    \item \textbf{Find $v$ (dot both sides with $\vec{D} \times \vec{E}_1$, killing $t$ and $u$):}
+    $v\bigl(\vec{E}_2 \cdot (\vec{D} \times \vec{E}_1)\bigr) = \vec{T} \cdot (\vec{D} \times \vec{E}_1)$.
+    Using the box-volume swap rule, $\vec{E}_2 \cdot (\vec{D} \times \vec{E}_1) = -(\vec{D} \times \vec{E}_2) \cdot \vec{E}_1 = -\det$, and $\vec{T} \cdot (\vec{D} \times \vec{E}_1) = -(\vec{T} \times \vec{E}_1) \cdot \vec{D} = -\vec{D} \cdot \vec{Q}$ where $\vec{Q} = \vec{T} \times \vec{E}_1$. Cancelling both minus signs gives:
+    \[
+        v = \frac{-\vec{D} \cdot \vec{Q}}{-\det} = \frac{\vec{D} \cdot \vec{Q}}{\det}.
+    \]
+    \item \textbf{Find $t$ (dot both sides with $\vec{E}_1 \times \vec{E}_2$, killing $u$ and $v$):}
+    $-t\bigl(\vec{D} \cdot (\vec{E}_1 \times \vec{E}_2)\bigr) = \vec{T} \cdot (\vec{E}_1 \times \vec{E}_2)$.
+    By the box-volume rules, $-(\vec{E}_1 \times \vec{E}_2)\cdot\vec{D} = (\vec{D} \times \vec{E}_2)\cdot\vec{E}_1 = +\det$, and $\vec{T} \cdot (\vec{E}_1 \times \vec{E}_2) = (\vec{T} \times \vec{E}_1)\cdot\vec{E}_2 = \vec{E}_2 \cdot \vec{Q}$, giving:
+    \[
+        t = \frac{\vec{E}_2 \cdot \vec{Q}}{\det}.
+    \]
+\end{enumerate}
 Look at how economical that is: only \textbf{two} 3D cross products ($\vec{P}$ and $\vec{Q}$) and \textbf{four} dot products! Even better, we can reject misses \emph{early}: if $|\det| < \varepsilon$, the ray runs parallel to the triangle; if $u \notin [0, 1]$, we abort before even computing $\vec{Q}$!
 
 \begin{watchoutbox}[Watch Out --- Parallel Rays, Backward Hits, and Collinear Disjoint Segments]
@@ -826,7 +843,7 @@ $t_{\text{clip}}$ & Fraction along $S \to E$ where the edge crosses $f = 0$ & $t
 \ahabeat Before dividing by $z$, slice every polygon against the \textbf{near plane} $z \ge z_{\text{near}}$ (and optionally the 4 screen edges) using the \textbf{Sutherland--Hodgman algorithm}. Because clipping a convex polygon by a straight line (or flat plane) always produces another convex polygon, you simply walk around the polygon's edges $S \to E$ one by one and emit vertices according to a tiny 4-case table!
 
 \begin{formulabox}[Sutherland--Hodgman 4-Case Rule \& Exact Clip Fraction]
-Define the signed inside-distance $f(P)$ (for the near plane $z \ge z_{\text{near}}$, set $f(P) = P_z - z_{\text{near}}$). A vertex is \textbf{inside} if $f(P) \ge 0$. When an edge $S \to E$ crosses the boundary ($f(S)$ and $f(E)$ have opposite signs), we want $t \in [0, 1]$ where the point $I = S + t(E - S)$ hits $f(I) = 0$. Since $f$ is linear:
+Define the signed inside-distance $f(P)$ (for the near plane $z \ge z_{\text{near}}$, set $f(P) = P_z - z_{\text{near}}$). A vertex is \textbf{inside} if $f(P) \ge 0$. When an edge $S \to E$ crosses the boundary ($f(S)$ and $f(E)$ have opposite signs), a point $I = S + t(E - S)$ sitting fraction $t \in [0, 1]$ along the edge has linearly blended value $f(I) = f(S) + t\bigl(f(E) - f(S)\bigr)$. Setting $f(I) = 0$ and solving for $t$ step-by-step:
 \[
     f(S) + t\bigl(f(E) - f(S)\bigr) = 0
     \;\implies\;
@@ -987,7 +1004,7 @@ To test whether a query point $P$ lies inside a general (possibly concave) polyg
         \item \textbf{Downward crossing:} if $b_y \le p_y < a_y$ and $\operatorname{orient}(A, B, P) < 0$, decrement $\text{wn} \mathrel{-}= 1$.
     \end{itemize}
     Notice the half-open height intervals ($a_y \le p_y < b_y$ vs.\ $b_y \le p_y < a_y$): an upward edge includes its bottom endpoint and excludes its top endpoint, so a ray passing straight through any vertex counts \emph{exactly once} and horizontal edges ($a_y = b_y$) are ignored automatically! $P$ is strictly inside if and only if $\text{wn} \ne 0$.
-    \item \textbf{Convex Polygons in $O(\log N)$ (Fan Binary Search):} If the polygon is \textbf{convex} (no inward dents, CCW vertices $P_0, \dots, P_{N-1}$), anchor a triangle fan at $P_0$. First reject $P$ if it lies outside the outer wedge ($\operatorname{orient}(P_0, P_1, P) < 0$ or $\operatorname{orient}(P_0, P_{N-1}, P) > 0$). Then binary search (\modlink{m08}{Module~08}) for the largest index $i \in [1, N-2]$ such that $\operatorname{orient}(P_0, P_i, P) \ge 0$. Now $P$ lies inside the unique triangle $\triangle P_0 P_i P_{i+1}$ if and only if $\operatorname{orient}(P_i, P_{i+1}, P) \ge 0$!
+    \item \textbf{Convex Polygons in $O(\log N)$ (Fan Binary Search):} If the polygon is \textbf{convex} (no inward dents, CCW vertices $P_0, \dots, P_{N-1}$), anchor a triangle fan at $P_0$. First reject $P$ if it lies outside the outer wedge ($\operatorname{orient}(P_0, P_1, P) < 0$ or $\operatorname{orient}(P_0, P_{N-1}, P) > 0$). Because the spokes $P_0 \to P_i$ sweep strictly counterclockwise around $P_0$, the condition $\operatorname{orient}(P_0, P_i, P) \ge 0$ starts \texttt{true} and flips to \texttt{false} at most once---so binary search (\modlink{m08}{Module~08}) finds the largest $i \in [1, N-2]$ with $\operatorname{orient}(P_0, P_i, P) \ge 0$. Now $P$ lies inside the unique wedge triangle $\triangle P_0 P_i P_{i+1}$ if and only if $\operatorname{orient}(P_i, P_{i+1}, P) \ge 0$!
 \end{enumerate}
 
 \examplebeat Test our L-shape from Part~A with Dan Sunday's Winding Number:
@@ -1085,7 +1102,7 @@ Once every rigid game object is wrapped in a convex hull, how do 2D physics engi
 
 \emph{Two convex polygons do \textbf{not} overlap if and only if you can shine a flashlight from some direction so their 1D shadows on a wall have a gap between them---and you only ever need to test directions perpendicular to the edges of $A$ and $B$!}
 
-For every edge $\vec{e} = (e_x, e_y)$ of either polygon, form its perpendicular axis $\vec{n} = (-e_y, e_x)$ (no normalization needed!). Project every vertex $V$ of $A$ onto $\vec{n}$ using the dot product $V \cdot \vec{n}$ to get the 1D shadow interval $[\min_A, \max_A]$, and do the same for $B$ to get $[\min_B, \max_B]$. If $\max_A < \min_B$ or $\max_B < \min_A$ on \textbf{even one} axis, we found a separating gap and the polygons definitely do \emph{not} collide! If every edge normal produces overlapping shadows, the polygons are guaranteed to collide.
+For every edge $\vec{e} = (e_x, e_y)$ of either polygon, form its perpendicular axis $\vec{n} = (-e_y, e_x)$ (check perpendicularity via dot product: $e_x(-e_y) + e_y(e_x) = 0$; e.g., edge $(3, 1)$ has normal $(-1, 3)$---no normalization needed!). Project every vertex $V$ of $A$ onto $\vec{n}$ using the dot product $V \cdot \vec{n}$ to get the 1D shadow interval $[\min_A, \max_A]$, and do the same for $B$ to get $[\min_B, \max_B]$. If $\max_A < \min_B$ or $\max_B < \min_A$ on \textbf{even one} axis, we found a separating gap and the polygons definitely do \emph{not} collide! If every edge normal produces overlapping shadows, the polygons are guaranteed to collide.
 
 \begin{watchoutbox}[Watch Out --- All-Collinear Inputs and \texttt{keep\_collinear} Loops]
 In Andrew's Monotone Chain, always sort and deduplicate points first! If you want to \emph{keep} collinear boundary points (changing the pop check from \texttt{<= 0} to \texttt{< 0}), test what happens when \textbf{all} $N$ input points lie on one straight line: both $L$ and $U$ keep all $N$ points, so concatenating $L[:-1] + U[:-1]$ duplicates every interior point in reverse order! Fix: if \texttt{keep\_collinear} is true and \texttt{lower.size() == pts.size()}, simply return \texttt{lower}.
@@ -1290,7 +1307,7 @@ Notice the huge $2.76$-unit gap between linear and perspective depth because $z_
 \begin{example}[Top-Left Fill Rule Pixel Ownership on Two Adjacent Triangles]
 \textbf{Problem:} Two Y-up CCW triangles tile a $4 \times 4$ grid: $T_1 = ((0,0),(4,0),(4,4))$ and $T_2 = ((0,0),(4,4),(0,4))$. Determine the exact integer bias of every edge of $T_1$ and $T_2$, and list every integer grid pixel owned by $T_1$ and by $T_2$.
 
-\textbf{Step 1 --- Classify Edges of $T_1$ (rule: $e_y < 0$ or $(e_y = 0 \land e_x < 0) \implies \text{bias} = 0$, else $-1$):}
+\textbf{Step 1 --- Classify Edges of $T_1$ (rule: $e_y < 0$ or ($e_y = 0$ and $e_x < 0$) $\implies \text{bias} = 0$, else $-1$):}
 \begin{itemize}[itemsep=1pt]
     \item $(0,0) \to (4,0)$: $\vec{e} = (+4, 0) \implies$ bottom edge $\implies \text{bias} = -1$ (requires $E > 0$).
     \item $(4,0) \to (4,4)$: $\vec{e} = (0, +4) \implies$ right edge $\implies \text{bias} = -1$ (requires $E > 0$).
@@ -1517,7 +1534,7 @@ struct Pt2i {
             const std::int64_t e_ab = orient2(a, b, p) + bias_ab;
             const std::int64_t e_bc = orient2(b, c, p) + bias_bc;
             const std::int64_t e_ca = orient2(c, a, p) + bias_ca;
-            if ((e_ab | e_bc | e_ca) >= 0) {
+            if ((e_ab | e_bc | e_ca) >= 0) { // Sign bit is 0 only if all three are >= 0
                 pixels.push_back(p);
             }
         }
@@ -1623,7 +1640,7 @@ struct RayHit {
 % --- Listing 4 ---
 \subsection{Sutherland--Hodgman Half-Plane Polygon Clipping}
 
-Passing the half-plane predicate as a linear signed-distance callable \texttt{eval\_plane} makes one single function handle near-plane clipping ($z - z_{\text{near}} \ge 0$), frustum planes, and 2D screen bounds cleanly while interpolating every vertex attribute.
+Passing the half-plane predicate as a linear signed-distance callable \texttt{eval\_plane} makes one single function handle near-plane clipping ($z - z_{\text{near}} \ge 0$), all 6 camera \textbf{frustum} planes (the 3D viewing pyramid: near, far, left, right, top, bottom), and 2D screen bounds cleanly while interpolating every vertex attribute.
 
 \begin{lstlisting}[caption={Sutherland-Hodgman Half-Plane Clipping with Attribute Interpolation (C++23)}]
 #include <cstddef>
@@ -2053,6 +2070,7 @@ For each scenario, name the exact algorithm and target complexity:
 \textcolor{primaryblue}{\textbf{Date}} & \textcolor{primaryblue}{\textbf{Change}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 2026-11-29 & Document created. \\
+2026-12-01 & Final Pass 5 comprehension sweep (Phase 3.6): replaced M\"oller--Trumbore Cramer's Rule leap with zero-assumed-math perpendicular elimination, replaced logic symbols (\texttt{\textbackslash iff}/\texttt{\textbackslash land}/\texttt{\textbackslash lor}) with plain English, and clarified $2{\times}2$ determinant, transitivity, fan monotonicity, SAT normal, and frustum terms. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

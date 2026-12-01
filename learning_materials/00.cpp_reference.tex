@@ -145,6 +145,19 @@
     attach title to upper={\par\vspace{2pt}}
 }
 
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 \newtcolorbox{calloutbox}[1]{
     enhanced,
     colback=accentteal!5, colframe=accentteal!25,
@@ -239,11 +252,25 @@
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-This quick reference collects the exact modern C++17/20/23 containers, algorithms, lazy range pipelines, \texttt{<bit>} utilities, \texttt{<concepts>} constraints, memory models, and safety idioms used across Modules~01--16. Keep it open while implementing algorithms to pick the right container, avoid silent Undefined Behavior (dangling views, unsigned underflow, Strict Weak Ordering violations, \texttt{INF} overflow), and write clean, zero-overhead C++23 code.
+This quick reference collects the exact modern C++17/20/23 containers, algorithms, lazy range pipelines, \texttt{<bit>} utilities, \texttt{<concepts>} constraints, memory models, and safety idioms used across Modules~01--17. Keep it open while implementing algorithms to pick the right container, avoid silent Undefined Behavior (dangling views, unsigned underflow, Strict Weak Ordering violations, \texttt{INF} overflow), and write clean, zero-overhead C++23 code.
 \end{overviewbox}
 
 \vspace{-5pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
+
+\begin{prereqbox}[Before You Start: Undefined Behavior, Amortized Time \& Memory Basics]
+This reference is meant to stay approachable even if you have never studied formal logic or compiler theory. Four core mental models explain almost every safety rule in this guide:
+\begin{enumerate}[itemsep=3pt, topsep=2pt]
+    \item \textbf{What Undefined Behavior (UB) Really Means:}
+    In C++, UB does \emph{not} mean ``the program crashes politely.'' It means the C++ standard places \textbf{zero requirements} on what happens, and the optimizer is legally allowed to assume UB \emph{never occurs} --- so it can silently delete bounds checks, loop forever, or pass small tests and explode only on large inputs! Classic UB triggers: reading freed memory (dangling \texttt{string\_view} / pointer), signed integer overflow (\texttt{INT\_MAX + 1}), shifting a 32-bit \texttt{int} by $\ge 32$ (\texttt{1 << 40}), and broken sort comparators (\texttt{a <= b}).
+    \item \textbf{Unsigned Wrap-Around vs.\ Signed Overflow:}
+    Unlike signed overflow (UB), unsigned integer subtraction wraps modulo $2^{64}$ (for 64-bit \texttt{std::size\_t}): \texttt{0u - 1u} becomes $2^{64} - 1 \approx 1.84 \times 10^{19}$! That is why writing \texttt{i < v.size() - 1} on an empty vector turns a $0$-iteration loop into a guaranteed out-of-bounds crash.
+    \item \textbf{Amortized $O(1)$ (Why Capacity Doubling Is Fast):}
+    When a \texttt{std::vector} doubles capacity at sizes $1, 2, 4, 8, \dots, N$, the total number of elements copied across all $N$ pushes is $1 + 2 + 4 + \dots + N/2 < N$ (for example, $8$ pushes copy $1 + 2 + 4 = 7 < 8$ old elements). Total work for $N$ pushes is $< 2N$, so the \emph{average} cost per \texttt{push\_back} is $< 2 = O(1)$ (\textbf{amortized $O(1)$}).
+    \item \textbf{Owning Containers vs.\ Non-Owning Views:}
+    \texttt{std::vector} and \texttt{std::string} \emph{own} their heap buffer (they allocate and free it). \texttt{std::span} and \texttt{std::string\_view} are lightweight \texttt{(pointer, length)} lenses that borrow someone else's memory --- zero-copy and instant, but they become dangling UB the instant the owner is destroyed or reallocates!
+\end{enumerate}
+\end{prereqbox}
 
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -345,7 +372,7 @@ std::array<T,N> & Fixed-size stack array; zero heap allocation. & $O(1)$ & N/A (
 std::set / std::map & Red-Black BST; keys always sorted; supports \texttt{lower\_bound}. & $O(\log N)$ \\
 std::multiset / multimap & Sorted BST allowing duplicate keys. & $O(\log N)$ \\
 std::unordered\_set / map & Hash table; fastest average key lookup ($O(N)$ worst-case). & $O(1)$ avg / $O(N)$ \\
-std::stack / std::queue & LIFO / FIFO adaptors (default backing: \texttt{std::deque}). & $O(1)$ ends \\
+std::stack / std::queue & LIFO (Last-In First-Out) / FIFO (First-In First-Out) adaptors (backing: \texttt{deque}). & $O(1)$ ends \\
 std::priority\_queue & Binary max-heap by default (backing: \texttt{std::vector}). & Top $O(1)$, Push/Pop $O(\log N)$ \\
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
@@ -356,7 +383,7 @@ std::priority\_queue & Binary max-heap by default (backing: \texttt{std::vector}
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item \textbf{\texttt{std::multiset::erase(val)} deletes \emph{every} copy of \texttt{val}!} To remove exactly \emph{one} copy (e.g., sliding-window median), erase by iterator: \texttt{if (auto it = ms.find(val); it != ms.end()) ms.erase(it);}.
     \item \textbf{\texttt{std::set} predecessor / successor:} Use \texttt{auto it = s.lower\_bound(x);} for the smallest element $\ge x$ (or \texttt{upper\_bound(x)} for strictly $> x$). For the largest element $< x$, check \texttt{it != s.begin()} before calling \texttt{std::prev(it)}.
-    \item \textbf{\texttt{std::vector<std::uint8\_t>} vs. \texttt{std::vector<bool>}:} \texttt{vector<bool>} is a bit-packed proxy specialization (cannot take \texttt{\&v[i]} or form a \texttt{std::span<bool>}, and pays bit-masking overhead). Prefer \texttt{std::vector<std::uint8\_t>} for fast visited/DP flags, or \texttt{std::bitset<N>} when you actually want word-level bitwise speedups.
+    \item \textbf{\texttt{std::vector<std::uint8\_t>} vs. \texttt{std::vector<bool>}:} \texttt{vector<bool>} is a bit-packed specialization that crams $8$ booleans into $1$ byte, so \texttt{v[i]} returns a temporary proxy helper instead of a real \texttt{bool\&} (you cannot take \texttt{\&v[i]} or form a \texttt{std::span<bool>}, and every access pays bit-masking overhead). Prefer \texttt{std::vector<std::uint8\_t>} for fast visited/DP flags, or \texttt{std::bitset<N>} when you actually want word-level bitwise speedups.
     \item \textbf{\texttt{std::unordered\_map} rehashing spikes:} Pre-size with \texttt{mp.max\_load\_factor(0.7f);} and \texttt{mp.reserve(n);} to prevent repeated $O(N)$ rehashes and reduce bucket collisions.
 \end{itemize}
 \end{watchoutbox}
@@ -371,8 +398,14 @@ By default, \texttt{std::priority\_queue<T>} puts the \emph{largest} element on 
 \end{itemize}
 Since C++20, stateless lambdas are default-constructible, so you no longer need to pass \texttt{(cmp)} to the constructor unless the lambda captures variables.
 
-\begin{watchoutbox}[Watch Out --- Strict Weak Ordering Violations (Modules~10, 14)]
-Every comparator passed to \texttt{std::sort}, \texttt{std::set}, or \texttt{std::priority\_queue} \textbf{must} satisfy \textbf{Strict Weak Ordering}: irreflexivity (\texttt{comp(x, x) == false}), asymmetry, and transitivity of incomparability. Returning \texttt{a <= b} (or \texttt{a >= b}) violates \texttt{comp(x, x) == false} and causes out-of-bounds reads or crashes inside introsort! Likewise, sorting floating-point values containing \texttt{NaN} breaks transitivity---partition or filter \texttt{std::isnan} values out first.
+\begin{watchoutbox}[Watch Out --- Strict Weak Ordering in Plain English (Modules~10, 14, 17)]
+Every comparator \texttt{comp(a, b)} passed to \texttt{std::sort}, \texttt{std::set}, or \texttt{std::priority\_queue} \textbf{must} satisfy \textbf{Strict Weak Ordering}. Skip the formal set-theory textbook --- in code, it means three commonsense ranking rules:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Irreflexivity (an item can never beat itself):} \texttt{comp(x, x)} must \textbf{always} be \texttt{false}. Returning \texttt{a <= b} (or \texttt{a >= b}) returns \texttt{true} on \texttt{comp(5, 5)}: on an array full of duplicate \texttt{5}s, \texttt{std::sort}'s partition loop scans straight past the end of the buffer (instant crash / UB!).
+    \item \textbf{Asymmetry (no two items can both beat each other):} If \texttt{comp(a, b)} is \texttt{true}, then \texttt{comp(b, a)} must be \texttt{false} (e.g., $3 < 5$ is true, so $5 < 3$ is false).
+    \item \textbf{Transitivity of ordering AND of ties:} If $a$ beats $b$ and $b$ beats $c$, then $a$ must beat $c$. Likewise, if $a$ \emph{ties} with $b$ (neither beats the other) and $b$ ties with $c$, then $a$ \textbf{must} tie with $c$!
+    \emph{Two classic tie-breakers that crash \texttt{std::sort}:} (a) floating-point \texttt{NaN} ties with every number (\texttt{NaN < x} and \texttt{x < NaN} are both \texttt{false}), so $1$ ties with \texttt{NaN} and \texttt{NaN} ties with $2$, yet $1 < 2$ --- filter \texttt{std::isnan} out first; (b) fuzzy tolerance \texttt{abs(a - b) <= 1e-6} makes $0 \approx 0.8{\times}10^{-6} \approx 1.6{\times}10^{-6}$ while $0 \not\approx 1.6{\times}10^{-6}$!
+\end{enumerate}
 \end{watchoutbox}
 
 \begin{lstlisting}[caption={Min-heap and custom comparator patterns for \texttt{std::priority\_queue}}]
@@ -433,7 +466,7 @@ ranges::copy\_if / transform & Filter or map elements into an output range. & $O
 ranges::fill / generate / reverse & Fill, generate, or reverse elements in-place. & $O(N)$ \\
 ranges::rotate / shuffle & Cyclically shift or randomly permute elements. & $O(N)$ \\
 ranges::unique & Collapse adjacent duplicates (sort first, then \texttt{erase}). & $O(N)$ \\
-ranges::sort & Unstable introsort (default sorting tool). & $O(N \log N)$ \\
+ranges::sort & Unstable introsort (quicksort + heapsort + insertion hybrid). & $O(N \log N)$ \\
 ranges::stable\_sort & Preserves equal-element order ($O(N)$ aux buffer). & $O(N \log N)$ ($O(N \log^2 N)$ low-RAM) \\
 ranges::partial\_sort & Sorts only the smallest $k$ elements into prefix. & $O(N \log k)$ \\
 ranges::nth\_element & Places the $k$-th smallest element in final slot. & $O(N)$ avg \\
@@ -509,7 +542,7 @@ void modern_erase_examples() {
 \end{lstlisting}
 
 % ============================================================================
-\section{Numeric Utilities, \texttt{<bit>}, and Modules 01--16 Idioms}
+\section{Numeric Utilities, \texttt{<bit>}, and Modules 01--17 Idioms}
 % ============================================================================
 
 \subsection{Numeric Helpers (\texttt{<numeric>}) and Safe Sentinels}
@@ -540,7 +573,7 @@ Every function in \texttt{<bit>} requires an \textbf{unsigned integer} (\texttt{
 \textcolor{primaryblue}{\normalfont\bfseries Function (\texttt{<bit>})} & \textcolor{primaryblue}{\textbf{Description (Unsigned Only)}} & \textcolor{primaryblue}{\textbf{Example}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 std::popcount(x) & Count of set ($1$) bits. & \texttt{popcount(0b1011u) == 3} \\
-std::has\_single\_bit(x) & True iff $x > 0$ and exact power of two. & \texttt{has\_single\_bit(0u) == false} \\
+std::has\_single\_bit(x) & True if and only if $x > 0$ and exact power of two. & \texttt{has\_single\_bit(0u) == false} \\
 std::countl\_zero / countr\_zero & Leading / trailing zero bits. & \texttt{countr\_zero(8u) == 3} \\
 std::bit\_width(x) & Min bits to store $x$ ($0 \to 0$; else $\lfloor \log_2 x \rfloor + 1$). & \texttt{bit\_width(0u) == 0} \\
 std::bit\_floor / bit\_ceil & Largest power of $2 \le x$ / smallest $\ge x$. & \texttt{bit\_ceil(13u) == 16} \\
@@ -806,7 +839,7 @@ std::variant<Ts...> & Type-safe tagged union holding one of the listed types. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-\whybeat \textbf{Sentinel-Free \texttt{std::optional} and RAII Tree Nodes (Modules~15--16):} Using magic sentinels (\texttt{-1}, \texttt{0}, or \texttt{INT\_MIN}/\texttt{INT\_MAX}) breaks the moment a valid input equals the sentinel (e.g., BST keys equal to \texttt{INT\_MIN}, or a lazy range-assign of \texttt{0}). Pairing \texttt{std::optional<T>} for ``no bound / no pending tag'' with \texttt{std::unique\_ptr<Node>} for tree ownership eliminates both sentinel bugs and manual \texttt{delete} leaks.
+\whybeat \textbf{Sentinel-Free \texttt{std::optional} and RAII Tree Nodes (Modules~15--16):} Using magic sentinels (\texttt{-1}, \texttt{0}, or \texttt{INT\_MIN}/\texttt{INT\_MAX}) breaks the moment a valid input equals the sentinel (e.g., BST keys equal to \texttt{INT\_MIN}, or a lazy range-assign of \texttt{0}). Pairing \texttt{std::optional<T>} for ``no bound / no pending tag'' with \textbf{RAII} (\emph{Resource Acquisition Is Initialization}: memory is freed automatically when the owner goes out of scope) via \texttt{std::unique\_ptr<Node>} eliminates both sentinel bugs and manual \texttt{delete} leaks.
 
 \begin{lstlisting}[caption={Sentinel-free \texttt{std::optional} bounds/tags and RAII \texttt{std::unique\_ptr} tree nodes (Modules~15--16)}]
 #include <cstdint>
@@ -860,7 +893,7 @@ for (const auto\& [k, v] : m) & Structured bindings unpacking pairs, tuples, or 
 {[]} / [\&] / [=] / [\&x, y] & Lambda captures: none / all by ref / all by value / mixed. \\
 {[p = std::move(ptr)]} & Init-capture moving a move-only object into a lambda. \\
 {[]<typename T>(T x)} & C++20 explicit template lambda parameter. \\
-std::move(x) / std::forward<T>(x) & Unconditional rvalue cast / conditional perfect forwarding. \\
+std::move(x) / std::forward<T>(x) & Marks \texttt{x} safe to move from (rvalue cast) / preserves value category in templates. \\
 std::jthread / std::scoped\_lock & Auto-joining thread (C++20) / deadlock-free multi-mutex lock. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
@@ -1053,6 +1086,7 @@ Answer both questions concisely:
 2026-11-29 & Synced with Modules 13--16 (Phase 7): bumped headheight, added \texttt{std::ssize}/unsigned traps, Strict Weak Ordering \& \texttt{multiset}/\texttt{set} idioms, coordinate compression, \texttt{std::optional}/\texttt{unique\_ptr} RAII, \texttt{<concepts>}, container gotchas, and 2 UB drills. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-12-01 & Mentoring audit (Phase 3.6): added \texttt{prereqbox} for UB, unsigned wrap-around, and amortized doubling; expanded Strict Weak Ordering into plain English with concrete counterexamples; removed raw \texttt{iff} and synced scope to Modules~01--17. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

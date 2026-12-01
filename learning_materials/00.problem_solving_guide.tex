@@ -139,6 +139,19 @@
     attach title to upper={\par\vspace{2pt}}
 }
 
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 \newtcolorbox{calloutbox}[1]{
     enhanced,
     colback=accentteal!5, colframe=accentteal!25,
@@ -191,6 +204,26 @@ This is the single document you open when facing an unfamiliar algorithmic probl
 
 \vspace{-5pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
+
+\begin{prereqbox}[Before You Start: Big-O \& Math Shorthand in Plain English]
+This library assumes you are a programmer first and may have forgotten almost all formal math. Every topic module has its own refresher, and here are the three universal building blocks used across the entire guide:
+\begin{enumerate}[itemsep=3pt, topsep=2pt]
+    \item \textbf{Big-O Notation ($O(\cdot)$) Without Formal Proofs:}
+    Big-O simply describes \emph{how fast the number of operations grows as input size $N$ scales up}, ignoring small constant multipliers (so $3N + 10$ and $N$ are both $O(N)$). Plug in $N = 10^6$ to feel the difference:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item $O(1)$: \textbf{Constant} --- same tiny work regardless of $N$ (array lookup \texttt{a[i]}).
+        \item $O(\log N)$: \textbf{Logarithmic} --- cut the search space in half each step ($\log_2(10^6) \approx 20$ steps!).
+        \item $O(\sqrt{N})$: \textbf{Square-root} --- stop halfway in factor pairs ($\sqrt{10^6} = 1{,}000$ steps).
+        \item $O(N)$ / $O(N \log N)$: \textbf{Linear / Linearithmic} --- one pass ($10^6$) or sorting ($\approx 2 \times 10^7$ steps).
+        \item $O(N^2)$: \textbf{Quadratic} --- nested loop over all pairs ($10^6 \times 10^6 = 10^{12}$ steps: way too slow!).
+        \item $O(2^N)$ / $O(N!)$: \textbf{Exponential / Factorial} --- all subsets ($2^{20} \approx 10^6$) or orderings ($10! \approx 3.6 \times 10^6$).
+    \end{itemize}
+    \item \textbf{Amortized Time (``Average Over a Whole Run''):}
+    When a table says \textbf{$O(1)$ amortized} (like \texttt{std::vector::push\_back} or Monotonic Stack), individual steps can occasionally spike, yet the \emph{total} work over any $N$ operations is still guaranteed $\le c \cdot N$ --- so each operation averages out to $O(1)$.
+    \item \textbf{Five Recurring Math Symbols:}
+    $\sum_{i=1}^{N}$ is just a \texttt{for}-loop adding terms; $\prod_{i=1}^{N}$ is a \texttt{for}-loop multiplying terms; $\lfloor x \rfloor$ rounds down ($\lfloor 3.9 \rfloor = 3$) and $\lceil x \rceil$ rounds up ($\lceil 3.1 \rceil = 4$); $N! = 1 \times 2 \times \dots \times N$; $\binom{n}{k}$ (``$n$ choose $k$'') counts ways to pick $k$ items from $n$ ignoring order; and $[L, R]$ includes both ends whereas $[L, R)$ includes $L$ and excludes $R$.
+\end{enumerate}
+\end{prereqbox}
 
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -283,7 +316,7 @@ If a problem asks you to \emph{produce} every valid configuration, use \textbf{B
 \label{sec:size}
 % ============================================================================
 
-A modern CPU executes roughly $10^8$ simple operations per second. Read the constraint on $N$ \emph{backward} to see what complexity class the problem author expects:
+A modern CPU executes roughly $10^8$ simple loop operations per second (about $10$ nanoseconds per iteration). Read the problem's maximum $N$ \emph{backward} by plugging $N$ into candidate complexities: for example, when $N = 10^5$, an $O(N^2)$ double loop takes $10^{10}$ steps ($\approx 100$ seconds $\to$ timeout!), whereas an $O(N \log N)$ algorithm takes $10^5 \times \log_2(10^5) \approx 1.7 \times 10^6$ steps (under $0.02$ seconds $\to$ passes easily!). Use this table to narrow down what the problem author expects:
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.7cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
@@ -684,32 +717,33 @@ Monotone Chain Hull / SAP (\modlink{m17}{17}) & $O(N \log N {+} K)$ & $O(N)$ & T
 
 \subsection*{Core Concepts}
 \begin{itemize}[itemsep=2pt]
+    \item \textbf{Big-O Notation / Amortized Time}: Growth rate of work as input $N$ scales (ignoring constant factors). \emph{Amortized} $O(1)$ means rare spikes are paid for by many cheap steps so $N$ operations total $O(N)$.
     \item \textbf{Optimization / Enumeration / Decision / Counting / Querying}: The five core output categories in Figure~\ref{fig:triage_tree}.
     \item \textbf{Precomputation}: Paying $O(N)$ build time once so every later query runs in $O(1)$ or $O(\log N)$.
-    \item \textbf{Backtracking vs.\ Dynamic Programming vs.\ Greedy}: Backtracking explores and undoes all valid branches; DP caches overlapping subproblems; Greedy commits irreversibly via an Exchange Argument.
-    \item \textbf{Monotonicity}: A predicate that flips truth value at most once ($\texttt{FFFTTT}$), enabling Binary Search on the Answer.
-    \item \textbf{Disjoint Set Union (DSU)}: Near-$O(1)$ ($O(\alpha(N))$) component union/find using path compression + union by rank.
-    \item \textbf{Monotonic Stack / Deque}: Sorted stack or double-ended queue maintaining nearest extrema in $O(N)$ amortized time.
-    \item \textbf{Trie / Double Rolling Hash / Border}: Core string primitives for $O(L)$ prefix lookup, $O(1)$ slice equality, and KMP search.
-    \item \textbf{Bitmask / Two's Complement / Self-Inverse}: Subset integer encoding, negative-MSB signed arithmetic, and $x \oplus x = 0$.
-    \item \textbf{Two Pointers / Sliding Window / Floyd's Cycle}: Monotonic linear scans ($O(N)$), $\text{atMost}(K) - \text{atMost}(K{-}1)$ counting, and $O(1)$-space cycle entry.
-    \item \textbf{Binary Heap / Floyd Heapify / Lazy Deletion}: Complete-tree flat array ($2i{+}1, 2i{+}2$), $O(N)$ bottom-up build, Two-Heap median, and tombstone pruning.
-    \item \textbf{Euler Tour / Tree Diameter / Binary Lifting / BST}: Subtree-to-range flattening ($[\text{tin}, \text{tout}]$), longest tree path, $2^k$-ancestor LCA, and global ordered search trees.
-    \item \textbf{Fenwick Tree (BIT) / Segment Tree / Lazy Propagation}: $1$-based lowbit prefix buckets ($i \mathbin{\&} -i$), $2N$/$4N$ monoid range trees, and deferred range-update tags (\texttt{apply}/\texttt{push}/\texttt{pull}).
-    \item \textbf{Orientation / Barycentrics / Top-Left Rule / Convex Hull / SAP}: Exact cross-product turn tests, Pineda sub-triangle weights, seam-free rasterization, Andrew's Monotone Chain, SAT shadow separation, and Sweep-and-Prune broad-phase AABBs.
+    \item \textbf{Backtracking vs.\ Dynamic Programming vs.\ Greedy}: Backtracking explores and undoes all valid branches; DP caches overlapping subproblems; Greedy commits irreversibly via an Exchange Argument (proving any alternative can be swapped into the greedy choice without hurting the answer).
+    \item \textbf{Monotonicity}: A yes/no test that switches from \texttt{false} to \texttt{true} at most once (\texttt{FFFTTT}), enabling Binary Search on the Answer.
+    \item \textbf{Disjoint Set Union (DSU)}: Tracks merged groups in near-$O(1)$ time ($O(\alpha(N))$, where $\alpha(N) \le 4$ for every practical $N$) using path compression + union by rank.
+    \item \textbf{Monotonic Stack / Deque}: Sorted stack or double-ended queue maintaining nearest larger/smaller neighbors in $O(N)$ amortized time.
+    \item \textbf{Trie / Double Rolling Hash / Border}: Prefix tree for $O(L)$ dictionary lookup, two-prime polynomial hash for $O(1)$ substring equality, and matching prefix-suffix overlap for KMP search.
+    \item \textbf{Bitmask / Two's Complement / Self-Inverse}: Packing a subset of items into the bits of one integer, representing negatives via $\sim x + 1$, and XOR cancelling duplicates ($x \oplus x = 0$).
+    \item \textbf{Two Pointers / Sliding Window / Floyd's Cycle}: Linear $O(N)$ pointer scans, counting exact-$K$ via $\text{atMost}(K) - \text{atMost}(K{-}1)$, and finding loop entry in $O(1)$ memory with slow/fast walkers.
+    \item \textbf{Binary Heap / Floyd Heapify / Lazy Deletion}: Complete binary tree packed in a flat array ($2i{+}1, 2i{+}2$), $O(N)$ bottom-up build, Two-Heap median, and deferring arbitrary deletions until an item reaches \texttt{top()}.
+    \item \textbf{Euler Tour / Tree Diameter / Binary Lifting / BST}: Flattening subtrees into contiguous array slices ($[\text{tin}, \text{tout}]$), longest path in a tree, jumping $2^k$ ancestors at a time for LCA, and ordered binary search trees.
+    \item \textbf{Fenwick Tree (BIT) / Segment Tree / Lazy Propagation}: $1$-based lowbit prefix buckets ($i \mathbin{\&} -i$), $2N$/$4N$ range trees for any associative combine rule, and deferred range-update IOU tags (\texttt{apply}/\texttt{push}/\texttt{pull}).
+    \item \textbf{Orientation / Barycentrics / Top-Left Rule / Convex Hull / SAP}: Exact cross-product turn tests, Pineda sub-triangle blend weights, seam-free triangle rasterization, Andrew's Monotone Chain boundary, SAT shadow separation, and Sweep-and-Prune broad-phase AABBs.
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
 \begin{itemize}[itemsep=2pt]
     \item $N, V, E, W$: Input size, graph vertices/edges, and knapsack weight capacity.
-    \item $O(\cdot),\; \log N,\; \sqrt{N},\; \alpha(N)$: Complexity growth, binary logarithm, square root, and inverse Ackermann ($\le 4$).
-    \item $\sum,\; \prod,\; \lfloor \cdot \rfloor,\; \lceil \cdot \rceil$: Summation, product, floor, and ceiling functions.
-    \item $N!,\; \binom{n}{k},\; D_n,\; C_n,\; S(n,k)$: Factorial, binomial coefficient, derangements, Catalan numbers, and Stirling numbers of the second kind.
-    \item $\bmod,\; \gcd,\; \operatorname{lcm},\; \phi(N)$: Remainder, greatest common divisor, least common multiple, and Euler's totient.
-    \item $\oplus,\; \mathbin{\&},\; \pi[i],\; Z[i],\; \Sigma,\; \mu,\; \lambda$: Bitwise XOR (also monoid merge in \modlink{m16}{Mod.~16}) / AND, KMP $\pi$-array, Z-array, alphabet size, and Floyd's tail/cycle lengths.
-    \item $\text{tin}[v],\; \text{tout}[v],\; \operatorname{lca}(u, v),\; \text{up}[v][k]$: Euler Tour DFS timestamps, Lowest Common Ancestor, and $2^k$-th ancestor jump table.
-    \item $\operatorname{lowbit}(i),\; \text{bit}[i],\; (S, \oplus, e),\; \text{lazy}[v]$: Lowest set bit $i \mathbin{\&} (-i)$, Fenwick bucket, associative monoid with identity $e$, and deferred Segment Tree tag.
-    \item $\vec{a} \cdot \vec{b},\; \vec{a} \times \vec{b},\; \operatorname{orient}(A,B,C),\; (\alpha,\beta,\gamma),\; 2A$: Dot product, 2D/3D cross product, signed turn test, barycentric weights, and exact Shoelace twice-area (\modlink{m17}{Mod.~17}).
+    \item $O(\cdot),\; \log_2 N,\; \sqrt{N},\; \alpha(N)$: Complexity growth, halving count (binary log), square root, and inverse Ackermann ($\le 4$ for all practical inputs).
+    \item $\sum,\; \prod,\; \lfloor \cdot \rfloor,\; \lceil \cdot \rceil$: Loop sum, loop product, round down (floor), and round up (ceiling).
+    \item $N!,\; \binom{n}{k},\; D_n,\; C_n,\; S(n,k)$: Factorial ($1\cdots N$), ``$n$ choose $k$'' unordered selections, derangements (zero items in home slot), Catalan numbers (valid parentheses/trees), and Stirling numbers (splitting $n$ distinct items into $k$ unlabeled non-empty groups).
+    \item $\bmod,\; \gcd,\; \operatorname{lcm},\; \phi(N)$: Remainder after division, greatest common divisor, least common multiple, and Euler's totient (count of numbers in $1..N$ sharing no prime factor with $N$).
+    \item $\oplus,\; \mathbin{\&},\; \pi[i],\; Z[i],\; \Sigma,\; \mu,\; \lambda$: Bitwise XOR (also combine operator in \modlink{m16}{Mod.~16}) / bitwise AND, KMP border table, Z-array, alphabet size, and Floyd's tail/cycle lengths.
+    \item $\text{tin}[v],\; \text{tout}[v],\; \operatorname{lca}(u, v),\; \text{up}[v][k]$: Euler Tour DFS entry/exit timestamps, Lowest Common Ancestor, and $2^k$-th ancestor jump table.
+    \item $\operatorname{lowbit}(i),\; \text{bit}[i],\; (S, \oplus, e),\; \text{lazy}[v]$: Rightmost set $1$-bit $i \mathbin{\&} (-i)$, Fenwick bucket, associative combine rule with do-nothing identity $e$, and deferred Segment Tree tag.
+    \item $\vec{a} \cdot \vec{b},\; \vec{a} \times \vec{b},\; \operatorname{orient}(A,B,C),\; (\alpha,\beta,\gamma),\; 2A$: Dot product (alignment), 2D/3D cross product (signed area / perpendicular arrow), exact turn test, barycentric blend weights, and exact Shoelace twice-area (\modlink{m17}{Mod.~17}).
 \end{itemize}
 
 % ============================================================================
@@ -823,6 +857,7 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 2026-11-29 & Cross-module math audit (Phase 6E): synced complexity table bounds (factorials $O(N{+}\log p)$, Segmented Sieve $+\sqrt{R}$, 2D Prefix $O(NM)$, TSP $N \le 18$, Kruskal space, BS $\log(\text{Range})$, Exact-$K$ space), unified $\text{up}[v][k]$ and $|E|=|V|-1$, disambiguated $\oplus$, and tightened Ex~1/Ex~3 solutions. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash modlink} clickable cross-module jump hooks across Signal Index, Registry, Complexity Table, and Solutions, plus \texttt{\textbackslash idxterm} index anchors. \\
 2026-11-29 & Added 17. Computational Geometry to Module Registry, Unified Signal Index, Master Complexity Reference, and Glossary. \\
+2026-12-01 & Mentoring audit (Phase 3.6): added \texttt{prereqbox} onboarding for Big-O, amortized time, and universal math symbols; added concrete $10^8$-ops scaling intuition; expanded Glossary definitions into plain English. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

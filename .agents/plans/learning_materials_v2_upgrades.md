@@ -151,11 +151,11 @@ Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audi
   - [x] `14.heaps_and_priority_queues.tex`: Audit $0$-based index arithmetic ($2i+1, 2i+2, (i-1)/2$) and Floyd's $O(N)$ heapify geometric-series work sum (concrete 15-node tree count before $\sum h/2^h \le 2$).
   - [x] `15.trees_and_bsts.tex`: Audit $|E| = |V| - 1$ intuition, Euler Tour $[\text{tin}, \text{tout}]$ containment equivalence, Two-BFS diameter proof, and Binary Lifting `up[v][k] = up[up[v][k-1]][k-1]` (powers-of-2 binary decomposition of jump distance $d$).
 
-- [ ] **3.6 Batch M6 — Range Trees, Geometry & Meta Guides (`16`, `17`, `00A`, `00B`) + Full Compendium Rebuild:**
-  - [ ] `16.fenwick_and_segment_trees.tex`: Audit "Invertible Group vs. Associative Monoid" (disarm abstract algebra names completely using `+` vs. `min` examples!), Fenwick `lowbit(i)` responsibility intervals, Two-BIT algebraic derivation (step-by-step expansion of $\sum (i \cdot d_i)$!), and Lazy Propagation `apply`/`push`/`pull` tag composition.
-  - [ ] `17.computational_geometry.tex`: Final Pass 5 comprehension sweep to ensure vector algebra, cross product determinants, barycentric weights, and Möller--Trumbore stay 100% approachable for a zero-assumed-math reader.
-  - [ ] `00.problem_solving_guide.tex` & `00.cpp_reference.tex`: Ensure Glossary definitions, complexity notation explanations, and strict weak ordering / UB explanations require zero prior formal math.
-  - [ ] Rebuild all standalone PDFs + `complete_study_guide.pdf` via `verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings).
+- [x] **3.6 Batch M6 — Range Trees, Geometry & Meta Guides (`16`, `17`, `00A`, `00B`) + Full Compendium Rebuild:**
+  - [x] `16.fenwick_and_segment_trees.tex`: Audit "Invertible Group vs. Associative Monoid" (disarm abstract algebra names completely using `+` vs. `min` examples!), Fenwick `lowbit(i)` responsibility intervals, Two-BIT algebraic derivation (step-by-step expansion of $\sum (i \cdot d_i)$!), and Lazy Propagation `apply`/`push`/`pull` tag composition.
+  - [x] `17.computational_geometry.tex`: Final Pass 5 comprehension sweep to ensure vector algebra, cross product determinants, barycentric weights, and Möller--Trumbore stay 100% approachable for a zero-assumed-math reader.
+  - [x] `00.problem_solving_guide.tex` & `00.cpp_reference.tex`: Ensure Glossary definitions, complexity notation explanations, and strict weak ordering / UB explanations require zero prior formal math.
+  - [x] Rebuild all standalone PDFs + `complete_study_guide.pdf` via `verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings).
 
 ---
 
@@ -231,7 +231,7 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 3.3:** Mentoring Pass M3 (`07`, `08`, `09` --- Graphs/BS/Strings) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
-| **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `[ ]` | `[ ]` (Pass 5 + Python) | `[ ]` (PDF + Book) | `[ ]` |
+| **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `DONE (2026-12-01)` | `DONE (2026-12-01)` | `DONE (2026-12-01)` | `DONE (2026-12-01)` |
 | **Ph 4.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
 | **Ph 4.2:** Katas Batch 4B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **Ph 4.3:** Katas Batch 4C (`05`, `06`, `07`, `09`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
