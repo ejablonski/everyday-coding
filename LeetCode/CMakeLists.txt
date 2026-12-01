@@ -13,6 +13,7 @@ add_executable(LeetCodeSolutions
   301.remove_invalid_parentheses/301.remove_invalid_parentheses_tests.cpp
   373.find_k_pairs_with_smallest_sums/373.find_k_pairs_with_smallest_sums_tests.cpp
   448.find_all_numbers_disappeared_in_an_array/448.find_all_numbers_disappeared_in_an_array_tests.cpp
+  482.license_key_formatting/482.license_key_formatting_tests.cpp
   485.max_consecutive_ones/485.max_consecutive_ones_tests.cpp
   520.detect_capital/520.detect_capital_tests.cpp
   636.exclusive_time_of_functions/636.exclusive_time_of_functions_test.cpp
