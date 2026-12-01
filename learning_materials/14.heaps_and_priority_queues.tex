@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{2pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -293,6 +307,18 @@
 \makeatother
 \tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+A binary heap turns a tree into a flat array using nothing more than integer division by $2$ and a geometric series. Here is every math and C++ tool you need up front:
+\begin{itemize}
+    \item \textbf{Depth vs.\ Height (Counting Edges, Not Nodes):} A node's \textbf{depth} counts edges down from the root ($\text{depth}(\text{root}) = 0$). A node's \textbf{height} $h$ counts edges down to its deepest leaf ($\text{height}(\text{leaf}) = 0$). Notice they run in opposite directions: leaves sit at \emph{maximum depth} ($\approx \log_2 N$) but \emph{height $0$}!
+    \item \textbf{Logarithms ($\log_2 N$), Floor ($\lfloor \cdot \rfloor$), and Ceiling ($\lceil \cdot \rceil$):} $\log_2 N$ answers ``how many times can I divide $N$ by $2$ before reaching $1$?'' ($\lfloor \log_2 8 \rfloor = 3$, $\lfloor \log_2 15 \rfloor = 3$, $\log_2(10^6) \approx 20$). Floor $\lfloor x \rfloor$ rounds \emph{down} (matching C++ integer division for $x \ge 0$); ceiling $\lceil x \rceil$ rounds \emph{up} ($\lceil 7 / 2 \rceil = 4$).
+    \item \textbf{Geometric Series ($1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \dots = 2$):} Imagine walking halfway to a wall $2\text{ m}$ away ($1\text{ m}$), then half the remaining distance ($0.5\text{ m}$), then $0.25\text{ m}$, and so on---the total distance approaches $2\text{ m}$ and never exceeds it (see Module~04). This exact convergence makes bottom-up heapify $O(N)$ instead of $O(N \log N)$.
+    \item \textbf{Binary \texttt{popcount(N)}:} Simply the number of \texttt{1}-bits in the binary representation of $N$ (e.g., $7 = 111_2 \implies \operatorname{popcount}(7) = 3$; $8 = 1000_2 \implies \operatorname{popcount}(8) = 1$; see Module~12).
+    \item \textbf{Median of Odd vs.\ Even Lists:} In a sorted list of $n$ numbers, if $n$ is odd the median is the single middle item; if $n$ is even it is the average of the two middle items (use overflow-safe \texttt{a + (b - a) / 2.0} in \texttt{double}).
+    \item \textbf{Strict Weak Ordering for C++ Comparators:} Any comparator passed to \texttt{std::priority\_queue} or \texttt{std::ranges::make\_heap} must return \texttt{false} when comparing an element with itself (\texttt{cmp(x, x) == false})---always use strict \texttt{<} or \texttt{>}, never \texttt{<=} or \texttt{>=}!
+\end{itemize}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -353,7 +379,16 @@ $h$ & Height of a node (edges on longest downward path to a leaf) & Leaves have 
 
 \ahabeat Because a binary heap is always a \textbf{complete} binary tree with zero interior holes, numbering nodes level by level from left to right (breadth-first order) maps the entire tree onto a contiguous array \texttt{H[0..N-1]} with zero wasted slots!
 
-\examplebeat Consider the 8-element min-heap \texttt{H = [3, 7, 5, 12, 9, 8, 15, 14]} in Figure~\ref{fig:heap_array_layout}. Node \texttt{i = 1} holds \texttt{7}; its children live at \texttt{2(1)+1 = 3} (\texttt{12}) and \texttt{2(1)+2 = 4} (\texttt{9}), and its parent lives at $\lfloor (1 - 1)/2 \rfloor = 0$ (\texttt{3}). Indices \texttt{4..7} have $2i + 1 \ge 8 = N$, so they are automatically leaves!
+\examplebeat Consider the 8-element min-heap \texttt{H = [3, 7, 5, 12, 9, 8, 15, 14]} in Figure~\ref{fig:heap_array_layout}. Why are a node's children at $2i + 1$ and $2i + 2$ instead of $2i$ and $2i + 1$?
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Start with $1$-based numbering} (root $= 1$): Level~0 holds $[1]$, Level~1 holds $[2, 3]$, Level~2 holds $[4, 5, 6, 7]$. Each step right skips $2$ children on the next level, so $1$-based node $k$ has children $2k$ and $2k + 1$, and parent $\lfloor k / 2 \rfloor$.
+    \item \textbf{Shift every index down by $1$ for C++'s $0$-based arrays} (set $i = k - 1$, so $k = i + 1$):
+    \begin{itemize}[itemsep=1pt, topsep=1pt]
+        \item Left child: $(2k) - 1 = 2(i + 1) - 1 = \mathbf{2i + 1}$. \qquad Right child: $(2k + 1) - 1 = \mathbf{2i + 2}$.
+        \item Parent (check both children of parent $p$): from left child $i = 2p + 1$, $\lfloor (i - 1)/2 \rfloor = \lfloor 2p/2 \rfloor = p$; from right child $i = 2p + 2$, $\lfloor (i - 1)/2 \rfloor = \lfloor (2p + 1)/2 \rfloor = \lfloor p + 0.5 \rfloor = p$!
+    \end{itemize}
+    \item \textbf{Sanity-check on Figure~\ref{fig:heap_array_layout} ($N = 8$):} Node \texttt{i = 1} holds \texttt{7}; its children live at \texttt{2(1)+1 = 3} (\texttt{12}) and \texttt{2(1)+2 = 4} (\texttt{9}), and its parent is $\lfloor (1 - 1)/2 \rfloor = 0$ (\texttt{3}). A node $i$ has at least one child only while its left child fits in bounds: $2i + 1 \le N - 1 \implies 2i \le N - 2 \implies i \le \lfloor N / 2 \rfloor - 1 = 3$. Thus indices \texttt{4..7} have $2i + 1 \ge 8 = N$ and are automatically leaves!
+\end{enumerate}
 
 \begin{formulabox}[0-Based Complete Binary Tree Index Map]
 For any node at $0$-based index $i \in \{0, 1, \dots, N-1\}$:
@@ -478,7 +513,7 @@ $h = \lfloor \log_2 N \rfloor$ & Maximum number of levels an element can travel 
 \invariantbeat{Sift-Down} At the start of each step at index $i$, every subtree in the heap satisfies the min-heap property \emph{except possibly} the relationship between $H[i]$ and its immediate children.
 
 \begin{watchoutbox}[Watch Out --- Always Swap with the \emph{Best} Child]
-During min-heap \texttt{sift\_down}, suppose $H[0] = 14$ has children $7$ and $5$. If you carelessly swap $14$ with the \emph{first} smaller child you see ($7$) instead of the \emph{smallest} child ($5$), then $7$ becomes the parent of $5$ --- instantly breaking the heap invariant at the root! Always find \texttt{best = argmin(H[i], H[left], H[right])} before swapping.
+During min-heap \texttt{sift\_down}, suppose $H[0] = 14$ has children $7$ and $5$. If you carelessly swap $14$ with the \emph{first} smaller child you see ($7$) instead of the \emph{smallest} child ($5$), then $7$ becomes the parent of $5$ --- instantly breaking the heap invariant at the root! Always pick \texttt{best} as the index among $\{i, \text{left}, \text{right}\}$ holding the smallest value before swapping.
 \end{watchoutbox}
 
 \begin{figure}[htbp]
@@ -580,18 +615,34 @@ $\operatorname{popcount}(N)$ & Number of \texttt{1}-bits in the binary represent
 
 \ahabeat Reverse the direction! Run \texttt{sift\_down} \textbf{bottom-up} from the last internal node $i = \lfloor N/2 \rfloor - 1$ down to $0$. Because \emph{most nodes live near the bottom of a binary tree}, half the nodes are leaves (height $0$: \textbf{zero} swaps), a quarter sit at height $1$ (at most 1 swap), an eighth sit at height $2$ (at most 2 swaps), and only the lone root can sink $\lfloor \log_2 N \rfloor$ steps!
 
-\examplebeat Compare both methods on a perfect binary tree of $N = 15$ nodes (4 levels: 1 root, 2, 4, and 8 leaves):
-\begin{itemize}
-    \item \textbf{Top-down \texttt{sift\_up} worst case} (node at depth $d$ climbs at most $d$ edges):
-    $$1 \cdot 0 + 2 \cdot 1 + 4 \cdot 2 + 8 \cdot 3 = 0 + 2 + 8 + 24 = \mathbf{34} \text{ swaps.}$$
-    \item \textbf{Bottom-up \texttt{sift\_down} worst case} (node at height $h$ sinks at most $h$ edges):
-    $$8 \cdot 0 + 4 \cdot 1 + 2 \cdot 2 + 1 \cdot 3 = 0 + 4 + 4 + 3 = \mathbf{11} \text{ swaps } (< N!).$$
-\end{itemize}
+\examplebeat Compare both methods on a concrete perfect binary tree of $N = 15$ nodes ($4$ levels: $1$ root, $2$, $4$, and $8$ leaves). Notice how bottom-up \texttt{sift\_down} gives the \emph{smallest} work to the \emph{largest} levels:
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{2.3cm} >{\centering\arraybackslash}p{2.2cm} >{\centering\arraybackslash}p{2.6cm} >{\centering\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Level (Height $h$)}} & \textcolor{primaryblue}{\textbf{Nodes $n_h$}} & \textcolor{primaryblue}{\textbf{Max Swaps / Node}} & \textcolor{primaryblue}{\textbf{Level Work ($n_h \cdot h$)}} & \textcolor{primaryblue}{\textbf{Why So Cheap?}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$h = 0$ (leaves) & $8$ & $0$ & $8 \times 0 = \mathbf{0}$ & Over half the tree needs \emph{zero} work! \\
+$h = 1$ & $4$ & $1$ & $4 \times 1 = \mathbf{4}$ & One quarter sinks at most $1$ step. \\
+$h = 2$ & $2$ & $2$ & $2 \times 2 = \mathbf{4}$ & Only $2$ nodes can sink $2$ steps. \\
+$h = 3$ (root) & $1$ & $3$ & $1 \times 3 = \mathbf{3}$ & Only the lone root can sink $3$ steps. \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+
+Total bottom-up \texttt{sift\_down} worst case $= 0 + 4 + 4 + 3 = \mathbf{11}$ swaps ($< N = 15$, only $11/15 \approx 0.73$ swaps per node!), whereas top-down \texttt{sift\_up} worst case flips the weights onto the leaves: $1 \cdot 0 + 2 \cdot 1 + 4 \cdot 2 + 8 \cdot 3 = 0 + 2 + 8 + 24 = \mathbf{34}$ swaps!
 
 \begin{formulabox}[Why Bottom-Up Heapify Is Strictly Linear $O(N)$]
-In any $N$-node complete binary tree, at most $\lceil N / 2^{h+1} \rceil$ nodes sit at height $h \ge 1$. Since $h \le \lfloor \log_2 N \rfloor$ implies $x = N / 2^{h+1} \ge \frac{1}{2}$, we have $\lceil x \rceil \le 2x$, giving $\lceil N / 2^{h+1} \rceil \le N / 2^h$. Summing the max swaps $h$ over all heights:
+In any $N$-node complete binary tree, at most $\lceil N / 2^{h+1} \rceil$ nodes sit at height $h \ge 1$. Because $h \le \lfloor \log_2 N \rfloor$ means $x = N / 2^{h+1} \ge \tfrac{1}{2}$, rounding up can at most double $x$ ($\lceil x \rceil \le 2x$; check $x = 0.5 \to 1 \le 1$, $x = 1.25 \to 2 \le 2.5$), giving $\lceil N / 2^{h+1} \rceil \le N / 2^h$. Summing max swaps $h$ over all heights:
 $$W(N) \;\le\; \sum_{h=1}^{\lfloor \log_2 N \rfloor} \left\lceil \frac{N}{2^{h+1}} \right\rceil h \;\le\; N \sum_{h=1}^{\infty} \frac{h}{2^h} \;=\; 2N \;=\; O(N).$$
-\textbf{Why does $\sum_{h=1}^{\infty} \frac{h}{2^h} = 2$?} Use the shift-and-subtract trick from Module~04! Let $S = \frac{1}{2} + \frac{2}{4} + \frac{3}{8} + \frac{4}{16} + \dots$, then $2S = 1 + \frac{2}{2} + \frac{3}{4} + \frac{4}{8} + \dots$; subtracting gives $2S - S = 1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \dots = 2$. \emph{(Bonus exact identity: summing node heights over any complete binary tree equals exactly $N - \operatorname{popcount}(N) \le N - 1$ swaps, or at most $2N$ comparisons.)}
+\textbf{Why does $\sum_{h=1}^{\infty} \frac{h}{2^h} = 2$? (Aligned Shift-and-Subtract, Module~04):}
+$$\begin{array}{r@{\;=\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}l}
+    2S & 1 & \tfrac{2}{2} & \tfrac{3}{4} & \tfrac{4}{8} & \tfrac{5}{16} & \dots \\[3pt]
+   -\;S & 0 & \tfrac{1}{2} & \tfrac{2}{4} & \tfrac{3}{8} & \tfrac{4}{16} & \dots \\[2pt]
+   \hline
+    S  & 1 & \tfrac{1}{2} & \tfrac{1}{4} & \tfrac{1}{8} & \tfrac{1}{16} & \dots \;=\; \mathbf{2}!
+\end{array}$$
+Every aligned column subtracts $(k+1) - k = 1$ in the numerator, leaving the familiar geometric series $1 + \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \dots = 2$. \emph{(Bonus exact identity: summing node heights over any complete binary tree equals exactly $N - \operatorname{popcount}(N) \le N - 1$ swaps; check $N = 15 = 1111_2 \implies 15 - 4 = 11$!)}
 \end{formulabox}
 
 \begin{watchoutbox}[Watch Out --- Direction Matters for \texttt{sift\_down}!]
@@ -1660,6 +1711,7 @@ Suppose each internal node has $d$ children instead of $2$ (a \textbf{$d$-ary he
 2026-11-26 & Document created. \\
 2026-11-29 & Math audit (Phase 6D): fixed $H[\text{parent}(i)] \le H[i]$ notation, corrected Ex~6 and Ex~7 trap notes, and refined Ex~13(2) $K$-way merge complexity wording. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M5): added \texttt{prereqbox}, step-by-step $1$-based to $0$-based index derivation ($2i+1, 2i+2, (i-1)/2$), concrete $15$-node Floyd heapify table and column-aligned $2S-S$ geometric series proof, and plain-English symbol cleanup. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
