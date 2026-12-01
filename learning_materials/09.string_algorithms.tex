@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -287,6 +301,19 @@ Naive string comparisons re-read the same characters over and over, turning inno
 \vspace{-5pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+String algorithms combine simple character indexing with a few small math ideas from modular arithmetic and intervals. Here is everything you need before diving in:
+\begin{itemize}
+    \item \textbf{ASCII Codes \& \texttt{c - 'a'}:} Under the hood, every character is a small integer (\texttt{'a'} $= 97$, \texttt{'b'} $= 98$, \dots, \texttt{'z'} $= 122$). Subtracting \texttt{'a'} turns any lowercase letter into a compact $0$-based index $0 \dots 25$ (and \texttt{c - 'a' + 1} gives $1 \dots 26$).
+    \item \textbf{Positional Base-$B$ Numbers (Decimal Analogy):} In ordinary base $10$, the digits \texttt{"234"} mean $2 \cdot 10^2 + 3 \cdot 10^1 + 4 \cdot 10^0$. A \textbf{polynomial hash} treats a string the exact same way using a larger base $B$ (like $31$ or $37$) so every letter gets its own ``digit'' position.
+    \item \textbf{Modular Arithmetic \& C++ Negative \texttt{\%}:} Taking remainders modulo a large prime $M$ (e.g., $10^9 + 7$; see \textbf{Module 02: Modular Arithmetic}) keeps polynomial hashes inside 64-bit integers. Crucial C++ gotcha: \texttt{-3 \% 7} evaluates to \texttt{-3}, not \texttt{4}! Whenever you subtract two values modulo $M$, always add $M$ before the outer \texttt{\% M}: \texttt{((a - b) \% M + M) \% M}.
+    \item \textbf{Half-Open String Slices $S[l \dots r)$:} $S[l \dots r)$ starts at index $l$ and stops right before index $r$, so its exact length is $r - l$ (for \texttt{"abcde"}, $S[1 \dots 4) = \text{``bcd''}$ has length $4 - 1 = 3$).
+    \item \textbf{The Birthday Paradox (Why Collisions Happen Sooner Than Expected):} In a room of just $23$ people, there are $\binom{23}{2} = 253$ \emph{pairs} of people---enough for a $> 50\%$ chance two share a birthday out of $365$ days! For hashes modulo $M$, collisions appear once you compare roughly $\sqrt{M}$ strings (at $M = 10^9 + 7$, $\sqrt{M} \approx 31{,}600$, well below $N = 10^5$).
+    \item \textbf{Sentinels \& Amortized $O(N)$:} A \textbf{sentinel} is a dummy separator character (like \texttt{'\#'}) guaranteed not to occur in the input so two glued strings cannot match across the seam. \textbf{Amortized $O(N)$} means the \emph{total} work across all $N$ steps stays linear even if one step occasionally runs a multi-hop \texttt{while} loop.
+    \item \textbf{Helpful Prior Modules:} \textbf{Module 02 (Modular Arithmetic)} for modular arithmetic rules and \textbf{Module 08 (Binary Search)} for the Binary Search on Length + Double Rolling Hash pattern.
+\end{itemize}
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -348,20 +375,27 @@ $Z[i]$ & Z-function: longest common prefix of $S$ and suffix $S[i \dots N-1]$ & 
 
 \ahabeat Treat a string like a base-$B$ integer! Just as \texttt{"234"} in base $10$ equals $2 \cdot 10^2 + 3 \cdot 10 + 4$, map each letter to $1 \dots 26$ and evaluate the polynomial modulo a large prime $M$. When a window slides right by one character, you evict the leftmost term, multiply by $B$, and add the new rightmost character---updating the entire fingerprint in $O(1)$!
 
-\examplebeat Hashing \texttt{"cat"} with $B = 31$, $M = 10^9 + 7$, and mapping $\text{'a'} \to 1, \text{'b'} \to 2, \text{'c'} \to 3, \text{'t'} \to 20$:
+\examplebeat \textbf{Step 1 --- Hashing \texttt{"cat"}} with $B = 31$, $M = 10^9 + 7$, and mapping $\text{'a'} \to 1, \text{'b'} \to 2, \text{'c'} \to 3, \text{'t'} \to 20$:
 \begin{enumerate}
     \item $H(\text{``c''}) = 3$.
     \item $H(\text{``ca''}) = (3 \times 31 + 1) \bmod M = 94$.
     \item $H(\text{``cat''}) = (94 \times 31 + 20) \bmod M = 2{,}934$.
 \end{enumerate}
 
-Better yet, precompute \textbf{prefix hashes} $H[0] = 0$, $H[i + 1] = (H[i] \cdot B + \text{val}(S[i])) \bmod M$, and powers $P[k] = B^k \bmod M$. Then \emph{any} half-open substring $S[l \dots r)$ can be hashed in $O(1)$ time (just like a prefix sum, shifted by $B^{r - l}$):
+\textbf{Step 2 --- Why Prefix Subtraction Needs $B^{r - l}$ (Base-10 Analogy First!):} Suppose you have the decimal string \texttt{"12345"} ($B = 10$). Its prefixes are $H[2] = 12$ (\texttt{"12"}) and $H[5] = 12{,}345$ (\texttt{"12345"}). To carve out the slice $S[2 \dots 5) = \text{``345''}$ (length $r - l = 5 - 2 = 3$), you cannot just compute $12{,}345 - 12$: first shift $12$ left by $3$ decimal places (multiplying by $10^3 = 1{,}000$) so the leading digits line up, then subtract:
+$$12{,}345 - 12 \times 10^3 = 12{,}345 - 12{,}000 = \mathbf{345}!$$
+The exact same cancellation holds in any base $B$ on $S = c_0 c_1 c_2 c_3 c_4$:
+$$H[5] = c_0 B^4 + c_1 B^3 + c_2 B^2 + c_3 B^1 + c_4, \qquad H[2] \cdot B^{5 - 2} = (c_0 B + c_1) \cdot B^3 = c_0 B^4 + c_1 B^3.$$
+Subtracting cancels the prefix terms cleanly:
+$$H[5] - H[2] \cdot B^3 = (c_0 B^4 + c_1 B^3 + c_2 B^2 + c_3 B + c_4) - (c_0 B^4 + c_1 B^3) = c_2 B^2 + c_3 B + c_4 = \text{hash}(S[2 \dots 5)).$$
+
+Precomputing \textbf{prefix hashes} $H[0] = 0$, $H[i + 1] = (H[i] \cdot B + \text{val}(S[i])) \bmod M$, and powers $P[k] = B^k \bmod M$ therefore hashes \emph{any} half-open substring $S[l \dots r)$ in $O(1)$ time:
 
 \begin{formulabox}[O(1) Prefix Rolling Hash Query for $S[l \dots r)$]
 \[
-    \text{hash}(S[l \dots r)) = \Bigl(H[r] - H[l] \cdot B^{r - l}\Bigr) \bmod M
+    \text{hash}(S[l \dots r)) = \Bigl(H[r] - \bigl(H[l] \cdot P[r - l]\bigr) \bmod M + M\Bigr) \bmod M
 \]
-\textbf{Read this as:} Subtract the left prefix shifted up to align with $H[r]$; in C++, reduce $(H[l] \cdot P[r - l]) \bmod M$ into $[0, M - 1]$ \emph{first}, then add $M$ before taking the outer $\bmod\, M$ to prevent negative remainders.
+\textbf{Read this as:} Multiply $H[l]$ by $P[r - l] = B^{r - l} \bmod M$ and reduce modulo $M$ \emph{first} so the subtracted term lies in $[0, M - 1]$. Then $H[r] - \text{term}$ lies in $(-M, M)$, so adding $+M$ guarantees a non-negative number before the final $\bmod\, M$ (avoiding C++'s negative remainder trap)!
 \end{formulabox}
 
 \begin{figure}[htbp]
@@ -452,13 +486,23 @@ Construct the smallest counterexample that breaks Bug 1, and explain why Bug 2 c
 
 \ahabeat Look closely at the characters you \emph{already} matched: $T[0 \dots 3] = P[0 \dots 3] = \text{``ABAB''}$. Its longest border is \texttt{"AB"} (length $\pi[3] = 2$). That means the suffix $T[2 \dots 3] = \text{``AB''}$ \emph{already matches} the prefix $P[0 \dots 1] = \text{``AB''}$! So you slide the pattern forward so $P[2]$ sits under $T[4]$---zero rewinding of the text pointer $i$!
 
-\textbf{Why \texttt{j = pi[j - 1]} Never Skips a Valid Match:} Any valid alignment of $P$ ending right before $i$ must have its matched prefix equal to a suffix of $P[0 \dots j - 1]$---i.e., a \emph{border} of $P[0 \dots j - 1]$. Since $\pi[j - 1]$ is the \emph{longest} border, jumping straight to $j \leftarrow \pi[j - 1]$ tries the next longest valid candidate without skipping any possible match.
+\textbf{Why \texttt{j = pi[j - 1]} Never Skips a Valid Match (And Why It Uses a \texttt{while} Loop):} Any valid alignment of $P$ ending right before $i$ must have its matched prefix equal to a suffix of $P[0 \dots j - 1]$---i.e., a \emph{border} of $P[0 \dots j - 1]$. Since $\pi[j - 1]$ is the \emph{longest} border, jumping straight to $j \leftarrow \pi[j - 1]$ tries the next longest valid candidate without skipping any possible match. If that shorter border still mismatches, we repeat inside a \texttt{while} loop until we either match or reach $j = 0$:
+
+\examplebeat \textbf{Chained Multi-Hop Fallback on \texttt{"ABABAC"}:} By index $4$, we have built $\pi[0..4] = [0, 0, 1, 2, 3]$ (for \texttt{"ABABA"}, longest border is \texttt{"ABA"} of length $j = 3$). At $i = 5$ ($S[5] = \text{'C'}$):
+\begin{enumerate}
+    \item Compare $S[3] = \text{'B'}$ vs.\ $\text{'C'}$ (mismatch!) $\implies$ jump to $j = \pi[3 - 1] = \pi[2] = 1$ (border \texttt{"A"} of \texttt{"ABA"}).
+    \item Compare $S[1] = \text{'B'}$ vs.\ $\text{'C'}$ (still mismatches!) $\implies$ jump again to $j = \pi[1 - 1] = \pi[0] = 0$.
+    \item Compare $S[0] = \text{'A'}$ vs.\ $\text{'C'}$ (mismatch with $j = 0$) $\implies$ loop stops, $\pi[5] = \mathbf{0}$.
+\end{enumerate}
+Notice two jumps fired in one step, yet $j$ can only drop as many total times as it ever climbed (at most $N - 1$ times across the whole string), keeping KMP strictly $O(N)$!
 
 \begin{formulabox}[KMP Prefix Function ($\pi$-Array) \& Exact Periodicity Test]
 \[
     \pi[i] = \max\Bigl\{\, k \in [0, i] \;:\; S[0 \dots k - 1] = S[i - k + 1 \dots i] \,\Bigr\} \qquad (\pi[0] = 0)
 \]
-\textbf{Read this as:} $\pi[i]$ is the length of the longest proper prefix of $S[0 \dots i]$ that matches its own suffix. The shortest repeating block candidate has length $p = N - \pi[N - 1]$; $S$ is an exact repetition of a smaller block iff $p < N$ and $N \bmod p = 0$.
+\textbf{Read this as:} $\pi[i]$ is the length of the longest proper prefix of $S[0 \dots i]$ that matches its own suffix. The shortest repeating block candidate has length $p = N - \pi[N - 1]$; $S$ is an exact repetition of a smaller block if and only if $p < N$ and $N \bmod p = 0$.
+
+\textbf{Sanity-check:} On \texttt{"ABABAB"} ($N = 6$), longest border is \texttt{"ABAB"} ($\pi[5] = 4 \implies p = 6 - 4 = 2$); since $2 < 6$ and $6 \bmod 2 = 0$, it is \texttt{"AB"} repeated $3$ times! On \texttt{"ABABA"} ($N = 5$), $\pi[4] = 3 \implies p = 5 - 3 = 2$, but $5 \bmod 2 = 1 \neq 0$, so it is only a \emph{partial} repeat (\texttt{"AB" + "AB" + "A"}).
 \end{formulabox}
 
 \begin{figure}[htbp]
@@ -568,13 +612,17 @@ Compute the full $\pi$-array by hand for $S = \text{``AABAAAB''}$ (length $7$), 
 
 \ahabeat Maintain the rightmost substring window $[L, R]$ discovered so far that matches the prefix $S[0 \dots R - L]$ (called the \textbf{Z-box}). When computing $Z[i]$:
 \begin{enumerate}
-    \item If $i \le R$, index $i$ lies inside a known copy of the prefix! Mirror $i$ back to $k = i - L$. You immediately get $Z[i] \ge \min(R - i + 1, Z[k])$ characters for \emph{free} without comparing a single character.
-    \item Extend $Z[i]$ greedily while $S[Z[i]] == S[i + Z[i]]$. Whenever $i + Z[i] - 1 > R$, update $[L, R] \leftarrow [i, i + Z[i] - 1]$.
+    \item \textbf{Mirror inside the Z-box ($i \le R$):} Because we already proved the slice $S[L \dots R]$ is an exact copy of the prefix $S[0 \dots R - L]$, shifting index $i$ left by $L$ lands at its twin $k = i - L$. Therefore the characters from $i$ through $R$ are guaranteed identical to the characters from $k$ through $R - L$! That immediately hands you $Z[i] \ge \min(R - i + 1,\; Z[k])$ matched characters for \emph{free}---clamped to $R - i + 1$ because nothing past $R$ has been inspected yet.
+    \item \textbf{Extend past $R$:} Extend $Z[i]$ greedily while $S[Z[i]] == S[i + Z[i]]$. Whenever $i + Z[i] - 1 > R$, update $[L, R] \leftarrow [i, i + Z[i] - 1]$.
 \end{enumerate}
 
 Because every successful character comparison strictly increases $R$ (and $R < N$), the total work across all $N$ indices is strictly $O(N)$!
 
-\examplebeat For $S = \text{``aabxaab''}$ ($Z[0] = 0$ by matching convention): $Z = [0, 1, 0, 0, 3, 1, 0]$. At $i = 4$, we match \texttt{"aab"} and set $[L, R] = [4, 6]$. At $i = 5 \le 6$, mirroring to $k = 5 - 4 = 1$ gives $Z[5] = \min(6 - 5 + 1, Z[1]) = \min(2, 1) = 1$ in $O(1)$.
+\examplebeat \textbf{Two Tiny Checks --- Mirror Reuse vs.\ Mandatory Clamping:}
+\begin{itemize}
+    \item \textbf{Mirror Reuse on \texttt{"aabxaab"}} ($Z = [0, 1, 0, 0, 3, 1, 0]$): At $i = 4$, we match \texttt{"aab"} and set $[L, R] = [4, 6]$. At $i = 5 \le 6$, mirroring to $k = 5 - 4 = 1$ gives $Z[5] = \min(6 - 5 + 1,\; Z[1]) = \min(2, 1) = 1$ in $O(1)$ without re-checking.
+    \item \textbf{Why Clamping at $R - i + 1$ Matters on \texttt{"aaab"}:} At $i = 1$, \texttt{"aa"} matches the prefix, setting $[L, R] = [1, 2]$ and $Z[1] = 2$. At $i = 2 \le R = 2$, mirror is $k = 2 - 1 = 1$ with $Z[1] = 2$, yet only $R - i + 1 = 2 - 2 + 1 = \mathbf{1}$ verified character (\texttt{S[2] = 'a'}) remains inside the Z-box before the unseen character \texttt{S[3] = 'b'}! Clamping gives $\min(1, 2) = 1$, and checking \texttt{S[1] = 'a'} vs.\ \texttt{S[3] = 'b'} stops cleanly at $Z[2] = 1$ instead of falsely claiming \texttt{"ab"} matches \texttt{"aa"}.
+\end{itemize}
 
 \begin{formulabox}[Z-Function Definition \& Pattern Matching Trick]
 \[
@@ -700,7 +748,7 @@ Compute the Z-array for $S = \text{``abacaba''}$ ($Z[0] = 0$), recording the $[L
 \end{figure}
 
 \begin{calloutbox}{Bonus Pattern: The Bitwise Trie (Maximum XOR Pair)}
-Replace the $26$-letter alphabet with a $2$-bit alphabet $\{\texttt{0}, \texttt{1}\}$ and insert the $30$-bit binary representation of each integer from MSB to LSB. To maximize $x \oplus y$ for a query $x$, walk down the Bitwise Trie greedily picking the \textbf{opposite bit} of $x$ whenever that branch exists---solving Maximum XOR Pair in $O(30 \cdot N) = O(N)$ time!
+Replace the $26$-letter alphabet with a $2$-bit alphabet $\{\texttt{0}, \texttt{1}\}$ and insert the $30$-bit binary representation of each integer from \textbf{MSB to LSB} (Most Significant Bit down to Least Significant Bit---highest power of $2$ first). To maximize $x \oplus y$ for a query $x$, walk down the Bitwise Trie greedily picking the \textbf{opposite bit} of $x$ whenever that branch exists---solving Maximum XOR Pair in $O(30 \cdot N) = O(N)$ time!
 \end{calloutbox}
 
 \begin{tryitbox}{Edge Cases}{Trie Boundary Checks}{ex5}
@@ -719,11 +767,18 @@ Suppose you insert \texttt{"cat"} and \texttt{"cart"} (and \emph{not} \texttt{"c
 
 \ahabeat \textbf{Manacher's Algorithm} achieves $O(N)$ worst-case time via two ideas:
 \begin{enumerate}
-    \item \textbf{Unify odd and even lengths:} Insert \texttt{'\#'} between every pair of characters and at both ends (e.g., \texttt{"abba"} $\to$ \texttt{"\#a\#b\#b\#a\#"}). Now \emph{every} palindrome has odd length in the transformed string $T$, and its radius $P[i]$ (characters extending right of $i$) equals the \textbf{exact length} of the palindrome in $S$!
-    \item \textbf{Mirror inside the rightmost palindrome:} Track the center $C$ and right edge $R$ of the palindrome reaching farthest right. For any $i < R$, its mirror index is $i' = 2C - i$. Symmetry guarantees $P[i] \ge \min(R - i, P[i'])$ before expanding outward!
+    \item \textbf{Unify odd and even lengths with \texttt{'\#'} sentinels:} Insert \texttt{'\#'} between every pair of characters and at both ends (e.g., \texttt{"abba"} $\to$ \texttt{"\#a\#b\#b\#a\#"}). Now \emph{every} palindrome in $S$ has odd length in the transformed string $T$, centered on a real letter (if odd length in $S$) or on a \texttt{'\#'} (if even length in $S$). Because every real letter $s_k$ sits at odd index $2k + 1$ alternating with \texttt{'\#'} at even indices, a maximal palindrome in $T$ with radius $P[i]$ spans $2P[i] + 1$ characters---split into $P[i] + 1$ sentinels and \textbf{exact length $P[i]$ real characters} in $S$! Its leftmost sentinel sits at $i - P[i]$ (always even), so its first real character is at $(i - P[i]) + 1 = 2 \cdot \text{start} + 1$, giving $\text{start} = (i - P[i]) / 2$.
+    \item \textbf{Mirror inside the rightmost palindrome (where $i' = 2C - i$ comes from):} Track the center $C$ and right edge $R$ of the palindrome reaching farthest right. For any $i < R$, index $i$ sits distance $d = i - C$ to the \emph{right} of $C$, so its symmetric twin $i'$ sits the exact same distance $d$ to the \emph{left} of $C$:
+    $$i' = C - d = C - (i - C) = \mathbf{2C - i}.$$
+    Because mirror symmetry only holds inside $[2C - R,\; R]$, at most $R - i$ steps remain before hitting the unverified wall $R$, so symmetry guarantees $P[i] \ge \min(R - i,\; P[i'])$ before expanding outward!
 \end{enumerate}
 
-\examplebeat For $S = \text{``abba''}$, $T = \text{``\#a\#b\#b\#a\#''}$ has radii $P = [0, 1, 0, 1, \mathbf{4}, 1, 0, 1, 0]$. At center $i = 4$ (\texttt{'\#'}), radius $P[4] = 4$ matches length $4$ (\texttt{"abba"}) starting at $(i - P[i])/2 = (4 - 4)/2 = 0$.
+\examplebeat \textbf{Sanity-Check on Both Odd and Even Palindromes plus Mirror Algebra:}
+\begin{itemize}
+    \item \textbf{Odd palindrome \texttt{"aba"}:} $T = \text{``\#a\#b\#a\#''}$ has center $i = 3$ (\texttt{'b'}) and radius $P[3] = 3$ (matches \texttt{"\#a\#b\#a\#"}), giving length $\mathbf{3}$ and start $(3 - 3)/2 = \mathbf{0}$.
+    \item \textbf{Even palindrome \texttt{"abba"}:} $T = \text{``\#a\#b\#b\#a\#''}$ has radii $P = [0, 1, 0, 1, \mathbf{4}, 1, 0, 1, 0]$. At center $i = 4$ (\texttt{'\#'}), radius $P[4] = 4$ gives length $\mathbf{4}$ and start $(4 - 4)/2 = \mathbf{0}$.
+    \item \textbf{Mirror check:} If $C = 5$ and $i = 7$, then $i$ is $d = 7 - 5 = 2$ steps right of $C$, so its mirror sits $2$ steps left of $C$: $i' = 5 - 2 = \mathbf{3} = 2(5) - 7$.
+\end{itemize}
 
 \begin{formulabox}[Manacher's Mirror Rule \& Index Mapping]
 \[
@@ -1421,6 +1476,7 @@ In \texttt{computePi}, a \texttt{while (j > 0 \&\& ...)} loop sits inside a \tex
 2026-11-26 & Disabled T1 monospace ligatures (fixing \texttt{'a'--'z'} rendering), fit TOC cleanly onto Page 1, and fixed overfull lines in Solutions. \\
 2026-11-29 & Math audit (Phase 6B): corrected Ex~7 missing-sentinel bug ($Z[i] == |P|$ misses matches on $P=\text{``a''}, T=\text{``aa''}$), added $\pi[N-1] > 0$ to periodicity pattern, tightened KMP loop invariant and rolling-hash reduction order, and clarified $M$ modulus notation. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3 M3): added breakable \texttt{prereqbox} onboarding card, expanded Rolling Hash with base-10 analogy and explicit $B^{r - l}$ prefix cancellation algebra, added KMP multi-hop \texttt{while} fallback trace and periodicity sanity checks, replaced \texttt{iff} with plain English, added Z-box clamping trace on \texttt{"aaab"}, defined MSB/LSB, and derived Manacher's mirror formula $i' = 2C - i$, clamping bound, and odd/even length-start mapping. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
