@@ -153,6 +153,20 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+% --- Breakable Onboarding Refresher Card (As Long As Needed) ---
+\newtcolorbox{prereqbox}[1][Before You Start: Basics \& Stuff to Know]{
+    enhanced,
+    breakable,
+    colback=primaryblue!4, colframe=primaryblue!22,
+    borderline west={3.5pt}{0pt}{primaryblue},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    before skip=10pt, after skip=10pt,
+    fonttitle=\bfseries\color{primaryblue},
+    title={#1},
+    attach title to upper={\par\vspace{4pt}}
+}
+
 % --- Key Takeaway / Core Rule Box ---
 \newtcolorbox{calloutbox}[1]{
     enhanced,
@@ -293,6 +307,44 @@
 \makeatother
 \tableofcontents}
 
+\begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
+Dynamic Programming (DP) can feel intimidating when presented as dense mathematical equations---yet every DP recurrence is simply an array-filling \texttt{for} loop! Here is every piece of notation, vocabulary, and C++ intuition you need before diving in.
+
+\textbf{1. Reading DP State \& Transition Notation Like C++ Code:}
+\begin{itemize}
+    \item \textbf{Table cell \texttt{dp[i]} or \texttt{dp[i][j]}:} Just an ordinary \texttt{std::vector} slot whose index names a smaller subproblem and whose stored value holds its best answer (minimum cost, maximum profit, total ways, or \texttt{true}/\texttt{false}).
+    \item \textbf{Piecewise curly-brace formulas:} A big left brace like
+    \[
+        \texttt{dp[i][j]} = \begin{cases} \text{expr}_1 & \text{if } S_1[i-1] = S_2[j-1], \\ \text{expr}_2 & \text{otherwise} \end{cases}
+    \]
+    is literally a plain C++ \texttt{if / else} statement!
+    \item \textbf{Subscripted $\min$ or $\max$:} Writing $\min_{L \le k < R}(\dots)$ is literally a loop \texttt{for (int k = L; k < R; ++k)} updating \texttt{best = std::min(best, ...)}.
+\end{itemize}
+
+\textbf{2. Subarray / Substring vs.\ Subsequence (Never Confuse These!):}
+Take the string \texttt{"ABCDE"} (or array \texttt{[10, 20, 30, 40, 50]}):
+\begin{itemize}
+    \item \textbf{Substring / Subarray:} Must be \textbf{contiguous} (adjacent elements with no gaps). \texttt{"BCD"} is a substring; \texttt{"ACE"} is \emph{not}.
+    \item \textbf{Subsequence:} May \textbf{skip} elements as long as you keep the original left-to-right order. \texttt{"ACE"} \emph{is} a subsequence; \texttt{"ECA"} is \emph{not}.
+\end{itemize}
+
+\textbf{3. DAGs \& Topological Order in Plain English:}
+A \textbf{Directed Acyclic Graph (DAG)} is just a map of one-way arrows with no cycles (think of a college course prerequisite chart or a build system's dependency graph). \textbf{Topological order} simply means visiting prerequisites \emph{before} anything that reads them---in bottom-up DP, it is just choosing the right loop direction (left-to-right, right-to-left, or short-to-long) so every cell you read has already been computed.
+
+\textbf{4. Compact Bitwise Refresher (Used in Bitmask DP, Section~2.10):}
+An integer in binary acts like a compact \texttt{bool} array of flags, with bit positions $0, 1, 2, \dots$ counted from \textbf{right to left}:
+\begin{itemize}
+    \item \textbf{Set as integer:} \texttt{0b101} $= 1\cdot 2^2 + 0\cdot 2^1 + 1\cdot 2^0 = 5$ represents the subset $\{0, 2\}$ (bits $0$ and $2$ are \texttt{1}).
+    \item \textbf{Single-bit mask:} \texttt{1ULL << u} creates a number with \emph{only} bit $u$ turned on (e.g., \texttt{1ULL << 2 = 0b100 = 4}).
+    \item \textbf{Test membership:} \texttt{(mask \& (1ULL << u)) != 0} checks whether item $u$ is in \texttt{mask}.
+    \item \textbf{Add item $u$:} \texttt{mask | (1ULL << u)} turns bit $u$ on (e.g., \texttt{0b011 | 0b100 = 0b111}).
+    \item \textbf{Total subsets of $N$ items:} $2^N$ (\texttt{1ULL << N}), numbered $0$ through \texttt{(1ULL << N) - 1}. (For full bit-manipulation techniques, see \textbf{Module 12}.)
+\end{itemize}
+
+\textbf{5. Safe \texttt{INF} Sentinels, C++ Modulo, \& Prior Modules:}
+Always initialize unreachable minimization states to \texttt{INF = std::numeric\_limits<int>::max() / 2} (never raw \texttt{INT\_MAX}, because \texttt{INT\_MAX + 1} overflows to a negative number!). For counting modulo $M = 10^9 + 7$, remember C++ keeps negative remainders (\texttt{(-2) \% 7 == -2}), so normalize subtractions with \texttt{((a - b) \% M + M) \% M}. Helpful prior chapters: \textbf{Module 05 (Recursion \& Backtracking)} for recursion trees, and \textbf{Module 02 (Modular Arithmetic)}.
+\end{prereqbox}
+
 % Every major section starts cleanly on a new page
 \renewcommand{\sectionbreak}{\clearpage}
 
@@ -311,11 +363,11 @@ DAG & Directed Acyclic Graph formed by states (nodes) and transitions (edges) & 
 
 \subsection{Why Plain Recursion Blows Up}
 
-\painbeat Consider computing the Fibonacci sequence ($f(0) = 0$, $f(1) = 1$, $f(n) = f(n-1) + f(n-2)$) with plain recursion. Calling $f(5)$ computes $f(3)$ twice and $f(2)$ three times, making $2 f(6) - 1 = 15$ total calls. By $f(40)$, plain recursion wastes over \textbf{331 million} calls recalculating the same 41 values!
+\painbeat Consider computing the Fibonacci sequence ($f(0) = 0$, $f(1) = 1$, $f(n) = f(n-1) + f(n-2)$) with plain recursion. Counting every call made by hand: $f(0)$ makes $1$ call, $f(1)$ makes $1$, $f(2)$ makes $1 + 1 + 1 = 3$, $f(3)$ makes $1 + 3 + 1 = 5$, $f(4)$ makes $1 + 5 + 3 = 9$, and $f(5)$ makes $1 + 9 + 5 = \mathbf{15}$ calls (in general $2 f(n + 1) - 1$, where $f(6) = 8 \implies 2(8) - 1 = 15$)! By $f(40)$, plain recursion wastes over \textbf{331 million} calls recalculating the exact same 41 values!
 
 \ahabeat There are only $n + 1$ distinct inputs between $0$ and $n$. If we save each computed result the first time we see it, every later call becomes an $O(1)$ cache lookup instead of an entire recursive subtree.
 
-\examplebeat For $f(5)$, caching trims the call count from $15$ down to $2(5) - 1 = 9$ calls. For $f(40)$, the call count plunges from $331{,}160{,}281$ to just \textbf{79} calls---a $4$-million-fold speedup!
+\examplebeat For $f(5)$, caching computes the $6$ distinct inputs $f(5), f(4), f(3), f(2), f(1), f(0)$ once each and hits the cache on just $3$ repeated right-branch lookups ($f(3), f(2), f(1)$), trimming the total from $15$ down to $2(5) - 1 = \mathbf{9}$ calls. For $f(40)$, the call count plunges from $331{,}160{,}281$ to just \textbf{79} calls---a $4$-million-fold speedup!
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.3cm} >{\centering\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X}
@@ -353,6 +405,17 @@ Every DP design reduces to five concrete pieces:
     \item \textbf{Evaluation Order:} A loop sequence guaranteeing every dependency is computed before it is read.
     \item \textbf{Answer State:} The specific cell (or $\max/\min$ over a row) that answers the original question.
 \end{itemize}
+
+\examplebeat \textbf{How to Turn a Word Problem into a State \& Transition (Climbing Stairs):} Suppose you climb a staircase of $n$ steps taking either $1$ or $2$ steps at a time. How many distinct ways can you reach the top?
+\begin{enumerate}
+    \item \textbf{Hand-list tiny cases first:}
+    $n = 1$: \texttt{[1]} ($1$ way).\quad
+    $n = 2$: \texttt{[1,1]}, \texttt{[2]} ($2$ ways).\quad
+    $n = 3$: \texttt{[1,1,1]}, \texttt{[1,2]}, \texttt{[2,1]} ($3$ ways).\quad
+    $n = 4$: \texttt{[1,1,1,1]}, \texttt{[1,1,2]}, \texttt{[1,2,1]}, \texttt{[2,1,1]}, \texttt{[2,2]} ($5$ ways).
+    \item \textbf{Ask ``what was my very last move?''} Every path landing on step $i$ arrived either via a $1$-step from step $i - 1$, or via a $2$-step from step $i - 2$. You do \emph{not} care how you reached step $i - 1$---only \emph{how many ways} exist!
+    \item \textbf{Write the state \& transition:} Define \texttt{dp[i]} $=$ number of ways to reach step $i$, with base cases $\texttt{dp[0]} = 1$ (standing still at bottom) and $\texttt{dp[1]} = 1$. Then $\texttt{dp[i]} = \texttt{dp[i - 1]} + \texttt{dp[i - 2]}$ (check: $\texttt{dp[4]} = 3 + 2 = 5$, matching our hand-list!).
+\end{enumerate}
 
 \begin{calloutbox}{Key Insight: How to Discover the State When Stuck}
 Ask yourself one question: \emph{``What is the minimum information from the past I need right now to decide the future?''} Strip away everything else. If you only need the running sum (not which exact numbers created it), then the state is just the sum. Every valid DP is a \textbf{Directed Acyclic Graph (DAG)} whose states are nodes, transitions are directed edges, and evaluation order is a topological sort.
@@ -559,7 +622,29 @@ $c \in C$ & Denomination of a single coin in coin set $C$ & $C = \{1, 3, 4\}$ \\
 \label{fig:dp-coin-loop-order}
 \end{figure}
 
-In the \textbf{Longest Increasing Subsequence (LIS)} problem, \texttt{dp[i]} stores the longest strictly increasing subsequence \textbf{ending at index $i$}. For each $j < i$ with $\text{nums}[j] < \text{nums}[i]$, we relax $\texttt{dp[i]} = \max(\texttt{dp[i]},\; \texttt{dp[j]} + 1)$ in $O(N^2)$ time.
+\textbf{Coin Change (Minimum Coins) and Why Amount Loops Forward:} When asked for the \emph{fewest} coins to build amount $A$, initialize $\texttt{dp[0]} = 0$ ($0$ coins make amount $0$) and every other slot to \texttt{INF}. Because you have an \textbf{unlimited supply} of every coin, sweeping amount \textbf{forward} ($a = 1 \to A$, or $a = c \to A$ per coin) deliberately reads freshly updated smaller amounts \texttt{dp[a - c]} that may \emph{already} contain coin $c$---allowing coin $c$ to be reused as many times as needed!
+
+\begin{formulabox}[Coin Change Minimum Coins Recurrence]
+$$\texttt{dp[a]} = \min_{\substack{c \in C \\ c \le a}} \big(\texttt{dp[a - c]} + 1\big), \qquad \texttt{dp[0]} = 0$$
+\textbf{Read this as:} To reach amount $a$ with the fewest coins, try placing each coin $c \le a$ last and add $1$ to the optimal coin count for the remaining amount $a - c$.
+\end{formulabox}
+
+\examplebeat Quick check on $C = \{1, 3, 4\}$ up to $A = 4$: $\texttt{dp[0]} = 0$, $\texttt{dp[1]} = \texttt{dp[0]} + 1 = 1$, $\texttt{dp[2]} = \texttt{dp[1]} + 1 = 2$ (reuses coin $1$!), $\texttt{dp[3]} = \min(\texttt{dp[2]}+1,\; \texttt{dp[0]}+1) = \mathbf{1}$ (one $3$-coin), $\texttt{dp[4]} = \min(\texttt{dp[3]}+1,\; \texttt{dp[1]}+1,\; \texttt{dp[0]}+1) = \mathbf{1}$ (one $4$-coin).
+
+\textbf{Longest Increasing Subsequence (LIS):} Why must \texttt{dp[i]} mean the longest strictly increasing subsequence \textbf{ending at index $i$} (not ``anywhere in $0 \dots i$'')? Because to legally append \texttt{nums[i]} onto an earlier subsequence, you must know that its \emph{last} element \texttt{nums[j]} is strictly smaller than \texttt{nums[i]}! Every element alone forms a length-$1$ subsequence, so initialize all $\texttt{dp[i]} = 1$.
+
+\begin{formulabox}[Longest Increasing Subsequence ($O(N^2)$ Recurrence)]
+$$\text{Init } \texttt{dp[i]} = 1; \qquad \text{for each } j < i \text{ with } \text{nums}[j] < \text{nums}[i]: \quad \texttt{dp[i]} = \max\big(\texttt{dp[i]},\; \texttt{dp[j]} + 1\big)$$
+\textbf{Read this as:} Every element starts as a length-$1$ subsequence. Scan every earlier index $j < i$; whenever $\text{nums}[j] < \text{nums}[i]$, see if attaching $\text{nums}[i]$ after $j$ beats your current best length ending at $i$. The overall answer is $\max_{0 \le i < N} \texttt{dp[i]}$.
+\end{formulabox}
+
+\examplebeat Tiny LIS trace on $\text{nums} = [3, 1, 4, 2]$:
+\begin{itemize}
+    \item $i = 0$ ($3$): no earlier element $\implies \texttt{dp[0]} = 1$ (\texttt{[3]}).
+    \item $i = 1$ ($1$): $3$ is not smaller than $1 \implies \texttt{dp[1]} = 1$ (\texttt{[1]}).
+    \item $i = 2$ ($4$): both $3 < 4$ and $1 < 4$ (max \texttt{dp} $= 1$) $\implies \texttt{dp[2]} = 2$ (\texttt{[3, 4]} or \texttt{[1, 4]}).
+    \item $i = 3$ ($2$): only $1 < 2$ ($\texttt{dp[1]} = 1$) $\implies \texttt{dp[3]} = 2$ (\texttt{[1, 2]}). Answer $= \max(\texttt{dp}) = \mathbf{2}$.
+\end{itemize}
 
 \begin{tryitbox}{Trace}{Coin Change Minimum Coins \& Greedy Failure}{ex2}
 Given coins $C = \{1, 3, 4\}$ and target amount $A = 6$, fill both \texttt{dp[0..6]} (minimum coins) and \texttt{parent[0..6]} (the last coin chosen) by hand. Reconstruct the optimal coins for $6$, and state why a greedy largest-coin-first strategy fails here.
@@ -686,6 +771,22 @@ $S_1[0 \dots i-1]$ & Prefix of $S_1$ containing its first $i$ characters & $i = 
 \painbeat Aligning two strings of lengths $M$ and $N$ by brute-force subsequence search checks up to $2^M$ subsets---hopeless even for $M = 40$.
 
 \ahabeat Compare the two strings from the end of their prefixes $(i, j)$. Every decision consumes one character from $S_1$, one from $S_2$, or both simultaneously, forming an $(M+1) \times (N+1)$ \textbf{2D DAG} whose edges only move right, down, or diagonally down-right!
+
+\examplebeat \textbf{Why Every Cell Neighbor Means a Specific Operation:}
+First, why allocate size $(M + 1) \times (N + 1)$? Row $0$ represents the empty prefix $\emptyset$ (\texttt{""}) of $S_1$, and column $0$ represents $\emptyset$ of $S_2$:
+\begin{itemize}
+    \item \textbf{LCS base cases:} The common subsequence of \texttt{""} with any string has length $0$, so row $0$ and column $0$ are all $0$.
+    \item \textbf{Edit Distance base cases:} Turning \texttt{""} into a $j$-letter string takes $j$ insertions ($\texttt{dp[0][j]} = j$), and turning an $i$-letter string into \texttt{""} takes $i$ deletions ($\texttt{dp[i][0]} = i$).
+\end{itemize}
+Now compare the last characters of two tiny prefixes to see \emph{which neighbor} corresponds to each choice:
+\begin{itemize}
+    \item \textbf{LCS mismatch on \texttt{"AB"} vs.\ \texttt{"AC"} (\texttt{'B' != 'C'}):} Both \texttt{'B'} and \texttt{'C'} cannot simultaneously sit at the end of a common subsequence---at least one of them is unused! Dropping \texttt{'B'} leaves \texttt{"A"} vs.\ \texttt{"AC"} (\texttt{dp[i-1][j]}, cell \emph{above}), dropping \texttt{'C'} leaves \texttt{"AB"} vs.\ \texttt{"A"} (\texttt{dp[i][j-1]}, cell \emph{left}), and we keep the larger of the two.
+    \item \textbf{Edit Distance mismatch on \texttt{"ca"} $\to$ \texttt{"cu"} (\texttt{'a' != 'u'}):} Paying $+1$ edit resolves the tail in three ways:
+    (1) \emph{Delete} \texttt{'a'} from $S_1 \to$ now convert \texttt{"c"} to \texttt{"cu"} (\texttt{dp[i-1][j]}, \emph{above});
+    (2) \emph{Insert} \texttt{'u'} onto $S_1$ to match $S_2$'s \texttt{'u'} $\to$ now convert \texttt{"ca"} to \texttt{"c"} (\texttt{dp[i][j-1]}, \emph{left});
+    (3) \emph{Replace} \texttt{'a'} with \texttt{'u'} $\to$ now convert \texttt{"c"} to \texttt{"c"} (\texttt{dp[i-1][j-1]}, \emph{top-left diagonal}).
+    If the final characters already match, pay $0$ and step straight to \texttt{dp[i-1][j-1]}!
+\end{itemize}
 
 \begin{formulabox}[LCS and Edit Distance Transitions]
 \textbf{Longest Common Subsequence (LCS):}
@@ -831,7 +932,21 @@ $w_i,\; v_i$ & Weight and value of item $i$ & $(w_i, v_i) = (2, 3)$ \\
 
 \painbeat With $N$ items, trying all subsets takes $O(2^N)$ time. A 2D table \texttt{dp[i][w]} solves it in $O(N \cdot W)$, yet compressing that table to a 1D array \texttt{dp[w]} hides one of DP's most famous traps: \textbf{iterating capacity forward corrupts 0/1 Knapsack!}
 
-\ahabeat In row $i$, computing \texttt{dp[i][w]} reads \texttt{dp[i-1][w - w\_i]} from the \emph{previous} row. When you collapse the table to one array \texttt{dp[w]}, looping \textbf{backward} ($w = W$ down to $w_i$) guarantees that \texttt{dp[w - w\_i]} has not been overwritten yet---so it still holds row $i-1$ (each item used \textbf{at most once}). Looping \textbf{forward} ($w = w_i$ up to $W$) reads the freshly updated row $i$, permitting \textbf{unlimited reuse} (Unbounded Knapsack)!
+\ahabeat In row $i$, computing \texttt{dp[i][w]} reads \texttt{dp[i-1][w - w\_i]} from the \emph{previous} row. When you collapse the table to one array \texttt{dp[w]}, looping \textbf{backward} ($w = W$ down to $w_i$) guarantees that \texttt{dp[w - w\_i]} has not been overwritten yet---so it still holds row $i-1$ (each item used \textbf{at most once}). Looping \textbf{forward} ($w = w_i$ up to $W$) reads the freshly updated row $i$, permitting \textbf{unlimited reuse} (just like Coin Change in Section~2.3 and Unbounded Knapsack)!
+
+\examplebeat Watch the difference on just \textbf{one} item $(w_1 = 2,\; v_1 = 5)$ with capacity $W = 4$, starting from $\texttt{dp[0..4]} = [0, 0, 0, 0, 0]$:
+\begin{itemize}
+    \item \textbf{Forward loop ($w = 2, 3, 4$ --- Coin Change / Unbounded):}
+    $w = 2 \to \texttt{dp[2]} = \max(0, \texttt{dp[0]}+5) = 5$;
+    $w = 3 \to \texttt{dp[3]} = \max(0, \texttt{dp[1]}+5) = 5$;
+    $w = 4 \to \texttt{dp[4]} = \max(0, \texttt{dp[2]}+5) = 5 + 5 = \mathbf{10}$!
+    Because \texttt{dp[2]} was \emph{already} overwritten with $5$, reading \texttt{dp[2]} packed the same item a \textbf{second time}! That is exactly what you want for unlimited coins in Coin Change, and a bug for 0/1 Knapsack.
+    \item \textbf{Backward loop ($w = 4, 3, 2$ --- Strict 0/1 Knapsack):}
+    $w = 4 \to \texttt{dp[4]} = \max(0, \texttt{dp[2]}+5) = 0 + 5 = 5$ (\texttt{dp[2]} is still $0$ from row $0$!);
+    $w = 3 \to \texttt{dp[3]} = 5$;
+    $w = 2 \to \texttt{dp[2]} = 5$.
+    Result: $[0, 0, 5, 5, \mathbf{5}]$---the item is taken \textbf{at most once}!
+\end{itemize}
 
 \begin{formulabox}[0/1 Knapsack 1D Recurrence]
 $$\text{For each item } (w_i, v_i), \quad \text{for } w = W \text{ down to } w_i: \quad \texttt{dp[w]} = \max\big(\texttt{dp[w]},\; \texttt{dp[w - w\_i]} + v_i\big)$$
@@ -933,9 +1048,19 @@ $\text{len}$ & Interval length $R - L + 1$, used as the \textbf{outer} loop vari
 
 \ahabeat Every sub-interval $[L, k]$ and $[k+1, R]$ is strictly \textbf{shorter} than $[L, R]$. Therefore, looping over interval \textbf{length} $\text{len} = 2, 3, \dots, N$ in the outer loop guarantees every smaller sub-interval is already solved!
 
+\examplebeat \textbf{How Loop-by-Length Indexing Works on $N = 3$ items (indices $0, 1, 2$):}
+Because an inclusive interval $[L, R]$ has length $\text{len} = R - L + 1$, solving for $R$ gives $\mathbf{R = L + \text{len} - 1}$. Requiring $R \le N - 1$ gives $L + \text{len} - 1 \le N - 1$, i.e., $\mathbf{L \le N - \text{len}}$! Watch the exact cells visited on $N = 3$:
+\begin{itemize}
+    \item $\text{len} = 1$ (base cases, $0$ merges): $[0, 0],\; [1, 1],\; [2, 2]$.
+    \item $\text{len} = 2$ ($L \le 3 - 2 = 1$): $[0, 1]$ ($R = 0 + 2 - 1 = 1$) and $[1, 2]$ ($R = 1 + 2 - 1 = 2$).
+    \item $\text{len} = 3$ ($L \le 3 - 3 = 0$): $[0, 2]$ ($R = 2$), which tests splits $k = 0$ ($[0,0] + [1,2]$) and $k = 1$ ($[0,1] + [2,2]$)---every sub-interval is already filled!
+\end{itemize}
+
+\textbf{Where Matrix Chain Cost Comes From:} Multiplying a $p \times q$ matrix by a $q \times r$ matrix produces a $p \times r$ result whose $p \cdot r$ entries each take $q$ multiplications, costing $\mathbf{p \cdot q \cdot r}$ scalar multiplications. For $N$ compatible matrices, store their shared boundary sizes in an $(N + 1)$-element array \texttt{dims} where matrix $i$ has shape $\texttt{dims[i]} \times \texttt{dims[i + 1]}$. Merging the left product $[L \dots k]$ (shape $\texttt{dims[L]} \times \texttt{dims[k + 1]}$) with the right product $[k + 1 \dots R]$ (shape $\texttt{dims[k + 1]} \times \texttt{dims[R + 1]}$) therefore costs $\texttt{dims[L]} \cdot \texttt{dims[k + 1]} \cdot \texttt{dims[R + 1]}$.
+
 \begin{formulabox}[Interval DP Template]
 $$\texttt{dp[L][R]} = \min_{L \le k < R}\big(\texttt{dp[L][k]} + \texttt{dp[k+1][R]} + \text{mergeCost}(L, k, R)\big)$$
-\textbf{Read this as:} Try every possible last cut $k$ inside $[L, R]$; add the optimal costs of the left and right halves plus the cost to combine them.
+\textbf{Read this as:} Sweep outer $\text{len} = 2 \dots N$ and inner $L = 0 \dots N - \text{len}$ (setting $R = L + \text{len} - 1$). Try every possible last cut $k$ inside $[L, R]$; add the optimal costs of the left and right halves plus the cost to combine them.
 \end{formulabox}
 
 \begin{tryitbox}{Debug}{Wrong Loop Order in Interval DP}{ex6}
@@ -960,7 +1085,7 @@ If you must \textbf{reconstruct the full solution path} (such as the actual LCS 
 \idxterm{Bitmask DP}
 
 \begin{notationbox}[Symbols Used in Bitmask DP]
-\texttt{mask} & $N$-bit integer encoding a subset of visited items (bit $u = 1 \iff u$ visited) & $\texttt{0b101} = 5 \equiv \{0, 2\}$ \\
+\texttt{mask} & $N$-bit integer encoding visited items (bit $u$ is $1$ if and only if $u$ is visited) & \texttt{0b101} $= 5$ means $\{0, 2\}$ \\
 \texttt{1ULL << u} & Bitmask with only bit $u$ set (unsigned shift prevents UB) & Bit $2 \to \texttt{0b100} = 4$ \\
 \texttt{dp[mask][u]} & Best tour cost having visited subset \texttt{mask} and currently standing at node $u$ & Size $2^N \times N$ \\
 \end{notationbox}
@@ -969,12 +1094,25 @@ If you must \textbf{reconstruct the full solution path} (such as the actual LCS 
 
 \ahabeat To extend a partial tour, you do \textbf{not} care in what order the visited cities were toured---only \emph{which subset} has been visited (\texttt{mask}) and \emph{where you stand now} (\texttt{last}). Encoding the subset as an $N$-bit integer collapses $N!$ paths into $N \cdot 2^N$ states (at $N = 18$, only $4.7 \times 10^6$ states!).
 
+\examplebeat \textbf{Decoding a 3-City Bitmask ($N = 3$, cities $0, 1, 2$):}
+Read bits right-to-left (bit $0$ on the far right, bit $2$ on the far left):
+\texttt{0b001} ($1$) $= \{0\}$,\quad
+\texttt{0b011} ($3$) $= \{0, 1\}$,\quad
+\texttt{0b101} ($5$) $= \{0, 2\}$,\quad
+\texttt{0b111} ($7$) $= \{0, 1, 2\}$.
+Suppose you have visited $\{0, 1\}$ and currently stand at city $1$, so $\texttt{mask} = \texttt{0b011}$ ($3$) and $\texttt{last} = 1$. To test stepping to $\texttt{nxt} = 2$:
+\begin{enumerate}
+    \item \textbf{Check unvisited:} \texttt{mask \& (1ULL << 2)} $=$ \texttt{0b011 \& 0b100} $=$ \texttt{0b000} ($0$) $\implies$ city $2$ is not visited yet!
+    \item \textbf{Flip bit $2$ on:} \texttt{next\_mask = mask | (1ULL << 2)} $=$ \texttt{0b011 | 0b100} $=$ \texttt{0b111} ($7$).
+    \item \textbf{Relax target cell:} update \texttt{dp[0b111][2]} with $\min(\texttt{dp[0b111][2]},\; \texttt{dp[0b011][1]} + \text{dist}[1][2])$.
+\end{enumerate}
+
 \begin{formulabox}[Bitmask Shortest-Tour Transition]
 $$\texttt{dp[mask | (1 << nxt)][nxt]} = \min\big(\dots,\; \texttt{dp[mask][last]} + \text{dist}[\text{last}][\text{nxt}]\big)$$
 \textbf{Read this as:} From every reachable state $(\texttt{mask}, \texttt{last})$, try stepping to each unvisited node \texttt{nxt} (where bit \texttt{nxt} of \texttt{mask} is $0$) and flip its bit on.
 \end{formulabox}
 
-Because adding a bit strictly increases the integer value of \texttt{mask}, iterating \texttt{mask} from $1$ up to $(1 \ll N) - 1$ is automatically a valid topological order!
+Notice why iterating \texttt{mask} from $1$ up to $(1 \ll N) - 1$ is automatically a valid topological order: flipping any $0$-bit to a $1$-bit strictly increases the integer value (e.g., $\texttt{0b011} = 3 < \texttt{0b111} = 7$), so every destination state \texttt{next\_mask} is always strictly larger than the current \texttt{mask}!
 
 \subsection{Solution Reconstruction, Counting Modulo \texorpdfstring{$M$}{M}, and DP vs.\ Greedy}
 
@@ -1646,7 +1784,7 @@ Guards \texttt{dims.size() < 2} to prevent unsigned underflow, then sweeps outer
 \end{lstlisting}
 
 \subsection{Bitmask DP (Shortest Hamiltonian Path)}
-Uses unsigned shifts (\texttt{std::size\_t\{1\} << n}), guards $n \le 1$, defines a local overflow-safe \texttt{INF}, and uses C++20 \texttt{std::popcount} to skip masks that already visited all nodes.
+A \textbf{Hamiltonian path} is simply a route that visits every node in a graph \emph{exactly once}. This implementation uses unsigned shifts (\texttt{std::size\_t\{1\} << n}), guards $n \le 1$, defines a local overflow-safe \texttt{INF}, and uses C++20 \texttt{std::popcount} to skip masks that already visited all nodes.
 
 \begin{lstlisting}[caption={Shortest Hamiltonian path from node 0 using bitmask DP}]
 #include <algorithm>
@@ -1812,7 +1950,7 @@ Use this three-step filter to diagnose whether an unseen problem belongs to Dyna
 \begin{itemize}
     \item $N \le 10^5$: Needs $O(N)$ 1D DP (or $O(N \log N)$ patience-sorting LIS).
     \item $N \le 5{,}000$: Fits $O(N^2)$ 1D/2D DP; use rolling rows if $5{,}000 \times 5{,}000 \times 4\text{ B} = 100\text{ MB}$ approaches memory limits.
-    \item $N \cdot W \le 10^7$: Pseudo-polynomial Knapsack fits comfortably.
+    \item $N \cdot W \le 10^7$: \textbf{Pseudo-polynomial} Knapsack fits comfortably (called ``pseudo-polynomial'' because runtime depends on the numeric \emph{size} of capacity $W$, not just item count $N$---so $W = 10^9$ still times out even for tiny $N$).
     \item $N \le 500$: Permits $O(N^3)$ Interval DP.
     \item $N \le 20$: Signals $O(N^2 \cdot 2^N)$ Bitmask DP.
 \end{itemize}
@@ -2074,6 +2212,7 @@ Count the number of states $(\texttt{mask}, \texttt{last})$ and inner transition
 2026-11-29 & Math audit (Phase 6B): corrected $20 \times 20$ grid path count ($\binom{38}{19} > 3.5 \times 10^{10}$), fixed Fig.~2 caption (``dependence''), clarified \texttt{1 << 31} C++20/23 unsigned wrap behavior, and replaced undefined $W(n)$ with $f(n)$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
+2026-11-29 & Mentoring audit (Phase 3.2): added breakable \texttt{prereqbox} onboarding refresher, added Climbing Stairs state discovery, expanded Coin Change Min Coins and LIS walkthroughs, added LCS/Edit Distance neighbor reasoning, added 1-item forward vs.\ backward Knapsack trace, derived Interval DP length indexing and Matrix Chain cost, and added 3-city Bitmask DP trace. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
