@@ -21,6 +21,16 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(catch2)
 
+FetchContent_Declare(
+    scn
+    GIT_REPOSITORY https://github.com/eliaskosunen/scnlib.git
+    GIT_TAG v4.0.1
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+    SYSTEM
+)
+FetchContent_MakeAvailable(scn)
+
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 
 find_program(CLANG_TIDY_EXE NAMES "clang-tidy")
@@ -31,5 +41,7 @@ else()
     message(WARNING "clang-tidy not found! Disabling clang-tidy integration.")
 endif()
 
+add_subdirectory(./AdventOfCode)
 add_subdirectory(./LeetCode)
 add_subdirectory(./ProjectEuler)
+

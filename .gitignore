@@ -31,3 +31,7 @@ HELP.md
 *.out
 *.toc
 *.pdf
+
+# Advent of Code personal puzzle inputs
+AdventOfCode/**/input*.txt
+
