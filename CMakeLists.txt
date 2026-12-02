@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project("everyday_coding" VERSION 1.3.3 LANGUAGES CXX)
+project("everyday_coding" VERSION 1.3.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -44,4 +44,3 @@ endif()
 add_subdirectory(./AdventOfCode)
 add_subdirectory(./LeetCode)
 add_subdirectory(./ProjectEuler)
-

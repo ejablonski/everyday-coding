@@ -72,6 +72,10 @@ pdflatex <filename>.tex
 
 ## Solved Problems
 
+### Advent Of Code 2026
+
+- Day 01 [Part 1](./AdventOfCode/2026/day01)
+
 ### LeetCode
 
 - [9. Palindrom Number](./LeetCode/9.palindrom_number)
