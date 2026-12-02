@@ -31,7 +31,7 @@ TEST_CASE("AdventOfCode 2026 Day 1 - Examples", "[AdventOfCode][2026][day01]")
     )");
 
     SECTION("Example - Part 1") { REQUIRE(Solution::part1(example) == 186276); }
-    SECTION("Example - Part 2") { REQUIRE(Solution::part2(example) == 0); }
+    SECTION("Example - Part 2") { REQUIRE(Solution::part2(example) == 193050); }
 }
 
 TEST_CASE("AdventOfCode 2026 Day 1", "[AdventOfCode][2026][day01][input]")
