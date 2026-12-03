@@ -1,6 +1,7 @@
 add_executable(AdventOfCodeSolutions
     2026/day01/day01_tests.cpp
     2026/day02/day02_tests.cpp
+    2026/day03/day03_tests.cpp
 )
 
 target_include_directories(
