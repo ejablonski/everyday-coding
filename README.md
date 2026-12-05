@@ -77,6 +77,7 @@ pdflatex <filename>.tex
 - [Day 01](./AdventOfCode/2026/day01) **
 - [Day 02](./AdventOfCode/2026/day02) **
 - [Day 03](./AdventOfCode/2026/day03) **
+- [Day 04](./AdventOfCode/2026/day04) 
 
 ### LeetCode
 
