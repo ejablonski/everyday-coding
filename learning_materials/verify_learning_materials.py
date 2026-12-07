@@ -4,7 +4,7 @@ for monographs in learning_materials/.
 
 Usage examples:
   python3 learning_materials/verify_learning_materials.py learning_materials/11.monotonic_stacks_and_queues.tex --cpp
-  python3 learning_materials/verify_learning_materials.py learning_materials/11.monotonic_stacks_and_queues.tex --cpp --pdf --render-diagrams /tmp/lm_preview
+  python3 learning_materials/verify_learning_materials.py learning_materials/11.monotonic_stacks_and_queues.tex --cpp --pdf --render-diagrams <external_scratch_dir> --dpi 110
   python3 learning_materials/verify_learning_materials.py --all --cpp
   python3 learning_materials/verify_learning_materials.py --book
 """
@@ -50,6 +50,142 @@ SINGLE_BACKTICK_RE = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 FIG_LABEL_PAGE_RE = re.compile(
     r"\\newlabel\{((?:fig|diag):[^}]+)\}\{\{[^}]*\}\{(\d+)\}"
 )
+HARD_INTERACTIVITY_RE = re.compile(
+    r"\b(click|clickable|clicked|clicking|tap to|hover over|scroll (?:up|down|back)|"
+    r"sidebar bookmarks?|ctrl\+f|alt\+left|digital pdf viewers?)\b",
+    re.IGNORECASE,
+)
+INTERACTIVE_WORD_RE = re.compile(r"\binteractive\b", re.IGNORECASE)
+URL_MACRO_RE = re.compile(r"\\url\{[^}]*\}")
+USEPACKAGE_RE = re.compile(r"\\usepackage(?:\[[^\]]*\])?\{([^}]+)\}")
+TIKZLIB_RE = re.compile(r"\\usetikzlibrary\{([^}]+)\}")
+def extract_idxterms(line: str) -> list[str]:
+    """Extract all brace-balanced \\idxterm{...} arguments from a line."""
+    terms: list[str] = []
+    marker = r"\idxterm"
+    pos = 0
+    while True:
+        idx = line.find(marker, pos)
+        if idx == -1:
+            break
+        res = _extract_brace_group(line, idx + len(marker))
+        if res is None:
+            pos = idx + len(marker)
+            continue
+        val, pos = res
+        terms.append(val)
+    return terms
+
+
+def _has_unescaped_char(s: str, target: str) -> bool:
+    for i, ch in enumerate(s):
+        if ch == target and (i == 0 or s[i - 1] != "\\"):
+            return True
+    return False
+
+
+def validate_idxterm(term: str) -> tuple[str | None, str | None]:
+    """Return (error_msg, warn_msg) for a single \\idxterm argument."""
+    if not term:
+        return "empty \\idxterm{}.", None
+    if term.count("!") > 1:
+        return None, f"\\idxterm{{{term}}} exceeds 2-level Parent!Subentry hierarchy."
+    # Check each hierarchy level independently (supports makeindex sort@display)
+    for level in term.split("!"):
+        if "@" in level:
+            sort_key, display = level.split("@", 1)
+            if not sort_key.strip() or "$" in sort_key or "@" in display:
+                return f"malformed sort@display in \\idxterm{{{term}}}.", None
+            if _has_unescaped_char(level, "|") or _has_unescaped_char(level, '"'):
+                return f"unescaped makeindex metacharacter ('|' or '\"') in \\idxterm{{{term}}}.", None
+        else:
+            if "$" in level:
+                return (
+                    f"raw math '$' without sort@display key in \\idxterm{{{term}}} "
+                    "(use Plain Sort Key@Display with math).",
+                    None,
+                )
+            if _has_unescaped_char(level, "|") or _has_unescaped_char(level, '"'):
+                return f"unescaped makeindex metacharacter ('|' or '\"') in \\idxterm{{{term}}}.", None
+    return None, None
+LABEL_RE = re.compile(r"\\label\{([^}]+)\}")
+
+
+def _extract_brace_group(text: str, pos: int) -> tuple[str, int] | None:
+    """Read a balanced {...} group starting at pos (skipping leading whitespace)."""
+    n = len(text)
+    while pos < n and text[pos].isspace():
+        pos += 1
+    if pos >= n or text[pos] != "{":
+        return None
+    depth = 0
+    start = pos + 1
+    i = pos
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start:i], i + 1
+        i += 1
+    return None
+
+
+def extract_tryitbox_ids(text: str) -> list[str]:
+    """Extract the <label-id> argument (2nd or 3rd brace group) from \\begin{tryitbox},
+    tolerating nested braces such as \\texttt{...} or $10^{18}$ in the title argument."""
+    ids: list[str] = []
+    marker = r"\begin{tryitbox}"
+    pos = 0
+    while True:
+        idx = text.find(marker, pos)
+        if idx == -1:
+            break
+        cur = idx + len(marker)
+        groups: list[str] = []
+        for _ in range(3):
+            res = _extract_brace_group(text, cur)
+            if res is None:
+                break
+            val, cur = res
+            groups.append(val)
+        if len(groups) >= 2:
+            ids.append(groups[-1].strip())
+        pos = cur
+    return ids
+
+
+def parse_preamble_deps(text: str) -> tuple[set[str], set[str]]:
+    """Extract (packages, tikz_libraries) declared before \\begin{document}."""
+    doc_pos = text.find(r"\begin{document}")
+    preamble = text[:doc_pos] if doc_pos != -1 else text
+    pkgs: set[str] = set()
+    libs: set[str] = set()
+    for raw in preamble.splitlines():
+        cleaned = re.sub(r"(?<!\\)%.*$", "", raw)
+        for m in USEPACKAGE_RE.finditer(cleaned):
+            for p in m.group(1).split(","):
+                p = p.strip()
+                if p:
+                    pkgs.add(p)
+        for m in TIKZLIB_RE.finditer(cleaned):
+            for lib in m.group(1).split(","):
+                lib = lib.strip()
+                if lib:
+                    libs.add(lib)
+    return pkgs, libs
+
+
+def load_compendium_deps() -> tuple[set[str], set[str]] | None:
+    book_path = LM_DIR / "complete_study_guide.tex"
+    if not book_path.exists():
+        return None
+    return parse_preamble_deps(book_path.read_text(encoding="utf-8-sig"))
 
 
 def is_inside(child: Path, parent: Path) -> bool:
@@ -120,9 +256,15 @@ def extract_listings(text: str) -> list[tuple[int, str]]:
     return results
 
 
-def check_tex_hygiene(tex_path: Path, fix_bom: bool) -> tuple[list[str], list[str]]:
+def check_tex_hygiene(
+    tex_path: Path,
+    fix_bom: bool,
+    compendium_deps: tuple[set[str], set[str]] | None = None,
+) -> tuple[list[str], list[str], dict[str, list[tuple[str, int]]], dict[str, list[tuple[str, int]]]]:
     errors: list[str] = []
     warnings: list[str] = []
+    idx_terms: dict[str, list[tuple[str, int]]] = {}
+    non_sol_labels: dict[str, list[tuple[str, int]]] = {}
 
     raw_bytes = tex_path.read_bytes()
     if raw_bytes.startswith(b"\xef\xbb\xbf"):
@@ -211,7 +353,7 @@ def check_tex_hygiene(tex_path: Path, fix_bom: bool) -> tuple[list[str], list[st
 
     # 9. tryitbox solution reference consistency (\label{sol:...} or legacy \hypertarget{sol:...})
     prose_text = "\n".join(line for _, line in prose_lines)
-    linked = set(re.findall(r"\\begin\{tryitbox\}(?:\{[^}]*\}){1,2}\{([^}]+)\}", prose_text))
+    linked = set(extract_tryitbox_ids(prose_text))
     targets = set(re.findall(r"\\(?:label|hypertarget)\{sol:([^}]+)\}", prose_text))
     for missing in sorted(linked - targets):
         errors.append(f"[TryIt] Exercise '{missing}' has no matching \\label{{sol:{missing}}}.")
@@ -231,7 +373,76 @@ def check_tex_hygiene(tex_path: Path, fix_bom: bool) -> tuple[list[str], list[st
         if re.search(r"\bred!(15|20|80!black)\b", body):
             warnings.append(f"[TikZ] L{t_start}: ad-hoc red shade found; prefer red!70!black strictly for pruned/error states.")
 
-    return errors, warnings
+    # 11. Print-native zero-interactivity wording & \idxterm / non-sol label hygiene
+    in_body = False
+    in_further_reading = False
+    in_version_history = False
+    file_idx_seen: dict[str, set[str]] = {}
+    for lineno, line in prose_lines:
+        if r"\begin{document}" in line:
+            in_body = True
+        if not in_body:
+            continue
+        sec_m = re.search(r"\\section\*?\{([^}]+)\}", line)
+        if sec_m:
+            sec_title = sec_m.group(1).strip().lower()
+            in_version_history = "version history" in sec_title
+            in_further_reading = "further reading" in sec_title
+
+        if not in_version_history:
+            stripped_urls = URL_MACRO_RE.sub("", line)
+            for m in HARD_INTERACTIVITY_RE.finditer(stripped_urls):
+                errors.append(
+                    f"[PrintNative] L{lineno}: interactivity wording '{m.group(0)}' violates print-native prose rule."
+                )
+            if not in_further_reading:
+                for m in INTERACTIVE_WORD_RE.finditer(stripped_urls):
+                    errors.append(
+                        f"[PrintNative] L{lineno}: interactivity wording '{m.group(0)}' violates print-native prose rule."
+                    )
+
+        for raw_term in extract_idxterms(line):
+            term = raw_term.strip()
+            idx_err, idx_warn = validate_idxterm(term)
+            if idx_err:
+                errors.append(f"[Index] L{lineno}: {idx_err}")
+                continue
+            if idx_warn:
+                warnings.append(f"[Index] L{lineno}: {idx_warn}")
+            # Normalize sort key for case-collision checks
+            canonical_key = "!".join(lvl.split("@", 1)[0].strip() for lvl in term.split("!"))
+            low = canonical_key.lower()
+            file_idx_seen.setdefault(low, set()).add(canonical_key)
+            idx_terms.setdefault(low, []).append((canonical_key, lineno))
+
+        if not is_master_book:
+            for m in LABEL_RE.finditer(line):
+                lbl = m.group(1).strip()
+                if not lbl.startswith("sol:"):
+                    non_sol_labels.setdefault(lbl, []).append((tex_path.name, lineno))
+
+    for low, variants in sorted(file_idx_seen.items()):
+        if len(variants) > 1:
+            warnings.append(
+                f"[Index] Case collision within file for '{low}': {sorted(variants)}."
+            )
+
+    # 12. Compendium preamble parity (\usepackage and \usetikzlibrary vs complete_study_guide.tex)
+    if not is_master_book and compendium_deps is not None:
+        book_pkgs, book_libs = compendium_deps
+        mod_pkgs, mod_libs = parse_preamble_deps(text)
+        for pkg in sorted(mod_pkgs - book_pkgs):
+            errors.append(
+                f"[CompendiumParity] Package '{pkg}' is not loaded in complete_study_guide.tex "
+                "(standalone subpreambles=false will break --book)."
+            )
+        for lib in sorted(mod_libs - book_libs):
+            errors.append(
+                f"[CompendiumParity] TikZ library '{lib}' is not loaded in complete_study_guide.tex "
+                "(standalone subpreambles=false will break --book)."
+            )
+
+    return errors, warnings, idx_terms, non_sol_labels
 
 
 def check_cpp_listings(tex_path: Path, cxx: str) -> tuple[list[str], list[str], int]:
@@ -301,6 +512,7 @@ def build_pdf_and_render(
     tex_path: Path,
     render_dir: Path | None,
     explicit_pages: list[int] | None,
+    dpi: int = 110,
 ) -> tuple[list[str], list[str], list[Path]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -363,6 +575,12 @@ def build_pdf_and_render(
 
         if "There were undefined references" in last_stdout:
             errors.append("[PDF] Unresolved LaTeX references detected after final pass.")
+        if "There were multiply-defined labels" in last_stdout:
+            warnings.append("[PDF] Multiply-defined LaTeX labels detected after final pass.")
+        if "Label(s) may have changed" in last_stdout:
+            warnings.append("[PDF] LaTeX reported 'Label(s) may have changed' after final pass.")
+        if "headheight is too small" in last_stdout:
+            warnings.append("[PDF] fancyhdr reported 'headheight is too small' (bump headheight=22pt).")
         if "destination with the same identifier" in last_stdout:
             dup_lines = [l.strip() for l in last_stdout.splitlines() if "destination with the same identifier" in l][:3]
             warnings.append("[PDF] Duplicate hyperref destination: " + " | ".join(dup_lines))
@@ -392,7 +610,7 @@ def build_pdf_and_render(
         if target_pages:
             for p in target_pages:
                 proc = subprocess.run(
-                    [pdftoppm, "-png", "-r", "150", "-f", str(p), "-l", str(p), str(pdf_path), str(prefix_base)],
+                    [pdftoppm, "-png", "-r", str(dpi), "-f", str(p), "-l", str(p), str(pdf_path), str(prefix_base)],
                     capture_output=True,
                     text=True,
                 )
@@ -416,7 +634,11 @@ def main() -> int:
     parser.add_argument("--all", action="store_true", help="Verify all XX.*.tex monographs.")
     parser.add_argument("--book", action="store_true", help="Compile and verify complete_study_guide.tex (implies --pdf).")
     parser.add_argument("--cpp", action="store_true", help="Compile-check standalone C++23 listings.")
-    parser.add_argument("--pdf", action="store_true", help="Compile twice with pdflatex and clean aux files.")
+    parser.add_argument(
+        "--pdf",
+        action="store_true",
+        help="Compile with pdflatex (up to 3 stabilized passes + makeindex) and clean aux files.",
+    )
     parser.add_argument(
         "--render-diagrams",
         type=Path,
@@ -429,6 +651,12 @@ def main() -> int:
         default=None,
         help="Explicit comma/range page list to render with --render-diagrams (e.g. '2,5-7').",
     )
+    parser.add_argument(
+        "--dpi",
+        type=int,
+        default=110,
+        help="DPI resolution for pdftoppm PNG rendering (default: 110).",
+    )
     parser.add_argument("--fix-bom", action="store_true", help="Strip UTF-8 BOM from checked .tex files.")
     parser.add_argument("--cxx", default="g++", help="C++23 compiler executable (default: g++).")
     parser.add_argument(
@@ -437,6 +665,9 @@ def main() -> int:
         help="Treat diagrams_review.tex as a hard Clean Directory error.",
     )
     args = parser.parse_args()
+
+    if args.pages is not None and args.render_diagrams is None:
+        parser.error("--pages requires --render-diagrams <external_scratch_dir>.")
 
     if args.render_diagrams is not None or args.book:
         args.pdf = True
@@ -472,6 +703,10 @@ def main() -> int:
         total_errors += len(dir_errors)
         total_warnings += len(dir_warnings)
 
+    compendium_deps = load_compendium_deps()
+    global_idx_variants: dict[str, dict[str, set[str]]] = {}
+    global_non_sol_labels: dict[str, list[tuple[str, int]]] = {}
+
     for tex_path in targets:
         if not tex_path.exists():
             print(f"=== {tex_path} ===\n  ERROR: File not found.")
@@ -479,7 +714,15 @@ def main() -> int:
             continue
 
         rel = tex_path.relative_to(REPO_ROOT).as_posix() if is_inside(tex_path, REPO_ROOT) else str(tex_path)
-        errs, warns = check_tex_hygiene(tex_path, fix_bom=args.fix_bom)
+        errs, warns, idx_terms, non_sol_labels = check_tex_hygiene(
+            tex_path, fix_bom=args.fix_bom, compendium_deps=compendium_deps
+        )
+        for low, entries in idx_terms.items():
+            for term, _ in entries:
+                global_idx_variants.setdefault(low, {}).setdefault(term, set()).add(tex_path.name)
+        for lbl, locs in non_sol_labels.items():
+            global_non_sol_labels.setdefault(lbl, []).extend(locs)
+
         cpp_count = 0
         if args.cpp:
             c_errs, c_warns, cpp_count = check_cpp_listings(tex_path, args.cxx)
@@ -489,7 +732,7 @@ def main() -> int:
         rendered: list[Path] = []
         if args.pdf:
             p_errs, p_warns, rendered = build_pdf_and_render(
-                tex_path, args.render_diagrams, explicit_pages
+                tex_path, args.render_diagrams, explicit_pages, dpi=args.dpi
             )
             errs.extend(p_errs)
             warns.extend(p_warns)
@@ -511,6 +754,26 @@ def main() -> int:
 
         total_errors += len(errs)
         total_warnings += len(warns)
+
+    # Cross-module checks when auditing multiple files (e.g. --all)
+    if len(targets) > 1:
+        cross_warns: list[str] = []
+        for low, variant_map in sorted(global_idx_variants.items()):
+            if len(variant_map) > 1:
+                summary = ", ".join(f"{v!r} ({sorted(files)[0]})" for v, files in sorted(variant_map.items()))
+                cross_warns.append(f"[Index] Cross-module case collision for '{low}': {summary}")
+        for lbl, locs in sorted(global_non_sol_labels.items()):
+            distinct_files = {fname for fname, _ in locs}
+            if len(distinct_files) > 1:
+                where = ", ".join(f"{fname}:L{ln}" for fname, ln in locs)
+                cross_warns.append(
+                    f"[Labels] Duplicate non-sol label '{lbl}' across modules ({where}); prefix with module ID."
+                )
+        if cross_warns:
+            print("\n=== Cross-Module Checks ===")
+            for w in cross_warns:
+                print(f"  WARN:  {w}")
+            total_warnings += len(cross_warns)
 
     print(f"\nSummary: {len(targets)} file(s) checked, {total_errors} error(s), {total_warnings} warning(s).")
     return 1 if total_errors else 0

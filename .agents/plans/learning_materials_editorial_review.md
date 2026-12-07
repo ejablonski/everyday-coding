@@ -261,9 +261,9 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
 - [x] **E0.1 Align `.agents/skills/learning-materials/SKILL.md` with This Plan:** *(Completed 2026-12-07)*
   - [x] Clarified 4–5 rendered PDF line (~60–80 word) rhythm vs. explanation depth, codified "Human Explaining to Another Human", Prose-to-Code Parity, Cold-Problem Test, Home vs. Consumer `\modlink`, Zero-Interactivity Wording, `\idxterm` Taxonomy, label scoping, and 5-Persona Review.
   - [x] Extracted `pdflatex`-verified canonical template to `.agents/skills/learning-materials/references/canonical_preamble.tex` (synced with `complete_study_guide.tex`).
-- [ ] **E0.2 Pre-Pilot Tooling & Compendium Parity Patch (10–15 min before E1.1):**
-  - [ ] Harden `learning_materials/verify_learning_materials.py`: (a) replace hardcoded `/tmp/lm_preview` docstring (L7) with `<external_scratch_dir>` and update `--pdf` help text (L419); (b) error cleanly if `--pages` is passed without `--render-diagrams`; (c) add `--dpi` option (default `110`); (d) add deterministic lint checks for reader-facing interactivity wording (exempting Further Reading external descriptions & Version History), `pdflatex` warnings (`multiply-defined`, `Label(s) may have changed`, `fancyhdr` headheight), `\idxterm` syntax/case collisions, `\usepackage`/`\usetikzlibrary` parity with `complete_study_guide.tex`, and duplicate non-`sol:` labels under `--all`; (e) fix `tryitbox` regex (L214) for nested braces in `<Short Title>`.
-  - [ ] Sync `learning_materials/complete_study_guide.tex`: add missing `ostream` to `\lstset` (L287), fix stale comment `18` $\to$ `19` (L6), and scrub interactivity wording on `L383`, `L396`, and `L611`.
+- [x] **E0.2 Pre-Pilot Tooling & Compendium Parity Patch (10–15 min before E1.1):** *(Completed 2026-12-07)*
+  - [x] Hardened `learning_materials/verify_learning_materials.py`: (a) replaced hardcoded `/tmp/lm_preview` docstring (L7) with `<external_scratch_dir>` and updated `--pdf` help text; (b) errored cleanly if `--pages` is passed without `--render-diagrams`; (c) added `--dpi` option (default `110`); (d) added deterministic lint checks for reader-facing interactivity wording (exempting Further Reading external descriptions & Version History), `pdflatex` warnings (`multiply-defined`, `Label(s) may have changed`, `fancyhdr` headheight), brace-balanced `\idxterm` syntax/case collisions (supporting `sort@display` and escaped accents), `\usepackage`/`\usetikzlibrary` parity with `complete_study_guide.tex`, and duplicate non-`sol:` labels across modules; (e) replaced `tryitbox` regex with brace-balanced extraction.
+  - [x] Synced `learning_materials/complete_study_guide.tex`: added missing `ostream` to `\lstset`, fixed stale comment `18` $\to$ `19`, updated `17 Connected Algorithmic Monographs`, scrubbed interactivity wording on `L383`, `L396`, and `L611`, rebuilt `complete_study_guide.pdf` (652 pages, 0 errors), and visually verified Cover, Study Roadmap, and Index opener PNGs.
 
 ### Phase E1: Gold-Standard Pilot — `02.modular_arithmetic.tex` (HARD STOP for User Review)
 - [ ] **E1.1 Run Full 5-Persona Review & Expansion on `learning_materials/02.modular_arithmetic.tex`:**
@@ -326,7 +326,7 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-
 | Deliverable | 5-Persona Audit | Rewrite & Math Verify | Visual & Delta Sign-Off | Status |
 |---|---|---|---|---|
 | **E0.1:** Align `.agents/skills/learning-materials/SKILL.md` + `canonical_preamble.tex` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
-| **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `[ ]` | `[ ]` | `[ ]` |
+| **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E1.1 (Pilot):** `02.modular_arithmetic.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E1.2 (Gate):** User Pilot Review & Prompt Calibration | N/A | N/A | `[ ]` | `[ ]` |
 | **E2.1:** `01.combinatorics_permutations.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

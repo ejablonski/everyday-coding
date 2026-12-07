@@ -3,7 +3,7 @@
 % --- Standalone Loader (skips preambles of included XX.*.tex modules verbatim) ---
 \usepackage[subpreambles=false]{standalone}
 
-% --- Core LaTeX Packages (union of all 18 canonical modules) ---
+% --- Core LaTeX Packages (union of all 19 canonical modules) ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[scaled=0.95]{helvet}
@@ -284,7 +284,7 @@
     keywordstyle=\color{codekw}\bfseries,
     morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires,consteval,constinit},
     keywordstyle=[2]\color{codetype}\bfseries,
-    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int32_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,ranges,views,nodiscard,greater,less,plus,multiplies,numeric_limits,hash,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate,abs,min,max,sort,unique,reverse},
+    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int32_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,ranges,views,nodiscard,ostream,greater,less,plus,multiplies,numeric_limits,hash,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate,abs,min,max,sort,unique,reverse},
     moredelim=[l][\color{codeblue}\bfseries]{\#},
     deletestring=[b]',
     commentstyle=\color{codegreen}\itshape,
@@ -375,12 +375,12 @@
     {\small\bfseries\color{accentteal}COMPLETE STUDY COMPENDIUM \quad|\quad MODULES 00--17}\\[8pt]
     {\Huge\bfseries\color{primaryblue}Algorithms, Mathematics \&}\\[4pt]
     {\Huge\bfseries\color{primaryblue}Modern C++23 Study Guide}\\[10pt]
-    {\large\color{codegray}Unified Print \& Screen Edition: Decision Guide, C++23 Reference, and 17 Self-Contained Algorithmic Monographs}\\[10pt]
+    {\large\color{codegray}Unified Print \& Screen Edition: Decision Guide, C++23 Reference, and 17 Connected Algorithmic Monographs}\\[10pt]
     {\footnotesize\color{codegray}Compiled \today \quad|\quad 19 Modules \quad|\quad 117 Verified C++23 Listings \quad|\quad Math-Audited}
 \end{tcolorbox}
 
 \begin{overviewbox}[How to Navigate This Unified Edition]
-This master volume compiles all 19 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with a \textbf{Visual Study Roadmap}, one unified Table of Contents, collapsible PDF sidebar bookmarks (organized by module, section, and subsection), clickable \texttt{Answer: p.~XX} exercise links, clickable cross-module jumps from the Decision Guide, and a back-of-book \textbf{Alphabetical Concept Index}. Start at \textbf{\modlink{m00a}{Module~00A (Problem-Solving Decision Guide)}} to triage an unseen problem, keep \textbf{\modlink{m00b}{Module~00B (Modern C++23 Quick Reference)}} handy for language idioms, and jump directly to any of \textbf{Modules~01--17} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
+This master volume compiles all 19 standalone modules in \texttt{learning\_materials/} into a single continuously paginated book with a \textbf{Visual Study Roadmap}, one unified Table of Contents, page-numbered \texttt{Answer: p.~XX} exercise references, cross-module references from the Decision Guide, and a back-of-book \textbf{Alphabetical Concept Index}. Start at \textbf{\modlink{m00a}{Module~00A (Problem-Solving Decision Guide)}} to triage an unseen problem, keep \textbf{\modlink{m00b}{Module~00B (Modern C++23 Quick Reference)}} handy for language idioms, and turn directly to any of \textbf{Modules~01--17} for deep intuition, diagrams, worked traces, and pen-and-paper drills.
 \end{overviewbox}
 
 % ============================================================================
@@ -393,7 +393,7 @@ This master volume compiles all 19 standalone modules in \texttt{learning\_mater
 \phantomsection
 \pdfbookmark[0]{Visual Study Roadmap}{study_roadmap}
 \section*{Visual Study Roadmap \& Prerequisite Tracks}
-{\small\color{codegray}Every module card below is clickable in digital PDF viewers. Solid arrows show recommended prerequisite flow; dashed arrows show strong algorithmic synergy.}
+{\small\color{codegray}Solid arrows show recommended prerequisite flow; dashed arrows show strong algorithmic synergy across chapters.}
 
 \vspace{6pt}
 \begin{center}
@@ -608,7 +608,7 @@ This master volume compiles all 19 standalone modules in \texttt{learning\_mater
 \markboth{Alphabetical Concept Index}{}
 \phantomsection
 \addcontentsline{toc}{part}{Alphabetical Concept Index}
-\indexprologue{\small\color{codegray}Every page number below is clickable in digital PDF viewers and jumps directly to the section where that concept, invariant, or algorithm is taught.\vspace{6pt}}
+\indexprologue{\small\color{codegray}Each page number below points directly to the section where that concept, invariant, or algorithm is introduced.\vspace{6pt}}
 \printindex
 
 \end{document}
