@@ -1,14 +1,15 @@
-# Learning Materials V2 Upgrades Plan (Compendium UX, Computational Geometry & Catch2 Katas)
+# Learning Materials V2 Upgrades Plan (Compendium UX, Computational Geometry, Triage Overhaul & Catch2 Katas)
 
 > **Purpose:** Master checkpoint tracker and agent handoff plan for the second wave of learning-materials upgrades in this repository. Execute phases strictly in order:
 > 1. **Phase 1:** Unified Compendium UX Upgrades (`complete_study_guide.tex` & `00.problem_solving_guide.tex`)
 > 2. **Phase 2:** New Module `17. Computational Geometry` (Algorithmic + Game Engine / Custom Rasterizer Focus, authored from day 1 under the Zero-Assumed-Math Mentoring Standard)
 > 3. **Phase 3:** Ultra-Picky "Zero-Assumed-Math" Mentoring & Comprehension Audit (All Modules `00`--`17`)
-> 4. **Phase 4:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory) — *strictly last*
+> 4. **Phase 4:** Actionable Problem-Triage Overhaul (`00.problem_solving_guide.tex`) — replace the dead-end 5-bucket overview with a step-by-step routing funnel to every module
+> 5. **Phase 5:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory) — *strictly last*
 >
 > **Governing Standards:**
 > - Always read `.agents/skills/learning-materials/SKILL.md` before modifying any file in `learning_materials/` (especially the **Zero-Assumed-Math Mentoring Standard** and **Pass 5 Comprehension Audit**).
-> - Always read `.agents/skills/test-cases/SKILL.md` before writing Catch2 v3 test suites in Phase 4.
+> - Always read `.agents/skills/test-cases/SKILL.md` before writing Catch2 v3 test suites in Phase 5.
 > - Historical V1 overhaul (Phases 0--7, Modules `00`--`16`) is archived as complete in `.agents/plans/learning_materials_overhaul.md`.
 
 ---
@@ -20,11 +21,11 @@ Before starting any checkpoint from this plan:
 1. **Confirm git branch:** Ensure you are working on the active feature branch off `master` (never commit unfinished work directly to `master`). Check the **Progress Matrix** at the bottom of this file for the next unchecked item.
 2. **Keep existing 18 standalone modules self-contained:** Never break standalone compilation of individual `learning_materials/XX.<topic>.tex` files when enhancing `complete_study_guide.tex`.
 3. **Mandatory Verification Gate before checking `[x]`:**
-   - **LaTeX / C++23 / Hygiene Gate (Phases 1 & 2):** Run `python3 learning_materials/verify_learning_materials.py --strict-dir` with `--cpp --pdf` on edited modules and `--book` on `complete_study_guide.tex`. Confirm **0 errors, 0 warnings, and 0 unresolved `??` references**.
-   - **Visual Inspection Gate (Pass 4 of `SKILL.md`):** Render newly added/edited pages (Roadmap DAG, clickable `00A` links, Index pages, and all Module 17 diagrams/cards) to an external scratch directory via `pdftoppm`, inspect the PNGs directly for collisions/bleeds/layout harmony, and delete temporary PNGs immediately.
+   - **LaTeX / C++23 / Hygiene Gate (Phases 1, 2 & 4):** Run `python3 learning_materials/verify_learning_materials.py --strict-dir` with `--cpp --pdf` on edited modules and `--book` on `complete_study_guide.tex`. Confirm **0 errors, 0 warnings, and 0 unresolved `??` references**.
+   - **Visual Inspection Gate (Pass 4 of `SKILL.md`):** Render newly added/edited pages (Roadmap DAG, clickable `00A` links, Index pages, all Module 17 diagrams/cards, and all Phase 4 triage flowcharts/tables) to an external scratch directory via `pdftoppm`, inspect the PNGs directly for collisions/bleeds/layout harmony, and delete temporary PNGs immediately.
    - **Math Audit Gate (Phases 2 & 3):** Independently verify every formula, worked trace, edge case, diagram annotation, and exercise solution in Python (zero shortcuts, following Phase 6 rigor from `learning_materials_overhaul.md`).
-   - **Mentoring & Comprehension Gate (Pass 5 of `SKILL.md`, Phases 2 & 3):** Audit every single subsection through the lens of a capable programmer who does not remember ~90% of formal math. Teach real terminology cleanly (never drop alien words like *bijection*, *Stirling numbers*, *monoid*, *coprime*, or `iff` without defining them in plain English + concrete tiny example first), show intermediate algebra steps, eliminate drive-by 2-sentence subsections, and include a thorough, breakable **Before You Start: Basics & Stuff to Know** (`prereqbox`, as long as the topic genuinely needs) right after `What You'll Learn`.
-   - **Kata Quality Gate (Phase 4):** Verify that (a) blank stubs compile cleanly under C++23 with `-Wall -Wextra` and `clang-tidy` (0 warnings), (b) default repo `ctest` remains 100% green while blank katas are unselected, and (c) every kata's Catch2 suite passes 100% when temporarily verified against a reference solution in scratch/local before restoring clean blank stubs.
+   - **Mentoring & Comprehension Gate (Pass 5 of `SKILL.md`, Phases 2, 3 & 4):** Audit every single subsection through the lens of a capable programmer who does not remember ~90% of formal math. Teach real terminology cleanly (never drop alien words like *bijection*, *Stirling numbers*, *monoid*, *coprime*, or `iff` without defining them in plain English + concrete tiny example first), show intermediate algebra steps, eliminate drive-by 2-sentence subsections, and include a thorough, breakable **Before You Start: Basics & Stuff to Know** (`prereqbox`, as long as the topic genuinely needs) right after `What You'll Learn`.
+   - **Kata Quality Gate (Phase 5):** Verify that (a) blank stubs compile cleanly under C++23 with `-Wall -Wextra` and `clang-tidy` (0 warnings), (b) default repo `ctest` remains 100% green while blank katas are unselected, and (c) every kata's Catch2 suite passes 100% when temporarily verified against a reference solution in scratch/local before restoring clean blank stubs.
    - **Version History:** Append a single concise `YYYY-MM-DD` row to every edited `XX.<topic>.tex` file.
 4. **Update this plan:** Check off completed `[x]` boxes, record completion dates in the **Progress Matrix**, and commit cleanly in logical per-phase or per-batch commits.
 
@@ -159,7 +160,49 @@ Execute an **ultra-picky, high-capability mentoring rewrite & comprehension audi
 
 ---
 
-## Phase 4: Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory)
+## Phase 4: Actionable Problem-Triage Overhaul (`learning_materials/00.problem_solving_guide.tex`)
+
+> **Why This Phase Exists (Real-World Usability Failure):** User testing on a fresh puzzle (AoC 2026 Day 4) exposed that Section 1 and Figure 1 (`Problem Objective Triage Framework`) fail at their one job — helping a reader go from an unfamiliar problem statement to the right module:
+> - **Dead-end academic buckets:** Figure 1 stops at five abstract labels (*Optimization, Enumeration, Decision, Counting, Querying*). There is no module called "Optimization", and telling a reader *"this is Optimization"* gives zero guidance on what to check next.
+> - **No module numbers or clickable links:** Figure 1 lists cryptic technique names without module numbers (`\modlink{mXX}{...}`) and omits half the library completely (Modules `02`, `03`, `09`, `13`, `14`, `15`, `16`, and `17` do not appear in Figure 1 at all!).
+> - **No follow-up branching questions:** Picking a bucket gives no next diagnostic question to separate competing modules (e.g., Greedy vs. DP vs. Binary Search on Answer vs. Shortest Path vs. Sliding Window vs. Modular/Periodic checks).
+> - **Backwards Step 3 lookup:** The Unified Problem Signal Index splits tables by module number (`01`..`17`), forcing a reader who does not yet know the module to linearly scan 17 separate tables.
+> - **Missing input-shape entry point & false-friend checks:** Real problems first reveal their *data shape* (strings, numbers/remainders, arrays/intervals, grids/graphs, trees, streams, 2D/3D geometry) and often wear disguises (e.g., `?` wildcards + 6 colors looking like Combinatorics `01` when it is actually modular residue-class periodicity `02`/`09`).
+
+Overhaul the entire triage experience in `learning_materials/00.problem_solving_guide.tex` so a reader facing any cold problem can walk a deterministic, step-by-step funnel from raw problem statement straight to clickable module numbers — with zero dead ends and 100% coverage of Modules `01`--`17`.
+
+### Execution Checkpoints
+
+- [ ] **4.1 Replace Dead-End Figure 1 & Section 1 with a Step-by-Step Routing Funnel (All 17 Modules Covered):**
+  - [ ] Retire the passive 5-column `fig:triage_tree` diagram and replace Section 1 with a concrete, repeatable **4-Step Cold-Start Triage Procedure** where every terminal leaf names and links (`\modlink{mXX}{Mod.~XX}`) to exact module(s) and **every single module `01`--`17` is reachable**:
+    1. **Step 1 — Start With What You Are Given (Input-Shape Router Diagram / Matrix):** Route immediately from the concrete data structure or domain in the prompt (*Strings / Patterns / Wildcards*, *Numbers / Primes / Remainders / Cycles*, *Arrays / Subarrays / Intervals*, *Grids / Networks / Dependencies*, *Trees / Hierarchies*, *Streams / Top-$K$ / Medians*, *2D/3D Points / Polygons / Rays*) to a short list of 2--4 clickable candidate modules.
+    2. **Step 2 — Follow-Up Yes/No Decision Trees (Kill Dead-End Labels):** For each major goal (*Find Min / Max*, *Is It Possible / Find Smallest Valid $k$*, *Count Ways vs. List All*, *Answer Many Queries / Maintain Updates*), provide explicit branching **next questions** in plain English (e.g., *"Can you write a monotonic `can_do(x)` yes/no check?"* $\to$ `\modlink{m08}{Mod.~08}`; *"Does a local choice always stay ahead?"* $\to$ `\modlink{m10}{Mod.~10}`; *"Do choices overlap into repeated subproblems?"* $\to$ `\modlink{m06}{Mod.~06}`; *"Are you testing candidate periods/divisors or grouping indices mod $k$?"* $\to$ `\modlink{m02}{Mod.~02}` / `\modlink{m03}{Mod.~03}` / `\modlink{m09}{Mod.~09}`). No branch may ever stop at a bare label like "Optimization".
+    3. **Step 3 — Filter by Input Size $N$ (Constraint Sieve):** Tighten Section 2 so it explicitly shows how $N$ *eliminates* candidates from Steps 1--2 (with concrete elimination examples, e.g., $N = 10^5$ knocking out $O(N^2)$ DP and Backtracking while keeping Greedy / BS / Monotonic Stack / Sliding Window / Segment Tree).
+    4. **Step 4 — Break Ties Between Look-Alikes ("False Friends & Disguise Breakers"):** Add a dedicated disambiguation table contrasting high-frequency traps:
+       - *Wildcards / colors asking for min period vs. counting assignments* (`02`/`09` vs. `01`),
+       - *Greedy vs. DP vs. Binary Search on Answer* (`10` vs. `06` vs. `08`),
+       - *Counting ways vs. Listing all configs* (`01`/`06` vs. `05`),
+       - *Sliding Window vs. Prefix Sum + HashMap vs. Monotonic Deque* (`13` vs. `04` vs. `11`),
+       - *Unweighted BFS vs. Dijkstra vs. Bellman-Ford vs. Grid DP* (`07` vs. `06`),
+       - *Static Prefix/Euler Tour vs. Dynamic Fenwick/Segment Tree* (`04`/`15` vs. `16`),
+       - *Exact KMP periodicity vs. Modular residue-class check when wildcards break borders* (`09` vs. `02`).
+
+- [ ] **4.2 Make the Signal Index Cold-Start Friendly (Symptom-First Lookup):**
+  - [ ] Add a compact **Quick Symptom-to-Module Matrix** (organized by problem domain/phrasing with an explicit clickable `\modlink{mXX}{Mod.~XX}` column on every row) OR reorganize Section 3 by **problem domain / symptom cluster** so a reader never has to guess which module table to open first.
+  - [ ] Audit all 17 modules' signal rows to add missing everyday/AoC phrasing (e.g., *"repeating pattern / shortest period / wrap-around buckets / wildcards `?`"* $\to$ `02` / `09`; *"smallest $k$ that works"* $\to$ `02` / `08`; *"cycles / repeated state transitions"* $\to$ `02` / `13`).
+
+- [ ] **4.3 Worked Cold-Start Triage Walkthroughs & Refreshed Pen-and-Paper Drills:**
+  - [ ] Add 2--3 step-by-step **Worked Triage Walkthroughs** tracing a raw, disguised problem statement through Steps 1 $\to$ 2 $\to$ 3 $\to$ 4 straight to the exact module(s) — explicitly including a "false-friend" walkthrough (such as a wildcard repeating-pattern puzzle that initially looks like Combinatorics `01` but routes cleanly to Modular Arithmetic `02` via residue classes).
+  - [ ] Refresh the **Triage Practice** exercises and solutions so every drill practices the exact 4-step routing procedure (removing ad-hoc hybrid labels like *"Querying / Structure"* from solutions) and sync Overview, Glossary, and `complete_study_guide.tex` index terms.
+
+- [ ] **4.4 Verification, Visual Inspection & Compendium Rebuild (Phase 4):**
+  - [ ] Run `python3 learning_materials/verify_learning_materials.py learning_materials/00.problem_solving_guide.tex --strict-dir --pdf --render-diagrams <scratch>` and `--book` on `complete_study_guide.tex` (0 errors, 0 warnings, 0 unresolved `??`, 0 duplicate destinations).
+  - [ ] Visually inspect every newly rendered page of `00.problem_solving_guide.pdf` (flowchart diagrams, decision trees, False-Friend table, symptom lookup, and worked walkthroughs) to verify zero overlaps, zero margin bleeds, clean typography, and working clickable `\modlink` annotations in `complete_study_guide.pdf`.
+  - [ ] Append a `YYYY-MM-DD` Version History entry to `00.problem_solving_guide.tex` and update the Progress Matrix below.
+
+---
+
+## Phase 5: Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory)
 
 Build an active-recall coding drill suite paired 1-to-1 with the learning materials, wired cleanly into the existing CMake + Catch2 v3 + `clang-tidy` build.
 
@@ -183,31 +226,31 @@ Build an active-recall coding drill suite paired 1-to-1 with the learning materi
 
 ### Execution Batches (1--3 Modules per Session)
 
-- [ ] **4.1 Batch 4A — Infrastructure + Pilot Katas (`08` & `13`):**
+- [ ] **5.1 Batch 5A — Infrastructure + Pilot Katas (`08` & `13`):**
   - [ ] Create `Katas/CMakeLists.txt`, `Katas/README.md`, and wire `add_subdirectory(./Katas)` into root `CMakeLists.txt`.
   - [ ] Create `Katas/08_binary_search/` (`lower_bound_idx`, `upper_bound_idx`, `first_true`, `search_rotated`, `integer_sqrt`) + 3-tier Catch2 suite.
   - [ ] Create `Katas/13_two_pointers_sliding_window/` (`two_sum_sorted`, `max_water_container`, `dedup_at_most_k`, `min_subarray_len`, `count_exact_k_distinct`) + 3-tier Catch2 suite.
   - [ ] Validate pilot end-to-end (CMake configure, `clang-tidy`, plain `ctest` green, reference pass on `[mod08]`/`[mod13]`, revert to clean blank stubs).
 
-- [ ] **4.2 Batch 4B — Math & Number Theory Katas (`01`--`04`):**
+- [ ] **5.2 Batch 5B — Math & Number Theory Katas (`01`--`04`):**
   - [ ] `Katas/01_combinatorics/`: `ModComb` (precomputed `nCr`/`nPr`), `derangements`, `catalan_mod`, `kth_permutation`.
   - [ ] `Katas/02_modular_arithmetic/`: `safe_mod`, `mod_pow`, `ext_gcd`, `mod_inverse`, `solve_crt`.
   - [ ] `Katas/03_number_theory/`: `is_prime`, `get_divisors`, `prime_factorize`, `sieve_primes`, `SpfFactorizer`, `segmented_sieve`, `totient_sieve`.
   - [ ] `Katas/04_sequences_and_series/`: `PrefixSum1D`, `PrefixSum2D`, `DifferenceArray`.
 
-- [ ] **4.3 Batch 4C — Recursion, DP, Graphs & Strings Katas (`05`, `06`, `07`, `09`):**
+- [ ] **5.3 Batch 5C — Recursion, DP, Graphs & Strings Katas (`05`, `06`, `07`, `09`):**
   - [ ] `Katas/05_recursion_backtracking/`: `subsets_unique`, `permutations_unique`, `generate_parentheses`, `solve_n_queens_count`.
   - [ ] `Katas/06_dynamic_programming/`: `coin_change_min`, `coin_change_ways`, `knapsack_01`, `edit_distance`, `lis_length`, `tsp_bitmask`.
   - [ ] `Katas/07_graph_algorithms/`: `bfs_shortest_paths`, `dijkstra`, `bellman_ford`, `kahn_topo_sort`, `is_bipartite`, `DSU` + `kruskal_mst`.
   - [ ] `Katas/09_string_algorithms/`: `DoubleRollingHash`, `compute_pi` + `kmp_search`, `z_function`, `manacher_longest_palindrome`, `Trie`.
 
-- [ ] **4.4 Batch 4D — Greedy, Monotonic, Bits & Heaps Katas (`10`, `11`, `12`, `14`):**
+- [ ] **5.4 Batch 5D — Greedy, Monotonic, Bits & Heaps Katas (`10`, `11`, `12`, `14`):**
   - [ ] `Katas/10_greedy/`: `max_non_overlapping_intervals`, `min_meeting_rooms`, `fractional_knapsack`, `min_rope_merge_cost`, `min_jumps`.
   - [ ] `Katas/11_monotonic_stacks_queues/`: `next_greater_elements`, `largest_rectangle_histogram`, `sum_subarray_mins`, `sliding_window_max`, `remove_k_digits`.
   - [ ] `Katas/12_bit_manipulation/`: `lowest_set_bit`, `single_two_numbers`, `PrefixXor`, `enumerate_submasks`, `gosper_k_subsets`.
   - [ ] `Katas/14_heaps_priority_queues/`: `BinaryMinHeap` (with `O(N)` Floyd heapify), `top_k_largest`, `merge_k_sorted`, `MedianStream`, `sliding_window_median`.
 
-- [ ] **4.5 Batch 4E — Trees, Fenwick/Segment Trees & Computational Geometry Katas (`15`, `16`, `17`):**
+- [ ] **5.5 Batch 5E — Trees, Fenwick/Segment Trees & Computational Geometry Katas (`15`, `16`, `17`):**
   - [ ] `Katas/15_trees_bsts/`: `EulerTour` (ancestor + subtree sum), `tree_diameter`, `BinaryLiftingLCA`, `is_valid_bst`, `bst_delete`.
   - [ ] `Katas/16_fenwick_segment_trees/`: `FenwickTree` (linear build, point add, range sum, `lower_bound` binary lifting), `TwoBitRangeSum`, `IterSegTree` (non-commutative monoid + max subarray node), `LazySegTree` (range add + range assign with `std::optional`).
   - [ ] `Katas/17_computational_geometry/`: `orient`, `barycentric`, `is_top_left_edge`, `segments_intersect`, `ray_triangle_intersect`, `clip_polygon_halfplane`, `polygon_area2`, `convex_hull`, `sweep_and_prune_aabb`.
@@ -232,8 +275,12 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `DONE (2026-12-01)` | `DONE (2026-12-01)` | `DONE (2026-12-01)` | `DONE (2026-12-01)` |
-| **Ph 4.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
-| **Ph 4.2:** Katas Batch 4B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 4.3:** Katas Batch 4C (`05`, `06`, `07`, `09`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 4.4:** Katas Batch 4D (`10`, `11`, `12`, `14`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 4.5:** Katas Batch 4E (`15`, `16`, `17`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 4.1:** Replace Figure 1 / Section 1 with 4-Step Actionable Triage Funnel (All 17 Modules) | `[ ]` | N/A | `[ ]` | `[ ]` |
+| **Ph 4.2:** Cold-Start Symptom-First Signal Index + Missing Everyday Signals | `[ ]` | N/A | `[ ]` | `[ ]` |
+| **Ph 4.3:** Worked Triage Walkthroughs + Refreshed Drills & Glossary/Book Sync | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 4.4:** `00A` + `complete_study_guide.pdf` Verification & Visual Pass | `[ ]` | N/A | `[ ]` | `[ ]` |
+| **Ph 5.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
+| **Ph 5.2:** Katas Batch 5B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 5.3:** Katas Batch 5C (`05`, `06`, `07`, `09`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 5.4:** Katas Batch 5D (`10`, `11`, `12`, `14`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **Ph 5.5:** Katas Batch 5E (`15`, `16`, `17`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
