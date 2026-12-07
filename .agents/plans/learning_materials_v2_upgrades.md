@@ -173,8 +173,8 @@ Overhaul the entire triage experience in `learning_materials/00.problem_solving_
 
 ### Execution Checkpoints
 
-- [ ] **4.1 Replace Dead-End Figure 1 & Section 1 with a Step-by-Step Routing Funnel (All 17 Modules Covered):**
-  - [ ] Retire the passive 5-column `fig:triage_tree` diagram and replace Section 1 with a concrete, repeatable **4-Step Cold-Start Triage Procedure** where every terminal leaf names and links (`\modlink{mXX}{Mod.~XX}`) to exact module(s) and **every single module `01`--`17` is reachable**:
+- [x] **4.1 Replace Dead-End Figure 1 & Section 1 with a Step-by-Step Routing Funnel (All 17 Modules Covered):**
+  - [x] Retire the passive 5-column `fig:triage_tree` diagram and replace Section 1 with a concrete, repeatable **4-Step Cold-Start Triage Procedure** where every terminal leaf names and links (`\modlink{mXX}{Mod.~XX}`) to exact module(s) and **every single module `01`--`17` is reachable**:
     1. **Step 1 — Start With What You Are Given (Input-Shape Router Diagram / Matrix):** Route immediately from the concrete data structure or domain in the prompt (*Strings / Patterns / Wildcards*, *Numbers / Primes / Remainders / Cycles*, *Arrays / Subarrays / Intervals*, *Grids / Networks / Dependencies*, *Trees / Hierarchies*, *Streams / Top-$K$ / Medians*, *2D/3D Points / Polygons / Rays*) to a short list of 2--4 clickable candidate modules.
     2. **Step 2 — Follow-Up Yes/No Decision Trees (Kill Dead-End Labels):** For each major goal (*Find Min / Max*, *Is It Possible / Find Smallest Valid $k$*, *Count Ways vs. List All*, *Answer Many Queries / Maintain Updates*), provide explicit branching **next questions** in plain English (e.g., *"Can you write a monotonic `can_do(x)` yes/no check?"* $\to$ `\modlink{m08}{Mod.~08}`; *"Does a local choice always stay ahead?"* $\to$ `\modlink{m10}{Mod.~10}`; *"Do choices overlap into repeated subproblems?"* $\to$ `\modlink{m06}{Mod.~06}`; *"Are you testing candidate periods/divisors or grouping indices mod $k$?"* $\to$ `\modlink{m02}{Mod.~02}` / `\modlink{m03}{Mod.~03}` / `\modlink{m09}{Mod.~09}`). No branch may ever stop at a bare label like "Optimization".
     3. **Step 3 — Filter by Input Size $N$ (Constraint Sieve):** Tighten Section 2 so it explicitly shows how $N$ *eliminates* candidates from Steps 1--2 (with concrete elimination examples, e.g., $N = 10^5$ knocking out $O(N^2)$ DP and Backtracking while keeping Greedy / BS / Monotonic Stack / Sliding Window / Segment Tree).
@@ -187,18 +187,18 @@ Overhaul the entire triage experience in `learning_materials/00.problem_solving_
        - *Static Prefix/Euler Tour vs. Dynamic Fenwick/Segment Tree* (`04`/`15` vs. `16`),
        - *Exact KMP periodicity vs. Modular residue-class check when wildcards break borders* (`09` vs. `02`).
 
-- [ ] **4.2 Make the Signal Index Cold-Start Friendly (Symptom-First Lookup):**
-  - [ ] Add a compact **Quick Symptom-to-Module Matrix** (organized by problem domain/phrasing with an explicit clickable `\modlink{mXX}{Mod.~XX}` column on every row) OR reorganize Section 3 by **problem domain / symptom cluster** so a reader never has to guess which module table to open first.
-  - [ ] Audit all 17 modules' signal rows to add missing everyday/AoC phrasing (e.g., *"repeating pattern / shortest period / wrap-around buckets / wildcards `?`"* $\to$ `02` / `09`; *"smallest $k$ that works"* $\to$ `02` / `08`; *"cycles / repeated state transitions"* $\to$ `02` / `13`).
+- [x] **4.2 Make the Signal Index Cold-Start Friendly (Symptom-First Lookup):**
+  - [x] Add a compact **Quick Symptom-to-Module Matrix** (organized by problem domain/phrasing with an explicit clickable `\modlink{mXX}{Mod.~XX}` column on every row) OR reorganize Section 3 by **problem domain / symptom cluster** so a reader never has to guess which module table to open first.
+  - [x] Audit all 17 modules' signal rows to add missing everyday/AoC phrasing (e.g., *"repeating pattern / shortest period / wrap-around buckets / wildcards `?`"* $\to$ `02` / `09`; *"smallest $k$ that works"* $\to$ `02` / `08`; *"cycles / repeated state transitions"* $\to$ `02` / `13`).
 
-- [ ] **4.3 Worked Cold-Start Triage Walkthroughs & Refreshed Pen-and-Paper Drills:**
-  - [ ] Add 2--3 step-by-step **Worked Triage Walkthroughs** tracing a raw, disguised problem statement through Steps 1 $\to$ 2 $\to$ 3 $\to$ 4 straight to the exact module(s) — explicitly including a "false-friend" walkthrough (such as a wildcard repeating-pattern puzzle that initially looks like Combinatorics `01` but routes cleanly to Modular Arithmetic `02` via residue classes).
-  - [ ] Refresh the **Triage Practice** exercises and solutions so every drill practices the exact 4-step routing procedure (removing ad-hoc hybrid labels like *"Querying / Structure"* from solutions) and sync Overview, Glossary, and `complete_study_guide.tex` index terms.
+- [x] **4.3 Worked Cold-Start Triage Walkthroughs & Refreshed Pen-and-Paper Drills:**
+  - [x] Add 2--3 step-by-step **Worked Triage Walkthroughs** tracing a raw, disguised problem statement through Steps 1 $\to$ 2 $\to$ 3 $\to$ 4 straight to the exact module(s) — explicitly including a "false-friend" walkthrough (such as a wildcard repeating-pattern puzzle that initially looks like Combinatorics `01` but routes cleanly to Modular Arithmetic `02` via residue classes).
+  - [x] Refresh the **Triage Practice** exercises and solutions so every drill practices the exact 4-step routing procedure (removing ad-hoc hybrid labels like *"Querying / Structure"* from solutions) and sync Overview, Glossary, and `complete_study_guide.tex` index terms.
 
-- [ ] **4.4 Verification, Visual Inspection & Compendium Rebuild (Phase 4):**
-  - [ ] Run `python3 learning_materials/verify_learning_materials.py learning_materials/00.problem_solving_guide.tex --strict-dir --pdf --render-diagrams <scratch>` and `--book` on `complete_study_guide.tex` (0 errors, 0 warnings, 0 unresolved `??`, 0 duplicate destinations).
-  - [ ] Visually inspect every newly rendered page of `00.problem_solving_guide.pdf` (flowchart diagrams, decision trees, False-Friend table, symptom lookup, and worked walkthroughs) to verify zero overlaps, zero margin bleeds, clean typography, and working clickable `\modlink` annotations in `complete_study_guide.pdf`.
-  - [ ] Append a `YYYY-MM-DD` Version History entry to `00.problem_solving_guide.tex` and update the Progress Matrix below.
+- [x] **4.4 Verification, Visual Inspection & Compendium Rebuild (Phase 4):**
+  - [x] Run `python3 learning_materials/verify_learning_materials.py learning_materials/00.problem_solving_guide.tex --strict-dir --pdf --render-diagrams <scratch>` and `--book` on `complete_study_guide.tex` (0 errors, 0 warnings, 0 unresolved `??`, 0 duplicate destinations).
+  - [x] Visually inspect every newly rendered page of `00.problem_solving_guide.pdf` (flowchart diagrams, decision trees, False-Friend table, symptom lookup, and worked walkthroughs) to verify zero overlaps, zero margin bleeds, clean typography, and working clickable `\modlink` annotations in `complete_study_guide.pdf`.
+  - [x] Append a `YYYY-MM-DD` Version History entry to `00.problem_solving_guide.tex` and update the Progress Matrix below.
 
 ---
 
@@ -275,10 +275,10 @@ Update a cell to `DONE (YYYY-MM-DD)` only after passing the **Mandatory Verifica
 | **Ph 3.4:** Mentoring Pass M4 (`10`, `11`, `12` --- Greedy/Mono/Bits) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.5:** Mentoring Pass M5 (`13`, `14`, `15` --- 2-Ptr/Heaps/Trees) | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` | `DONE (2026-11-29)` |
 | **Ph 3.6:** Mentoring Pass M6 (`16`, `17`, `00A`, `00B` + Full Compendium Rebuild) | `DONE (2026-12-01)` | `DONE (2026-12-01)` | `DONE (2026-12-01)` | `DONE (2026-12-01)` |
-| **Ph 4.1:** Replace Figure 1 / Section 1 with 4-Step Actionable Triage Funnel (All 17 Modules) | `[ ]` | N/A | `[ ]` | `[ ]` |
-| **Ph 4.2:** Cold-Start Symptom-First Signal Index + Missing Everyday Signals | `[ ]` | N/A | `[ ]` | `[ ]` |
-| **Ph 4.3:** Worked Triage Walkthroughs + Refreshed Drills & Glossary/Book Sync | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **Ph 4.4:** `00A` + `complete_study_guide.pdf` Verification & Visual Pass | `[ ]` | N/A | `[ ]` | `[ ]` |
+| **Ph 4.1:** Replace Figure 1 / Section 1 with 4-Step Actionable Triage Funnel (All 17 Modules) | `DONE (2026-12-07)` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **Ph 4.2:** Cold-Start Symptom-First Signal Index + Missing Everyday Signals | `DONE (2026-12-07)` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **Ph 4.3:** Worked Triage Walkthroughs + Refreshed Drills & Glossary/Book Sync | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **Ph 4.4:** `00A` + `complete_study_guide.pdf` Verification & Visual Pass | `DONE (2026-12-07)` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **Ph 5.1:** `Katas/` CMake + Pilot (`08`, `13`) | `[ ]` | `[ ]` (Oracle Stress Pass) | `[ ]` (`clang-tidy` + `ctest`) | `[ ]` |
 | **Ph 5.2:** Katas Batch 5B (`01`--`04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **Ph 5.3:** Katas Batch 5C (`05`, `06`, `07`, `09`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

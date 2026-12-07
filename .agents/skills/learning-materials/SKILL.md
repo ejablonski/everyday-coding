@@ -686,13 +686,17 @@ Problem-Solving & Decision Guide** (`learning_materials/00.problem_solving_guide
 - **Purpose**: The single document you open when facing an unfamiliar problem
   to immediately diagnose which algorithmic technique and topic module applies.
 - **Contents**:
-  1. **Algorithmic Classification Flowchart / Decision Tree**: Top-level
-     problem triage (Optimization, Enumeration, Decision, Counting, Querying).
-  2. **Unified Pattern Recognition Index**: Consolidated master lookup table
-     combining patterns from all modules:
-     `| Problem Signal / Keywords | Meaning | Technique | Module Document |`
-  3. **Module Registry**: Index of all available and upcoming topic modules
-     with a concise summary of their contents and status (Available ✓ / Planned).
+  1. **4-Step Cold-Start Triage Funnel**: Input-Shape Router (`fig:input_router`),
+     follow-up Yes/No Goal Decision Ladders (`fig:goal_opt_feas`,
+     `fig:goal_count_query`) covering all 17 modules with clickable `\modlink`
+     jumps, Input-Size Constraint Sieve, False-Friends disambiguation table,
+     and Worked Cold-Start Walkthroughs.
+  2. **Symptom-First Problem Signal Index**: Consolidated master lookup tables
+     grouped by problem domain/symptom cluster so readers never have to guess a
+     module number first:
+     `| Problem Symptom / Phrasing | Plain-English Meaning | Tool to Use | Module |`
+  3. **Module Registry**: Index of all available topic modules with a concise
+     summary of their contents and clickable `\modlink` targets.
 - **Maintenance**: When a new topic module is created, its pattern recognition
   rows and summary are integrated into the Master Decision Guide, and both
   documents are compiled. The Master Guide is a permanent, living tool that

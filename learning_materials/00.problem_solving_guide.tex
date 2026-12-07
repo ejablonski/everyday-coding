@@ -109,7 +109,13 @@
 
 % --- Canonical Shared TikZ Styles ---
 \tikzset{
-    lmarrow/.style={-{Stealth[length=5pt]}, thick, primaryblue}
+    lmbox/.style={draw=codeframe, fill=codebg, thick, rounded corners=2pt, inner sep=4pt, font=\small},
+    lmactive/.style={draw=primaryblue, fill=primaryblue!8, thick, rounded corners=2pt, inner sep=4pt, font=\small\bfseries, text=primaryblue},
+    lmaccepted/.style={draw=codegreen, fill=codegreen!10, thick, rounded corners=2pt, inner sep=4pt, font=\small\bfseries, text=codegreen},
+    lmpruned/.style={draw=red!70!black, fill=red!70!black!6, thick, dashed, rounded corners=2pt, inner sep=4pt, font=\small, text=red!70!black},
+    lmarrow/.style={-{Stealth[length=5pt]}, thick, primaryblue},
+    lmmuted/.style={-{Stealth[length=5pt]}, thick, codegray},
+    lmprunedarrow/.style={-{Stealth[length=5pt]}, thick, dashed, red!70!black}
 }
 
 % --- Hyperref Setup ---
@@ -164,6 +170,18 @@
     attach title to upper={\par\vspace{3pt}}
 }
 
+\newtcolorbox{watchoutbox}[1][Watch Out --- When It Breaks]{
+    enhanced,
+    colback=accentamber!6, colframe=accentamber!30,
+    borderline west={3.5pt}{0pt}{accentamber},
+    arc=3pt, boxrule=0.5pt,
+    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    before skip=8pt, after skip=8pt,
+    fonttitle=\bfseries\color{accentamber},
+    title={#1},
+    attach title to upper={\par\vspace{3pt}}
+}
+
 % --- Print-First Pen-and-Paper Exercise Environment ---
 \newcounter{exercise}
 \newtcolorbox{tryitbox}[3]{
@@ -199,12 +217,13 @@
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-This is the single document you open when facing an unfamiliar algorithmic problem. Instead of teaching one technique deeply, it teaches you how to \emph{diagnose}: classify the output goal via a 5-branch triage tree, read input-size constraints backward to rule out slow complexities, match problem keywords across all 17 finished modules in one unified index, and practice cold-start triage on paper.
+This is the single document you open when facing an unfamiliar algorithmic problem. Instead of leaving you stuck on vague academic labels, it gives you a repeatable \textbf{4-Step Cold-Start Triage Funnel}: route from the raw \textbf{input shape} to a short list of clickable modules (Step~1), walk concrete \textbf{Yes/No decision ladders} straight to module numbers (Step~2), eliminate slow candidates using \textbf{input size $N$} (Step~3), and break ties between look-alike traps called \textbf{False Friends} (Step~4). Then use the \textbf{Worked Walkthroughs}, the \textbf{Symptom-First Signal Index} covering all 17 modules, and 12 cold-start pen-and-paper drills to sharpen your instincts.
 \end{overviewbox}
 
-\vspace{-5pt}
+\vspace{-4pt}
 {\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
 
+\Needspace*{8\baselineskip}
 \begin{prereqbox}[Before You Start: Big-O \& Math Shorthand in Plain English]
 This library assumes you are a programmer first and may have forgotten almost all formal math. Every topic module has its own refresher, and here are the three universal building blocks used across the entire guide:
 \begin{enumerate}[itemsep=3pt, topsep=2pt]
@@ -220,394 +239,602 @@ This library assumes you are a programmer first and may have forgotten almost al
     \end{itemize}
     \item \textbf{Amortized Time (``Average Over a Whole Run''):}
     When a table says \textbf{$O(1)$ amortized} (like \texttt{std::vector::push\_back} or Monotonic Stack), individual steps can occasionally spike, yet the \emph{total} work over any $N$ operations is still guaranteed $\le c \cdot N$ --- so each operation averages out to $O(1)$.
-    \item \textbf{Five Recurring Math Symbols:}
-    $\sum_{i=1}^{N}$ is just a \texttt{for}-loop adding terms; $\prod_{i=1}^{N}$ is a \texttt{for}-loop multiplying terms; $\lfloor x \rfloor$ rounds down ($\lfloor 3.9 \rfloor = 3$) and $\lceil x \rceil$ rounds up ($\lceil 3.1 \rceil = 4$); $N! = 1 \times 2 \times \dots \times N$; $\binom{n}{k}$ (``$n$ choose $k$'') counts ways to pick $k$ items from $n$ ignoring order; and $[L, R]$ includes both ends whereas $[L, R)$ includes $L$ and excludes $R$.
+    \item \textbf{Six Recurring Math Symbols:}
+    $\sum_{i=1}^{N}$ is a \texttt{for}-loop adding terms; $\prod_{i=1}^{N}$ is a \texttt{for}-loop multiplying terms; $\lfloor x \rfloor$ rounds down ($\lfloor 3.9 \rfloor = 3$) and $\lceil x \rceil$ rounds up ($\lceil 3.1 \rceil = 4$); $N! = 1 \times 2 \times \dots \times N$; $\binom{n}{k}$ (``$n$ choose $k$'') counts ways to pick $k$ items from $n$ ignoring order; $i \bmod k$ (\texttt{i \% k}) groups positions into $k$ repeating wrap-around buckets ($0, 1, \dots, k{-}1$); and $[L, R]$ includes both ends whereas $[L, R)$ includes $L$ and excludes $R$.
 \end{enumerate}
 \end{prereqbox}
 
 \renewcommand{\sectionbreak}{\clearpage}
 
 % ============================================================================
-\section{How to Use This Guide and Classify the Problem}
+\section{The 4-Step Cold-Start Triage Funnel}
+\idxterm{Problem Triage Funnel (4-Step)}
 \idxterm{Problem Triage Framework}
 \label{sec:tree}
 % ============================================================================
 
-Within your first 60 seconds reading any problem statement, answer three questions:
-\begin{enumerate}
-    \item \textbf{What kind of answer is required?} Optimization, Enumeration, Decision, Counting, or Querying? (Figure~\ref{fig:triage_tree})
-    \item \textbf{How large is the input $N$?} Constraints immediately reveal which complexity classes can pass. (Section~\ref{sec:size})
-    \item \textbf{Which keywords point to a known pattern?} Match the symptom in Section~\ref{sec:index} and open that module.
-\end{enumerate}
+When an unfamiliar problem lands in front of you, do \emph{not} guess a clever algorithm name from scratch. Walk these four steps in order --- every path terminates at clickable module numbers across \textbf{all 17 modules}:
 
-\begin{figure}[htbp]
+\begin{calloutbox}{Your 60-Second Diagnosis Loop}
+\begin{enumerate}[itemsep=1pt, topsep=1pt]
+    \item \textbf{Step 1 --- Start With What You Are Given (Input-Shape Router):} Match the prompt's raw data shape to narrow 17 modules down to a 2--4 module shortlist (Figure~\ref{fig:input_router}).
+    \item \textbf{Step 2 --- Walk a Yes/No Goal Ladder:} Pick the output goal (Min/Max, Feasibility/Period, Count vs.\ List, or Queries/Streams) and follow plain-English checks to exact modules (Figures~\ref{fig:goal_opt_feas}--\ref{fig:goal_count_query}).
+    \item \textbf{Step 3 --- Filter by Input Size $N$:} Plug max $N$ into the complexity sieve to eliminate slow candidates (Section~\ref{sec:size}).
+    \item \textbf{Step 4 --- Break Ties Between False Friends:} If two modules still look plausible, run a 1-line tie-breaker test to strip off surface disguises (Section~\ref{sec:false_friends}).
+\end{enumerate}
+\end{calloutbox}
+
+\subsection{Step 1: Start With What You Are Given (Input-Shape Router)}
+\idxterm{Input-Shape Router}
+
+Real problems reveal their \emph{data shape} before they reveal their algorithm. Match your prompt's input on the left of Figure~\ref{fig:input_router} and keep its candidate modules (if a prompt mixes two shapes, keep both rows' union for Step~2).
+
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
-    hdr/.style={draw=primaryblue, fill=primaryblue!8, thick, rounded corners=3pt, align=center, inner sep=3.5pt, text width=2.48cm},
-    body/.style={draw=codeframe, fill=white, thick, rounded corners=2pt, align=left, font=\scriptsize, text width=2.48cm, inner sep=4pt, minimum height=3.15cm}
+    x=1cm, y=1cm,
+    colhdr/.style={draw=primaryblue, fill=primaryblue!10, thick, rounded corners=2.5pt, align=center, font=\scriptsize\bfseries, text=primaryblue, inner sep=3pt, minimum height=0.52cm},
+    inshape/.style={draw=primaryblue!75, fill=primaryblue!5, thick, rounded corners=3pt, anchor=west, align=left, text width=5.30cm, inner sep=3.5pt, minimum height=0.92cm},
+    lane/.style={draw=codeframe, fill=codebg, line width=0.6pt, rounded corners=3pt},
+    mpill4/.style={draw=accentteal!75, fill=white, thick, rounded corners=2.2pt, align=center, text width=2.14cm, inner sep=2pt, minimum height=0.74cm},
+    mpill3/.style={draw=accentteal!75, fill=white, thick, rounded corners=2.2pt, align=center, text width=2.92cm, inner sep=2pt, minimum height=0.74cm}
 ]
-    % Root Banner across x = 0.0 .. 15.3
-    \node[draw=primaryblue, fill=codebg, rounded corners=4pt, thick, align=center, inner sep=6pt, text width=14.7cm] (root) at (7.65, 7.20) {
-        \textbf{\normalsize\color{primaryblue}Problem Objective Triage Framework}\\[2pt]
-        \scriptsize\color{codegray}Classify the required output format first to eliminate irrelevant algorithmic families.
-    };
+    % Column Headers
+    \node[colhdr, anchor=west, text width=5.32cm] at (0.00, 9.72) {RAW INPUT SHAPE IN THE PROMPT};
+    \node[colhdr, anchor=west, text width=9.76cm] at (6.25, 9.72) {CLICKABLE CANDIDATE MODULES (ALL 17 COVERED)};
 
-    % Clean orthogonal bus bar from root.south down to 5 columns
-    % Column centers: 1.45, 4.55, 7.65, 10.75, 13.85 (spacing 3.10 cm; outer card width ~2.74 cm -> 0.36 cm gutter!)
-    \draw[thick, primaryblue] (root.south) -- (7.65, 6.28);
-    \draw[thick, primaryblue] (1.45, 6.28) -- (13.85, 6.28);
+    % 8 Rows: y = 8.75, 7.60, 6.45, 5.30, 4.15, 3.00, 1.85, 0.70 (dy = 1.15 cm; lane +/- 0.48 cm)
+    % --- Row 1: Strings, Patterns & Wildcards (y = 8.75) ---
+    \node[inshape] (s1) at (0.00, 8.75) {\textbf{\scriptsize\color{primaryblue}1. Strings, Patterns \& Wildcards}\\[-1pt]\tiny\color{codegray}Substrings, palindromes, prefixes, \texttt{?} wildcards, periods};
+    \filldraw[lane] (6.25, 8.27) rectangle (16.25, 9.23);
+    \draw[lmarrow] (s1.east) -- (6.25, 8.75);
+    \node[mpill4] at (7.52, 8.75) {\modlink{m09}{\textbf{\scriptsize\color{accentteal}Mod.~09}}\\[-1pt]\tiny\color{codeink}KMP, Z, Hash, Trie};
+    \node[mpill4] at (10.00, 8.75) {\modlink{m02}{\textbf{\scriptsize\color{accentteal}Mod.~02}}\\[-1pt]\tiny\color{codeink}Wildcard Mod Period};
+    \node[mpill4] at (12.48, 8.75) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[-1pt]\tiny\color{codeink}LCS / Edit 2-Str DP};
+    \node[mpill4] at (14.96, 8.75) {\modlink{m13}{\textbf{\scriptsize\color{accentteal}Mod.~13}}\\[-1pt]\tiny\color{codeink}Sliding Window};
 
-    % Col 1: Optimization
-    \node[hdr] (c1) at (1.45, 5.45) {\textbf{\scriptsize\color{primaryblue}1. Optimization}\\[1pt]\tiny\color{codegray}``Find $\min$ or $\max$''};
-    \draw[lmarrow] (1.45, 6.28) -- (c1.north);
-    \node[body, anchor=north] at (1.45, 4.82) {
-        \textbf{\color{accentteal}Greedy}\\[-1pt]\tiny Local choice + swap proof\\[4pt]
-        \textbf{\color{accentteal}Dynamic Prog.}\\[-1pt]\tiny Overlapping states\\[4pt]
-        \textbf{\color{accentteal}Dijkstra / MST}\\[-1pt]\tiny Weighted graph paths
-    };
+    % --- Row 2: Numbers, Primes, Remainders & Bits (y = 7.60) ---
+    \node[inshape] (s2) at (0.00, 7.60) {\textbf{\scriptsize\color{primaryblue}2. Numbers, Primes, Mod \& Bits}\\[-1pt]\tiny\color{codegray}Divisors, $\bmod m$, cycles, counting ways, bitwise ops};
+    \filldraw[lane] (6.25, 7.12) rectangle (16.25, 8.08);
+    \draw[lmarrow] (s2.east) -- (6.25, 7.60);
+    \node[mpill4] at (7.52, 7.60) {\modlink{m02}{\textbf{\scriptsize\color{accentteal}Mod.~02}}\\[-1pt]\tiny\color{codeink}Mod Pow, Inv, CRT};
+    \node[mpill4] at (10.00, 7.60) {\modlink{m03}{\textbf{\scriptsize\color{accentteal}Mod.~03}}\\[-1pt]\tiny\color{codeink}Sieves, GCD, $\phi(N)$};
+    \node[mpill4] at (12.48, 7.60) {\modlink{m01}{\textbf{\scriptsize\color{accentteal}Mod.~01}}\\[-1pt]\tiny\color{codeink}Counting Formulas};
+    \node[mpill4] at (14.96, 7.60) {\modlink{m12}{\textbf{\scriptsize\color{accentteal}Mod.~12}}\\[-1pt]\tiny\color{codeink}XOR, Masks, Bits};
 
-    % Col 2: Enumeration
-    \node[hdr] (c2) at (4.55, 5.45) {\textbf{\scriptsize\color{primaryblue}2. Enumeration}\\[1pt]\tiny\color{codegray}``List all configs''};
-    \draw[lmarrow] (4.55, 6.28) -- (c2.north);
-    \node[body, anchor=north] at (4.55, 4.82) {
-        \textbf{\color{accentteal}Backtracking}\\[-1pt]\tiny Choose / explore / undo\\[4pt]
-        \textbf{\color{accentteal}Pruned Search}\\[-1pt]\tiny Abort invalid branches\\[4pt]
-        \textbf{\color{accentteal}Bitmask / Gosper}\\[-1pt]\tiny Subsets ($N \le 20$)
-    };
+    % --- Row 3: Arrays, Subarrays & Intervals (y = 6.45) ---
+    \node[inshape] (s3) at (0.00, 6.45) {\textbf{\scriptsize\color{primaryblue}3. Arrays, Subarrays \& Intervals}\\[-1pt]\tiny\color{codegray}Contiguous slices, schedules, nearest walls, choices};
+    \filldraw[lane] (6.25, 5.97) rectangle (16.25, 6.93);
+    \draw[lmarrow] (s3.east) -- (6.25, 6.45);
+    \node[mpill4] at (7.52, 6.45) {\modlink{m13}{\textbf{\scriptsize\color{accentteal}Mod.~13}}\\[-1pt]\tiny\color{codeink}2-Ptr \& Windows};
+    \node[mpill4] at (10.00, 6.45) {\modlink{m11}{\textbf{\scriptsize\color{accentteal}Mod.~11}}\\[-1pt]\tiny\color{codeink}Mono Stack / Deque};
+    \node[mpill4] at (12.48, 6.45) {\modlink{m10}{\textbf{\scriptsize\color{accentteal}Mod.~10}}\\[-1pt]\tiny\color{codeink}Greedy / Schedules};
+    \node[mpill4] at (14.96, 6.45) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[-1pt]\tiny\color{codeink}1D / Knap.\ / Int.\ DP};
 
-    % Col 3: Decision
-    \node[hdr] (c3) at (7.65, 5.45) {\textbf{\scriptsize\color{primaryblue}3. Decision}\\[1pt]\tiny\color{codegray}``Is it possible?''};
-    \draw[lmarrow] (7.65, 6.28) -- (c3.north);
-    \node[body, anchor=north] at (7.65, 4.82) {
-        \textbf{\color{accentteal}BFS / DFS / DSU}\\[-1pt]\tiny Reachability \& cycles\\[4pt]
-        \textbf{\color{accentteal}Binary Search}\\[-1pt]\tiny Monotonic $P(x)$ check\\[4pt]
-        \textbf{\color{accentteal}2-Color / 2-Ptr}\\[-1pt]\tiny Bipartite \& pair checks
-    };
+    % --- Row 4: Sorted Data, Ranges & Live Updates (y = 5.30) ---
+    \node[inshape] (s4) at (0.00, 5.30) {\textbf{\scriptsize\color{primaryblue}4. Sorted Data \& Live Ranges}\\[-1pt]\tiny\color{codegray}Thresholds, static sums/XOR, interleaved range edits};
+    \filldraw[lane] (6.25, 4.82) rectangle (16.25, 5.78);
+    \draw[lmarrow] (s4.east) -- (6.25, 5.30);
+    \node[mpill4] at (7.52, 5.30) {\modlink{m08}{\textbf{\scriptsize\color{accentteal}Mod.~08}}\\[-1pt]\tiny\color{codeink}Bounds / BS Answer};
+    \node[mpill4] at (10.00, 5.30) {\modlink{m04}{\textbf{\scriptsize\color{accentteal}Mod.~04}}\\[-1pt]\tiny\color{codeink}Static Prefix / Diff};
+    \node[mpill4] at (12.48, 5.30) {\modlink{m16}{\textbf{\scriptsize\color{accentteal}Mod.~16}}\\[-1pt]\tiny\color{codeink}Live BIT / SegTree};
+    \node[mpill4] at (14.96, 5.30) {\modlink{m12}{\textbf{\scriptsize\color{accentteal}Mod.~12}}\\[-1pt]\tiny\color{codeink}Static Prefix XOR};
 
-    % Col 4: Counting
-    \node[hdr] (c4) at (10.75, 5.45) {\textbf{\scriptsize\color{primaryblue}4. Counting}\\[1pt]\tiny\color{codegray}``How many ways?''};
-    \draw[lmarrow] (10.75, 6.28) -- (c4.north);
-    \node[body, anchor=north] at (10.75, 4.82) {
-        \textbf{\color{accentteal}Combinatorics}\\[1pt]\tiny $\binom{n}{k}$, Catalan, Stars/Bars\\[4pt]
-        \textbf{\color{accentteal}Counting DP}\\[-1pt]\tiny Additive transitions\\[4pt]
-        \textbf{\color{accentteal}Inclusion-Excl.}\\[-1pt]\tiny Overlapping set unions
-    };
+    % --- Row 5: Grids, Networks, Dependencies & Configs (y = 4.15) ---
+    \node[inshape] (s5) at (0.00, 4.15) {\textbf{\scriptsize\color{primaryblue}5. Grids, Networks \& Boards}\\[-1pt]\tiny\color{codegray}Mazes, weighted edges, prereqs, small-board search};
+    \filldraw[lane] (6.25, 3.67) rectangle (16.25, 4.63);
+    \draw[lmarrow] (s5.east) -- (6.25, 4.15);
+    \node[mpill4] at (7.52, 4.15) {\modlink{m07}{\textbf{\scriptsize\color{accentteal}Mod.~07}}\\[-1pt]\tiny\color{codeink}BFS/Dijk./Topo/DSU};
+    \node[mpill4] at (10.00, 4.15) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[-1pt]\tiny\color{codeink}Grid / Bitmask DP};
+    \node[mpill4] at (12.48, 4.15) {\modlink{m04}{\textbf{\scriptsize\color{accentteal}Mod.~04}}\\[-1pt]\tiny\color{codeink}2D Prefix Sums};
+    \node[mpill4] at (14.96, 4.15) {\modlink{m05}{\textbf{\scriptsize\color{accentteal}Mod.~05}}\\[-1pt]\tiny\color{codeink}List Configs / Prune};
 
-    % Col 5: Querying
-    \node[hdr] (c5) at (13.85, 5.45) {\textbf{\scriptsize\color{primaryblue}5. Querying}\\[1pt]\tiny\color{codegray}``Answer $Q$ ranges''};
-    \draw[lmarrow] (13.85, 6.28) -- (c5.north);
-    \node[body, anchor=north] at (13.85, 4.82) {
-        \textbf{\color{accentteal}Prefix Sum / XOR}\\[-1pt]\tiny Static $O(1)$ range query\\[4pt]
-        \textbf{\color{accentteal}Difference Arr.}\\[-1pt]\tiny Batch range updates\\[4pt]
-        \textbf{\color{accentteal}Mono Stack/Deque}\\[-1pt]\tiny Next Greater / Window
-    };
+    % --- Row 6: Trees, Hierarchies & Ordered Keys (y = 3.00) ---
+    \node[inshape] (s6) at (0.00, 3.00) {\textbf{\scriptsize\color{primaryblue}6. Trees, Hierarchies \& Sets}\\[-1pt]\tiny\color{codegray}Parent-child links, subtrees, ancestors, sorted keys};
+    \filldraw[lane] (6.25, 2.52) rectangle (16.25, 3.48);
+    \draw[lmarrow] (s6.east) -- (6.25, 3.00);
+    \node[mpill3] at (7.94, 3.00) {\modlink{m15}{\textbf{\scriptsize\color{accentteal}Mod.~15}}\\[-1pt]\tiny\color{codeink}Euler Tour, Diam., LCA, BST};
+    \node[mpill3] at (11.24, 3.00) {\modlink{m16}{\textbf{\scriptsize\color{accentteal}Mod.~16}}\\[-1pt]\tiny\color{codeink}Live Subtree BIT / Lazy Seg};
+    \node[mpill3] at (14.54, 3.00) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[-1pt]\tiny\color{codeink}Bottom-Up Tree DP};
+
+    % --- Row 7: Streams, Top-K, Medians & State Cycles (y = 1.85) ---
+    \node[inshape] (s7) at (0.00, 1.85) {\textbf{\scriptsize\color{primaryblue}7. Streams, Top-$K$ \& Cycles}\\[-1pt]\tiny\color{codegray}Live rankings, $K$ sorted lists, priority jobs, $f(f(x))$};
+    \filldraw[lane] (6.25, 1.37) rectangle (16.25, 2.33);
+    \draw[lmarrow] (s7.east) -- (6.25, 1.85);
+    \node[mpill4] at (7.52, 1.85) {\modlink{m14}{\textbf{\scriptsize\color{accentteal}Mod.~14}}\\[-1pt]\tiny\color{codeink}Heaps, Top-$K$, Med.};
+    \node[mpill4] at (10.00, 1.85) {\modlink{m11}{\textbf{\scriptsize\color{accentteal}Mod.~11}}\\[-1pt]\tiny\color{codeink}Window Max Deque};
+    \node[mpill4] at (12.48, 1.85) {\modlink{m10}{\textbf{\scriptsize\color{accentteal}Mod.~10}}\\[-1pt]\tiny\color{codeink}Heap Greedy (Rooms)};
+    \node[mpill4] at (14.96, 1.85) {\modlink{m13}{\textbf{\scriptsize\color{accentteal}Mod.~13}}\\[-1pt]\tiny\color{codeink}Floyd Cycle Entry};
+
+    % --- Row 8: 2D/3D Points, Segments, Polygons & Rays (y = 0.70) ---
+    \node[inshape] (s8) at (0.00, 0.70) {\textbf{\scriptsize\color{primaryblue}8. 2D/3D Points, Polygons \& Rays}\\[-1pt]\tiny\color{codegray}Turns, pixels, clipping, areas, hulls, hitboxes};
+    \filldraw[lane] (6.25, 0.22) rectangle (16.25, 1.18);
+    \draw[lmarrow] (s8.east) -- (6.25, 0.70);
+    \node[mpill3] at (7.94, 0.70) {\modlink{m17}{\textbf{\scriptsize\color{accentteal}Mod.~17}}\\[-1pt]\tiny\color{codeink}Orient/Raster/Clip/Hull/SAP};
+    \node[mpill3] at (11.24, 0.70) {\modlink{m08}{\textbf{\scriptsize\color{accentteal}Mod.~08}}\\[-1pt]\tiny\color{codeink}Convex Polygon Fan BS};
+    \node[mpill3] at (14.54, 0.70) {\modlink{m10}{\textbf{\scriptsize\color{accentteal}Mod.~10}}\\[-1pt]\tiny\color{codeink}Sweep-Line Event Sort};
 \end{tikzpicture}
-\caption{Top-level algorithmic triage decision tree: classify the core output requirement first to narrow down candidate paradigms.}
-\label{fig:triage_tree}
+\caption{Step 1 Input-Shape Router: start from the concrete data structure or domain in the prompt to immediately jump to a short list of clickable candidate modules (covering all 17 modules).}
+\label{fig:input_router}
 \end{figure}
 
-\begin{calloutbox}{Counting vs. Enumeration --- The Golden Rule}
-If a problem asks you to \emph{produce} every valid configuration, use \textbf{Backtracking} (\modlink{m05}{Module~05}). If it only asks \emph{how many} exist (often modulo $10^9 + 7$), use \textbf{Combinatorics} (\modlink{m01}{Module~01}) or \textbf{Counting DP} (\modlink{m06}{Module~06})---never generate configurations you only intend to count!
+\clearpage
+\subsection{Step 2: Follow-Up Yes/No Decision Trees (Kill Dead-End Labels)}
+
+Abstract labels like ``Optimization'' or ``Decision'' are useless if they stop there. Pick which of the \textbf{four concrete goals} your problem asks for, start at Question~1 of its ladder in Figures~\ref{fig:goal_opt_feas}--\ref{fig:goal_count_query}, and walk straight down on \textbf{NO} until you branch right on \textbf{YES} to an exact, clickable module.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    panelA/.style={draw=primaryblue!35, fill=primaryblue!3, rounded corners=4pt, line width=0.7pt},
+    panelB/.style={draw=accentteal!40, fill=accentteal!3, rounded corners=4pt, line width=0.7pt},
+    bannerA/.style={draw=primaryblue, fill=primaryblue, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.35cm, inner sep=3.5pt},
+    bannerB/.style={draw=accentteal, fill=accentteal, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.35cm, inner sep=3.5pt},
+    qbox/.style={draw=primaryblue!75, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=6.70cm, inner sep=3.2pt, minimum height=0.92cm},
+    qboxB/.style={draw=accentteal!80, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=6.70cm, inner sep=3.2pt, minimum height=0.94cm},
+    leaf/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=7.25cm, inner sep=3.2pt, minimum height=0.92cm},
+    leafB/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=7.25cm, inner sep=3.2pt, minimum height=0.94cm},
+    fleaf/.style={draw=accentamber!85, fill=accentamber!7, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=15.35cm, inner sep=3.5pt, minimum height=0.62cm},
+    yesarr/.style={-{Stealth[length=5pt]}, thick, codegreen!80!black},
+    noarr/.style={-{Stealth[length=4.5pt]}, thick, codegray},
+    yeslbl/.style={font=\tiny\bfseries, text=codegreen!80!black, fill=white, inner sep=1pt},
+    nolbl/.style={font=\tiny\bfseries, text=codegray, anchor=west}
+]
+    % ==================== PANEL A: GOAL A (FIND MIN / MAX) ====================
+    \filldraw[panelA] (0.00, 8.75) rectangle (16.20, 17.70);
+    \node[bannerA, anchor=west] at (0.30, 17.26) {GOAL A: ``Find Min / Max'' (Cheapest, Shortest, Longest, Best Score, Fewest Steps)};
+
+    % Q1..Q5 vertical spacing: dy = 1.36 cm (16.18, 14.82, 13.46, 12.10, 10.74)
+    \node[qbox] (a1) at (0.30, 16.18) {\textbf{\color{primaryblue}A1.} Shortest or cheapest path on a grid or network?};
+    \node[leaf] (al1) at (8.40, 16.18) {Unweighted $\to$ \modlink{m07}{\textbf{Mod.~07}} (BFS) \;\;|\;\; Weights $\ge 0$ $\to$ \modlink{m07}{\textbf{Mod.~07}} (Dijkstra) \;\;|\;\; Negative $\to$ \modlink{m07}{\textbf{Mod.~07}} (Bellman-Ford) \;\;|\;\; Right/Down DAG $\to$ \modlink{m06}{\textbf{Mod.~06}} (Grid DP)};
+    \draw[yesarr] (a1.east) -- node[yeslbl, above=1pt]{YES} (al1.west);
+
+    \node[qbox] (a2) at (0.30, 14.82) {\textbf{\color{primaryblue}A2.} Can you test a guess $x$ with a monotonic \texttt{can\_do(x)} check (\texttt{FFFTTT})?};
+    \node[leaf] (al2) at (8.40, 14.82) {\modlink{m08}{\textbf{Mod.~08}} (Binary Search on Answer: min capacity, max min-distance, min speed, $K$ splits)};
+    \draw[noarr] (a1.south) -- node[nolbl, right=2pt]{NO} (a2.north);
+    \draw[yesarr] (a2.east) -- node[yeslbl, above=1pt]{YES} (al2.west);
+
+    \node[qbox] (a3) at (0.30, 13.46) {\textbf{\color{primaryblue}A3.} Optimizing a contiguous slice or nearest larger or smaller wall?};
+    \node[leaf] (al3) at (8.40, 13.46) {Monotonic expand/shrink slice $\to$ \modlink{m13}{\textbf{Mod.~13}} (Sliding Window) \;\;|\;\; Histogram / window max / span $\to$ \modlink{m11}{\textbf{Mod.~11}} (Mono Stack/Deque)};
+    \draw[noarr] (a2.south) -- node[nolbl, right=2pt]{NO} (a3.north);
+    \draw[yesarr] (a3.east) -- node[yeslbl, above=1pt]{YES} (al3.west);
+
+    \node[qbox] (a4) at (0.30, 12.10) {\textbf{\color{primaryblue}A4.} Does a local choice always stay ahead (passes a swap/exchange check)?};
+    \node[leaf] (al4) at (8.40, 12.10) {\modlink{m10}{\textbf{Mod.~10}} (Greedy: intervals, jump horizon, gas tour) \;\;|\;\; Dynamic min/max picks $\to$ pair with \modlink{m14}{\textbf{Mod.~14}} (Heap)};
+    \draw[noarr] (a3.south) -- node[nolbl, right=2pt]{NO} (a4.north);
+    \draw[yesarr] (a4.east) -- node[yeslbl, above=1pt]{YES} (al4.west);
+
+    \node[qbox] (a5) at (0.30, 10.74) {\textbf{\color{primaryblue}A5.} Do sub-choices interact and repeat smaller subproblems?};
+    \node[leaf] (al5) at (8.40, 10.74) {\modlink{m06}{\textbf{Mod.~06}} (1D, Knapsack, LCS, Interval DP) \;\;|\;\; $N \le 20$ subsets $\to$ \modlink{m12}{\textbf{Mod.~12}} (Bitmask) \;\;|\;\; Trees $\to$ \modlink{m15}{\textbf{Mod.~15}} (Tree DP)};
+    \draw[noarr] (a4.south) -- node[nolbl, right=2pt]{NO} (a5.north);
+    \draw[yesarr] (a5.east) -- node[yeslbl, above=1pt]{YES} (al5.west);
+
+    \node[fleaf] (af) at (0.30, 9.32) {\textbf{\color{accentamber}Fallback (all NO, $N \le 20$):} Messy global rules with no reusable state $\to$ \modlink{m05}{\textbf{Mod.~05}} (Constraint-Pruned Backtracking).};
+    \draw[noarr] (a5.south) -- node[nolbl, right=2pt]{NO} (a5.south |- af.north);
+
+    % ==================== PANEL B: GOAL B (IS IT POSSIBLE / SMALLEST k) ====================
+    \filldraw[panelB] (0.00, 0.20) rectangle (16.20, 8.30);
+    \node[bannerB, anchor=west] at (0.30, 7.86) {GOAL B: ``Is It Possible? / Find Smallest Valid $k$'' (Feasibility, Periodicity, Cycles, Collisions)};
+
+    % Q1..Q4 vertical spacing: dy = 1.44 cm (6.72, 5.28, 3.84, 2.40)
+    \node[qboxB] (b1) at (0.30, 6.72) {\textbf{\color{accentteal}B1.} Testing candidate periods, divisors, remainders, or index buckets \texttt{i \% k}?};
+    \node[leafB] (bl1) at (8.40, 6.72) {Exact string (no wildcards) $\to$ \modlink{m09}{\textbf{Mod.~09}} (KMP/Z) \;\;|\;\; Wildcards, clocks, or CRT $\to$ \modlink{m02}{\textbf{Mod.~02}} (Mod.\ Buckets) \;\;|\;\; Primes/GCD/LCM $\to$ \modlink{m03}{\textbf{Mod.~03}}};
+    \draw[yesarr] (b1.east) -- node[yeslbl, above=1pt]{YES} (bl1.west);
+
+    \node[qboxB] (b2) at (0.30, 5.28) {\textbf{\color{accentteal}B2.} Does feasibility flip \texttt{false}$\to$\texttt{true} at most once as $k$ grows?};
+    \node[leafB] (bl2) at (8.40, 5.28) {\modlink{m08}{\textbf{Mod.~08}} (Binary Search on Answer) --- \emph{check monotonicity first! Periods/divisors can flip \texttt{T}$\to$\texttt{F}$\to$\texttt{T}.}};
+    \draw[noarr] (b1.south) -- node[nolbl, right=2pt]{NO} (b2.north);
+    \draw[yesarr] (b2.east) -- node[yeslbl, above=1pt]{YES} (bl2.west);
+
+    \node[qboxB] (b3) at (0.30, 3.84) {\textbf{\color{accentteal}B3.} Checking reachability, cycles, dependency order, or 2-team conflicts?};
+    \node[leafB] (bl3) at (8.40, 3.84) {Graphs/DAGs/2-Color $\to$ \modlink{m07}{\textbf{Mod.~07}} (BFS/DFS/Kahn/DSU/2-Color) \;\;|\;\; Sequence loop in $O(1)$ RAM $\to$ \modlink{m13}{\textbf{Mod.~13}} (Floyd Cycle)};
+    \draw[noarr] (b2.south) -- node[nolbl, right=2pt]{NO} (b3.north);
+    \draw[yesarr] (b3.east) -- node[yeslbl, above=1pt]{YES} (bl3.west);
+
+    \node[qboxB] (b4) at (0.30, 2.40) {\textbf{\color{accentteal}B4.} Testing 2D/3D turns, crossing segments/rays, point-in-polygon, or hitboxes?};
+    \node[leafB] (bl4) at (8.40, 2.40) {\modlink{m17}{\textbf{Mod.~17}} (Orientation, Segment / M\"oller--Trumbore, Winding / Fan BS, SAT / Sweep-and-Prune)};
+    \draw[noarr] (b3.south) -- node[nolbl, right=2pt]{NO} (b4.north);
+    \draw[yesarr] (b4.east) -- node[yeslbl, above=1pt]{YES} (bl4.west);
+
+    \node[fleaf] (bf) at (0.30, 0.78) {\textbf{\color{accentamber}Fallback (all NO, $N \le 20$):} Test whether any valid board or assignment exists $\to$ \modlink{m05}{\textbf{Mod.~05}} (Constraint-Pruned Backtracking).};
+    \draw[noarr] (b4.south) -- node[nolbl, right=2pt]{NO} (b4.south |- bf.north);
+\end{tikzpicture}
+\caption{Step 2 Yes/No Decision Ladders (Part 1): Goals A (Optimization) and B (Feasibility \& Periodicity). Every branch ends directly at clickable module numbers.}
+\label{fig:goal_opt_feas}
+\end{figure}
+
+\clearpage
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    panelC/.style={draw=primaryblue!35, fill=primaryblue!3, rounded corners=4pt, line width=0.7pt},
+    panelD/.style={draw=accentteal!40, fill=accentteal!3, rounded corners=4pt, line width=0.7pt},
+    bannerC/.style={draw=primaryblue, fill=primaryblue, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.35cm, inner sep=4pt},
+    bannerD/.style={draw=accentteal, fill=accentteal, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.35cm, inner sep=4pt},
+    qbox/.style={draw=primaryblue!75, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=6.70cm, inner sep=3.8pt, minimum height=1.02cm},
+    qboxD/.style={draw=accentteal!80, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=6.70cm, inner sep=3.8pt, minimum height=1.06cm},
+    leaf/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=7.25cm, inner sep=3.8pt, minimum height=1.02cm},
+    leafD/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=7.25cm, inner sep=3.8pt, minimum height=1.06cm},
+    fleaf/.style={draw=accentamber!85, fill=accentamber!7, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=15.35cm, inner sep=3.8pt, minimum height=0.68cm},
+    yesarr/.style={-{Stealth[length=5pt]}, thick, codegreen!80!black},
+    noarr/.style={-{Stealth[length=4.5pt]}, thick, codegray},
+    yeslbl/.style={font=\tiny\bfseries, text=codegreen!80!black, fill=white, inner sep=1pt},
+    nolbl/.style={font=\tiny\bfseries, text=codegray, anchor=west}
+]
+    % ==================== PANEL C: GOAL C (COUNT WAYS VS LIST ALL) ====================
+    \filldraw[panelC] (0.00, 8.15) rectangle (16.20, 16.80);
+    \node[bannerC, anchor=west] at (0.30, 16.33) {GOAL C: ``Count Ways vs.\ List All'' (How Many Configurations vs.\ Print Every Configuration)};
+
+    % Q1..Q4 vertical spacing: dy = 1.50 cm (15.16, 13.66, 12.16, 10.66)
+    \node[qbox] (c1) at (0.30, 15.16) {\textbf{\color{primaryblue}C1.} Must you actually output every valid subset, ordering, or board?};
+    \node[leaf] (cl1) at (8.40, 15.16) {\modlink{m05}{\textbf{Mod.~05}} (Backtracking; $N \le 20$) \;\;|\;\; Fixed-$K$ bitmasks or all submasks $\to$ \modlink{m12}{\textbf{Mod.~12}} (Gosper / $O(3^N)$)};
+    \draw[yesarr] (c1.east) -- node[yeslbl, above=1pt]{YES} (cl1.west);
+
+    \node[qbox] (c2) at (0.30, 13.66) {\textbf{\color{primaryblue}C2.} Counting primes, divisors, or integers coprime to $N$?};
+    \node[leaf] (cl2) at (8.40, 13.66) {\modlink{m03}{\textbf{Mod.~03}} (Sieve of Eratosthenes, Segmented Sieve, SPF Factorization, Euler's $\phi(N)$)};
+    \draw[noarr] (c1.south) -- node[nolbl, right=2pt]{NO} (c2.north);
+    \draw[yesarr] (c2.east) -- node[yeslbl, above=1pt]{YES} (cl2.west);
+
+    \node[qbox] (c3) at (0.30, 12.16) {\textbf{\color{primaryblue}C3.} Counting contiguous subarrays with exact sum $K$ or exact $K$ distinct?};
+    \node[leaf] (cl3) at (8.40, 12.16) {Exact sum $K$ (any sign) $\to$ \modlink{m04}{\textbf{Mod.~04}} (Prefix + HashMap) \;\;|\;\; Exact $K$ distinct/odds $\to$ \modlink{m13}{\textbf{Mod.~13}} ($\text{atMost}(K){-}\text{atMost}(K{-}1)$)};
+    \draw[noarr] (c2.south) -- node[nolbl, right=2pt]{NO} (c3.north);
+    \draw[yesarr] (c3.east) -- node[yeslbl, above=1pt]{YES} (cl3.west);
+
+    \node[qbox] (c4) at (0.30, 10.66) {\textbf{\color{primaryblue}C4.} Symmetric rules with a direct formula (choose, stars/bars, Catalan, PIE)?};
+    \node[leaf] (cl4) at (8.40, 10.66) {\modlink{m01}{\textbf{Mod.~01}} (Combinatorics: $\binom{n}{k}$, Derangements, Stirling, PIE) + \modlink{m02}{\textbf{Mod.~02}} (Mod.\ Inverses if $\bmod\,(10^9{+}7)$)};
+    \draw[noarr] (c3.south) -- node[nolbl, right=2pt]{NO} (c4.north);
+    \draw[yesarr] (c4.east) -- node[yeslbl, above=1pt]{YES} (cl4.west);
+
+    \node[fleaf] (cf) at (0.30, 8.85) {\textbf{\color{accentamber}Fallback (all NO):} Counting with obstacles, arbitrary weights, or step-by-step state rules $\to$ \modlink{m06}{\textbf{Mod.~06}} (Counting DP).};
+    \draw[noarr] (c4.south) -- node[nolbl, right=2pt]{NO} (c4.south |- cf.north);
+
+    % ==================== PANEL D: GOAL D (QUERIES / UPDATES / STREAMS) ====================
+    \filldraw[panelD] (0.00, 0.20) rectangle (16.20, 7.55);
+    \node[bannerD, anchor=west] at (0.30, 7.08) {GOAL D: ``Answer Many Queries / Maintain Updates / Process a Stream''};
+
+    % Q1..Q3 vertical spacing: dy = 1.62 cm (5.84, 4.22, 2.60)
+    \node[qboxD] (d1) at (0.30, 5.84) {\textbf{\color{accentteal}D1.} Is the array, string, tree, or polygon static (no live edits)?};
+    \node[leafD] (dl1) at (8.40, 5.84) {Sums/2D/batch $\to$ \modlink{m04}{\textbf{Mod.~04}} \;\;|\;\; XOR $\to$ \modlink{m12}{\textbf{Mod.~12}} \;\;|\;\; Strings/Trie $\to$ \modlink{m09}{\textbf{Mod.~09}} \;\;|\;\; Tree LCA/subtrees $\to$ \modlink{m15}{\textbf{Mod.~15}} \;\;|\;\; Nearest walls $\to$ \modlink{m11}{\textbf{Mod.~11}} \;\;|\;\; 2D PIP/hulls $\to$ \modlink{m17}{\textbf{Mod.~17}}};
+    \draw[yesarr] (d1.east) -- node[yeslbl, above=1pt]{YES} (dl1.west);
+
+    \node[qboxD] (d2) at (0.30, 4.22) {\textbf{\color{accentteal}D2.} Live stream/updates needing only Top-$K$, min/max, or running median?};
+    \node[leafD] (dl2) at (8.40, 4.22) {\modlink{m14}{\textbf{Mod.~14}} (Size-$K$ Heap, $K$-Way Merge Frontier, Two-Heap Median, Lazy Deletion Heap)};
+    \draw[noarr] (d1.south) -- node[nolbl, right=2pt]{NO} (d2.north);
+    \draw[yesarr] (d2.east) -- node[yeslbl, above=1pt]{YES} (dl2.west);
+
+    \node[qboxD] (d3) at (0.30, 2.60) {\textbf{\color{accentteal}D3.} Live interleaved range updates + queries with invertible combine ($+$, $\oplus$)?};
+    \node[leafD] (dl3) at (8.40, 2.60) {\modlink{m16}{\textbf{Mod.~16}} (Fenwick Tree / BIT, Two-BIT range add+sum, inversions, BIT Binary Lifting)};
+    \draw[noarr] (d2.south) -- node[nolbl, right=2pt]{NO} (d3.north);
+    \draw[yesarr] (d3.east) -- node[yeslbl, above=1pt]{YES} (dl3.west);
+
+    \node[fleaf] (df) at (0.30, 0.90) {\textbf{\color{accentamber}Fallback (all NO):} Non-invertible (\texttt{min}/\texttt{max}/\texttt{gcd}), range assign, or live subtrees $\to$ \modlink{m16}{\textbf{Mod.~16}} (SegTree/Lazy; +\,\modlink{m15}{\textbf{Mod.~15}}).};
+    \draw[noarr] (d3.south) -- node[nolbl, right=2pt]{NO} (d3.south |- df.north);
+\end{tikzpicture}
+\caption{Step 2 Yes/No Decision Ladders (Part 2): Goals C (Counting vs.\ Enumeration) and D (Queries, Live Updates \& Streams). All 17 modules are directly reachable across Figures~\ref{fig:goal_opt_feas}--\ref{fig:goal_count_query}.}
+\label{fig:goal_count_query}
+\end{figure}
+
+\begin{calloutbox}{Two Golden Rules That Prevent 80\% of Wrong Turns}
+\begin{enumerate}[itemsep=2pt, topsep=1pt]
+    \item \textbf{Never Generate What You Only Need to Count:} If the prompt asks \emph{how many} valid configs exist (especially modulo $10^9 + 7$), route to \modlink{m01}{Mod.~01} (Combinatorics) or \modlink{m06}{Mod.~06} (Counting DP) --- never \modlink{m05}{Mod.~05} (Backtracking).
+    \item \textbf{Monotonicity Is Never Free:} \modlink{m08}{Mod.~08} (Binary Search on Answer) works \emph{only} if feasibility switches from \texttt{false} to \texttt{true} at most once (\texttt{FFFTTT}). Repeating periods and divisors (\modlink{m02}{Mod.~02} / \modlink{m03}{Mod.~03}) often flip \texttt{T}$\to$\texttt{F}$\to$\texttt{T} (e.g., period $3$ works, $4$ fails, $5$ works) --- test divisors or iterate $k$ directly instead.
+\end{enumerate}
 \end{calloutbox}
 
 % ============================================================================
-\section{Step 2: Check the Input Size}
+\section{Step 3: Filter Candidates by Input Size \texorpdfstring{$N$}{N}}
 \idxterm{Input Size Constraints}
 \label{sec:size}
 % ============================================================================
 
-A modern CPU executes roughly $10^8$ simple loop operations per second (about $10$ nanoseconds per iteration). Read the problem's maximum $N$ \emph{backward} by plugging $N$ into candidate complexities: for example, when $N = 10^5$, an $O(N^2)$ double loop takes $10^{10}$ steps ($\approx 100$ seconds $\to$ timeout!), whereas an $O(N \log N)$ algorithm takes $10^5 \times \log_2(10^5) \approx 1.7 \times 10^6$ steps (under $0.02$ seconds $\to$ passes easily!). Use this table to narrow down what the problem author expects:
+Steps~1--2 give you 1--3 candidate modules. Now use the maximum input size $N$ as a \textbf{sieve} to cross off any candidate that is too slow (and spot tiny bounds that actively invite exponential tools).
 
-\begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.7cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+A modern CPU executes roughly $10^8$ simple loop operations per second ($\approx 10$ nanoseconds per iteration). Plug the prompt's maximum $N$ backward into each candidate's complexity: for example, at $N = 10^5$, an $O(N^2)$ double loop takes $10^{10}$ operations ($\approx 100$ seconds $\to$ timeout!), whereas $O(N \log N)$ takes $10^5 \times \log_2(10^5) \approx 1.7 \times 10^6$ operations (under $0.02$ seconds $\to$ passes easily!).
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.3cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Input Size $N$}} & \textcolor{primaryblue}{\textbf{Feasible Complexity}} & \textcolor{primaryblue}{\textbf{What It Usually Signals}} \\
+\textcolor{primaryblue}{\textbf{Input Size $N$}} & \textcolor{primaryblue}{\textbf{Feasible Complexity}} & \textcolor{primaryblue}{\textbf{What Survives the Sieve}} & \textcolor{primaryblue}{\textbf{Primary Modules}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-$N \le 10$ & $O(N!)$ & Try every permutation (plain backtracking). \\
-$N \le 15$ & $O(3^N)$ & Submask enumeration DP over all subsets. \\
-$N \le 20$ & $O(2^N)$ or $O(N \cdot 2^N)$ & Subset backtracking or Bitmask DP ($N \le 18$ for $O(N^2 \cdot 2^N)$ TSP). \\
-$N \le 500$ & $O(N^3)$ & Floyd-Warshall, Interval DP, or three nested loops. \\
-$N \le 5{,}000$ & $O(N^2)$ & 2D DP tables (LCS, Edit Distance) or pairwise checks. \\
-$N \le 10^6$ & $O(N \log N)$ or $O(N)$ & Sorting, Greedy, Binary Search, Sieves, BFS/DFS, Mono Stack. \\
-$N \le 10^8$ & $O(N)$ (tiny constant) & Single linear pass, bit operations, or simple sieve. \\
-$N \ge 10^9$ & $O(\log N)$ or $O(1)$ & Closed-form formula, Binary Search, Fast Exp, or $O(\sqrt{N})$. \\
+$N \le 10$ & $O(N!)$ & Try every permutation (plain backtracking). & \modlink{m05}{Mod.~05} \\
+$N \le 15$ & $O(3^N)$ & Submask enumeration DP over all subsets. & \modlink{m12}{Mod.~12}, \modlink{m06}{Mod.~06} \\
+$N \le 20$ & $O(2^N)$ / $O(N \cdot 2^N)$ & Subset backtracking or Bitmask DP ($N \le 18$ for $O(N^2 2^N)$ TSP). & \modlink{m05}{Mod.~05}, \modlink{m06}{Mod.~06}, \modlink{m12}{Mod.~12} \\
+$N \le 500$ & $O(N^3)$ & Floyd-Warshall, Interval DP, or three nested loops. & \modlink{m06}{Mod.~06}, \modlink{m07}{Mod.~07} \\
+$N \le 5{,}000$ & $O(N^2)$ & 2D DP tables (LCS, Edit Distance), pairwise checks, naive period checks. & \modlink{m06}{Mod.~06}, \modlink{m02}{Mod.~02}, \modlink{m17}{Mod.~17} \\
+$N \le 10^6$ & $O(N \log N)$ or $O(N)$ & Sorting, Greedy, BS, Sieves, BFS/DFS, Mono Stack, Window, Heaps, Trees, BIT/SegTree, Hulls. & \modlink{m03}{03}, \modlink{m04}{04}, \modlink{m07}{07}--\modlink{m11}{11}, \modlink{m13}{13}--\modlink{m17}{17} \\
+$N \le 10^8$ & $O(N)$ (tiny constant) & Single linear pass, bit operations, or simple sieve. & \modlink{m03}{Mod.~03}, \modlink{m04}{Mod.~04}, \modlink{m12}{Mod.~12} \\
+$N \ge 10^9$ & $O(\sqrt{N})$, $O(\log N)$, $O(1)$ & Closed-form formula, Binary Search, Fast Exp, CRT, trial division, Segmented Sieve (if $R{-}L \le 10^6$). & \modlink{m01}{Mod.~01}--\modlink{m04}{04}, \modlink{m08}{Mod.~08} \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
+\begin{calloutbox}{How the Sieve Eliminates Candidates in Practice}
+\begin{itemize}[itemsep=2pt, topsep=1pt]
+    \item \textbf{You see $N = 10^5$ on an optimization prompt:} Immediately cross off Backtracking (\modlink{m05}{Mod.~05}) and $O(N^2)$ 2D/Interval DP (\modlink{m06}{Mod.~06}). Your survivors must run in $O(N)$ or $O(N \log N)$: Greedy (\modlink{m10}{Mod.~10}), Binary Search on Answer (\modlink{m08}{Mod.~08}), Monotonic Stack/Deque (\modlink{m11}{Mod.~11}), Sliding Window (\modlink{m13}{Mod.~13}), 1D DP (\modlink{m06}{Mod.~06}), or Segment Tree (\modlink{m16}{Mod.~16}).
+    \item \textbf{You see $N = 16$ on an assignment or routing prompt:} A tiny cap like $N \le 18$ is a giant neon sign --- the author \emph{wants} an exponential state! Jump straight to Bitmask DP (\modlink{m06}{Mod.~06} + \modlink{m12}{Mod.~12}) or Pruned Backtracking (\modlink{m05}{Mod.~05}) instead of wasting 30 minutes hunting for a polynomial Greedy rule that does not exist.
+    \item \textbf{You see $N = 10^{12}$ (or $R = 10^{12}$ with $R - L \le 10^6$):} Even a single $O(N)$ loop will time out ($10^4$ seconds!). Look for $O(\log N)$ Binary Search / Fast Exp (\modlink{m08}{Mod.~08} / \modlink{m02}{Mod.~02}), $O(\sqrt{N})$ divisors/Segmented Sieve (\modlink{m03}{Mod.~03}), or $O(1)$ closed-form math (\modlink{m01}{Mod.~01} / \modlink{m04}{Mod.~04}).
+\end{itemize}
+\end{calloutbox}
+
 % ============================================================================
-\section{Step 3: Unified Problem Signal Index}
+\section{Step 4: Break Ties Between Look-Alikes (False Friends)}
+\idxterm{False Friends (Triage Disguises)}
+\label{sec:false_friends}
+% ============================================================================
+
+Even after Steps~1--3, two modules often wear the exact same surface disguise. Use this table to run a single sharp tie-breaker test before writing a line of code.
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.4cm}}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Look-Alike Trap}} & \textcolor{primaryblue}{\textbf{The Tie-Breaking Question}} & \textcolor{primaryblue}{\textbf{If YES $\to$ Open}} & \textcolor{primaryblue}{\textbf{If NO $\to$ Open}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Wildcards \& colors: Period vs.\ Counting & Is it asking for the \emph{smallest valid period $k$} (existence) rather than \emph{how many} valid colorings exist? & \modlink{m02}{\textbf{Mod.~02}} (Mod.\ residue buckets \texttt{i \% k}) / \modlink{m09}{\textbf{Mod.~09}} (exact KMP) & \modlink{m01}{\textbf{Mod.~01}} (Combinatorics) or \modlink{m06}{\textbf{Mod.~06}} (Counting DP) \\
+Exact KMP period vs.\ Modular buckets & Are \texttt{?} wildcards absent so character equality is transitive ($a{=}b, b{=}c \Rightarrow a{=}c$)? & \modlink{m09}{\textbf{Mod.~09}} (KMP border $p = N - \pi[N{-}1]$ in $O(N)$) & \modlink{m02}{\textbf{Mod.~02}} (Group indices \texttt{i \% k}; wildcards break KMP borders!) \\
+Binary Search on $k$ vs.\ Testing periods/divisors & Does \texttt{can\_do(k)} stay \texttt{true} forever once it first turns \texttt{true} (\texttt{FFFTTT})? & \modlink{m08}{\textbf{Mod.~08}} (Binary Search on Answer in $O(C \log R)$) & \modlink{m02}{\textbf{Mod.~02}} / \modlink{m03}{\textbf{Mod.~03}} (Iterate $k$ or test divisors of $N$) \\
+Greedy vs.\ DP vs.\ Binary Search on Answer & Try a 3-item counterexample: can you prove a local swap never hurts? Else check monotonic \texttt{can\_do(x)} before DP. & Swap holds $\to$ \modlink{m10}{\textbf{Mod.~10}} (Greedy); monotonic check $\to$ \modlink{m08}{\textbf{Mod.~08}} & Overlapping states / unequal weights $\to$ \modlink{m06}{\textbf{Mod.~06}} (DP) \\
+Counting ways vs.\ Listing all configs & Does the output require every actual configuration (a list of arrays/boards), not just an integer count? & \modlink{m05}{\textbf{Mod.~05}} (Backtracking) or \modlink{m12}{\textbf{Mod.~12}} (Bitmask) & \modlink{m01}{\textbf{Mod.~01}} (Formula) or \modlink{m06}{\textbf{Mod.~06}} (Counting DP) \\
+Sliding Window vs.\ Prefix+Map vs.\ Mono Deque & Asking for \emph{max/min} of every size-$K$ window? Else: are all numbers $\ge 0$ (or monotonic distinct count)? & Window max/min $\to$ \modlink{m11}{\textbf{Mod.~11}} (Deque); monotonic $\to$ \modlink{m13}{\textbf{Mod.~13}} (Window) & Negatives break window shrink $\to$ \modlink{m04}{\textbf{Mod.~04}} (Prefix Sum + HashMap) \\
+BFS vs.\ Dijkstra vs.\ Bellman-Ford vs.\ Grid DP & Can you move in all 4 directions / arbitrary graph cycles? Check edge weights ($1$, $\ge 0$, or $< 0$). & Graph/4-dir: \modlink{m07}{\textbf{Mod.~07}} (BFS / Dijkstra / Bellman-Ford) & Acyclic right/down-only grid or DAG $\to$ \modlink{m06}{\textbf{Mod.~06}} (Grid DP) \\
+Static Prefix/Euler vs.\ Live BIT/SegTree & Are \emph{mutations} interleaved live with queries (not all updates before all queries)? & \modlink{m16}{\textbf{Mod.~16}} (Fenwick BIT for $+$/$\oplus$; SegTree/Lazy for \texttt{min}/assign) & \modlink{m04}{\textbf{Mod.~04}} (Prefix/Diff) or \modlink{m15}{\textbf{Mod.~15}} (Static Euler Tour) \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}\endgroup
+
+\begin{watchoutbox}[Watch Out --- The Surface-Disguise Check]
+Never pick a module just because a story uses a familiar noun:
+\begin{itemize}[itemsep=2pt, topsep=1pt]
+    \item \textbf{``6 paint colors''} does \emph{not} automatically mean Combinatorics (\modlink{m01}{Mod.~01}) --- check whether you are \emph{counting colorings} or \emph{testing a repeating period} (\modlink{m02}{Mod.~02}).
+    \item \textbf{``Grid of cells''} does \emph{not} automatically mean Grid DP (\modlink{m06}{Mod.~06}) --- if you can walk left, right, up, and down, cycles break DP and require Graph BFS/Dijkstra (\modlink{m07}{Mod.~07}).
+    \item \textbf{``Subarray sum equals $K$''} does \emph{not} automatically mean Sliding Window (\modlink{m13}{Mod.~13}) --- a single negative number ruins the shrink rule and forces Prefix Sum + HashMap (\modlink{m04}{Mod.~04}).
+\end{itemize}
+\end{watchoutbox}
+
+% ============================================================================
+\section{Worked Cold-Start Triage Walkthroughs}
+\idxterm{Residue-Class Periodicity}
+\label{sec:walkthroughs}
+% ============================================================================
+
+Let's walk three raw, disguised problems cold through Steps~1 $\to$ 2 $\to$ 3 $\to$ 4 so you can see exactly how the funnel works before trying the pen-and-paper drills yourself.
+
+\subsection{Walkthrough 1 (False Friend): Shortest Repeating Tile Pattern with Wildcards}
+
+\textbf{Raw Prompt:} You are given a strip of $N \le 2 \times 10^4$ decorative tiles. Each tile is painted one of 6 colors (\texttt{R, G, B, Y, P, O}) or left blank as a wildcard \texttt{?} (which may be painted any color). Find the \textbf{smallest repeating period $k \ge 1$} such that there exists at least one valid coloring where tile $i$ and tile $i + k$ match for every $0 \le i < N - k$. Example: \texttt{R ? B R G ?} ($N = 6$).
+
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Step 1 (Input Shape):} A sequence of characters with \texttt{?} wildcards and a repeating period $\to$ Figure~\ref{fig:input_router}, Row~1 gives shortlist: \modlink{m09}{Mod.~09} (Strings), \modlink{m02}{Mod.~02} (Modular / Period), \modlink{m06}{Mod.~06} (DP), \modlink{m13}{Mod.~13} (Window). \emph{(Disguise alert: ``6 colors + wildcards'' tempts readers toward \modlink{m01}{Mod.~01} Combinatorics!)}
+    \item \textbf{Step 2 (Yes/No Ladder):} Goal = \emph{Find Smallest Valid $k$} $\to$ \textbf{Goal B} (Figure~\ref{fig:goal_opt_feas}). Question~\textbf{B1}: \emph{``Testing candidate periods, divisors, remainders, or index buckets \texttt{i \% k}?''} $\to$ \textbf{YES!} Because wildcards \texttt{?} are present, branch straight to \modlink{m02}{\textbf{Mod.~02}} (Modular Residue Buckets) rather than exact KMP (\modlink{m09}{Mod.~09}).
+    \item \textbf{Step 3 (Filter by $N$):} $N \le 2 \times 10^4$. Testing each candidate $k = 1, 2, \dots, N$ checks $N$ tiles in the worst case ($O(N^2)$ worst-case, though each invalid $k$ aborts on its very first bucket conflict; if the problem instead requires $k$ to divide $N$ evenly, testing only divisors of $N$ via \modlink{m03}{Mod.~03} takes $O(N \cdot d(N))$, where $d(N)$ is the number of divisors of $N$ --- at most $80$ for $N \le 2 \times 10^4$, so $\le 1.6 \times 10^6$ ops!).
+    \item \textbf{Step 4 (False-Friend Checks on \texttt{R ? B R G ?}):}
+    Group positions by remainder $r = i \bmod k$; a period $k$ is valid if and only if every remainder bucket sees at most one distinct fixed color (ignoring \texttt{?}):
+    \begin{itemize}[itemsep=1pt, topsep=1pt]
+        \item $k = 1$: bucket $0$ has \{\texttt{R, B, R, G}\} $\to$ conflict (\texttt{F}). \quad $k = 2$: bucket $0$ (indices $0, 2, 4$) has \{\texttt{R, B, G}\} $\to$ conflict (\texttt{F}).
+        \item $k = 3$: bucket $0$ ($0,3$) = \{\texttt{R, R}\}, bucket $1$ ($1,4$) = \{\texttt{?, G}\}, bucket $2$ ($2,5$) = \{\texttt{B, ?}\} $\to$ \textbf{WORKS (\texttt{T})} via \texttt{R G B R G B}!
+        \item $k = 4$: bucket $0$ ($0,4$) = \{\texttt{R, G}\} $\to$ \textbf{FAILS (\texttt{F})}! \quad $k = 5$: bucket $0$ ($0,5$) = \{\texttt{R, ?}\}, other buckets have $1$ tile each $\to$ \textbf{WORKS (\texttt{T})}.
+    \end{itemize}
+    That 6-tile trace knocks out all three look-alikes at once: \emph{not} \modlink{m01}{Mod.~01} (asking smallest $k$, not counting colorings), \emph{not} \modlink{m09}{Mod.~09} (a \texttt{?} can act as \texttt{G} in one slot and \texttt{B} in another, breaking KMP's exact-match border shortcut), and \emph{not} \modlink{m08}{Mod.~08} (feasibility across $k = 1..6$ is \texttt{F, F, T, F, T, T} --- non-monotonic!).
+\end{enumerate}
+\textbf{Final Route:} \modlink{m02}{\textbf{Module~02}} (group indices by \texttt{i \% k} and detect bucket conflicts; pair with \modlink{m03}{\textbf{Module~03}} if $k$ must also divide $N$).
+
+\subsection{Walkthrough 2 (Threshold Disguised as DP): Minimum Robot Speed}
+
+\textbf{Raw Prompt:} You have $N \le 10^5$ warehouse piles holding $p_i \le 10^9$ crates each, and a deadline of $H \ge N$ hours. One robot visits one pile per hour and removes up to $s$ crates from it (unused capacity in an hour cannot spill onto another pile). Find the \textbf{minimum integer speed $s$} to clear all piles within $H$ hours.
+
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Step 1 (Input Shape):} Array of integers + target threshold $H$ $\to$ Figure~\ref{fig:input_router}, Rows~3--4 shortlist: \modlink{m08}{Mod.~08} (Binary Search), \modlink{m10}{Mod.~10} (Greedy), \modlink{m06}{Mod.~06} (DP), \modlink{m13}{Mod.~13} (2-Ptr).
+    \item \textbf{Step 2 (Yes/No Ladder):} Goal = \emph{Find Min / Max} $\to$ \textbf{Goal A} (Figure~\ref{fig:goal_opt_feas}). \textbf{A1} (graph path?): NO. \textbf{A2} (\emph{monotonic \texttt{can\_do(s)} yes/no check?}): Given a candidate speed $s$, pile $i$ requires exactly $\lceil p_i / s \rceil$ hours, so total hours $= \sum_{i=1}^{N} \lceil p_i / s \rceil \le H$. Making $s$ larger can only shrink or keep total hours the same $\implies$ guaranteed \texttt{FFFTTT}! \textbf{YES $\to$ \modlink{m08}{\textbf{Mod.~08}} (Binary Search on Answer).}
+    \item \textbf{Step 3 (Filter by $N$):} $N = 10^5$ and $s \in [1, 10^9]$. Testing every $s$ takes $10^{14}$ steps (impossible); Binary Search evaluates \texttt{can\_do(s)} only $\lceil \log_2(10^9) \rceil = 30$ times, totaling $O(N \log(\max p_i)) \approx 3 \times 10^6$ ops!
+    \item \textbf{Step 4 (False-Friend Check):} Why not just compute the average speed $\lceil (\sum p_i) / H \rceil$ (\modlink{m04}{Mod.~04})? Test on piles \texttt{[4, 4]} with $H = 3$: average is $\lceil 8/3 \rceil = 3$, yet speed $3$ needs $\lceil 4/3 \rceil + \lceil 4/3 \rceil = 2 + 2 = 4 > 3$ hours! Per-pile ceiling slack means the true answer is $s = 4$, which Binary Search finds immediately.
+\end{enumerate}
+\textbf{Final Route:} \modlink{m08}{\textbf{Module~08}} (Binary Search on Answer over $[1, \max p_i]$).
+
+\subsection{Walkthrough 3 (Multi-Module Composition): Live Department Budget Audits}
+
+\textbf{Raw Prompt:} A company hierarchy is a rooted tree of $N \le 2 \times 10^5$ employees, each with a budget $b_v$. Process $Q \le 2 \times 10^5$ interleaved events: (1) raise every employee in manager $u$'s entire subtree by $+\Delta$, or (2) report the current total budget of manager $u$'s subtree.
+
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Step 1 (Input Shape):} Rooted tree / hierarchy + live updates \& queries $\to$ Figure~\ref{fig:input_router}, Row~6 shortlist: \modlink{m15}{Mod.~15} (Trees), \modlink{m16}{Mod.~16} (Live Subtree BIT/SegTree), \modlink{m06}{Mod.~06} (Tree DP).
+    \item \textbf{Step 2 (Yes/No Ladder):} Goal = \emph{Answer Many Queries / Maintain Updates} $\to$ \textbf{Goal D} (Figure~\ref{fig:goal_count_query}). \textbf{D1} (static?): NO --- raises and queries interleave live. \textbf{D2} (only global Top-$K$/median?): NO --- arbitrary subtree sums. \textbf{D3} (invertible $+$ range add + range sum?): \textbf{YES $\to$ \modlink{m16}{\textbf{Mod.~16}}} (Two-BIT or Lazy Segment Tree) paired with \modlink{m15}{\textbf{Mod.~15}} (Euler Tour flattening every subtree $u$ to a contiguous array slice $[\text{tin}[u], \text{tout}[u]]$).
+    \item \textbf{Step 3 (Filter by $N$):} $N, Q = 2 \times 10^5$. Re-traversing $u$'s subtree on every event is $O(NQ) = 4 \times 10^{10}$ (timeout!); Euler Tour + Two-BIT / Lazy SegTree runs in $O((N + Q)\log N) \approx 7 \times 10^6$ ops.
+    \item \textbf{Step 4 (False-Friend Check):} Static Euler Tour + Prefix Sums (\modlink{m04}{Mod.~04}) fails because live updates would force $O(N)$ prefix rebuilds; plain Tree DP (\modlink{m06}{Mod.~06}) answers one static snapshot, not $2 \times 10^5$ live mutations.
+\end{enumerate}
+\textbf{Final Route:} \modlink{m15}{\textbf{Module~15}} (Euler Tour) + \modlink{m16}{\textbf{Module~16}} (Two-BIT or Lazy Segment Tree).
+
+% ============================================================================
+\section{Symptom-First Problem Signal Index}
+\idxterm{Symptom-First Signal Index}
 \label{sec:index}
 % ============================================================================
 
-Scan the grouped tables below by the phrasing or symptom in your problem, then open the module named in the subsection banner.
+Instead of forcing you to guess a module number first, the master index below is grouped into \textbf{7 cold-start symptom clusters}. Find the cluster matching what your prompt \emph{sounds like}, read across the row, and click straight into the target module on the right.
 
-\subsection[Counting Arrangements and Selections (Module 01: Combinatorics)]{Counting Arrangements and Selections (\modlink{m01}{Module 01: Combinatorics})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\subsection{Strings, Wildcards, Substrings, and Repeating Patterns}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``arrange $n$ distinct items'', ``choose $k$ from $n$'' & Ordered permutations vs. unordered selections. & $n!$ / $P(n,k)$ / $\binom{n}{k}$ \\
-``unique permutations with duplicates'' & Identical swaps collapse identical arrangements. & Multiset: $n! / (n_1!\,n_2!\cdots)$ \\
-``distribute $n$ identical items into $k$ bins'' & Split identical stars with $k-1$ bars. & Stars and Bars: $\binom{n+k-1}{k-1}$ \\
-``nobody gets their own item'' & Zero fixed points allowed. & Derangements $D_n$ \\
-``seating around a circular table'' & Rotations count as one arrangement. & Circular: $(n-1)!$ \\
-``valid parentheses'', ``unique BSTs'' & Recursive left/right split structure. & Catalan number $C_n$ \\
-``grid paths from $(0,0)$ to $(m,n)$'' & Sequences of right and down steps. & $\binom{m+n}{m}$ \\
-``divisible by at least one of these primes'' & De-duplicate overlapping sets. & Inclusion-Exclusion (PIE) \\
-``partition set into $k$ non-empty groups'' & Distinct items into identical non-empty buckets. & Stirling numbers $S(n,k)$ \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``repeating pattern'', ``shortest period'', ``wildcards \texttt{?}'', ``wrap-around buckets'' & Positions $i \bmod k$ share one symbol; wildcards break KMP borders. & Residue-Class Buckets (\texttt{i \% k}) & \modlink{m02}{Mod.~02} \\
+``all occurrences of $P$ in $T$'', ``exact repeating period'' (no wildcards) & Linear substring search or border period $p = N - \pi[N{-}1]$. & KMP ($\pi$-array) / Z-Algorithm & \modlink{m09}{Mod.~09} \\
+``compare many substrings in $O(1)$'' & Collision-safe two-prime polynomial hashes. & Double Rolling Hash & \modlink{m09}{Mod.~09} \\
+``prefix lookup'', ``autocomplete'', ``max XOR pair'' & Shared prefix tree over alphabet or bits $\{0, 1\}$. & Flat Vector-Pool / Bitwise Trie & \modlink{m09}{Mod.~09} \\
+``longest palindromic substring'' ($N \le 10^5$) & Linear mirror reuse across all centers. & Manacher's Algorithm ($O(N)$) & \modlink{m09}{Mod.~09} \\
+``longest common subsequence'', ``edit distance'' & Align or transform two strings prefix-by-prefix. & Two-Sequence 2D DP & \modlink{m06}{Mod.~06} \\
+``longest substring without repeats'', ``min window covering $T$'' & Expand right, shrink left while character deficit $= 0$. & Variable Sliding Window & \modlink{m13}{Mod.~13} \\
+\end{xltabular}\endgroup
 
-\subsection[Huge Numbers, Remainders, and Wrap-Around (Module 02: Modular Arithmetic)]{Huge Numbers, Remainders, and Wrap-Around (\modlink{m02}{Module 02: Modular Arithmetic})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\subsection{Numbers, Remainders, Primes, Cycles, and Bitwise Rules}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``answer modulo $10^9 + 7$'' & Reduce every intermediate step to prevent overflow. & Modular $+, -, \times$ with \texttt{\% MOD} \\
-``circular array'', ``ring buffer'' & Index wraps around after reaching $N$. & \texttt{((idx + step) \% N + N) \% N} \\
-``compute $a^b \bmod m$'' ($b \le 10^{18}$) & Repeated squaring halves exponent each step. & Binary Exponentiation $O(\log b)$ \\
-``divide inside modular arithmetic'' & Multiply by inverse $a^{-1} \bmod m$. & Fermat ($m$ prime) / Ext.\ Euclid \\
-``$x \equiv r_i \pmod{m_i}$ for several $i$'' & Align independent periodic remainders. & Chinese Remainder Theorem \\
-``$\binom{n}{k} \bmod p$ for many queries'' & Precompute factorials and inverse factorials. & Fact + InvFact (also \modlink{m01}{Mod.\ 01}) \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``answer modulo $10^9 + 7$'' & Reduce every intermediate step to prevent overflow. & Modular $+, -, \times$ (\texttt{\% MOD}) & \modlink{m02}{Mod.~02} \\
+``circular array'', ``ring buffer'', ``wrap-around index'' & Index wraps around after reaching $N$. & \texttt{((idx + step) \% N + N) \% N} & \modlink{m02}{Mod.~02} \\
+``compute $a^b \bmod m$'' ($b \le 10^{18}$) & Repeated squaring halves exponent each step. & Binary Exponentiation $O(\log b)$ & \modlink{m02}{Mod.~02} \\
+``divide inside modular arithmetic'' & Multiply by modular inverse $a^{-1} \bmod m$. & Fermat ($m$ prime) / Ext.\ Euclid & \modlink{m02}{Mod.~02} \\
+``$x \equiv r_i \pmod{m_i}$ for several $i$'' & Align independent periodic remainders / clocks. & Chinese Remainder Theorem & \modlink{m02}{Mod.~02} \\
+``cycles'', ``repeated state transitions $f(f(x))$'' & Skip huge step counts via period length or find loop entry in $O(1)$ RAM. & Cycle Period / Floyd Tortoise \& Hare & \modlink{m02}{02} / \modlink{m13}{13} \\
+``is $N$ prime?'', ``all divisors of $N$'' & Factors pair around $\sqrt{N}$. & Trial Division / $O(\sqrt{N})$ Pairs & \modlink{m03}{Mod.~03} \\
+``all primes up to $N$'' ($N \le 10^7$) & Mark multiples starting at $p^2$. & Sieve of Eratosthenes & \modlink{m03}{Mod.~03} \\
+``primes in $[L, R]$'' ($R \le 10^{12}$) & Full sieve exceeds RAM; sieve only the window. & Segmented Sieve & \modlink{m03}{Mod.~03} \\
+``factorize $10^5$ numbers'' & Divide repeatedly by precomputed smallest factor. & SPF Sieve ($O(\log N)$ query) & \modlink{m03}{Mod.~03} \\
+``greatest common divisor'', ``simultaneous cycle repeat'' & Shared factor or aligned cycle period. & \texttt{std::gcd} / \texttt{std::lcm} & \modlink{m03}{Mod.~03} \\
+``count numbers $\le N$ coprime to $N$'' & Numbers sharing no prime factor with $N$. & Euler's Totient $\phi(N)$ & \modlink{m03}{Mod.~03} \\
+``every element twice except one/two'' & Duplicate pairs cancel via $A \oplus A = 0$. & XOR + LSB Partition ($x \mathbin{\&} -x$) & \modlink{m12}{Mod.~12} \\
+``range XOR sum'' on static array & Prefix self-cancellation $P[L] \oplus P[R+1]$. & 1D Prefix XOR Array & \modlink{m12}{Mod.~12} \\
+``all sub-configurations'' ($N \le 15$) & Enumerate valid submasks across all masks. & Submask Loop ($O(3^N)$) & \modlink{m12}{Mod.~12} \\
+``all $K$-element subsets'', ``visit $N \le 20$ cities'' & Fixed-cardinality masks or subset state DP. & Gosper's Hack / Bitmask DP & \modlink{m12}{12} / \modlink{m06}{06} \\
+``repeated \texttt{\&}/\texttt{|}'', ``appears $3\times$ except one'' & Bit columns operate independently without carry. & Column Ledger Accounting & \modlink{m12}{Mod.~12} \\
+\end{xltabular}\endgroup
 
-\subsection[Primes, Divisors, and Factors (Module 03: Number Theory)]{Primes, Divisors, and Factors (\modlink{m03}{Module 03: Number Theory})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\subsection{Counting Ways vs.\ Listing Every Configuration}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``is $N$ prime?'', ``all divisors of $N$'' & Factors pair around $\sqrt{N}$. & Trial division / $O(\sqrt{N})$ pairs \\
-``all primes up to $N$'' ($N \le 10^7$) & Mark multiples starting at $p^2$. & Sieve of Eratosthenes \\
-``primes in $[L, R]$'' ($R \le 10^{12}$) & Full sieve exceeds RAM; sieve only the window. & Segmented Sieve \\
-``factorize $10^5$ numbers'' & Divide repeatedly by precomputed smallest factor. & SPF Sieve ($O(\log N)$ query) \\
-``greatest common divisor'', ``alignment period'' & Shared factor / simultaneous cycle repeat. & \texttt{std::gcd} / \texttt{std::lcm} \\
-``count numbers $\le N$ coprime to $N$'' & Numbers sharing no prime factor with $N$. & Euler's Totient $\phi(N)$ \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``arrange $n$ distinct items'', ``choose $k$ from $n$'' & Ordered permutations vs.\ unordered selections. & $n!$ / $P(n,k)$ / $\binom{n}{k}$ & \modlink{m01}{Mod.~01} \\
+``unique permutations with duplicates'' & Identical swaps collapse identical arrangements. & Multiset: $n! / (n_1!\,n_2!\cdots)$ & \modlink{m01}{Mod.~01} \\
+``distribute $n$ identical items into $k$ bins'' & Split identical stars with $k{-}1$ bars. & Stars and Bars: $\binom{n+k-1}{k-1}$ & \modlink{m01}{Mod.~01} \\
+``nobody gets their own item'' & Zero fixed points allowed. & Derangements $D_n$ & \modlink{m01}{Mod.~01} \\
+``seating around a circular table'' & Rotations count as one arrangement. & Circular: $(n-1)!$ & \modlink{m01}{Mod.~01} \\
+``valid parentheses'', ``unique BSTs'' & Recursive left/right split structure. & Catalan Number $C_n$ & \modlink{m01}{Mod.~01} \\
+``grid paths from $(0,0)$ to $(m,n)$'' (no obstacles) & Sequences of right and down steps. & $\binom{m+n}{m}$ & \modlink{m01}{Mod.~01} \\
+``divisible by at least one of these primes'' & De-duplicate overlapping sets. & Inclusion-Exclusion (PIE) & \modlink{m01}{Mod.~01} \\
+``partition set into $k$ non-empty groups'' & Distinct items into identical non-empty buckets. & Stirling Numbers $S(n,k)$ & \modlink{m01}{Mod.~01} \\
+``$\binom{n}{k} \bmod p$ for many queries'' & Precompute factorials and inverse factorials. & Fact + InvFact & \modlink{m01}{01} / \modlink{m02}{02} \\
+``count ways with obstacles / arbitrary costs'' & Symmetric closed form breaks; accumulate transitions. & Counting DP & \modlink{m06}{Mod.~06} \\
+``count subarrays with exact sum $K$'' (any sign) & Count prior prefixes equal to $\text{pref} - K$. & Prefix Sum + HashMap & \modlink{m04}{Mod.~04} \\
+``count subarrays with \emph{exactly} $K$ distinct/odds'' & Subtract two monotonic suffix counts. & $\text{atMost}(K) - \text{atMost}(K{-}1)$ & \modlink{m13}{Mod.~13} \\
+``list all subsets / combinations'' ($N \le 20$) & Include/exclude or \texttt{start}-index recursion. & Backtracking (Subsets/Combos) & \modlink{m05}{Mod.~05} \\
+``return all permutations'' ($N \le 10$) & Every ordering via \texttt{used[]} or \texttt{next\_permutation}. & Permutation Backtracking & \modlink{m05}{Mod.~05} \\
+``unique subsets/perms with duplicates'' & Sort first; skip equal siblings at the same level. & Sorted Duplicate Pruning & \modlink{m05}{Mod.~05} \\
+``N-Queens'', ``generate parentheses'', ``Sudoku'' & Abort partial branches as soon as a rule breaks. & Constraint-Pruned Backtracking & \modlink{m05}{Mod.~05} \\
+\end{xltabular}\endgroup
 
-\subsection[Sums, Ranges, and Series (Module 04: Sequences and Series)]{Sums, Ranges, and Series (\modlink{m04}{Module 04: Sequences and Series})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\subsection{Arrays, Ranges, Nearest Neighbors, and Live Updates}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``sum of a subsegment $[L, R]$'' & Precompute running totals for $O(1)$ queries. & 1D Prefix Sums \\
-``sum of a rectangle in a 2D grid'' & 4-corner inclusion-exclusion on 2D totals. & 2D Prefix Sums \\
-``add $v$ to range $[L, R]$'' (many updates) & Record $+v$ at $L$ and $-v$ at $R+1$; sweep once. & Difference Array \\
-``arithmetic / geometric progression'' & Constant difference or constant multiplier. & Arithmetic / Geometric Formula \\
-``sum of terms like $\frac{1}{k(k+1)}$'' & Adjacent terms cancel pairwise. & Telescoping Sum \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``sum of a subsegment $[L, R]$'' (static) & Precompute running totals for $O(1)$ queries. & 1D Prefix Sums & \modlink{m04}{Mod.~04} \\
+``sum of a rectangle in a 2D grid'' (static) & 4-corner inclusion-exclusion on 2D totals. & 2D Prefix Sums & \modlink{m04}{Mod.~04} \\
+``add $v$ to range $[L, R]$'' (batch updates, 1 read) & Record $+v$ at $L$ and $-v$ at $R{+}1$; sweep once. & Difference Array & \modlink{m04}{Mod.~04} \\
+``arithmetic / geometric / $\frac{1}{k(k+1)}$ sum'' & Constant step/ratio or adjacent-term cancellation. & Series Formula / Telescoping & \modlink{m04}{Mod.~04} \\
+``next/previous greater'', ``stock span'', ``visible'' & Nearest strictly larger neighbor left or right. & Decreasing Monotonic Stack & \modlink{m11}{Mod.~11} \\
+``next/previous smaller'', ``largest histogram'' & Nearest strictly smaller boundary on each side. & Increasing Monotonic Stack & \modlink{m11}{Mod.~11} \\
+``max/min in every window of size $K$'' & Running extremum across a shifting window. & Monotonic Deque ($O(N)$) & \modlink{m11}{Mod.~11} \\
+``sum of subarray mins'', ``remove $K$ digits'' & Contribution span or lexicographic removal budget. & Monotonic Stack + Tie-Break & \modlink{m11}{Mod.~11} \\
+``sorted pair/triplet sum'', ``max water container'' & Converge $L, R$ inward; discard dominated side. & Opposite-Direction 2-Pointers & \modlink{m13}{Mod.~13} \\
+``deduplicate / 3-way partition in-place ($O(1)$)'' & Fast read cursor compacts into slow write prefix. & Read/Write or Dutch Flag & \modlink{m13}{Mod.~13} \\
+``subarray of size $K$'', ``longest/shortest valid slice'' & Monotonic expand/shrink ($A[i] \ge 0$ for sums). & Fixed / Variable Sliding Window & \modlink{m13}{Mod.~13} \\
+``point update + range sum / XOR'', ``inversions'' & Invertible live range queries or rank frequencies. & Fenwick Tree (BIT) & \modlink{m16}{Mod.~16} \\
+``range add + point / range sum'' (live) & Dynamic difference array ($1$ BIT or Two-BIT). & Difference / Two-BIT & \modlink{m16}{Mod.~16} \\
+``$K$-th smallest in dynamic multiset'', ``prefix $\ge K$'' & Walk descending powers of $2$ on frequency BIT. & BIT Binary Lifting ($O(\log N)$) & \modlink{m16}{Mod.~16} \\
+``point update + range min / max / gcd / max subarr'' & Arbitrary associative monoid (non-invertible). & Iterative $2N$ Segment Tree & \modlink{m16}{Mod.~16} \\
+``range add/assign + range min/sum'', ``live subtree'' & Interleaved range edits and queries (or Euler Tour). & Lazy Segment Tree ($4N$) & \modlink{m16}{Mod.~16} \\
+\end{xltabular}\endgroup
 
-\subsection[Generating Configurations (Module 05: Recursion and Backtracking)]{Generating Configurations (\modlink{m05}{Module 05: Recursion and Backtracking})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\subsection{Optimization, Thresholds, Schedules, and ``Smallest \texorpdfstring{$k$}{k} That Works''}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``find all subsets / combinations'' & Include/exclude or \texttt{start}-index recursion. & Backtracking (subsets/combos) \\
-``return all permutations'' & Every ordering using \texttt{used[]} or \texttt{next\_permutation}. & Permutation Backtracking \\
-``unique subsets/permutations with duplicates'' & Sort first; skip equal siblings at the same level. & Sorted Duplicate Pruning \\
-``N-Queens'', ``valid parentheses'', ``Sudoku'' & Abort partial branches as soon as a rule breaks. & Constraint-Pruned Backtracking \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``smallest $k$ that works'', ``min capacity / speed'', ``max min-distance'', ``$K$ splits'' & Monotonic \texttt{FFFTTT} yes/no feasibility test (if non-monotonic period/divisor, use \modlink{m02}{02}/\modlink{m03}{03}). & Binary Search on Answer & \modlink{m08}{Mod.~08} \\
+``first element $\ge \text{target}$'', ``count occurrences'' & Half-open $[L, R)$ boundary queries on sorted data. & Lower / Upper Bound & \modlink{m08}{Mod.~08} \\
+``search in rotated sorted array'' & One half around \texttt{mid} is always sorted. & Rotated Binary Search & \modlink{m08}{Mod.~08} \\
+``find peak element'', ``row-sorted 2D matrix'' & Follow rising slope or flatten 2D index. & Peak / 2D Matrix BS & \modlink{m08}{Mod.~08} \\
+``real root to precision $10^{-7}$'' & Fixed-iteration bisection on doubles. & Continuous Binary Search & \modlink{m08}{Mod.~08} \\
+``max non-overlapping events'', ``min arrows'' & Maximize disjoint intervals on a timeline. & Sort by Earliest Finish $f_i$ & \modlink{m10}{Mod.~10} \\
+``min meeting rooms'', ``min platforms'' & Host all overlapping events simultaneously. & Sort by Start $s_i$ + Min-Heap & \modlink{m10}{Mod.~10} \\
+``fractional amounts'', ``divisible goods'' & Slice items to maximize value per unit weight. & Sort by Density $v_i / w_i$ & \modlink{m10}{Mod.~10} \\
+``min cost to merge ropes'', ``optimal prefix code'' & Repeatedly combine smallest two active items. & Min-Heap / Huffman Greedy & \modlink{m10}{Mod.~10} \\
+``assign tasks to workers'', ``boats to save people'' & Pair sorted demands and supplies greedily. & Sort + Two-Pointer Matching & \modlink{m10}{Mod.~10} \\
+``can reach end / min jumps'', ``circular gas tour'' & Track furthest reach $R_{\max}$ or prefix tank surplus. & Linear $O(N)$ Horizon Greedy & \modlink{m10}{Mod.~10} \\
+``no two adjacent chosen'', ``climbing stairs'' & Best/count depending on immediate prior states. & 1D DP (House Robber / Stairs) & \modlink{m06}{Mod.~06} \\
+``minimum coins / ways to make target'' & Unbounded transition over coin denominations. & 1D Coin Change (forward loop) & \modlink{m06}{Mod.~06} \\
+``max value within capacity'', ``equal partition'' & Indivisible items with capacity budget $W$. & 0/1 Knapsack (backward loop) & \modlink{m06}{Mod.~06} \\
+``grid paths with obstacles / min path sum'' & Navigate 2D grid moving right and down only. & 2D Grid DP & \modlink{m06}{Mod.~06} \\
+``longest increasing subsequence'' & Best strictly increasing chain ending at $i$. & LIS DP ($O(N^2)$ / $O(N \log N)$) & \modlink{m06}{Mod.~06} \\
+``min cost to merge segments'', ``longest palindrome'' & Subproblem depends on contiguous interval $[i, j]$. & Interval DP (fill by length) & \modlink{m06}{Mod.~06} \\
+``buy/sell stock with cooldown or fee'' & Finite set of distinct roles per day. & State-Machine DP & \modlink{m06}{Mod.~06} \\
+``visit every node once'' ($N \le 20$) & Track visited set as integer mask + last node. & Bitmask DP & \modlink{m06}{06} / \modlink{m12}{12} \\
+\end{xltabular}\endgroup
 
-\subsection[Overlapping Subproblems (Module 06: Dynamic Programming)]{Overlapping Subproblems (\modlink{m06}{Module 06: Dynamic Programming})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\subsection{Graphs, Trees, Hierarchies, and Priority Streams}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``no two adjacent chosen'', ``climbing stairs'' & Best/count depending on immediate prior states. & 1D DP (House Robber / Stairs) \\
-``minimum coins / ways to make target'' & Unbounded transition over coin denominations. & 1D Coin Change (forward loop) \\
-``max value within weight capacity'', ``equal partition'' & Indivisible items with capacity budget $W$. & 0/1 Knapsack (backward loop) \\
-``grid paths with obstacles / min path sum'' & Navigate 2D grid moving right and down. & 2D Grid DP \\
-``longest common subsequence'', ``edit distance'' & Align or transform two strings prefix-by-prefix. & Two-Sequence 2D DP \\
-``longest increasing subsequence'' & Best strictly increasing chain ending at $i$. & LIS DP ($O(N^2)$ / $O(N \log N)$) \\
-``min cost to merge segments'', ``longest palindrome'' & Subproblem depends on contiguous interval $[i, j]$. & Interval DP (fill by length) \\
-``buy/sell stock with cooldown or fee'' & Finite set of distinct roles per day. & State-Machine DP \\
-``visit every node once'' ($N \le 20$) & Track visited set as integer mask + last node. & Bitmask DP (also \modlink{m12}{Mod.\ 12}) \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``shortest path in unweighted maze / word ladder'' & Level-by-level minimum hops. & BFS (FIFO queue) & \modlink{m07}{Mod.~07} \\
+``number of islands'', ``connected components'' & Explore full component from each unvisited node. & DFS / BFS Flood Fill & \modlink{m07}{Mod.~07} \\
+``shortest path with edge weights $\ge 0$'' & Greedily finalize closest unsettled vertex. & Dijkstra (min-heap) & \modlink{m07}{Mod.~07} \\
+``negative edge weights'', ``negative cycle'' & Relax all edges $V - 1$ times. & Bellman-Ford & \modlink{m07}{Mod.~07} \\
+``all-pairs shortest paths'' ($V \le 400$) & Intermediate-vertex matrix relaxation. & Floyd-Warshall & \modlink{m07}{Mod.~07} \\
+``course prerequisites'', ``directed cycle'' & Order DAG nodes or detect leftover in-degree. & Kahn's Topo / 3-Color DFS & \modlink{m07}{Mod.~07} \\
+``dynamic connectivity'', ``min cost to connect all'' & Merge components or build minimum spanning tree. & DSU / Kruskal's MST & \modlink{m07}{Mod.~07} \\
+``split into two conflict-free teams'' & 2-color adjacent nodes with opposite colors. & Bipartite 2-Coloring & \modlink{m07}{Mod.~07} \\
+``is $u$ an ancestor of $v$?'', ``static subtree sum'' & Flatten each subtree to slice $[\text{tin}[v], \text{tout}[v]]$. & Euler Tour + Prefix Sums & \modlink{m15}{Mod.~15} \\
+``longest path in a tree'', ``tree diameter'' ($w \ge 0$) & Two passes from arbitrary start $s \to u \to v$. & Two-BFS / Two-DFS ($O(N)$) & \modlink{m15}{Mod.~15} \\
+``max tree path sum'' (negative weights/values) & Combine top two non-negative child legs at peak $v$. & Bottom-Up Tree DP ($O(N)$) & \modlink{m15}{Mod.~15} \\
+``lowest common ancestor'', ``$k$-th ancestor'', ``tree dist'' & Jump upward in powers of $2$ via \texttt{up[v][k]}. & Binary Lifting LCA ($O(\log N)$) & \modlink{m15}{Mod.~15} \\
+``validate BST'', ``dynamic sorted set'', ``predecessor'' & Enforce global $(\text{lo}, \text{hi})$ bounds or balanced tree. & Range DFS / \texttt{std::set} & \modlink{m15}{Mod.~15} \\
+``$K$ largest / frequent'', ``$K$ closest points'' & Keep size-$K$ inverted heap evicting weakest finalist. & Size-$K$ Min-/Max-Heap & \modlink{m14}{Mod.~14} \\
+``merge $K$ sorted lists'', ``$K$-th smallest in matrix'' & Track one active head per sorted stream in heap. & $K$-Way Merge Min-Heap & \modlink{m14}{Mod.~14} \\
+``running median of a data stream'' & Balance lower max-heap $L$ and upper min-heap $U$. & Two-Heap Running Median & \modlink{m14}{Mod.~14} \\
+``median of every window of size $K$'', ``cancel jobs'' & Mark removals in \texttt{delayed[v]}, prune at \texttt{top()}. & Lazy Deletion Heap & \modlink{m14}{Mod.~14} \\
+``build heap in-place'', ``in-place $O(N \log N)$ sort'' & Bottom-up \texttt{sift\_down} from $\lfloor N/2 \rfloor - 1$ to $0$. & Floyd Heapify / \texttt{make\_heap} & \modlink{m14}{Mod.~14} \\
+\end{xltabular}\endgroup
 
-\subsection[Graphs, Traversals, and Networks (Module 07: Graph Algorithms)]{Graphs, Traversals, and Networks (\modlink{m07}{Module 07: Graph Algorithms})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
+\Needspace*{14\baselineskip}
+\subsection{2D/3D Geometry, Rasterization, Hulls, and Collision}
+\begingroup\footnotesize\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\centering\arraybackslash\bfseries}p{1.6cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Problem Symptom / Phrasing}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} & \textcolor{primaryblue}{\textbf{Module}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``shortest path in unweighted maze / word ladder'' & Level-by-level minimum hops. & BFS (FIFO queue) \\
-``number of islands'', ``connected components'' & Explore full component from each unvisited node. & DFS / BFS Flood Fill \\
-``shortest path with edge weights $\ge 0$'' & Greedily finalize closest unsettled vertex. & Dijkstra (min-heap) \\
-``negative edge weights'', ``negative cycle'' & Relax all edges $V - 1$ times. & Bellman-Ford \\
-``all-pairs shortest paths'' ($V \le 400$) & Intermediate-vertex matrix relaxation. & Floyd-Warshall \\
-``course prerequisites'', ``directed cycle'' & Order DAG nodes or detect leftover in-degree. & Kahn's Topo Sort / 3-Color DFS \\
-``dynamic connectivity'', ``min cost to connect all'' & Merge components or build minimum spanning tree. & DSU / Kruskal's MST \\
-``split into two conflict-free teams'' & 2-color adjacent nodes with opposite colors. & Bipartite 2-Coloring \\
+\endhead
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Interval Halving and Answer Spaces (Module 08: Binary Search)]{Interval Halving and Answer Spaces (\modlink{m08}{Module 08: Binary Search})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``first element $\ge \text{target}$'', ``count occurrences'' & Half-open $[L, R)$ boundary queries. & Lower / Upper Bound \\
-``min capacity / max min-distance / $K$ splits'' & Monotonic \texttt{FFFTTT} yes/no feasibility check. & Binary Search on Answer \\
-``search in rotated sorted array'' & One half around \texttt{mid} is always sorted. & Rotated Binary Search \\
-``find peak element'', ``row-sorted 2D matrix'' & Follow rising slope or flatten 2D index. & Peak / 2D Matrix BS \\
-``real root to precision $10^{-7}$'' & Fixed-iteration bisection on doubles. & Continuous Binary Search \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Pattern Matching, Hashing, Tries, and Palindromes (Module 09: String Algorithms)]{Pattern Matching, Hashing, Tries, and Palindromes (\modlink{m09}{Module 09: String Algorithms})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``all occurrences of $P$ in $T$'', ``repeating period'' & Linear substring search via prefix borders. & KMP ($\pi$-array) / Z-Algorithm \\
-``compare many substrings in $O(1)$'' & Collision-safe two-prime polynomial hashes. & Double Rolling Hash \\
-``prefix lookup'', ``autocomplete'', ``max XOR pair'' & Shared prefix tree over alphabet or bits $\{0, 1\}$. & Flat Vector-Pool / Bitwise Trie \\
-``longest palindromic substring'' ($N \le 10^5$) & Linear mirror reuse across all centers. & Manacher's Algorithm ($O(N)$) \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Making the Best Local Choice (Module 10: Greedy Algorithms)]{Making the Best Local Choice (\modlink{m10}{Module 10: Greedy Algorithms})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``max non-overlapping events'', ``min arrows'' & Maximize disjoint intervals on a timeline. & Sort by earliest finish $f_i$ \\
-``min meeting rooms'', ``min platforms'' & Host all overlapping events simultaneously. & Sort by start $s_i$ + min-heap \\
-``fractional amounts'', ``divisible goods'' & Slice items to maximize value per unit weight. & Sort by density $v_i / w_i$ \\
-``min cost to merge ropes'', ``optimal prefix code'' & Repeatedly combine smallest two active items. & Min-Heap / Huffman Greedy \\
-``assign tasks to workers'', ``boats to save people'' & Pair sorted demands and supplies greedily. & Sort + Two-Pointer Matching \\
-``can reach end / min jumps'', ``circular gas tour'' & Track furthest reach $R_{\max}$ or prefix tank surplus. & Linear $O(N)$ Horizon Greedy \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Nearest Extrema and Windows (Module 11: Monotonic Stacks and Queues)]{Nearest Extrema and Windows (\modlink{m11}{Module 11: Monotonic Stacks and Queues})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``next/previous greater'', ``stock span'', ``visible'' & Nearest strictly larger neighbor left or right. & Decreasing Monotonic Stack \\
-``next/previous smaller'', ``largest histogram'' & Nearest strictly smaller boundary on each side. & Increasing Monotonic Stack \\
-``max/min in every window of size $K$'' & Running extremum across a shifting window. & Monotonic Deque ($O(N)$) \\
-``sum of subarray mins'', ``remove $K$ digits'' & Contribution span or lexicographic removal budget. & Monotonic Stack + Tie-Break \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Bitwise Invariants and State Compression (Module 12: Bit Manipulation)]{Bitwise Invariants and State Compression (\modlink{m12}{Module 12: Bit Manipulation})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``every element twice except one/two'' & Duplicate pairs cancel via $A \oplus A = 0$. & XOR + LSB Partition ($x \mathbin{\&} -x$) \\
-``range XOR sum'' on static array & Prefix self-cancellation $P[L] \oplus P[R+1]$. & 1D Prefix XOR Array \\
-``all sub-configurations'' ($N \le 15$) & Enumerate valid submasks across all masks. & Submask Loop ($O(3^N)$) \\
-``all $K$-element subsets'', ``visit $N \le 20$ cities'' & Fixed-cardinality masks or subset state DP. & Gosper's Hack / Bitmask DP \\
-``repeated \texttt{\&}/\texttt{|}'', ``appears $3\times$ except one'' & Bit columns operate independently without carry. & Column Ledger Accounting \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Linear Scans, Pairs, Cycles, and Windows (Module 13: Two Pointers \& Window)]{Linear Scans, Pairs, Cycles, and Windows (\modlink{m13}{Module 13: Two Pointers \& Window})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``sorted pair/triplet sum'', ``max water container'' & Converge $L, R$ inward; discard dominated row/col/wall. & Opposite-Direction 2-Pointers \\
-``deduplicate / 3-way partition in-place ($O(1)$)'' & Fast read cursor compacts into slow write prefix. & Read/Write or Dutch Flag \\
-``cycle entry'', ``duplicate in $1..N$ ($O(1)$ RAM)'' & Functional graph $i \mapsto A[i]$ tail $\mu$ + loop $\lambda$. & Floyd's Tortoise \& Hare \\
-``subarray of size $K$'', ``longest/shortest valid slice'' & Monotonic expand/shrink ($A[i] \ge 0$ for sums) or deficit. & Fixed / Variable Sliding Window \\
-``count subarrays with \emph{exactly} $K$ distinct/odds'' & Subtract two monotonic suffix counts. & $\text{atMost}(K) - \text{atMost}(K{-}1)$ \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Dynamic Extrema, Top-K, and Streams (Module 14: Heaps \& Priority Queues)]{Dynamic Extrema, Top-$K$, and Streams (\modlink{m14}{Module 14: Heaps \& Priority Queues})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``$K$ largest / frequent'', ``$K$ closest points'' & Keep a size-$K$ inverted heap evicting the weakest finalist. & Size-$K$ Min- / Max-Heap ($O(N \log K)$) \\
-``merge $K$ sorted lists'', ``$K$-th smallest in matrix'' & Track one active head per sorted stream in a frontier heap. & $K$-Way Merge Frontier Min-Heap \\
-``running median of a data stream'' & Balance lower-half max-heap $L$ and upper-half min-heap $U$. & Two-Heap Running Median \\
-``median of every window of size $K$'', ``cancel jobs'' & Mark arbitrary removals in \texttt{delayed[v]} and prune at \texttt{top()}. & Lazy Deletion Heap \\
-``build heap in-place'', ``in-place $O(N \log N)$ sort'' & Bottom-up \texttt{sift\_down} from $\lfloor N/2 \rfloor - 1$ to $0$. & Floyd Heapify / \texttt{ranges::make\_heap} \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Hierarchies, Subtrees, LCA, and Ordered Keys (Module 15: Trees \& BSTs)]{Hierarchies, Subtrees, LCA, and Ordered Keys (\modlink{m15}{Module 15: Trees \& BSTs})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``is $u$ an ancestor of $v$?'', ``subtree sum / count'' & Flatten each subtree to a slice $[\text{tin}[v], \text{tout}[v]]$. & Euler Tour + Prefix Sums \\
-``longest path in a tree'', ``tree diameter'' ($w \ge 0$) & Two passes from arbitrary start $s \to u \to v$. & Two-BFS / Two-DFS ($O(N)$) \\
-``max path sum'' (negative weights or node values) & Combine top two non-negative child legs at every peak $v$. & Bottom-Up Tree DP ($O(N)$) \\
-``lowest common ancestor'', ``$k$-th ancestor'', ``tree dist'' & Jump upward in powers of $2$ via \texttt{up[v][k]}. & Binary Lifting LCA ($O(\log N)$) \\
-``validate BST'', ``dynamic sorted set'', ``predecessor'' & Enforce global $(\text{lo}, \text{hi})$ bounds or balanced Red-Black tree. & Range DFS / \texttt{std::set} \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Dynamic Range Queries and Lazy Updates (Module 16: Fenwick \& Segment Trees)]{Dynamic Range Queries and Lazy Updates (\modlink{m16}{Module 16: Fenwick \& Segment Trees})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``point update + range sum / XOR'', ``inversions'' & Invertible dynamic range queries or rank frequency counts. & Fenwick Tree (BIT) \\
-``range add + point / range sum'' & Dynamic difference array ($1$ BIT or Two-BIT identity). & Difference / Two-BIT \\
-``$K$-th smallest in dynamic multiset'', ``prefix $\ge K$'' & Walk descending powers of $2$ on non-negative frequency BIT. & BIT Binary Lifting ($O(\log N)$) \\
-``point update + range min / max / gcd / max subarray'' & Arbitrary associative monoid (non-invertible or non-commut.). & Iterative $2N$ Segment Tree \\
-``range add / assign + range min / sum'', ``subtree add'' & Interleaved range edits and range queries (or Euler Tour). & Lazy Segment Tree ($4N$) \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-
-\subsection[Geometry, Rasterization, Hulls, and Broad-Phase Collision (Module 17: Computational Geometry)]{Geometry, Rasterization, Hulls, and Broad-Phase Collision (\modlink{m17}{Module 17: Computational Geometry})}
-\begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.0cm}}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-``left/right turn'', ``collinear'', ``CCW / CW'' & Exact signed cross-product turn test without floats/slopes. & Orientation Predicate \\
-``fill triangle pixels'', ``blend UV / depth'', ``seams'' & Pineda edge functions, barycentric weights, and $0/{-}1$ tie-break. & Barycentrics + Top-Left Rule \\
-``do segments cross?'', ``3D ray hits triangle'' & Straddling orientation (+ bbox) or one-pass $3\times 3$ ray solve. & Segment / M\"oller--Trumbore \\
-``clip behind camera ($z \le 0$)'', ``cut by half-plane'' & Slice convex polygon edges linearly before perspective divide. & Sutherland--Hodgman Clipping \\
-``polygon area'', ``point inside fence / convex hull'' & Exact $2A$ Shoelace sum; Winding Number or $O(\log N)$ fan BS. & Shoelace / Winding / Fan BS \\
-``tightest fence'', ``2D convex / hitbox overlap'' & Lexicographic stack hull; SAT edge shadows; X-sweep AABBs. & Monotone Chain / SAT / SAP \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
+\endfoot
+``left/right turn'', ``collinear'', ``CCW / CW'' & Exact signed cross-product turn test without floats. & Orientation Predicate & \modlink{m17}{Mod.~17} \\
+``fill triangle pixels'', ``blend UV / depth'', ``seams'' & Pineda edge functions, barycentrics, $0/{-}1$ tie-break. & Barycentrics + Top-Left Rule & \modlink{m17}{Mod.~17} \\
+``do segments cross?'', ``3D ray hits triangle'' & Straddling orientation (+ bbox) or $3\times 3$ ray solve. & Segment / M\"oller--Trumbore & \modlink{m17}{Mod.~17} \\
+``clip behind camera ($z \le 0$)'', ``cut by half-plane'' & Slice convex polygon edges before perspective divide. & Sutherland--Hodgman Clip & \modlink{m17}{Mod.~17} \\
+``polygon area'', ``point inside fence / convex hull'' & Exact $2A$ Shoelace; Winding Number or $O(\log N)$ BS. & Shoelace / Winding / Fan BS & \modlink{m17}{Mod.~17} \\
+``tightest fence'', ``2D convex / hitbox overlap'' & Lexicographic stack hull; SAT shadows; X-sweep AABBs. & Monotone Chain / SAT / SAP & \modlink{m17}{Mod.~17} \\
+\end{xltabular}\endgroup
 
 % ============================================================================
 \section{Module Registry}
@@ -661,6 +888,7 @@ This multi-page table summarizes the time and space complexity of every core tec
 Precomputed factorials (\modlink{m01}{01}/\modlink{m02}{02}) & $O(N{+}\log p)$ / $O(1)$ & $O(N)$ & Many $\binom{n}{k} \bmod p$ queries (prime $p > N$). \\
 Binary exponentiation (\modlink{m02}{02}) & $O(\log b)$ & $O(1)$ & Large power $a^b \bmod m$. \\
 Modular inverse / Ext.\ Euclid (\modlink{m02}{02}) & $O(\log m)$ & $O(1)$ & Division modulo $m$ (coprime). \\
+Residue-class period check (\modlink{m02}{02}) & $O(N)$ per $k$ & $O(k)$ & Wildcard / periodic bucket consistency mod $k$. \\
 Trial division primality (\modlink{m03}{03}) & $O(\sqrt{N})$ & $O(1)$ & Single primality/divisor check up to $10^{12}$. \\
 Sieve of Eratosthenes (\modlink{m03}{03}) & $O(N \log\log N)$ & $O(N)$ & All primes up to $N \le 10^7$. \\
 Segmented Sieve (\modlink{m03}{03}) & $O((R{-}L{+}\sqrt{R})$\newline$\log\log R)$ & $O(R{-}L+\sqrt{R})$ & Primes in $[L, R]$ with $R \le 10^{12}$. \\
@@ -718,10 +946,12 @@ Monotone Chain Hull / SAP (\modlink{m17}{17}) & $O(N \log N {+} K)$ & $O(N)$ & T
 \subsection*{Core Concepts}
 \begin{itemize}[itemsep=2pt]
     \item \textbf{Big-O Notation / Amortized Time}: Growth rate of work as input $N$ scales (ignoring constant factors). \emph{Amortized} $O(1)$ means rare spikes are paid for by many cheap steps so $N$ operations total $O(N)$.
-    \item \textbf{Optimization / Enumeration / Decision / Counting / Querying}: The five core output categories in Figure~\ref{fig:triage_tree}.
+    \item \textbf{4-Step Triage Funnel (Input Shape $\to$ Goal Ladder $\to$ Size Sieve $\to$ False Friends)}: Repeatable cold-start diagnostic workflow routing any unseen prompt straight to clickable module numbers (Figures~\ref{fig:input_router}--\ref{fig:goal_count_query}).
+    \item \textbf{False Friends (Surface Disguises)}: Pairs of problems sharing superficial keywords (such as colors, grids, or ``smallest $k$'') that actually require different modules once you run a sharp tie-breaker test (Section~\ref{sec:false_friends}).
+    \item \textbf{Residue-Class Periodicity (\texttt{i \% k})}: Grouping sequence indices by remainder modulo $k$ so all tiles $i, i{+}k, i{+}2k, \dots$ fall in the same bucket --- works cleanly even when \texttt{?} wildcards break KMP borders (\modlink{m02}{Mod.~02}).
     \item \textbf{Precomputation}: Paying $O(N)$ build time once so every later query runs in $O(1)$ or $O(\log N)$.
     \item \textbf{Backtracking vs.\ Dynamic Programming vs.\ Greedy}: Backtracking explores and undoes all valid branches; DP caches overlapping subproblems; Greedy commits irreversibly via an Exchange Argument (proving any alternative can be swapped into the greedy choice without hurting the answer).
-    \item \textbf{Monotonicity}: A yes/no test that switches from \texttt{false} to \texttt{true} at most once (\texttt{FFFTTT}), enabling Binary Search on the Answer.
+    \item \textbf{Monotonicity}: A yes/no test that switches from \texttt{false} to \texttt{true} at most once (\texttt{FFFTTT}), enabling Binary Search on the Answer (\modlink{m08}{Mod.~08}).
     \item \textbf{Disjoint Set Union (DSU)}: Tracks merged groups in near-$O(1)$ time ($O(\alpha(N))$, where $\alpha(N) \le 4$ for every practical $N$) using path compression + union by rank.
     \item \textbf{Monotonic Stack / Deque}: Sorted stack or double-ended queue maintaining nearest larger/smaller neighbors in $O(N)$ amortized time.
     \item \textbf{Trie / Double Rolling Hash / Border}: Prefix tree for $O(L)$ dictionary lookup, two-prime polynomial hash for $O(1)$ substring equality, and matching prefix-suffix overlap for KMP search.
@@ -770,7 +1000,7 @@ Monotone Chain Hull / SAP (\modlink{m17}{17}) & $O(N \log N {+} K)$ & $O(N)$ & T
 \markboth{Triage Practice: Cold-Start Pen-and-Paper Drills}{}
 % ============================================================================
 
-For each disguised problem below, identify on paper: (a) \textbf{Output Category}, (b) \textbf{Target Complexity}, (c) \textbf{Exact Technique}, and (d) \textbf{Which Module to Open}.
+Walk every disguised problem below through the exact \textbf{4-Step Triage Funnel} on paper: \textbf{(1) Input Shape} (Figure~\ref{fig:input_router}), \textbf{(2) Goal Ladder Branch} (A/B/C/D in Figures~\ref{fig:goal_opt_feas}--\ref{fig:goal_count_query}), \textbf{(3) Target Complexity} from $N$ (Section~\ref{sec:size}), and \textbf{(4) Winning Technique \& Module} (Section~\ref{sec:false_friends}).
 
 \begin{tryitbox}{Triage}{Constraints-Driven Triage}{ex1}
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
@@ -780,7 +1010,7 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 \end{enumerate}
 \end{tryitbox}
 
-\begin{tryitbox}{Triage}{Greedy vs. Dynamic Programming vs. Binary Search}{ex2}
+\begin{tryitbox}{Triage}{Greedy vs.\ Dynamic Programming vs.\ Binary Search}{ex2}
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
     \item \emph{Problem 4}: You must ship $N = 10^5$ ordered packages of weights $w_i$ within $D$ days without reordering them. Find the \textbf{minimum ship weight capacity} required.
     \item \emph{Problem 5}: You have $N = 10^5$ conference talks $[s_i, f_i)$ and want to attend the \textbf{maximum number} of non-overlapping talks.
@@ -791,8 +1021,16 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 \begin{tryitbox}{Triage}{Strings, Graphs, and Counting Disguises}{ex3}
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
     \item \emph{Problem 7}: Given a list of $10^5$ course prerequisites $(a \to b)$, determine if all courses can be finished and output one valid order.
-    \item \emph{Problem 8}: Given a string $S$ of length $2 \times 10^5$, find the shortest non-empty substring $P$ that repeats an exact integer number of times to form $S$.
+    \item \emph{Problem 8}: Given a string $S$ of length $2 \times 10^5$ with \emph{no wildcards}, find the shortest non-empty substring $P$ that repeats an exact integer number of times to form $S$.
     \item \emph{Problem 9}: How many ways can you distribute $50$ identical coins into $8$ distinct jars so every jar gets at least $1$ coin (answer modulo $10^9 + 7$)?
+\end{enumerate}
+\end{tryitbox}
+
+\begin{tryitbox}{Triage}{False Friends: Wildcards, Live Ranges, and 2D Hitboxes}{ex4}
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
+    \item \emph{Problem 10}: A circular LED strip of length $N = 5{,}000$ uses 4 colors plus \texttt{?} wildcards. Find the smallest period $k$ dividing $N$ such that every index $i$ matches $(i + k) \bmod N$ under some coloring.
+    \item \emph{Problem 11}: An array of $N = 10^5$ sensor readings receives $Q = 10^5$ interleaved events: either overwrite a single reading \texttt{a[idx] = val}, or query the \textbf{minimum} reading in $[L, R]$.
+    \item \emph{Problem 12}: A 2D game world contains $N = 10^5$ axis-aligned bounding boxes (hitboxes). Report all overlapping pairs $[x_{\min}, x_{\max}] \times [y_{\min}, y_{\max}]$ without testing all $\binom{N}{2}$ pairs.
 \end{enumerate}
 \end{tryitbox}
 
@@ -802,24 +1040,30 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 \markboth{Solutions to Pen-and-Paper Exercises}{}
 % ============================================================================
 
-\begin{enumerate}[itemsep=3pt]
+\begin{enumerate}[itemsep=4pt]
     \item \label{sol:ex1}\textbf{Exercise 1 (Triage) --- Constraints-Driven Triage:}
-    \emph{P1}: Optimization; $O(N \cdot 2^N)$; \textbf{Bitmask DP} (\modlink{m06}{Module~06} / \modlink{m12}{Module~12}).
-    \emph{P2}: Querying; $O(N)$; \textbf{Monotonic Deque} (\modlink{m11}{Module~11}).
-    \emph{P3}: Counting; $O((R{-}L{+}\sqrt{R})\log\log R)$; \textbf{Segmented Sieve} (\modlink{m03}{Module~03}).
-    \trapnote{Trying a standard Sieve of Eratosthenes on $R = 10^{11}$ requires $100\text{ GB}$ of RAM---always check window width $R - L$ when $R \ge 10^9$.}
+    \emph{P1}: Step~1: Grids/Configs; Step~2: Goal~A $\to$ A5 (overlapping subset states); Step~3: $N = 16 \Rightarrow O(N \cdot 2^N)$; Step~4: \textbf{Bitmask DP} (\modlink{m06}{Mod.~06} + \modlink{m12}{Mod.~12}).
+    \emph{P2}: Step~1: Arrays/Streams; Step~2: Goal~D $\to$ D1 (static window extremum); Step~3: $N = 10^5 \Rightarrow O(N)$; Step~4: \textbf{Monotonic Deque} (\modlink{m11}{Mod.~11}).
+    \emph{P3}: Step~1: Numbers/Primes; Step~2: Goal~C $\to$ C2 (counting primes); Step~3: $R = 10^{11},\; R{-}L = 10^6 \Rightarrow O((R{-}L{+}\sqrt{R})\log\log R)$; Step~4: \textbf{Segmented Sieve} (\modlink{m03}{Mod.~03}).
+    \trapnote{Trying a standard Sieve of Eratosthenes on $R = 10^{11}$ requires $100\text{ GB}$ of RAM --- always check window width $R - L$ when $R \ge 10^9$.}
 
     \item \label{sol:ex2}\textbf{Exercise 2 (Triage) --- Greedy, DP, or Binary Search:}
-    \emph{P4}: Optimization / Decision; $O(N \log(\sum w_i))$; \textbf{Binary Search on the Answer} + greedy day-packing check (\modlink{m08}{Module~08}).
-    \emph{P5}: Optimization; $O(N \log N)$; \textbf{Interval Scheduling Greedy} sorted by finish time $f_i$ (\modlink{m10}{Module~10}).
-    \emph{P6}: Optimization; $O(N \log N)$; \textbf{Weighted Interval DP} (sort by $f_i$ + binary search predecessor; \modlink{m06}{Module~06} + \modlink{m08}{Module~08}).
-    \trapnote{Assuming earliest-finish greedy still works once talks carry unequal profits---arbitrary weights break the Exchange Argument and force DP.}
+    \emph{P4}: Step~1: Arrays/Sorted Answer Space; Step~2: Goal~A $\to$ A2 (monotonic \texttt{can\_do(cap)}); Step~3: $O(N \log(\sum w_i))$; Step~4: \textbf{Binary Search on Answer} + greedy day-packing check (\modlink{m08}{Mod.~08}).
+    \emph{P5}: Step~1: Arrays/Intervals; Step~2: Goal~A $\to$ A4 (swap argument holds); Step~3: $O(N \log N)$; Step~4: \textbf{Interval Scheduling Greedy} sorted by finish time $f_i$ (\modlink{m10}{Mod.~10}).
+    \emph{P6}: Step~1: Arrays/Intervals; Step~2: Goal~A $\to$ A4 fails (unequal payouts!) $\to$ A5 (overlapping states); Step~3: $O(N \log N)$; Step~4: \textbf{Weighted Interval DP} (sort by $f_i$ + binary search predecessor; \modlink{m06}{Mod.~06} + \modlink{m08}{Mod.~08}).
+    \trapnote{Assuming earliest-finish greedy still works once talks carry unequal profits --- arbitrary weights break the Exchange Argument and force DP.}
 
     \item \label{sol:ex3}\textbf{Exercise 3 (Triage) --- Strings, Graphs, and Counting Disguises:}
-    \emph{P7}: Decision / Ordering; $O(V + E)$; \textbf{Kahn's Topological Sort} (\modlink{m07}{Module~07}).
-    \emph{P8}: Querying / Structure; $O(N)$; \textbf{KMP Prefix Function} checking $p = N - \pi[N-1]$ (shortest exact period is $p$ if $N \bmod p = 0$, else $N$; \modlink{m09}{Module~09}).
-    \emph{P9}: Counting; $O(N)$ / $O(1)$; \textbf{Stars and Bars} with lower bounds $\binom{50-1}{8-1} = \binom{49}{7} \bmod (10^9{+}7)$ (\modlink{m01}{Module~01} + \modlink{m02}{Module~02}).
+    \emph{P7}: Step~1: Networks/Dependencies; Step~2: Goal~B $\to$ B3 (DAG order \& cycle check); Step~3: $O(V + E)$; Step~4: \textbf{Kahn's Topological Sort} (\modlink{m07}{Mod.~07}).
+    \emph{P8}: Step~1: Strings/Periods; Step~2: Goal~B $\to$ B1 (exact period, no wildcards); Step~3: $O(N)$; Step~4: \textbf{KMP Prefix Function} testing $p = N - \pi[N{-}1]$ (shortest exact period is $p$ if $N \bmod p = 0$, else $N$; \modlink{m09}{Mod.~09}).
+    \emph{P9}: Step~1: Numbers/Counting; Step~2: Goal~C $\to$ C4 (symmetric formula); Step~3: $O(N)$ / $O(1)$; Step~4: \textbf{Stars and Bars} with lower bounds $\binom{50-1}{8-1} = \binom{49}{7} = 85{,}900{,}584 \pmod{10^9{+}7}$ (\modlink{m01}{Mod.~01} + \modlink{m02}{Mod.~02}).
     \trapnote{Forgetting the lower-bound shift in Stars and Bars (pre-placing $1$ coin in each of the $8$ jars reduces $n$ from $50$ to $42$, giving $\binom{42 + 8 - 1}{8 - 1} = \binom{49}{7}$).}
+
+    \item \label{sol:ex4}\textbf{Exercise 4 (Triage) --- False Friends: Wildcards, Live Ranges, and 2D Hitboxes:}
+    \emph{P10}: Step~1: Strings/Wildcards + Divisors; Step~2: Goal~B $\to$ B1 (wildcards break KMP!); Step~3: $O(N \cdot d(N)) = 10^5$ ops across the $d(5{,}000) = 20$ sorted divisors of $N$; Step~4: \textbf{Modular Residue-Class Buckets} (\texttt{i \% k}) over divisors of $N$ (\modlink{m02}{Mod.~02} + \modlink{m03}{Mod.~03}).
+    \emph{P11}: Step~1: Live Range Updates; Step~2: Goal~D $\to$ D1 NO $\to$ D2 NO $\to$ D3 NO (\texttt{min} is not invertible!) $\to$ Fallback; Step~3: $O((N+Q)\log N)$; Step~4: \textbf{Iterative $2N$ Segment Tree} (\modlink{m16}{Mod.~16}).
+    \emph{P12}: Step~1: 2D/3D Geometry/Hitboxes; Step~2: Goal~B $\to$ B4 (hitbox overlap); Step~3: $O(N \log N + K)$ where $K$ is output pairs; Step~4: \textbf{Sweep-and-Prune (SAP)} on sorted $x$-intervals (\modlink{m17}{Mod.~17}).
+    \trapnote{Binary-searching period $k$ on P10 (non-monotonic!), picking Fenwick BIT on P11 (\texttt{min} has no inverse!), or running $O(N^2)$ pairwise hitbox checks on P12.}
 \end{enumerate}
 
 % ============================================================================
@@ -858,6 +1102,7 @@ For each disguised problem below, identify on paper: (a) \textbf{Output Category
 2026-11-29 & Added standalone-safe \texttt{\textbackslash modlink} clickable cross-module jump hooks across Signal Index, Registry, Complexity Table, and Solutions, plus \texttt{\textbackslash idxterm} index anchors. \\
 2026-11-29 & Added 17. Computational Geometry to Module Registry, Unified Signal Index, Master Complexity Reference, and Glossary. \\
 2026-12-01 & Mentoring audit (Phase 3.6): added \texttt{prereqbox} onboarding for Big-O, amortized time, and universal math symbols; added concrete $10^8$-ops scaling intuition; expanded Glossary definitions into plain English. \\
+2026-12-07 & Actionable Triage Overhaul (Phase 4): replaced 5-bucket overview with 4-Step Cold-Start Triage Funnel (Input-Shape Router + Yes/No Goal Ladders covering all 17 modules, enhanced Size Sieve, False-Friends disambiguation table), added 3 Worked Triage Walkthroughs, reorganized Signal Index into 7 symptom-first clusters with clickable module links and everyday signals, and refreshed 4 Triage Practice drills/solutions. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
