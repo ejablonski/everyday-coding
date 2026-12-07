@@ -21,7 +21,7 @@ The canonical LaTeX preamble and document skeleton live alongside this skill in 
 
 - **Zero absolute or user-specific paths**: Never hardcode machine-specific, user-specific, or absolute paths (such as `C:\...`, `/home/...`, `/Users/...`, or full paths to executables) in any document, script, plan, or skill file. This repository is public and portable across platforms (Windows, Linux, macOS).
 - All paths referenced in documentation or code must be repository-relative (e.g., `learning_materials/`, `.agents/skills/learning-materials/`).
-- **Tooling assumptions**: Assume standard development tools (`pdflatex` from TeX Live / MacTeX / MiKTeX, `pdftoppm`, `python3`, `g++`) are installed and accessible via the system `PATH`.
+- **Tooling assumptions**: Assume standard development tools (`pdflatex` and `makeindex` from TeX Live / MacTeX / MiKTeX, `pdftoppm`, `python3`, `g++`) are installed and accessible via the system `PATH`.
 - If a required tool is missing, fails to run, or is not in `PATH`, the agent must **prompt the user** to install or expose the tool, or ask for suitable alternatives, rather than guessing arbitrary machine paths or failing silently.
 
 ---
@@ -102,20 +102,23 @@ The single highest priority of prose quality is that **every chapter must read l
    - **Avoid robotic phrasing:** Replace stiff textbook lead-ins (*"Observe that..."*, *"It follows immediately..."*, *"One readily verifies..."*) with direct, active human language.
 
 2. **The 4-Beat "Origin Story" with Semantic Lead-In Labels**:
-   Use colored lead-in macros (`\painbeat`, `\ahabeat`, `\examplebeat`, and `watchoutbox`) to give every major algorithm or technique a clear storytelling arc—**as a flexible narrative spine, not a rigid 1-sentence fill-in-the-blank form**:
+   Use colored lead-in macros (`\painbeat`, `\ahabeat`, `\examplebeat`, and `watchoutbox` — plus inline `\breaksbeat`, `\invariantbeat{...}`, and `\whybeat` defined in `references/canonical_preamble.tex`) to give every major algorithm or technique a clear storytelling arc—**as a flexible narrative spine, not a rigid 1-sentence fill-in-the-blank form** *(use full 4-beat arcs for major algorithms/theorems; short lemmas or helper notes need only a brief inline explanation)*:
    - **The Problem** (`\painbeat`, amber): What breaks or scales poorly with the obvious brute-force idea?
    - **The "Aha!" Insight** (`\ahabeat`, teal): What structural property, symmetry, or invariant makes the shortcut possible? Give this beat whatever multi-paragraph room it genuinely needs.
    - **Mini-Example First** (`\examplebeat`, blue): Walk through a tiny 3-to-5-element numerical case *before* writing any general formula so every symbol maps to concrete numbers.
-   - **When It Breaks** (`watchoutbox`, amber): One sharp counterexample proving why a precondition is non-negotiable.
+   - **When It Breaks** (`watchoutbox` for prominent boxed counterexamples, or `\breaksbeat` inline): One sharp counterexample proving why a precondition is non-negotiable.
+   - **Supporting Beat Macros:** Use `\invariantbeat{<Name>}` for crisp 1-line loop invariants and `\whybeat` (in `00.cpp_reference.tex` and design notes) to motivate why a language/library feature exists.
 
 3. **Zero Unanswered "But Why?" & Connected Math**:
-   - **Explain alien terms before using them:** Define real vocabulary (*bijection*, *coprime*, *monoid*, *singleton*, *collinear*, `iff` $\to$ "if and only if", etc.) in plain English on first use in that subsection.
+   - **Explain alien terms before using them:** Define real vocabulary (*bijection*, *coprime*, *monoid*, *singleton*, *collinear*, `iff` $\to$ "if and only if", etc.) in plain English on first use in the chapter (or briefly recap if reintroduced after several sections).
    - **Eliminate cognitive dissonance:** Never make a proof move that appears to violate an earlier warning (e.g., "cancelling a factor modulo $m$" after warning "never divide modulo $m$") without explicitly bridging *why* the rule allows that specific case.
    - **Concrete hand-list before general formulas:** Start with tiny cases ($n = 2$ or $3$) using everyday objects (`Alice, Bob, Carol`, 3 coins, 5 tiny parentheses strings) so the general formula feels earned rather than pulled from thin air.
    - **Show intermediate algebra steps ("No Magic `=`"):** Whenever equating two non-obvious algebraic forms, write out the 2–3 middle high-school steps (expanding, factoring, cancelling) and sanity-check on a tiny number ($n = 3$).
    - **No "drive-by" subsections:** Never compress a concept into a 2-sentence definition + bare recurrence with no concrete example.
-   - **Cross-module referencing (modules are one connected book, not isolated islands):** Modules do **not** need to be 100% self-contained or duplicate deep derivations that belong in another chapter. Whenever a concept naturally connects to or builds on another module, give the brief intuitive recap needed *right here* so the reader is not stranded, and point cleanly to the dedicated chapter via `\modlink{mXX}{Module~XX}` (e.g., *"See \modlink{m03}{Module~03} for the full derivation"*). Never duplicate an entire chapter's derivation when a crisp cross-module reference serves the reader better.
-   - **Dedicated Onboarding (`prereqbox`):** Open every topic module with a breakable `prereqbox` (*"Before You Start: Basics \& Stuff to Know"*) right after `\tableofcontents`. Make it **as long as the topic genuinely needs**—never cap it artificially.
+   - **Cross-module referencing (Home Module vs. Consumer Module):** Modules are chapters of one connected book, not isolated islands. Apply this clean split:
+     - *Home Module:* Owns the full 4-beat Origin Story, proof/derivation, edge cases, diagrams, and standalone C++23 implementation.
+     - *Consumer Module:* Gives a crisp 2–4 sentence plain-English recap of what the tool does + its precondition/complexity (plus a tiny numeric check if directly used) in `prereqbox` or inline on first use, and points to the Home Module via `\modlink{mXX}{Module~XX}` (e.g., *"See \modlink{m03}{Module~03} for the full derivation"*). Never duplicate another chapter's derivation.
+   - **Dedicated Onboarding (`prereqbox`):** Open every topic module with a breakable `prereqbox` (*"Before You Start: Basics \& Stuff to Know"*) right after `\tableofcontents`. Keep it strictly to prerequisites (do not duplicate Section 1), and make it **as long as the topic genuinely needs**—never cap it artificially.
 
 4. **Prose-to-Code Parity (Strict)**:
    - Never teach Algorithm A on paper in Sections 2–4 and silently implement Algorithm B in Section 5 (for example, teaching recursive back-substitution on paper while coding an unexplained iterative `std::exchange` loop, or deriving orthogonal-switch CRT on paper while coding pairwise CRT).
@@ -148,10 +151,11 @@ The single highest priority of prose quality is that **every chapter must read l
 
 Preserve the existing visual identity—every learning material must work equally well **when printed on paper** and **when read on screen**:
 
-- **Zero interactivity wording (STRICT — print-native prose only):** NEVER write prose in any `learning_materials/*.tex` file (including `complete_study_guide.tex`) that mentions, implies, or advertises digital interactivity in the study materials—no *"click here"*, *"click any module to jump"*, *"click to move to module"*, *"every card is clickable in digital PDF viewers"*, *"clickable links"*, *"tap"*, *"hover"*, or *"press Alt+Left to return"*. Even though `complete_study_guide.pdf` silently turns `\modlink{mXX}{Module~XX}` and `Answer: p. XX` into PDF hyperlinks on screen, every visible word must read 100% naturally when printed on paper (e.g., *"See Module 03"*, *"Turn to Module 02"*, *"Answer: p. 518"*). *(External web resources in Further Reading such as Brilliant.org may still be described accurately.)*
+- **Zero interactivity wording (STRICT — print-native prose only):** NEVER write reader-facing prose, captions, or headings in any `learning_materials/*.tex` file (including `complete_study_guide.tex`) that mentions, implies, or advertises digital interactivity in the study materials—no *"click here"*, *"click any module to jump"*, *"click to move to module"*, *"every card is clickable in digital PDF viewers"*, *"clickable links"*, *"tap"*, *"hover"*, *"scroll up/down"*, *"follow the link"*, *"sidebar bookmarks"*, *"Ctrl+F"*, *"jump straight to"*, or *"press Alt+Left to return"*. **Keep `\modlink{mXX}{...}`, `Answer: p.~\pageref*{sol:...}`, and Further Reading `\url{...}` macros intact** so screen hyperlinks work silently in `complete_study_guide.pdf`, while every visible word reads 100% naturally on printed paper (e.g., *"See Module 03"*, *"Turn to Module 02"*, *"Answer: p. 518"*).
+  - *Carve-outs:* External web resources in Further Reading (such as Brilliant.org) may still be described accurately, and historical **Version History** entries are immutable audit logs (do not retroactively rewrite prior rows, though new Version History rows must also stay print-native).
 - **No web-only navigation cues:** Never rely on web-style buttons like `[Check Answer]`. Number every exercise (`Exercise 1`, `Exercise 2`, ...) with a crisp mode pill and a quiet printed page reference (`Answer: p.~\pageref*{sol:exN}` in muted gray).
 - **Compact prompts (no wasted write-in space):** Do NOT add blank dotted lines or empty fill-in grids inside exercise boxes—readers work on scratch paper.
-- **Per-section page breaks:** Every major `\section` (and unnumbered back-matter sections) starts on a fresh page (`\renewcommand{\sectionbreak}{\clearpage}` right after `\tableofcontents`) with `fancyhdr` running headers and `Page N` footers.
+- **Per-section page breaks:** Every major `\section` (and unnumbered back-matter sections) starts on a fresh page (`\renewcommand{\sectionbreak}{\clearpage}` placed right after `\end{prereqbox}` at the end of Front Matter) with `fancyhdr` running headers and `Page N` footers.
 - **Keep short cards intact:** Callout, formula, warning, and exercise boxes must NOT split awkwardly across pages (omit `breakable` on short boxes; keep `breakable` on `prereqbox`).
 - **Grayscale-safe color harmony:** Stick strictly to the unified muted semantic palette in `references/canonical_preamble.tex` (high-contrast dark text, soft `3%–14%` fills, thick left accent bars, solid vs. dashed lines).
 
@@ -159,7 +163,7 @@ Preserve the existing visual identity—every learning material must work equall
 
 ## Mandatory Document Structure
 
-Every topic monograph follows this exact structure (**Front Matter** + **9 Numbered Core Sections** + **3 Unnumbered Back-Matter Sections**):
+Every **topic monograph (`01.`–`17.`)** follows this exact structure (**Front Matter** + **9 Numbered Core Sections** + **3 Unnumbered Back-Matter Sections**). *(The two `00.` meta guides follow their dedicated reference and triage layouts.)*
 
 ### Front Matter (Unnumbered, Opener Page)
 - **Title Banner**, **"What You'll Learn" (`overviewbox`)**, `\tableofcontents`, and breakable **"Before You Start: Basics \& Stuff to Know" (`prereqbox`)** — no academic `\begin{abstract}` or "Technical Monograph" framing.
@@ -169,16 +173,16 @@ Every topic monograph follows this exact structure (**Front Matter** + **9 Numbe
 2. **Main Topics** — Sub-topics in logical order. Open subsections with a local `notationbox` when introducing 2+ symbols; use warm 4-beat Origin Stories, `formulabox`/`watchoutbox`, concrete step-by-step walkthroughs, and compact `tryitbox` drills.
 3. **Key Algorithmic Patterns** — Why naive/brute-force fails $\to$ what the efficient technique is (plain English first) $\to$ practical modeling patterns (passing the Cold-Problem Test) and visual traces.
 4. **Worked Examples** — 4–6 distinct, high-value examples covering different techniques (zero trivial filler). Every step numbered and reproducible on paper, maintaining strict prose-to-code parity.
-5. **C++23 Implementations** — Modern C++23 (`std::ranges`/`std::views` where clarifying, `[[nodiscard]]`, `constexpr`, `noexcept`, `std::optional` for failure/domain boundaries). No `using namespace std;`. Plain-English conceptual explanation *before* every non-trivial listing; zero UB or unguarded overflow hazards.
+5. **C++23 Implementations** — Modern C++23 (`std::ranges`/`std::views` where clarifying, `[[nodiscard]]`, `constexpr`, `noexcept`, `std::optional` for failure/domain boundaries). No `using namespace std;`. Plain-English conceptual explanation *before* every non-trivial listing; zero UB or unguarded overflow hazards. **Every standalone Section 5 listing MUST include explicit `#include` headers** (so `verify_learning_materials.py --cpp` compiles it; intentionally buggy `Debug` `tryitbox` snippets omit `#include` so they are skipped).
 6. **Problem Pattern Recognition** — Three-step decision process (What does the problem ask for? $\to$ What is the key constraint? $\to$ Is input too large for brute force?) plus a modern `booktabs` 3-column table (`Keywords in the Problem`, `Plain English Meaning`, `Tool to Use`).
-7. **Summary and Complexity Reference** — Modern `booktabs` 4-column table (`Task / Operation`, `Time`, `Space`, `Use When`; use `xltabular` when > 15 rows). Every non-obvious complexity bound must be justified in the chapter text.
+7. **Summary and Complexity Reference** — Modern `booktabs` 4-column table (`Task / Operation`, `Time`, `Space`, `Use When`; use `xltabular` with `\endhead` and no outer `center` when > 15 rows). Every non-obvious complexity bound must be justified in the chapter text.
 8. **Glossary** — Two unnumbered subsections: *Core Concepts* and *Mathematical Symbols*. Every symbol and domain term used in the document must be defined here.
 9. **Further Reading** — Free online resources first (`cp-algorithms.com`, `projecteuler.net` with verified problem numbers, `artofproblemsolving.com/wiki`, `brilliant.org`), then annotated book recommendations with difficulty levels.
 
 ### Unnumbered Back-Matter Sections (Each on a Fresh Page, Added to TOC)
-- **`\section*{Practice Sheet: Mixed Pen-and-Paper Drills}`** (required whenever `tryitbox` is used) — Placed immediately after Section 9 and before Solutions; 5–6 mixed cold-start `tryitbox` drills spanning all 6 modes with zero subsection hints.
+- **`\section*{Practice Sheet: Mixed Pen-and-Paper Drills}`** (required for topic modules `01.`–`17.`; optional for `00.` meta guides) — Placed immediately after Section 9 and before Solutions; 5–6 mixed cold-start `tryitbox` drills spanning all 6 modes with zero subsection hints.
 - **`\section*{Solutions to Pen-and-Paper Exercises}`** (required whenever `tryitbox` is used) — Placed immediately after the Practice Sheet and before Version History; each item uses `\label{sol:<id>}` and closes with a 1-line `\trapnote{...}`.
-- **`\section*{Version History}`** (required final section before `\end{document}`) — Modern `booktabs` two-column table (**Date** in ISO `YYYY-MM-DD`, **Change** in one specific line saying *what* changed, not why). Creating the file gets `Document created.`; every later source edit appends one new row at the bottom. Never edit or delete prior rows; purely cosmetic rebuilds without `.tex` edits get no row.
+- **`\section*{Version History}`** (required final section before `\end{document}`) — Modern `booktabs` two-column table (**Date** in ISO `YYYY-MM-DD`, **Change** in one specific line saying *what* changed, not why). Creating the file gets `Document created.`; every later source edit appends one new row at the bottom. Never edit or delete prior rows *(except removing accidental verbatim duplicate rows)*; purely cosmetic rebuilds without `.tex` edits get no row.
 
 ---
 
@@ -186,8 +190,17 @@ Every topic monograph follows this exact structure (**Front Matter** + **9 Numbe
 
 - **Single source of truth:** Always start new modules from `.agents/skills/learning-materials/references/canonical_preamble.tex` rather than copying ad-hoc from another `.tex` file.
 - **Compendium compatibility (`standalone` with `subpreambles=false`):** `learning_materials/complete_study_guide.tex` strips each included module's preamble verbatim when building the unified book. Therefore:
-  - Do **not** invent custom one-off preamble macros inside a module without adding them to `learning_materials/complete_study_guide.tex` as well.
-  - Use the standalone-safe hooks `\modlink{mXX}{Module~XX}` (plain text in standalone, silent screen jump in the book) and `\idxterm{Concept Name}` (no-op in standalone, populates the back-of-book Alphabetical Concept Index in the book).
+  - Do **not** add custom one-off preamble macros, extra `\usepackage{...}` packages, or extra `\usetikzlibrary{...}` libraries inside a module without adding them to `learning_materials/complete_study_guide.tex` as well (currently active TikZ libraries in the book: `arrows.meta,positioning,decorations.pathreplacing`).
+  - **Label scoping:** `complete_study_guide.tex` auto-scopes `sol:*` labels per module, **not** `fig:*`, `tab:*`, `sec:*`, or `eq:*` labels. Always prefix non-solution labels with the module identifier (e.g., `\label{fig:m02_mod_clock}`, `\label{sec:m02_inverses}`) so labels never collide across chapters in `--book`.
+  - **Cross-module links (`\modlink{<id>}{<Label>}`):** Plain text in standalone builds, silent screen jump in the book. Canonical target IDs:
+    - `m00a` $\to$ `00.problem_solving_guide.tex` (e.g., `\modlink{m00a}{Module~00A}`)
+    - `m00b` $\to$ `00.cpp_reference.tex` (e.g., `\modlink{m00b}{Module~00B}`)
+    - `m01` .. `m17` $\to$ `01.` .. `17.` (e.g., `\modlink{m03}{Module~03}`)
+  - **Concept Index hooks (`\idxterm{<Term>}`):** Non-printing macro (no-op in standalone; populates `complete_study_guide.pdf`'s Alphabetical Concept Index). Place immediately after headings or anchor paragraphs—never use it to replace visible prose. Follow the **4-Bullet `\idxterm` Taxonomy Contract**:
+    1. **Casing & Form:** Title Case, singular canonical noun phrases (`\idxterm{Modular Inverse}`, not `modular inverses`).
+    2. **Hierarchy:** Flat terms or max 2-level `Parent!Subentry` (`\idxterm{Binary Search!Lower Bound}`).
+    3. **`makeindex` Safety:** No raw `$...$` math or bare metacharacters (`!`, `@`, `|`, `"`) unless intentionally using `sort@display` syntax.
+    4. **Signal Budget:** $10\text{--}20$ high-signal concept entries per module (avoid indexing trivial words).
 - **Modern `booktabs` tables (zero vertical grid lines):** Never use vertical grid lines (`|...|...|`) or cramped `\hline` borders. Use `booktabs` (`\toprule`, `\midrule`, `\bottomrule`), `\rowcolor{primaryblue!10}` headers, `\rowcolors{2}{codebg}{white}` zebra striping, and explicit wrapping column widths (`p{...}` / `X`) as shown in `references/canonical_preamble.tex`.
 
 ---
@@ -237,23 +250,29 @@ Include diagrams wherever visual intuition significantly accelerates comprehensi
   *(Keep all visible prose strictly print-native—zero interactivity wording!)*
 - **`learning_materials/complete_study_guide.tex`** wraps all standalone modules into one PDF with a TikZ Visual Study Roadmap DAG, Master TOC, collapsible sidebar bookmarks, silent screen hyperlinks on `\modlink` / `Answer: p. XX`, and a back-of-book Alphabetical Concept Index (`\idxterm`).
 - **Keep the Back-of-Book Concept Index up to date after EVERY change (Mandatory):** Whenever you add, expand, or rename any algorithm, theorem, technique, data structure, problem-modeling pattern, or C++ idiom in any module, immediately add or update its `\idxterm{...}` tag(s) in that `.tex` file (and remove stale tags if a term was removed) so `complete_study_guide.pdf`'s Alphabetical Concept Index stays exhaustive and current.
-- **Sync rule:** Whenever you create a new module or expand an existing module with new algorithmic patterns, signals, complexity rows, or concepts, sync those updates into `00.problem_solving_guide.tex`, update `\idxterm{...}` tags (and `complete_study_guide.tex` if adding a new chapter), append Version History entries, and verify both standalone and `--book` builds.
+- **Sync & `--book` build policy:** Whenever creating a new module, editing `00.*`, or changing any preamble/package/TikZ library, sync `00.problem_solving_guide.tex` / `complete_study_guide.tex` and verify `--book` immediately. During the multi-module editorial overhaul (`.agents/plans/learning_materials_editorial_review.md`), queue routine `00.problem_solving_guide.tex` signal additions for Phase E5.2 and run `--book` verification at every Phase boundary (plus immediately on any preamble/library change).
 
 ---
 
 ## LaTeX Build, Automated Verification & Visual Inspection Process
 
 - **Primary verification command** (`learning_materials/verify_learning_materials.py`):
-  Checks Clean Directory Policy (`--strict-dir`), UTF-8 BOMs, raw Markdown (`**`, backticks), non-ASCII punctuation, platform-agnostic rule, absolute paths, standalone C++23 compilation (`g++ -std=c++23 -fsyntax-only -Wall -Wextra`), 3-pass `.aux`-stabilized `pdflatex` build, automatic auxiliary cleanup, and selective diagram/page PNG rendering:
+  Checks Clean Directory Policy (`--strict-dir`), UTF-8 BOMs, raw Markdown (`**`, backticks), non-ASCII punctuation, platform-agnostic rule, absolute paths, standalone C++23 compilation (`g++ -std=c++23 -fsyntax-only -Wall -Wextra` on every `lstlisting` containing `#include`), up-to-3-pass `.aux`/`.idx`-stabilized `pdflatex` + `makeindex` build, automatic auxiliary cleanup, and selective diagram/page PNG rendering:
   ```bash
   python3 learning_materials/verify_learning_materials.py learning_materials/XX.<file>.tex --strict-dir --cpp --pdf --render-diagrams <external_scratch_dir>
   ```
-  Render specific edited pages with `--pages 2,5-7`, or rebuild the full unified compendium:
+  To render specific edited pages, always pass `--pages` **together with** `--render-diagrams <external_scratch_dir>` (`--pages` is ignored without `--render-diagrams`):
+  ```bash
+  python3 learning_materials/verify_learning_materials.py learning_materials/XX.<file>.tex --strict-dir --cpp --pdf --render-diagrams <external_scratch_dir> --pages 1,2,5-7
+  ```
+  To rebuild the full unified compendium:
   ```bash
   python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf
   ```
-- **Manual `pdflatex` fallback** (run twice with `-interaction=nonstopmode` inside `learning_materials/`, then delete all `.aux`/`.log`/`.out`/`.toc` files immediately):
+  *(Confirm `cpp_checked` equals the number of Section 5 standalone listings, and inspect `pdflatex` output / interactivity grep for any checks not yet automated in `verify_learning_materials.py`.)*
+- **Manual `pdflatex` fallback** (run **3 passes** until `.aux` stabilizes with `-interaction=nonstopmode` inside `learning_materials/`, then delete ALL forbidden build artifacts listed in Clean Directory Policy — `.aux`, `.log`, `.out`, `.toc`, `.idx`, `.ilg`, `.ind`, `.fls`, `.fdb_latexmk`, `.synctex.gz`):
   ```bash
+  pdflatex -interaction=nonstopmode XX.<file>.tex
   pdflatex -interaction=nonstopmode XX.<file>.tex
   pdflatex -interaction=nonstopmode XX.<file>.tex
   ```
@@ -266,15 +285,15 @@ Include diagrams wherever visual intuition significantly accelerates comprehensi
 When creating or revising a learning material:
 
 1. Read this skill (`SKILL.md`) and check the active plans for open checkpoints:
-   - `.agents/plans/learning_materials_v2_upgrades.md` (Compendium, Module 17, Triage Overhaul & Katas roadmap)
-   - `.agents/plans/learning_materials_editorial_review.md` (5-Persona Editorial Review & "Human-to-Human" Expansion plan — executes before Katas)
+   - `.agents/plans/learning_materials_v2_upgrades.md` (Compendium, Module 17, Triage Overhaul & Catch2 v3 practice katas roadmap)
+   - `.agents/plans/learning_materials_editorial_review.md` (5-Persona Editorial Review & "Human-to-Human" Expansion plan — executes before Catch2 v3 practice katas)
 2. For new modules, copy `.agents/skills/learning-materials/references/canonical_preamble.tex` and assign the next sequential `XX.` prefix.
 3. Author or revise `learning_materials/XX.<topic>.tex` adhering to all Front Matter + Sections 1–9 + Back Matter requirements, the **"Human Explaining to Another Human"** voice & depth standard, Prose-to-Code Parity, the Cold-Problem Test, cross-module referencing (`\modlink`), strict zero-interactivity wording, updated `\idxterm{...}` index tags, 6–8 inline + 5–6 Practice Sheet `tryitbox` drills across all 6 modes, platform-agnostic rules, and diagram guidelines.
 4. Append a single concise `YYYY-MM-DD` row to the document's **Version History** section.
 5. Run `verify_learning_materials.py` with `--strict-dir --cpp --pdf --render-diagrams <external_scratch_dir>`, verifying **0 errors, 0 warnings, and 0 unresolved `??` references**.
 6. Execute all 5 Mandatory Quality Review Passes below (including independent Python math verification, PNG visual inspection, and multi-persona review on major editorial passes).
 7. Clean up all temporary PNGs, scratch scripts, and auxiliary LaTeX files. Confirm `learning_materials/` strictly passes `--strict-dir`.
-8. Audit `\idxterm{...}` entries for every added/edited concept, sync any new patterns, signals, complexity rows, or glossary entries into `00.problem_solving_guide.tex` (and `complete_study_guide.tex` when applicable), update Version History, and verify `--book` compiles cleanly.
+8. Audit `\idxterm{...}` entries for every added/edited concept; sync (or queue, during the editorial review plan) any new patterns, signals, complexity rows, or glossary entries into `00.problem_solving_guide.tex`; append a Version History row to `00.problem_solving_guide.tex` (if edited); and run `--book` verification whenever creating a module, changing preambles/libraries, or finishing a Phase.
 9. Report page counts, compile status, and verification results to the user.
 
 ---

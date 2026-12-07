@@ -2,9 +2,9 @@
 
 > **Purpose:** Master execution plan and agent handoff tracker for deep, multi-persona proofreading, pedagogical expansion, and voice refinement across every monograph in `learning_materials/`.
 >
-> **Roadmap Position:** Execute **after** Phase 4 (Actionable Problem-Triage Overhaul) and **strictly before** Phase 5 (Catch2 v3 Katas) in `.agents/plans/learning_materials_v2_upgrades.md`.
+> **Roadmap Position:** Execute **after** Phase 4 (Actionable Problem-Triage Overhaul — completed `2026-12-07`) and **strictly before** Phase 5 (Catch2 v3 Katas) in `.agents/plans/learning_materials_v2_upgrades.md`.
 >
-> **Governing Standard:** Every rule in `.agents/skills/learning-materials/SKILL.md` remains strictly mandatory (canonical preamble, print-first design, platform-agnostic rule, Clean Directory Policy, C++23 checks, visual inspection, and Version History).
+> **Governing Standard:** Every rule in `.agents/skills/learning-materials/SKILL.md` remains strictly mandatory (canonical preamble in `.agents/skills/learning-materials/references/canonical_preamble.tex`, print-first design, platform-agnostic rule, Clean Directory Policy, C++23 checks, visual inspection, and Version History).
 
 ---
 
@@ -12,248 +12,278 @@
 
 Earlier overhaul passes fixed factual bugs, built a strong visual design, and added structured boxes—yet reading chapters like `learning_materials/02.modular_arithmetic.tex` exposed a core weakness of single-agent batched editing:
 
-1. **Preserve the Visuals and Structure:** The print-first typography, color palette, `tcolorbox` hierarchy, TikZ diagrams, and 10-section structure are already strong and **must be preserved**. Do not redesign the look and feel unless fixing a concrete layout collision or page-flow defect.
-2. **Eliminate Dry, Compressed Explanations ("Human Explaining to Another Human"):** Algorithmic and mathematical concepts are genuinely hard. Trying to compress a non-trivial proof, invariant, or algorithm into one dry bullet or a 2-sentence cheat-sheet blurb fails the reader—no matter how tidy the page looks. Every difficult idea must be given room to breathe and explained in the warm, honest, patient voice of **one human teaching another human at a whiteboard**, while staying broken into clean, readable paragraphs so the layout stays airy.
+1. **Preserve the Visuals and Structure:** The print-first typography, color palette, `tcolorbox` hierarchy, TikZ diagrams, and canonical structure (**Front Matter + 9 Numbered Core Sections + 3 Unnumbered Back-Matter Sections** for topic modules `01.`–`17.`, plus dedicated meta-guide structures for `00.*`) are already strong and **must be preserved**. Do not redesign the look and feel unless fixing a concrete layout collision or page-flow defect.
+2. **Eliminate Dry, Compressed Explanations ("Human Explaining to Another Human"):** Algorithmic and mathematical concepts are genuinely hard. Trying to compress a non-trivial proof, invariant, or algorithm into one dry bullet or a 2-sentence cheat-sheet blurb fails the reader—no matter how tidy the page looks. Every difficult idea must be given room to breathe and explained in the warm, honest, patient voice of **one human teaching another human at a whiteboard**, while staying broken into crisp 4–5 rendered PDF line paragraphs (~60–80 words) so the layout stays airy.
 
 ---
 
 ## The 5-Persona Adversarial Review Panel
 
-Every module is audited by **five independent, read-only reviewer subagents** launched in parallel before any edits are made. Separating reviewers from the author eliminates "checklist blindness" and forces real tension between warmth, clarity, rigor, practical utility, and visual polish.
+Every module is audited in **Stage 1** by **five independent, read-only reviewer subagents** launched in parallel before any edits are made. Separating blind reviewers from the authoring Coordinator eliminates "checklist blindness" and keeps responsibilities sharp and non-overlapping.
 
 ### Persona 1: The Human (`human-mentor`) — *Voice, Warmth & Teaching Depth*
-- **Role:** A thoughtful, sharp human teacher explaining a genuinely tricky idea to a peer at a whiteboard.
-- **What to Hunt Down:**
-  - Dry, robotic, or telegraphic "AI summary / flashcard" prose (*"Observe that..."*, *"It follows immediately..."*, sterile textbook definitions).
-  - **1-sentence hand-waves of hard ideas:** Any non-trivial intuition compressed into 1–2 sentences where a real person would need 3–5 conversational paragraphs, a failed first attempt, and a *"pause—why did that actually work?"* moment.
-  - **Box assembly-line fatigue:** Sections that jump mechanically `formulabox` $\to$ `watchoutbox` $\to$ `tryitbox` with no narrative bridge connecting *why* we are moving from idea A to idea B.
-  - Lack of pedagogical honesty: never admitting when a trick looks weird or unintuitive at first, or what mental model actually sticks a month later.
-- **Standard to Enforce:** Warm, conversational, human-to-human prose that respects the reader's intelligence, gives hard concepts real space to land, and builds genuine *"oh, THAT'S why!"* understanding—still broken into airy 4–5 line paragraphs so it never turns into a wall of text.
+- **Owns:** Conversational whiteboard voice, narrative bridges between boxes/subsections, honest admission when a trick looks weird at first, and hunting down dry 1–2 sentence hand-waves of genuinely hard concepts.
+- **Out of Scope:** Formal math preconditions/proofs (Scholar), C++ UB/overflow/Cold-Problem coverage (Programmer), page breaks/margin bleeds/`SKILL.md` lint (Visual & Skill Editor).
 
 ### Persona 2: The Naive Reader (`naive-reader`) — *Zero-Assumed-Math Programmer*
-- **Role:** A capable C++ programmer who does not remember ~90% of school/university math and reads line-by-line without letting anything slide.
-- **What to Hunt Down:**
-  - Unexplained or lightly hand-waved jargon (`$\mathbb{F}_2$`, *ring*, *monoid*, *bijection*, *orthogonal*, *Lagrange's Theorem*, `iff`, etc.).
-  - **Cognitive dissonance:** Places where a later proof seemingly contradicts an earlier warning without bridging the gap (e.g., *"cancel $4!$ from both sides"* two pages after *"never divide under modulo"*).
-  - **Skipped algebra ("magic `=`"):** Transitions missing 2–3 elementary steps or a tiny sanity-check on $n = 2, 3$.
-  - **Prose-to-Code disconnects:** Teaching Algorithm A on paper in Sections 2–4 while Section 5 implements Algorithm B with no worked bridge (e.g., recursive back-substitution on paper vs. iterative `std::exchange` in code; orthogonal-switch CRT on paper vs. pairwise merging in code).
-  - Trivial filler worked examples that waste space instead of walking through a step the reader will actually stumble on.
+- **Owns:** Line-by-line comprehension for a capable C++ programmer who forgot ~90% of school math—unexplained jargon/symbols dropped cold, cognitive dissonance between warnings and proofs, skipped algebra steps ("magic `=`"), trivial filler worked examples, and **Prose-to-Code disconnects** (paper algorithm $\neq$ Section 5 code).
+- **Out of Scope:** C++ UB/overflow/Cold-Problem coverage (Programmer), deep formal generalizations (Scholar), PDF layout/typography (Visual & Skill Editor).
 
 ### Persona 3: The Scholar (`scholar-auditor`) — *Pedantic Mathematician & Proof Auditor*
-- **Role:** A rigorous mathematician auditing truth, domain boundaries, preconditions, complexity claims, and completeness.
-- **What to Hunt Down:**
-  - Hidden preconditions or unstated domain limits ($\gcd(a, m) = 1$, $B \ge \phi(n)$, $n = 0$ or $1$, negative values, empty inputs, non-coprime moduli).
-  - Sloppy or inaccurate terminology (e.g., calling orthogonal idempotents merely "orthogonal" without clarifying, or imprecise complexity bounds like claiming $O(k + \log N)$ without justifying why $\sum \log m_i = \log N$).
-  - Missing foundational sub-results that leave a chapter mathematically incomplete.
-  - Any arithmetic, recurrence, proof step, diagram annotation, or exercise solution error (independently verified in Python).
+- **Owns:** Mathematical truth, hidden preconditions/domain limits ($0, 1$, negatives, non-coprime, degenerate inputs), accurate and *justified* complexity bounds, precise terminology, missing foundational sub-theorems, and emitting a `[VERIFY-IN-PYTHON]` checklist of calculations/traces/exercise answers for the Coordinator to verify programmatically in Stage 2 & Stage 4. *(Strictly read-only in Stage 1—does not execute scripts.)*
+- **Out of Scope:** Conversational warmth (Human), C++23 idioms/UB (Programmer), PDF layout (Visual & Skill Editor).
 
 ### Persona 4: The Programmer (`practical-programmer`) — *Problem Solver & C++23 Engineer*
-- **Role:** A battle-tested algorithmic problem solver and modern C++23 engineer applying **"The Cold-Problem Test"**.
-- **What to Hunt Down:**
-  - **Problem-modeling gaps ("The Cold-Problem / Puzzle Test"):** Test the chapter against 2–3 realistic, *disguised* puzzle archetypes for this topic (without ever naming platforms in the `.tex`!). Ask: *"If a reader only had this chapter, could they recognize the disguise, model the problem, and code the solution?"* (Example: Module 02 barely covered residue-class `i % k` bucketing, periodic invariants, non-coprime CRT, linear congruences $ax \equiv b \pmod m$, or $O(N)$ batch inverses.)
-  - **C++23 bugs & engineering hazards:** Integer overflow (e.g., `(diff * (*inv)) % mod` for large moduli), signed UB (`INT64_MIN` negation, shifts), inconsistent helper styles within the same chapter, missing guards, non-idiomatic C++23.
-  - Weak or mechanical exercises that only test plugging into formulas instead of building real transfer and debugging instincts.
-  - Missing cross-links or signal rows in `learning_materials/00.problem_solving_guide.tex`.
+- **Owns:** **The Cold-Problem Test** (testing the chapter against 3 realistic, *disguised* puzzle archetypes, assuming the reader follows `\modlink` references for prior-module fundamentals), missing practical problem-modeling patterns/idioms, C++23 UB/overflow/bounds/warning bugs, `#include` completeness on Section 5 listings, exercise transfer quality, and flagging new patterns to queue for `00.problem_solving_guide.tex`.
+- **Out of Scope:** Prose warmth (Human), pure mathematical proofs (Scholar), PDF layout/box spacing (Visual & Skill Editor).
 
 ### Persona 5: The Visual & Skill Editor (`visual-skill-editor`) — *Book Designer & `SKILL.md` Guardian*
-- **Role:** A book layout editor and strict compliance auditor reviewing **both** `.tex` source and **rendered PDF PNG pages**.
-- **What to Hunt Down:**
-  - Any regression against the existing visual identity (canonical preamble, typography, print-first rules, color palette, 10-section structure, platform-agnostic rule, Clean Directory Policy).
-  - Layout flaws caused by expansions: box fatigue (too many consecutive `tcolorbox`es), awkward orphan headings, half-empty pages, cramped tables, margin bleeds, or TikZ label collisions.
-  - **Paragraph rhythm check:** Verify that newly expanded human explanations stay crisp and scannable (4–5 line paragraphs, clear sub-steps, visual anchors) rather than turning into dense walls of text.
-  - Broken cross-references (`??`), missing Glossary terms, missing `\idxterm{...}` entries, or out-of-sync Version History rows.
+- **Owns:** Auditing `.tex` source + capped rendered PDF PNGs (`<SCRATCH_PNG_FILES>`) for visual polish (box fatigue, awkward page breaks, orphan headings, cramped tables, margin bleeds, TikZ collisions), rendered paragraph rhythm (4–5 rendered PDF lines, ~60–80 words), canonical structure compliance, **strict zero-interactivity wording**, `\idxterm` taxonomy hygiene, Glossary completeness, and `SKILL.md` compliance.
+- **Out of Scope:** Mathematical proofs (Scholar), C++ algorithmic correctness (Programmer), deep pedagogical rewrites (Human).
 
 ---
 
 ## Editorial Charter: Guardrails & Conflict Resolution
 
-When five strong personas review the same chapter, they *will* disagree. The Coordinator Agent must resolve every conflict using these explicit rules:
+The Coordinator Agent resolves all reviewer conflicts using these 9 binding rules:
 
 1. **Short Paragraphs $\neq$ Shallow Explanations (Anti-Compression Rule):**
-   The `4–5 line paragraph cap` in `SKILL.md` governs *visual rhythm per paragraph*, **never** the total depth of an explanation. A complex concept should take **as many short, well-paced paragraphs, mini-traces, and examples as a human genuinely needs to understand it**.
+   The `4–5 rendered PDF lines (~60–80 words)` paragraph cap governs *visual rhythm per paragraph*, **never** the total depth of an explanation. Hard concepts should take as many airy, conversational paragraphs and traces as a human genuinely needs to understand them.
 2. **Persona Precedence Matrix:**
-   - **Mathematical truth, preconditions & edge cases:** *Scholar* wins — then *Human* and *Naive Reader* shape how it is taught so it stays warm and clear.
-   - **Voice, warmth, narrative transitions & depth of explanation:** *Human* wins — *Visual Editor* ensures it stays cleanly formatted across pages.
+   - **Mathematical truth, preconditions & edge cases:** *Scholar* wins — *Human* and *Naive Reader* shape how it is taught so it stays warm and clear.
+   - **Voice, warmth, narrative transitions & depth of explanation:** *Human* wins — *Visual Editor* keeps it cleanly formatted across pages.
    - **Jargon definitions, zero-assumed-math pacing & explicit algebra steps:** *Naive Reader* wins.
-   - **Real-world problem-modeling coverage, C++23 safety & code idioms:** *Programmer* wins.
+   - **Real-world problem-modeling coverage, C++23 safety & prose-to-code parity:** *Programmer* wins.
    - **Visual preservation, layout cleanliness & `SKILL.md` compliance:** *Visual & Skill Editor* wins.
 3. **Prose-to-Code Parity (Strict):**
-   Never teach Algorithm A in Sections 2–4 and silently implement Algorithm B in Section 5. Either explain and trace the exact algorithm implemented in C++23, or include an explicit bridge subsection + hand-trace showing how the paper method transforms step-by-step into the code.
-4. **Earned Depth (No Unmotivated Bloat):**
-   Every `[EXPANSION]` must earn its page budget by closing either (a) a real comprehension/dryness gap flagged by *Human*/*Naive*, (b) a real problem-modeling gap exposed by the *Programmer*'s Cold-Problem Test, or (c) a genuine mathematical gap flagged by *Scholar*. Never pad with obscure trivia that does not help solve problems or build understanding.
+   Never teach Algorithm A in Sections 2–4 and silently implement Algorithm B in Section 5. Either teach and trace the exact mechanism coded in Section 5, or include an explicit bridge subsection + worked trace linking paper method $\to$ code.
+4. **Earned Depth & Anti-Bloat Ceiling:**
+   Every `[EXPANSION]` must close a real comprehension, dryness, Cold-Problem, or mathematical gap. To prevent textbook bloat across 19 chapters:
+   - Target **$\le +35\%$ page growth** and **$\le 3$ new subsections** per module (escalate to user if a chapter genuinely needs more).
+   - Keep `prereqbox` strictly to prerequisites (do not duplicate Section 1); stay within **4–6 worked examples**; defer niche competition-only trivia to Further Reading.
 5. **Preserve What Works:**
-   Do not change the canonical preamble, color palette, or 10-section layout. Expand *inside* the proven structure (and add clean subsections/diagrams where genuinely helpful).
-6. **Cross-Module Referencing (Connected Book, Not Isolated Islands):**
-   Modules do not have to be completely self-contained. When a topic naturally relies on deeper material from another module, give the quick intuitive recap needed in-place so the reader is not stranded, and reference the dedicated module cleanly with `\modlink{mXX}{Module~XX}` rather than duplicating an entire chapter.
+   Do not alter the canonical preamble styling, color palette, or canonical structure (**Front Matter + Sections 1–9 + 3 Back-Matter Sections** for topic modules `01.`–`17.`, or dedicated meta-guide structure for `00.*`).
+6. **Cross-Module Referencing (Home Module vs. Consumer Module):**
+   Modules are chapters of one connected book, not isolated islands:
+   - *Home Module:* Owns the full 4-beat Origin Story, derivation, edge cases, diagrams, and C++23 implementation.
+   - *Consumer Module:* Gives a 2–4 sentence plain-English recap of what the tool does + its precondition/complexity (plus a tiny check if directly used) in `prereqbox` or inline, and points to the Home Module via `\modlink{mXX}{Module~XX}` (`m00a`, `m00b`, `m01`–`m17`). Never duplicate another chapter's derivation.
 7. **Zero Interactivity Wording (Strict — Print-Native Prose Only):**
-   Treat *any* wording in a `.tex` file that suggests digital interactivity (*"click"*, *"click to jump"*, *"clickable"*, *"tap"*, *"hover"*, *"interactive"*, *"Alt+Left"*, etc.) as a **`[BLOCKER]`**. Links (`\modlink`, `Answer: p. XX`) work silently in digital PDF viewers, but every rendered sentence must read 100% naturally when printed on paper.
-8. **Back-of-Book Concept Index Hygiene (`\idxterm{...}`):**
-   Every edit or expansion must audit and update the module's `\idxterm{...}` entries so every newly added or renamed concept, algorithm, theorem, or pattern is reflected in `complete_study_guide.pdf`'s Alphabetical Concept Index.
+   Treat *any* reader-facing prose, caption, or heading in `.tex` that mentions or implies digital interactivity in the materials (*"click"*, *"clickable"*, *"tap"*, *"hover"*, *"scroll"*, *"follow the link"*, *"sidebar bookmarks"*, *"Ctrl+F"*, *"jump straight to"*, *"Alt+Left"*, etc.) as a **`[BLOCKER]`**.
+   - **Preserve macros:** Keep `\modlink{mXX}{...}`, `Answer: p.~\pageref*{sol:...}`, and Further Reading `\url{...}` intact so screen links work silently while printed pages read 100% naturally.
+   - **Carve-outs:** External web resources in Further Reading (e.g., Brilliant.org) may be described accurately, and historical **Version History** rows are immutable audit logs (do not rewrite prior rows, except removing accidental verbatim duplicates; new rows must stay print-native).
+8. **Back-of-Book Concept Index Hygiene (`\idxterm{...}` Taxonomy):**
+   Every edit must audit and update `\idxterm{...}` tags (non-printing; placed right after headings/anchor words): (1) Title Case singular canonical noun phrases (`\idxterm{Modular Inverse}`); (2) flat or max 2-level `Parent!Subentry`; (3) no raw `$...$` math or bare `makeindex` metacharacters (`!`, `@`, `|`, `"`) unless using `sort@display`; (4) $10\text{--}20$ high-signal entries per module.
+9. **Compendium Label & Preamble Safety (`subpreambles=false`):**
+   Never add un-synced `\usepackage`, `\usetikzlibrary` (active in book: `arrows.meta,positioning,decorations.pathreplacing`), or custom preamble macros. Always prefix non-solution labels with the module identifier (`fig:mXX_...`, `sec:mXX_...`) since `complete_study_guide.tex` auto-scopes `sol:*` only.
 
 ---
 
-## Standardized Reviewer Output Schema
+## Standardized Reviewer Output Schema & Finding Caps
 
-Every reviewer subagent must return findings strictly categorized into these four buckets—no vague praise, no generic advice:
+Every Stage-1 reviewer subagent must stay concise to protect Coordinator context:
+- **Caps:** All `[BLOCKER]`s | max **10** `[MAJOR]`s | max **4** `[EXPANSION]`s | max **5** `[MINOR]`s.
+- **Brevity:** Max **3 lines per finding** (exact defect + concrete direction; never write multi-paragraph replacement essays in Stage 1).
 
 ```markdown
 ## Reviewer Report: <Persona Name> — <Module File>
 
-### [BLOCKER] (Must Fix — Bugs, Contradictions, Severe Confusion, Policy/Visual Breaks)
-- **Location:** Line X–Y (or PDF Page P)
-- **Issue:** Exact concrete defect.
-- **Concrete Fix:** Specific correction or rewrite direction.
+### [BLOCKER] (Bugs, Contradictions, Severe Confusion, Policy/Visual Breaks)
+- **Location:** Line X–Y (or PDF Page P) | **Issue:** ... | **Fix:** ...
 
-### [MAJOR] (Must Fix — Dry 1-Sentence Hand-Waves, Prose/Code Mismatch, Missing Key Pattern, Unexplained Jargon)
-- **Location:** Line X–Y (or PDF Page P)
-- **Issue:** Why a reader gets stuck or misses the insight.
-- **Concrete Fix:** Specific conversational buildup, trace, or pattern to add.
+### [MAJOR] (Dry Hand-Waves, Prose/Code Mismatch, Missing Key Pattern, Unexplained Jargon)
+- **Location:** Line X–Y | **Issue:** ... | **Fix:** ...
 
 ### [EXPANSION] (Targeted Additions That Earn Their Space)
-- **Location:** Section X.Y (or New Subsection)
-- **Proposal:** Exact concept/example/diagram/idiom to add.
-- **Justification:** Concrete comprehension or Cold-Problem Test payoff.
+- **Location:** Section X.Y | **Proposal:** ... | **Justification:** ...
 
 ### [MINOR] (Voice Polish, Transitions, Tightening)
-- **Location:** Line X–Y
-- **Suggestion:** Short actionable improvement.
+- **Location:** Line X–Y | **Suggestion:** ...
 ```
 
 ---
 
-## Copy-Pasteable Subagent Prompt Templates
+## Copy-Pasteable Stage-1 Subagent Prompt Templates
 
-Launch all 5 reviewers in parallel using read-only subagents (`research` or dedicated read-only `define_subagent` roles) during **Stage 1** of every module session. Substitute `<MODULE_PATH>` and `<SCRATCH_PNG_DIR>`.
+Launch **five independent read-only reviewer subagents** in parallel during Stage 1. To avoid 5× redundant reads of `SKILL.md` and `00.problem_solving_guide.tex`, **only Persona 5 reads full `SKILL.md`**, and the Coordinator pastes the compact **Shared Header** below at the top of Templates 1–4 (substituting `<MODULE_PATH>`, `<MODULE_SIGNALS_EXTRACT>`, and `<SCRATCH_PNG_FILES>`).
+
+### Shared Prompt Header (Prepend to Templates 1–4)
+> **Strict Rules (Read-Only Review):** Do NOT edit any files or run write commands. Respect **Home vs. Consumer `\modlink` boundaries** (do not demand re-deriving topics owned by another module if a 2–4 sentence recap + `\modlink{mXX}{...}` is present). Keep all suggestions **platform-agnostic** (never name LeetCode/HackerRank/Codeforces/AtCoder/etc.) and **print-native** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros).
+>
+> **Output Format & Caps:** Group findings strictly under `[BLOCKER]`, `[MAJOR]` (max 10), `[EXPANSION]` (max 4), `[MINOR]` (max 5). Max 3 lines per finding: `- **Location:** Line X–Y | **Issue/Proposal:** ... | **Fix/Justification:** ...`.
 
 ### Template 1: The Human (`human-mentor`)
-> You are **The Human**—a warm, lucid, experienced human mentor reviewing `<MODULE_PATH>` as if you were sitting next to a friend at a whiteboard teaching them this topic for real. Read `.agents/skills/learning-materials/SKILL.md` and the entire `<MODULE_PATH>` carefully. Do NOT edit any files.
+> *(Prepend Shared Prompt Header)*
+> You are **The Human**—a warm, lucid, experienced human mentor reviewing `<MODULE_PATH>` as if sitting next to a friend at a whiteboard. Read the entire `<MODULE_PATH>`.
 >
-> Your sole mission is to ruthlessly flag every place where the chapter feels **dry, robotic, textbook-stiff, or artificially compressed**. Specifically:
-> 1. Flag every non-trivial concept that is hand-waved in 1–2 sentences where a human actually needs a patient multi-paragraph walkthrough, a "let's pause and check why this works" moment, or a failed naive attempt first.
-> 2. Flag mechanical transitions (stacked boxes with no human thread connecting one idea to the next).
-> 3. Flag moments where the text pretends a bizarre trick is "obvious" instead of acknowledging why it feels strange at first and building a sticky mental model.
-> 4. Propose concrete human-to-human rewrites/expansions (while respecting crisp 4–5 line visual paragraphs so we preserve clean layout).
+> Flag every place where the chapter feels **dry, robotic, textbook-stiff, or artificially compressed**:
+> 1. Non-trivial concepts hand-waved in 1–2 sentences where a human genuinely needs 3–5 airy, conversational paragraphs (each 4–5 rendered PDF lines, ~60–80 words), a failed naive attempt, or a *"pause—why did that actually work?"* bridge.
+> 2. Mechanical transitions (stacked boxes with zero human narrative thread connecting idea A to idea B).
+> 3. Moments pretending a weird trick is "obvious" instead of admitting why it feels strange at first and building a sticky mental model.
 >
-> Return your audit using the Standardized Reviewer Output Schema (`[BLOCKER]`, `[MAJOR]`, `[EXPANSION]`, `[MINOR]`).
+> **Out of Scope:** Formal math edge cases (Scholar), C++ UB/Cold-Problem coverage (Programmer), PDF page breaks/margins (Visual Editor).
 
 ### Template 2: The Naive Reader (`naive-reader`)
-> You are **The Naive Reader**—a capable C++ programmer who remembers almost none (~10%) of formal school/university math. Read `.agents/skills/learning-materials/SKILL.md` and `<MODULE_PATH>` line-by-line from start to finish. Do NOT edit any files.
+> *(Prepend Shared Prompt Header)*
+> You are **The Naive Reader**—a capable C++ programmer who forgot ~90% of formal school/university math. Read `<MODULE_PATH>` line-by-line from start to finish.
 >
-> Flag every single place where a real learner would stop and say *"Wait, what? Where did that come from?"*:
+> Flag every single place where a real learner stops and asks *"Wait, what? Where did that come from?"*:
 > 1. Unexplained mathematical jargon, symbols, or theorem names dropped before a plain-English definition + tiny concrete example.
 > 2. Cognitive dissonance or apparent contradictions between sections (e.g., cancelling factors right after being told division is illegal).
-> 3. Skipped algebra steps ("magic `=`") lacking intermediate steps or a numeric sanity check on $n = 2, 3$.
+> 3. Skipped algebra steps ("magic `=`") lacking 2–3 intermediate steps or a numeric check on $n = 2, 3$.
 > 4. **Prose-to-Code disconnects:** Places where Sections 2–4 teach one algorithm on paper while Section 5 codes a different variant with no worked bridge.
-> 5. Weak/trivial worked examples that should be replaced with examples teaching genuinely tricky steps.
+> 5. Trivial filler worked examples that waste space instead of tracing genuinely tricky steps.
 >
-> Return your audit using the Standardized Reviewer Output Schema.
+> **Out of Scope:** C++ UB/overflow/Cold-Problem coverage (Programmer), deep math generalizations (Scholar), PDF layout (Visual Editor).
 
 ### Template 3: The Scholar (`scholar-auditor`)
-> You are **The Scholar**—a pedantic mathematician and algorithms professor auditing `<MODULE_PATH>` for absolute truth, precision, and mathematical completeness. Read `.agents/skills/learning-materials/SKILL.md` and `<MODULE_PATH>` thoroughly. Do NOT edit any files.
+> *(Prepend Shared Prompt Header)*
+> You are **The Scholar**—a pedantic mathematician and algorithms professor auditing `<MODULE_PATH>` for absolute truth, precision, and completeness. Read `<MODULE_PATH>` thoroughly.
 >
 > Audit and flag:
-> 1. Every formula, theorem, proof sketch, worked calculation, diagram label, and exercise solution for factual accuracy and unstated preconditions (edge cases like $0, 1$, negatives, non-coprime inputs, degenerate inputs, strict vs. non-strict inequalities).
+> 1. Every formula, theorem, proof sketch, worked calculation, diagram annotation, and exercise solution for factual accuracy and unstated preconditions (edge cases: $0, 1$, negatives, non-coprime, degenerate inputs, strict vs. non-strict inequalities).
 > 2. Every complexity bound—verify it is both accurate and *justified* in prose.
 > 3. Sloppy terminology or hand-waved generalizations.
-> 4. Foundational sub-topics or generalizations whose absence leaves the chapter mathematically incomplete.
+> 4. Missing foundational sub-results that leave the chapter mathematically incomplete (respecting Home vs. Consumer `\modlink` boundaries).
+> 5. **Mandatory `[VERIFY-IN-PYTHON]` Appendix:** At the end of your report, list every non-trivial numerical trace, formula identity, and exercise answer in `<MODULE_PATH>` that the Coordinator must independently verify in Python during Stage 2 & Stage 4.
 >
-> Return your audit using the Standardized Reviewer Output Schema.
+> **Out of Scope:** Prose warmth (Human), C++23 idioms/UB (Programmer), PDF layout (Visual Editor).
 
 ### Template 4: The Programmer (`practical-programmer`)
-> You are **The Programmer**—a battle-tested algorithmic problem solver and modern C++23 engineer auditing `<MODULE_PATH>` alongside `learning_materials/00.problem_solving_guide.tex`. Do NOT edit any files.
+> *(Prepend Shared Prompt Header)*
+> You are **The Programmer**—a battle-tested algorithmic problem solver and modern C++23 engineer auditing `<MODULE_PATH>`. Read `<MODULE_PATH>` thoroughly. Below are the rows currently routing to this module in `learning_materials/00.problem_solving_guide.tex`:
+> `<MODULE_SIGNALS_EXTRACT>`
 >
 > Audit and flag:
-> 1. **The Cold-Problem Test:** Mentally test this chapter against 3 realistic, *disguised* puzzle archetypes belonging to this domain (keep all prose platform-agnostic!). Where does the chapter fail to equip a reader to recognize the disguise, model the problem, and code a clean solution?
-> 2. Missing high-leverage algorithmic patterns, idioms, or generalizations practitioners rely on.
-> 3. Every C++23 listing for overflow hazards, signed UB, bounds/edge-case bugs, compiler warnings, inconsistent conventions across listings, and missing explanatory comments.
-> 4. Exercises that are too mechanical/textbook-ish instead of building real debugging, twisting, and cold-start triage instincts.
-> 5. Any new signals or patterns that should also be synced into `learning_materials/00.problem_solving_guide.tex`.
+> 1. **The Cold-Problem Test:** Mentally test `<MODULE_PATH>` against 3 realistic, *disguised* puzzle archetypes belonging to this domain (assuming the reader follows `\modlink` references for prior-module fundamentals; keep all prose platform-agnostic!). Also verify every promise routed here in `<MODULE_SIGNALS_EXTRACT>` is actually taught in `<MODULE_PATH>`.
+> 2. Missing high-leverage algorithmic patterns, practical idioms, or generalizations practitioners rely on.
+> 3. Every C++23 listing for overflow hazards (including intermediate multiplications), signed UB (`INT64_MIN`, shifts), bounds/edge-case bugs, `using namespace std`, missing `#include` headers on Section 5 standalone listings (required for `--cpp`), inconsistent conventions across listings, and weak code explanations.
+> 4. Mechanical/textbook exercises that fail to test real debugging, twisting, edge cases, or cold-start triage across all 6 modes (`Trace`, `Debug`, `Twist`, `Edge Cases`, `Triage`, `Derive`).
+> 5. New patterns/signals that should be added to the **Pending `00.problem_solving_guide` Sync Queue**.
 >
-> Return your audit using the Standardized Reviewer Output Schema.
+> **Out of Scope:** Prose warmth (Human), pure mathematical proofs (Scholar), PDF layout (Visual Editor).
 
 ### Template 5: The Visual & Skill Editor (`visual-skill-editor`)
-> You are **The Visual & Skill Editor**—a book designer and strict `.agents/skills/learning-materials/SKILL.md` guardian. Read `.agents/skills/learning-materials/SKILL.md`, `<MODULE_PATH>`, and inspect the rendered PDF PNG pages in `<SCRATCH_PNG_DIR>`. Do NOT edit any files.
+> You are **The Visual & Skill Editor**—a book designer and strict `.agents/skills/learning-materials/SKILL.md` guardian. Read `.agents/skills/learning-materials/SKILL.md`, `<MODULE_PATH>`, and inspect ONLY the rendered PDF PNG files listed here: `<SCRATCH_PNG_FILES>`. Do NOT edit any files.
 >
-> Your goal is to **preserve the existing visual excellence** while catching layout and compliance issues:
-> 1. Audit every rendered page for box fatigue (stacked boxes without breathing room), awkward page breaks, orphan headings, half-empty pages, cramped tables, margin bleeds, or TikZ/forest diagram collisions.
-> 2. Verify 100% compliance with `SKILL.md`: canonical preamble, print-first rules, **strict zero-interactivity wording** (flag any *"click"*, *"clickable"*, *"tap"*, *"interactive"*, etc. in `.tex` prose as a `[BLOCKER]`), 10-section structure, platform-agnostic rule, Clean Directory Policy, Glossary completeness, up-to-date `\idxterm{...}` coverage for every key concept, clean cross-module `\modlink` usage, and 4–5 line visual paragraph rhythm.
-> 3. Note layout constraints the author must respect when expanding content (e.g., where to break subsections or split figures so expansions improve—never hurt—visual polish).
+> **Output Format & Caps:** Group findings strictly under `[BLOCKER]`, `[MAJOR]` (max 10), `[EXPANSION]` (max 4), `[MINOR]` (max 5); max 3 lines per finding (`- **Location:** Line X–Y / Page P | **Issue:** ... | **Fix:** ...`).
 >
-> Return your audit using the Standardized Reviewer Output Schema.
+> Audit and flag:
+> 1. **Rendered PDF layout (`<SCRATCH_PNG_FILES>`):** Box fatigue (stacked cards without breathing room), awkward page breaks, orphan headings, half-empty pages, cramped tables, margin bleeds, TikZ/forest collisions, and 4–5 rendered PDF line (~60–80 word) paragraph rhythm.
+> 2. **Strict `SKILL.md` compliance:** Canonical structure (**Front Matter + Sections 1–9 + 3 Back-Matter Sections** for topic modules `01.`–`17.`, or dedicated meta-guide layout for `00.*`), print-first rules, platform-agnostic rule, Clean Directory Policy, Glossary completeness, `\idxterm` taxonomy (Title Case singular, max 2-level, `makeindex`-safe, 10–20/module), module-prefixed non-`sol:` labels, and clean `\modlink` usage.
+> 3. **Zero interactivity wording (`[BLOCKER]`):** Flag any visible prose/caption/heading mentioning *"click"*, *"clickable"*, *"tap"*, *"hover"*, *"scroll"*, *"sidebar"*, *"Ctrl+F"*, *"Alt+Left"*, or *"interactive"* **about the study materials**. *(Carve-outs: keep `\modlink`, `Answer: p. XX`, and Further Reading `\url{...}` intact; external sites like Brilliant.org in Further Reading and immutable historical Version History rows are exempt.)*
+> 4. **Legacy preamble note:** Pre-existing minor preamble spacing deltas (`headheight=15pt`, `\arraystretch=1.35`) are `[MINOR]` unless causing `fancyhdr` warnings or breaking `complete_study_guide.tex` parity.
+>
+> **Out of Scope:** Mathematical proofs (Scholar), C++ algorithmic correctness (Programmer), deep pedagogical rewrites (Human).
 
 ---
 
 ## Per-Module Execution Pipeline (Strict 1 Module per Session)
 
-Never batch multiple modules in a single session—batching is what caused shallow compression in earlier passes. Execute one module cleanly through all four stages:
+Never batch multiple modules in one session. Execute one module cleanly through all four stages:
 
 ### Pre-Flight
-1. Confirm you are on a dedicated feature branch off the active learning branch (never commit unfinished work directly to `master`).
+1. **Git Branch:** Check `git branch`. Stay on the active non-`master` editorial feature branch (e.g., `learning/materials_updates`; create one off `master` only if currently on `master`—do **not** nest 20 per-module branches).
 2. Read `.agents/skills/learning-materials/SKILL.md` and check the **Progress Matrix** below for the next unchecked module.
 3. Verify Clean Directory Policy (`python3 learning_materials/verify_learning_materials.py --strict-dir learning_materials/XX.<topic>.tex`).
+4. Extract the active module's existing signal/registry rows from `learning_materials/00.problem_solving_guide.tex` to pass as `<MODULE_SIGNALS_EXTRACT>` to Persona 4.
 
 ### Stage 1: Blind Parallel Review (5 Read-Only Subagents)
-1. Render the module's current PDF pages (all diagram pages + representative prose/code/table/exercise pages—or full chapter if $\le 30$ pages) into `<external_scratch_dir>` using `verify_learning_materials.py --pdf --render-diagrams <external_scratch_dir>` and `pdftoppm -png -r 150`.
-2. Launch all **5 reviewer subagents in parallel** using the templates above. Wait for all 5 reports.
-
-### Stage 2: Editorial Triage & Revision Brief (Coordinator)
-1. Synthesize and deduplicate all 5 reports into a concrete Revision Brief (kept in scratch/conversation, never inside `learning_materials/`).
-2. Apply the **Editorial Charter & Precedence Matrix**:
-   - Every `[BLOCKER]` and `[MAJOR]` **must** be accepted and resolved (or explicitly rebutted with proof if factually mistaken).
-   - Select `[EXPANSION]` proposals that genuinely close comprehension, dryness, or Cold-Problem gaps.
-   - Check prose-to-code parity across Sections 2–5.
-
-### Stage 3: Authoring, Expansion & Cross-Guide Sync
-1. Rewrite and expand `learning_materials/XX.<topic>.tex` following the Revision Brief:
-   - Write in warm, patient, human-to-human whiteboard voice—never rush a hard concept.
-   - Keep visual rhythm crisp (short 4–5 line paragraphs, clear narrative transitions between boxes, preserved styling).
-   - Upgrade weak/trivial worked examples and exercises where flagged.
-   - Fix all C++23 edge-case/overflow issues and ensure 100% prose-to-code parity.
-   - Add or refine TikZ/`forest` diagrams where a visual genuinely unlocks intuition (never add clutter).
-2. Audit and update `\idxterm{...}` tags for every newly added, expanded, or renamed concept so the back-of-book Alphabetical Concept Index in `complete_study_guide.pdf` stays complete; sync any newly added patterns, signals, complexity rows, or glossary entries into `learning_materials/00.problem_solving_guide.tex`; and verify zero interactivity wording exists anywhere in the `.tex` source.
-3. Append one concise `YYYY-MM-DD` row to the module's **Version History** (and `00.problem_solving_guide.tex` if synced).
-
-### Stage 4: Hard Verification, Visual Audit & Delta Sign-Off
-1. **Automated Hygiene, C++23 & LaTeX Build Gate:**
+1. **Render Capped Baseline PNGs (max 8–10 pages at 110 DPI):** Pick the highest-signal pages: all diagram pages (`\label{fig:...}`) + Opener/TOC (p. 1) + 2–3 densest prose/box/table pages + Practice Sheet. Render cleanly into `<external_scratch_dir>/before/` (outside `learning_materials/`, e.g., OS temp dir or agent scratch dir) via a single command:
    ```bash
-   python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --cpp --pdf --render-diagrams <external_scratch_dir>
+   python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --pdf --render-diagrams <external_scratch_dir>/before --pages <capped_page_list>
    ```
-   Confirm **0 errors, 0 warnings, and 0 unresolved `??` references**.
-2. **Independent Python Math Audit:** Write a temporary verification script in `<external_scratch_dir>` to independently compute and check every new/edited numerical example, trace, formula sanity check, and exercise solution. Delete the scratch script afterward.
-3. **Visual Inspection Gate:** Render every newly added or significantly modified page to `<external_scratch_dir>` via `pdftoppm -png -r 150` (or `--pages ...`), visually inspect the PNGs for layout polish, page breaks, box spacing, and diagram readability, fix any glitches, and **delete all temporary PNGs immediately**.
-4. **Adversarial Delta Sign-Off (Mandatory):** Run a focused read-only re-check of the **revised sections** with **The Human**, **The Naive Reader**, and **The Programmer** asking: *"Did every accepted `[BLOCKER]`/`[MAJOR]` genuinely land cleanly? Does it now read like a human teaching another human? Were any new gaps or bugs introduced?"* Fix any remaining `[BLOCKER]`/`[MAJOR]` items before finishing.
-5. **Update Tracker & Commit:** Check off the module in the **Progress Matrix** below and make one clean, descriptive commit.
+   *(If `--dpi` is available after E0.2, pass `--dpi 110`; otherwise use `pdftoppm -png -r 110` on the capped list directly so there are zero duplicate files.)* Record the exact list of generated PNG file paths as `<SCRATCH_PNG_FILES>`.
+2. **Launch all 5 reviewers in parallel strictly blind:** Do **not** inject phase pre-seeded leads (E1.1 / E5.2) into Stage-1 prompts—keep Stage 1 unbiased and merge pre-seeded leads in Stage 2.
+
+### Stage 2: Editorial Triage, Pre-Rewrite Python Audit & Persisted Revision Brief
+1. Deduplicate all 5 reports, merge any pre-seeded phase leads (e.g., E1.1 / E5.2), and apply the **Editorial Charter & Precedence Matrix**:
+   - Every `[BLOCKER]` and `[MAJOR]` must be accepted (or explicitly rebutted with proof if factually mistaken).
+   - Select `[EXPANSION]` proposals within the Anti-Bloat Ceiling ($\le +35\%$ page growth, $\le 3$ new subsections).
+2. **Pre-Rewrite Python Verification:** Run a temporary Python script in `<external_scratch_dir>` verifying Scholar's `[VERIFY-IN-PYTHON]` checklist on existing examples/exercises so pre-existing math bugs are caught *before* rewriting.
+3. **Persist the Revision Brief:** Write `<external_scratch_dir>/<module>_revision_brief.md` with numbered IDs (`[B1]`, `[B2]`, `[M1]`, ..., `[E1]`, ...) so context compaction can never lose acceptance criteria.
+
+### Stage 3: Authoring, Expansion & Queueing Cross-Guide Syncs
+1. Rewrite and expand `learning_materials/XX.<topic>.tex` following `<external_scratch_dir>/<module>_revision_brief.md`:
+   - Warm, patient, human-to-human whiteboard voice broken into crisp 4–5 rendered PDF line (~60–80 word) paragraphs.
+   - 100% Prose-to-Code Parity across Sections 2–5; fix all C++23 UB/overflow issues and ensure every Section 5 standalone listing has explicit `#include` headers.
+   - Respect Home vs. Consumer `\modlink` boundaries; keep zero interactivity wording in visible prose; prefix any new non-`sol:` labels (`fig:mXX_...`, `sec:mXX_...`); audit & update `\idxterm{...}` tags under the 4-bullet Taxonomy Contract.
+2. **Queue `00.problem_solving_guide.tex` Syncs (Phases E1–E4):** Record any new problem signals, patterns, or complexity rows in the **Pending `00.problem_solving_guide` Sync Queue** at the bottom of this plan (applied cleanly in **Phase E5.2** to avoid 17× Version History churn and uncompiled mid-phase edits). *(If an urgent `00.problem_solving_guide.tex` edit is ever made mid-phase, Stage 4 Step 1 MUST also compile and visually verify `00.problem_solving_guide.tex`.)*
+3. Append one concise, print-native `YYYY-MM-DD` row to the module's **Version History**.
+
+### Stage 4: Hard Verification, Python Math Audit & 2-Agent Delta Sign-Off
+1. **Automated Hygiene, C++23, Build & Interactivity Gate:**
+   - Render max 8–10 changed/diagram pages into `<external_scratch_dir>/after/` (separate from `before/` so stale PNGs never collide):
+     ```bash
+     python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --cpp --pdf --render-diagrams <external_scratch_dir>/after --pages <capped_after_pages>
+     ```
+   - Confirm **0 errors, 0 warnings, 0 unresolved `??`**, and verify `cpp_checked` equals the exact count of Section 5 standalone listings.
+   - Run deterministic interactivity grep on `learning_materials/XX.<topic>.tex`:
+     ```bash
+     grep -inE '\b(click|clickable|tap|hover|scroll|sidebar|ctrl\+f|alt\+left|interactive)\b' learning_materials/XX.<topic>.tex
+     ```
+     Confirm **0 hits** outside Further Reading external-site descriptions and immutable historical Version History rows.
+2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_scratch_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added).
+3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
+4. **Surgical 2-Agent Diff-Scoped Delta Sign-Off (Hard Cap: Max 2 Rounds):**
+   Launch **2 fresh read-only Delta Auditors in parallel** passing: `(a)` `<external_scratch_dir>/<module>_revision_brief.md` (numbered `[B#]`/`[M#]` checklist), `(b)` `git diff learning_materials/XX.<topic>.tex`, and `(c)` explicit `<scratch>/after/` PNG paths (batched $\le 6$ PNGs if needed):
+   - **Delta-1 (`delta-pedagogy` — Human + Naive Reader):** Audits every `[B#]`/`[M#]` for voice warmth, zero dry 1-sentence hand-waves, zero jargon friction, and Prose-to-Code Parity.
+   - **Delta-2 (`delta-tech-visual` — Scholar + Programmer + Visual/Skill Editor):** Audits every `[B#]`/`[M#]` for math rigor/preconditions, C++23 safety, layout/box spacing on `<scratch>/after/` PNGs, zero interactivity wording, and `\idxterm` taxonomy.
+   - **Strict Delta Contract:** Both return `VERDICT: PASS` (zero remaining `[BLOCKER]`/`[MAJOR]`) or `VERDICT: REVISE` with itemized `[B#]`/`[M#]` failures. **Zero new `[EXPANSION]` proposals allowed in Stage 4.** Any `.tex` edit triggered by `REVISE` **must** re-run Stage 4 Steps 1–2 (and re-render touched PNGs) before Round 2. After **max 2 Delta rounds**, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers to the user).
+5. **Cleanup, Dual-Tracker Update & Commit:**
+   - Delete `<external_scratch_dir>` completely (PNGs, Python scripts, Revision Brief). Verify `verify_learning_materials.py --strict-dir` is clean.
+   - Check off **both** the `- [x]` checkbox in the Phased Rollout Schedule AND the `DONE (YYYY-MM-DD)` row in the Progress Matrix below.
+   - Commit cleanly on the active editorial branch.
+
+---
+
+## Special Module Adaptation Rules (Phase E5)
+
+The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `01.`–`17.` 9-section topic skeleton—adapt Stage-1 templates explicitly:
+
+- **`00.cpp_reference.tex` (E5.1):**
+  - Exempt from the 9-section topic skeleton, 6-mode/11–14 drill quota, Practice Sheet, Glossary, and Further Reading (`00B` uses an 8-section reference layout, `\whybeat`, and inline drills + Solutions).
+  - Reframe **Scholar** on C++23 standard accuracy/complexity/UB claims and **Programmer** on real-world STL/idiom coverage.
+  - Add `\providecommand{\modlink}[2]{#2}` to `00.cpp_reference.tex`'s preamble before converting plain `Module~XX` mentions to `\modlink{mXX}{...}`, and remove the accidental verbatim duplicate `2026-11-29` Version History row (`L1087–1088`).
+- **`00.problem_solving_guide.tex` (E5.2):**
+  - Exempt from the 9-section topic skeleton, `--cpp` (0 C++ listings), Prose-to-Code Parity, and 6-mode inline drill quota (`00A` uses the 4-Step Triage Funnel, 7-cluster Symptom-First Signal Index, Module Registry, Complexity Reference, Glossary, Further Reading, and Triage Practice Drills).
+  - Reframe **Scholar + Programmer** to stress-test the triage funnel end-to-end on **5 disguised cold problems** across different modules, verify all 17 modules remain reachable, and drain the entire **Pending `00.problem_solving_guide` Sync Queue** below.
+  - **Pre-seeded `[BLOCKER]` (withheld in Stage 1, merged in Stage 2):** Scrub all 8 reader-facing interactivity wording lines (`L220, L256, L284, L357, L364, L443, L652, L949`) to print-native prose while keeping silent `\modlink{mXX}{...}` macros intact. *(Leave historical Version History rows `L1102, L1105` immutable per Charter Rule 7.)*
+- **`complete_study_guide.tex` (E5.3):**
+  - Recount total verified C++23 listings (`verify_learning_materials.py --all --cpp`) and update the hardcoded count on `L379`; update `17 Self-Contained Algorithmic Monographs` (`L378`) $\to$ `17 Connected Algorithmic Monographs`.
+  - Verify all 3 interactivity lines (`L383, L396, L611`, including `"collapsible PDF sidebar bookmarks"` / `"clickable"`) are 100% print-native.
+  - Render only targeted sample pages (`--pages 1,2,3,4,...` covering Cover, Study Roadmap, Master TOC, spot-checked openers, and Alphabetical Concept Index) — never render all 350+ pages!
 
 ---
 
 ## Phased Rollout Schedule
 
-### Phase E0: Skill Alignment (Before Pilot)
+### Phase E0: Skill & Tooling Alignment (Before Pilot)
 - [x] **E0.1 Align `.agents/skills/learning-materials/SKILL.md` with This Plan:** *(Completed 2026-12-07)*
-  - [x] Clarified in **Pedagogical Writing Style** that the `4–5 line paragraph cap` is strictly a *visual formatting rule per paragraph*, **not** a cap on explanation depth—complex concepts must receive multi-paragraph, conversational buildup until they genuinely click.
-  - [x] Codified the **"Human Explaining to Another Human"** voice rule (warm whiteboard mentorship, honest acknowledgment of weird/hard steps, narrative bridges between boxes, zero dry 1-sentence hand-waves).
-  - [x] Codified the **Prose-to-Code Parity Rule**, **The Cold-Problem Test**, **Independent Python Math Verification**, and the **5-Persona Adversarial Review** standard, and extracted the canonical LaTeX template cleanly to `.agents/skills/learning-materials/references/canonical_preamble.tex`.
-  - [x] Fixed all internal contradictions (exercise counts, `0.85in` margins / canonical RGB palette, `\idxterm`/`\modlink`/`\Needspace`, Front Matter + Sections 1–9 + Back Matter numbering, compendium integration, and active plan pointers).
+  - [x] Clarified 4–5 rendered PDF line (~60–80 word) rhythm vs. explanation depth, codified "Human Explaining to Another Human", Prose-to-Code Parity, Cold-Problem Test, Home vs. Consumer `\modlink`, Zero-Interactivity Wording, `\idxterm` Taxonomy, label scoping, and 5-Persona Review.
+  - [x] Extracted `pdflatex`-verified canonical template to `.agents/skills/learning-materials/references/canonical_preamble.tex` (synced with `complete_study_guide.tex`).
+- [ ] **E0.2 Pre-Pilot Tooling & Compendium Parity Patch (10–15 min before E1.1):**
+  - [ ] Harden `learning_materials/verify_learning_materials.py`: (a) replace hardcoded `/tmp/lm_preview` docstring (L7) with `<external_scratch_dir>` and update `--pdf` help text (L419); (b) error cleanly if `--pages` is passed without `--render-diagrams`; (c) add `--dpi` option (default `110`); (d) add deterministic lint checks for reader-facing interactivity wording (exempting Further Reading external descriptions & Version History), `pdflatex` warnings (`multiply-defined`, `Label(s) may have changed`, `fancyhdr` headheight), `\idxterm` syntax/case collisions, `\usepackage`/`\usetikzlibrary` parity with `complete_study_guide.tex`, and duplicate non-`sol:` labels under `--all`; (e) fix `tryitbox` regex (L214) for nested braces in `<Short Title>`.
+  - [ ] Sync `learning_materials/complete_study_guide.tex`: add missing `ostream` to `\lstset` (L287), fix stale comment `18` $\to$ `19` (L6), and scrub interactivity wording on `L383`, `L396`, and `L611`.
 
 ### Phase E1: Gold-Standard Pilot — `02.modular_arithmetic.tex` (HARD STOP for User Review)
 - [ ] **E1.1 Run Full 5-Persona Review & Expansion on `learning_materials/02.modular_arithmetic.tex`:**
-  - Pre-seeded audit leads to verify alongside fresh 5-persona findings:
-    - *Human / Warmth:* Replace dry, compressed blurbs with conversational whiteboard walkthroughs and smooth narrative transitions between sections and boxes.
-    - *Naive Reader:* Resolve the Fermat "cancel $4!$" vs. "never divide under modulo" contradiction + prove intuitively why coprime multiplication shuffles $\{1, \dots, p-1\}$ with no collisions; explain $\mathbb{F}_2$, *Lagrange's Theorem*, *multiplicative order*, and *orthogonal idempotents* cleanly (or strip gratuitous jargon); replace trivial Worked Example 1 (*"100 hours from 3:00"*) with a high-value trace; bridge paper back-substitution $\to$ iterative `ext_gcd` table and orthogonal-switch CRT $\to$ pairwise `solve_crt`.
-    - *Programmer / Cold-Problem Test:* Add practical problem-modeling coverage for **residue-class partitioning (`i % k` bucketing & modular periodicity / invariants)**, **non-coprime CRT**, **linear congruences $ax \equiv b \pmod m$**, and **$O(N)$ batch modular inverses**; fix `solve_crt` multiplication overflow hazard (`diff * (*inv)`) and `ext_gcd(INT64_MIN)` UB; align `Modular::inv()` with `ext_gcd`.
-    - *Scholar:* Give clear intuition for Generalized Euler's Theorem ($B \ge \phi(n)$ pre-period tail) and justify CRT's $O(k + \log N)$ complexity bound ($\sum \log m_i = \log N$); Python-verify every formula, trace, and exercise.
-    - *Visual & Skill Editor:* Preserve canonical visual style, verify clean page breaks and zero box fatigue across all expanded pages, and sync new patterns into `00.problem_solving_guide.tex`.
+  - Run Stage 1 strictly **blind**, then merge these pre-seeded leads in **Stage 2 Triage**:
+    - *Human / Warmth:* Replace dry compressed blurbs with conversational whiteboard walkthroughs and smooth narrative transitions between sections and boxes.
+    - *Naive Reader:* Resolve the Fermat "cancel $4!$" vs. "never divide under modulo" contradiction + prove intuitively why coprime multiplication shuffles $\{1, \dots, p-1\}$ without collisions; clarify *Lagrange's Theorem*, *multiplicative order*, *orthogonal idempotents*, and check `$\mathbb{F}_2$` gloss (`L853`); replace trivial Worked Example 1 (*"100 hours from 3:00"*) with a high-value trace; bridge paper back-substitution $\to$ iterative `ext_gcd` table and orthogonal-switch CRT $\to$ pairwise `solve_crt`.
+    - *Programmer / Cold-Problem Test (Hard Acceptance Gate — closes live `00A` routing promise!):* Add practical problem-modeling coverage for **residue-class partitioning (`i % k` bucketing & modular periodicity / wildcard invariants)**, **non-coprime CRT**, **linear congruences $ax \equiv b \pmod m$**, and **$O(N)$ batch modular inverses**; fix `solve_crt` multiplication overflow hazard (`diff * (*inv)`, `L1066`) and `ext_gcd(INT64_MIN)` UB (`L1031`); align `Modular::inv()` (`L1118`) with `ext_gcd`.
+    - *Scholar:* Give clear intuition for Generalized Euler's Theorem ($B \ge \phi(n)$ pre-period tail, `L822`) and justify CRT's $O(k + \log N)$ complexity ($\sum \log m_i = \log N$); Python-verify every formula, trace, and exercise.
+    - *Visual & Skill Editor:* Preserve canonical visual style, bump `headheight=22pt` (`L10`), align `overviewbox` padding (`L151`), remove verbatim duplicate `2026-11-29` Version History row (`L1494–1495`), audit `\idxterm` tags, verify `--book` at Phase E1 boundary, and queue any new signals in the Sync Queue below.
+  - **Commit Boundary:** Complete Stage 4 Step 5 (commit E1.1 cleanly, check off E1.1, leave E1.2 `[ ]`), report before/after summary + page count, and **HARD STOP the session** before E2.1.
 - [ ] **E1.2 HARD STOP — User PDF Review & Rubric Calibration:**
-  - Pause after `02.modular_arithmetic.pdf` is built and verified.
-  - Present the before/after summary and let the user read the PDF to confirm the **"human-to-human" voice, depth, and visual preservation** hit the mark.
-  - Adjust any persona prompts or charter rules based on user feedback **before** starting Phase E2.
+  - User inspects `02.modular_arithmetic.pdf` to confirm the **"human-to-human" voice, depth, and visual preservation** hit the mark.
+  - Tune any persona prompts or charter guardrails based on user feedback **before** starting Phase E2.
 
 ### Phase E2: High-Density Math & Core Algorithmic Foundations (1 Module / Session)
 - [ ] **E2.1** `learning_materials/01.combinatorics_permutations.tex`
 - [ ] **E2.2** `learning_materials/03.number_theory.tex`
 - [ ] **E2.3** `learning_materials/04.sequences_and_series.tex`
 - [ ] **E2.4** `learning_materials/05.recursion_and_backtracking.tex`
-- [ ] **E2.5** `learning_materials/06.dynamic_programming.tex`
+- [ ] **E2.5** `learning_materials/06.dynamic_programming.tex` *(+ Phase E2 boundary `--book` check)*
 
 ### Phase E3: Core Problem-Solving Workhorses (1 Module / Session)
 - [ ] **E3.1** `learning_materials/07.graph_algorithms.tex`
@@ -261,36 +291,42 @@ Never batch multiple modules in a single session—batching is what caused shall
 - [ ] **E3.3** `learning_materials/09.string_algorithms.tex`
 - [ ] **E3.4** `learning_materials/10.greedy_algorithms.tex`
 - [ ] **E3.5** `learning_materials/11.monotonic_stacks_and_queues.tex`
-- [ ] **E3.6** `learning_materials/13.two_pointers_and_sliding_window.tex`
+- [ ] **E3.6** `learning_materials/13.two_pointers_and_sliding_window.tex` *(+ Phase E3 boundary `--book` check)*
 
 ### Phase E4: Specialized Structures, Bits & Geometry (1 Module / Session)
 - [ ] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex`
 - [ ] **E4.2** `learning_materials/14.heaps_and_priority_queues.tex`
 - [ ] **E4.3** `learning_materials/15.trees_and_bsts.tex`
 - [ ] **E4.4** `learning_materials/16.fenwick_and_segment_trees.tex`
-- [ ] **E4.5** `learning_materials/17.computational_geometry.tex`
+- [ ] **E4.5** `learning_materials/17.computational_geometry.tex` *(+ Phase E4 boundary `--book` check)*
 
 ### Phase E5: Meta Guides & Full Compendium Finalization
-- [ ] **E5.1** `learning_materials/00.cpp_reference.tex` (5-persona pass focusing on human explanations of *why* modern C++23 idioms/pitfalls work, UB traps, and visual rhythm).
-- [ ] **E5.2** `learning_materials/00.problem_solving_guide.tex` (**Full 5-Persona Editorial Review & Post-Phase-4 Rule Alignment** — Phase 4 was completed before the new rules in this plan were established!):
-  - Run the complete 5-persona audit across the entire Problem-Solving Decision Guide (including the Phase 4 4-Step Triage Funnel, Input-Shape Router, Yes/No Goal Ladders, False Friends table, Worked Triage Walkthroughs, Symptom-First Signal Index, and Triage Drills).
-  - **Pre-seeded `[BLOCKER]` — Strip all interactivity wording for print-native prose:** Remove every mention of *"clickable"*, *"click straight into"*, and *"CLICKABLE CANDIDATE MODULES"* (spotted around lines 220, 256, 284, 357, 364, 443, 652, 949) while keeping silent `\modlink{mXX}{...}` macros intact underneath.
-  - Apply the **"Human Explaining to Another Human"** warmth & clarity pass, cross-module `\modlink` check, `\idxterm{...}` Concept Index audit, and final sync of all newly expanded module patterns, signals, and complexity rows from Phases E1–E4.
+- [ ] **E5.1** `learning_materials/00.cpp_reference.tex` *(apply Special Module Adaptation Rules above)*.
+- [ ] **E5.2** `learning_materials/00.problem_solving_guide.tex` *(Full 5-Persona Editorial Review & Post-Phase-4 Rule Alignment — apply Special Module Adaptation Rules, scrub all 8 reader-facing interactivity lines, and drain the Pending Sync Queue below)*.
 - [ ] **E5.3 Full Compendium Rebuild & Final Audit:**
-  - Strip any interactivity wording from `learning_materials/complete_study_guide.tex` (e.g., cover/roadmap/index captions mentioning "clickable in digital PDF viewers") so the entire unified book reads 100% print-native.
+  - Update `complete_study_guide.tex` L378–379 (`17 Connected Algorithmic Monographs` + exact recounted verified C++23 listings) and verify zero interactivity wording remains across the entire book.
   - Run `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings, 0 unresolved `??`).
-  - Visually inspect rendered sample pages of `learning_materials/complete_study_guide.pdf` (Cover, Study Roadmap, Master TOC, Alphabetical Concept Index, and spot-checked module openers).
+  - Visually inspect targeted sample pages (`--pages`) of `complete_study_guide.pdf` (Cover, Study Roadmap, Master TOC, spot-checked module openers, and Alphabetical Concept Index).
   - Mark this plan complete and hand off cleanly to **Phase 5: Catch2 v3 Blank-Skeleton Katas** in `.agents/plans/learning_materials_v2_upgrades.md`.
+
+---
+
+## Pending `00.problem_solving_guide.tex` Sync Queue (Drained in Phase E5.2)
+
+During Phases E1–E4, whenever a module adds a new problem-modeling pattern, signal phrasing, complexity row, or Glossary term that belongs in `00.problem_solving_guide.tex`, append a concise bullet here instead of editing `00.problem_solving_guide.tex` 17 times:
+
+- *(Queue starts empty; populate during E1.1–E4.5 and drain completely in E5.2.)*
 
 ---
 
 ## Progress Matrix (Live Agent Tracker)
 
-Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (5-Persona Audit, Rewrite + Python Math Audit, Visual Inspection, and Adversarial Delta Sign-Off).
+Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-Persona Audit, Rewrite + Full Python Math Audit, Visual Inspection, and 2-Agent Delta Sign-Off).
 
 | Deliverable | 5-Persona Audit | Rewrite & Math Verify | Visual & Delta Sign-Off | Status |
 |---|---|---|---|---|
-| **E0.1:** Align `.agents/skills/learning-materials/SKILL.md` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **E0.1:** Align `.agents/skills/learning-materials/SKILL.md` + `canonical_preamble.tex` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `[ ]` | `[ ]` | `[ ]` |
 | **E1.1 (Pilot):** `02.modular_arithmetic.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E1.2 (Gate):** User Pilot Review & Prompt Calibration | N/A | N/A | `[ ]` | `[ ]` |
 | **E2.1:** `01.combinatorics_permutations.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

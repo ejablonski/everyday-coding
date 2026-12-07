@@ -6,9 +6,12 @@
 %
 % IMPORTANT (Compendium Compatibility):
 % learning_materials/complete_study_guide.tex loads modules via `standalone`
-% with `subpreambles=false` (skipping each module's preamble). Therefore, do NOT
-% invent custom one-off preamble macros unless you also add them to
-% learning_materials/complete_study_guide.tex.
+% with `subpreambles=false` (skipping each module's preamble verbatim).
+% Therefore, do NOT add custom one-off preamble macros, extra \usepackage{...}
+% packages, or extra \usetikzlibrary{...} libraries unless you also add them to
+% learning_materials/complete_study_guide.tex!
+% Currently active TikZ libraries in complete_study_guide.tex:
+%   arrows.meta, positioning, decorations.pathreplacing
 % ============================================================================
 
 \documentclass[11pt,a4paper]{article}
@@ -36,13 +39,15 @@
 \usepackage[explicit]{titlesec}
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage{listings}
-\usepackage{hyperref}
 \usepackage{graphicx}
 
 % --- Optional Diagram Packages (uncomment when document contains diagrams) ---
 % \usepackage{forest}
 % \usepackage{tikz}
 % \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% Load hyperref last (after graphicx and optional diagram packages)
+\usepackage{hyperref}
 
 % --- Unified Print-Safe Color Palette ---
 \definecolor{primaryblue}{RGB}{24, 75, 140}
@@ -59,9 +64,9 @@
 \definecolor{codestr}{RGB}{194, 65, 12}
 \definecolor{codegray}{RGB}{105, 115, 125}
 
-% --- Global Typography & Spacing ---
+% --- Global Typography & Spacing (Synced with complete_study_guide.tex) ---
 \linespread{1.08}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \setlength{\tabcolsep}{7pt}
 \setlist[itemize]{itemsep=3pt, topsep=4pt, leftmargin=1.5em}
 \setlist[enumerate]{itemsep=4pt, topsep=4pt, leftmargin=1.6em}
@@ -83,7 +88,7 @@
 
 % --- Section & Subsection Styling (High-Contrast + Per-Section Page Breaks) ---
 \newcommand{\sectionbreak}{}
-\newcommand{\subsectionbreak}{\Needspace*{8\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{11\baselineskip}}
 
 \titleformat{\section}[block]
   {\Large\bfseries\color{primaryblue}}
@@ -151,6 +156,7 @@
 \newcommand{\ahabeat}{\textbf{\color{accentteal}The ``Aha!'' Insight:} }
 \newcommand{\examplebeat}{\textbf{\color{primaryblue}Mini-Example First:} }
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
+\newcommand{\whybeat}{\textbf{\color{accentteal}Why This Exists:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
 % Standalone-safe hooks overridden by complete_study_guide.tex:
@@ -245,6 +251,8 @@
 % --- Print-First Pen-and-Paper Exercise Environment (Mode Pill + Printed Page Ref, Compact) ---
 % Usage: \begin{tryitbox}{<Mode>}{<Short Title>}{<label-id>}
 % Modes: Trace | Debug | Twist | Edge Cases | Triage | Derive
+% Note: \pageref* stays unlinked in standalone builds for clean print aesthetics;
+% complete_study_guide.tex silently overrides tryitbox with a muted \hyperref jump.
 \newcounter{exercise}
 \newtcolorbox{tryitbox}[3]{
     enhanced,
@@ -260,14 +268,14 @@
     title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}Answer: p.~\pageref*{sol:#3}}}
 }
 
-% --- Modern C++23 Code Listing Setup (Vivid Colors + Digit-Separator Safe) ---
+% --- Modern C++23 Code Listing Setup (Synced Union of Keywords + Digit-Separator Safe) ---
 \lstset{
     language=C++,
     basicstyle=\small\ttfamily\color{codeink},
     keywordstyle=\color{codekw}\bfseries,
-    morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
+    morekeywords={constexpr,consteval,constinit,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
     keywordstyle=[2]\color{codetype}\bfseries,
-    morekeywords=[2]{std,vector,span,deque,string,string_view,size_t,int64_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,priority_queue,unordered_map,unordered_set,map,set,ranges,views,nodiscard,ostream},
+    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int32_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,greater,less,plus,multiplies,numeric_limits,hash,ranges,views,nodiscard,ostream,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate,abs,min,max,sort,unique,reverse},
     moredelim=[l][\color{codeblue}\bfseries]{\#},
     deletestring=[b]',
     commentstyle=\color{codegreen}\itshape,
@@ -298,6 +306,7 @@
 \begin{document}
 
 % --- Modern Title Banner (No Academic Paper Abstract/Author Block) ---
+% Note: \today reflects the PDF build date; source revisions are tracked in Version History.
 \thispagestyle{plain}
 \begin{tcolorbox}[
     enhanced,
@@ -322,18 +331,18 @@
 
 \begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
 % Teach every prerequisite math concept, notation convention, and prior-module
-% link (\modlink{mXX}{Module~XX}) needed for this chapter. Make this section as
-% thorough and as long as the topic genuinely requires (the box breaks cleanly
-% across pages).
+% link (\modlink{mXX}{Module~XX}) needed for this chapter. Keep this strictly
+% to prerequisites (do not duplicate Section 1). Make it as thorough and as long
+% as the topic genuinely requires (the box breaks cleanly across pages).
 \end{prereqbox}
 
-% Every major section starts cleanly on a new page
+% Every major section starts cleanly on a new page (placed right after Front Matter)
 \renewcommand{\sectionbreak}{\clearpage}
 
 % ============================================================================
 % Sections 1--9 follow here:
 %   1. Foundations / Core Concepts
-%   2. Main Topic Sections
+%   2. Main Topics
 %   3. Key Algorithmic Patterns
 %   4. Worked Examples
 %   5. C++23 Implementations
@@ -356,7 +365,10 @@
 % \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 % \end{tabularx}\endgroup
 %
-% Complexity & Summary Table (Section 7; use xltabular when > 15 rows):
+% Complexity & Summary Table (Section 7):
+% Use tabularx for <= 15 rows. For > 15 rows, switch to xltabular, omit any
+% outer center environment, and place \endhead after \midrule so the header
+% repeats cleanly across page breaks:
 % \begingroup\small\rowcolors{2}{codebg}{white}
 % \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.3cm} >{\centering\arraybackslash}p{1.5cm} >{\centering\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}X}
 % \arrayrulecolor{primaryblue}\toprule[1.2pt]
@@ -371,7 +383,7 @@
 % Back Matter (3 Unnumbered Sections, Each Starting on a Fresh Page)
 % ============================================================================
 
-% --- Practice Sheet: Mixed Pen-and-Paper Drills (required whenever tryitbox is used) ---
+% --- Practice Sheet: Mixed Pen-and-Paper Drills (required for topic modules 01--17) ---
 % \section*{Practice Sheet: Mixed Pen-and-Paper Drills}
 % \addcontentsline{toc}{section}{Practice Sheet: Mixed Pen-and-Paper Drills}
 % \markboth{Practice Sheet: Mixed Pen-and-Paper Drills}{}

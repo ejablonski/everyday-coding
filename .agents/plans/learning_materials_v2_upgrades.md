@@ -9,7 +9,7 @@
 > 6. **Phase 5:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory) — *strictly last (only after the Editorial Review plan above is complete)*
 >
 > **Governing Standards:**
-> - Always read `.agents/skills/learning-materials/SKILL.md` before modifying any file in `learning_materials/` (especially the **Zero-Assumed-Math Mentoring Standard** and **Pass 5 Comprehension Audit**).
+> - Always read `.agents/skills/learning-materials/SKILL.md` before modifying any file in `learning_materials/` (especially **Pedagogical Writing Style: "Human Explaining to Another Human"** and **Pass 5 Multi-Persona Adversarial Review**).
 > - Always read `.agents/skills/test-cases/SKILL.md` before writing Catch2 v3 test suites in Phase 5.
 > - Historical V1 overhaul (Phases 0--7, Modules `00`--`16`) is archived as complete in `.agents/plans/learning_materials_overhaul.md`.
 
@@ -20,12 +20,12 @@
 Before starting any checkpoint from this plan:
 
 1. **Confirm git branch:** Ensure you are working on the active feature branch off `master` (never commit unfinished work directly to `master`). Check the **Progress Matrix** at the bottom of this file for the next unchecked item.
-2. **Keep existing 18 standalone modules self-contained:** Never break standalone compilation of individual `learning_materials/XX.<topic>.tex` files when enhancing `complete_study_guide.tex`.
+2. **Keep existing 19 standalone modules compiling independently:** Never break standalone compilation of individual `learning_materials/XX.<topic>.tex` files when enhancing `complete_study_guide.tex` (while freely using standalone-safe `\modlink{mXX}{...}` cross-module references).
 3. **Mandatory Verification Gate before checking `[x]`:**
    - **LaTeX / C++23 / Hygiene Gate (Phases 1, 2 & 4):** Run `python3 learning_materials/verify_learning_materials.py --strict-dir` with `--cpp --pdf` on edited modules and `--book` on `complete_study_guide.tex`. Confirm **0 errors, 0 warnings, and 0 unresolved `??` references**.
-   - **Visual Inspection Gate (Pass 4 of `SKILL.md`):** Render newly added/edited pages (Roadmap DAG, clickable `00A` links, Index pages, all Module 17 diagrams/cards, and all Phase 4 triage flowcharts/tables) to an external scratch directory via `pdftoppm`, inspect the PNGs directly for collisions/bleeds/layout harmony, and delete temporary PNGs immediately.
+   - **Visual Inspection Gate (Pass 4 of `SKILL.md`):** Render newly added/edited pages (Roadmap DAG, `00A` `\modlink` layout, Index pages, all Module 17 diagrams/cards, and all Phase 4 triage flowcharts/tables) to an external scratch directory via `pdftoppm`, inspect the PNGs directly for collisions/bleeds/layout harmony, and delete temporary PNGs immediately.
    - **Math Audit Gate (Phases 2 & 3):** Independently verify every formula, worked trace, edge case, diagram annotation, and exercise solution in Python (zero shortcuts, following Phase 6 rigor from `learning_materials_overhaul.md`).
-   - **Mentoring & Comprehension Gate (Pass 5 of `SKILL.md`, Phases 2, 3 & 4):** Audit every single subsection through the lens of a capable programmer who does not remember ~90% of formal math. Teach real terminology cleanly (never drop alien words like *bijection*, *Stirling numbers*, *monoid*, *coprime*, or `iff` without defining them in plain English + concrete tiny example first), show intermediate algebra steps, eliminate drive-by 2-sentence subsections, and include a thorough, breakable **Before You Start: Basics & Stuff to Know** (`prereqbox`, as long as the topic genuinely needs) right after `What You'll Learn`.
+   - **Mentoring & Editorial Gate (Pass 5 of `SKILL.md`):** Follow the **"Human Explaining to Another Human"** writing standard, strict zero-interactivity wording, cross-module `\modlink` boundaries, and up-to-date `\idxterm{...}` Concept Index tags.
    - **Kata Quality Gate (Phase 5):** Verify that (a) blank stubs compile cleanly under C++23 with `-Wall -Wextra` and `clang-tidy` (0 warnings), (b) default repo `ctest` remains 100% green while blank katas are unselected, and (c) every kata's Catch2 suite passes 100% when temporarily verified against a reference solution in scratch/local before restoring clean blank stubs.
    - **Version History:** Append a single concise `YYYY-MM-DD` row to every edited `XX.<topic>.tex` file.
 4. **Update this plan:** Check off completed `[x]` boxes, record completion dates in the **Progress Matrix**, and commit cleanly in logical per-phase or per-batch commits.
@@ -68,7 +68,7 @@ Make `learning_materials/complete_study_guide.pdf` feel like an interactive digi
 
 Author a canonical print-first monograph following `.agents/skills/learning-materials/SKILL.md` in full, designed to pay off directly in **both** classic algorithmic problem solving and **custom game engines / software rasterizers**.
 
-### Scope & Required Structure (All 10 Sections + Practice Sheet + Solutions + Version History)
+### Scope & Required Structure (Front Matter + Sections 1--9 + Practice Sheet + Solutions + Version History)
 
 - [x] **2.1 Onboarding (`prereqbox`) & Foundations / Vector Algebra (Sections 1--2):**
   - [x] **Before You Start: Basics & Stuff to Know (`prereqbox`, breakable, as long as needed):** Ground-up refresher on 2D/3D Cartesian coordinates, points vs. vectors, Pythagorean length, sine/cosine geometric intuition, signed area / right-hand rule intuition, and floating-point precision basics so zero prior linear algebra is assumed.
