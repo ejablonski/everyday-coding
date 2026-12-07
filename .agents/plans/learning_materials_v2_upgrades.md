@@ -5,7 +5,8 @@
 > 2. **Phase 2:** New Module `17. Computational Geometry` (Algorithmic + Game Engine / Custom Rasterizer Focus, authored from day 1 under the Zero-Assumed-Math Mentoring Standard)
 > 3. **Phase 3:** Ultra-Picky "Zero-Assumed-Math" Mentoring & Comprehension Audit (All Modules `00`--`17`)
 > 4. **Phase 4:** Actionable Problem-Triage Overhaul (`00.problem_solving_guide.tex`) — replace the dead-end 5-bucket overview with a step-by-step routing funnel to every module
-> 5. **Phase 5:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory) — *strictly last*
+> 5. **Interlude (External Plan — Strictly Before Katas):** 5-Persona Editorial Review & "Human-to-Human" Expansion — see `.agents/plans/learning_materials_editorial_review.md`
+> 6. **Phase 5:** Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory) — *strictly last (only after the Editorial Review plan above is complete)*
 >
 > **Governing Standards:**
 > - Always read `.agents/skills/learning-materials/SKILL.md` before modifying any file in `learning_materials/` (especially the **Zero-Assumed-Math Mentoring Standard** and **Pass 5 Comprehension Audit**).
@@ -203,6 +204,8 @@ Overhaul the entire triage experience in `learning_materials/00.problem_solving_
 ---
 
 ## Phase 5: Catch2 v3 Blank-Skeleton Katas (`Katas/` Directory)
+
+> **Prerequisite Gate:** Do **not** start Phase 5 until `.agents/plans/learning_materials_editorial_review.md` (5-Persona Editorial Review & "Human-to-Human" Expansion) is complete, so all kata contracts and Tier 1/2 tests align with the finalized monographs.
 
 Build an active-recall coding drill suite paired 1-to-1 with the learning materials, wired cleanly into the existing CMake + Catch2 v3 + `clang-tidy` build.
 
