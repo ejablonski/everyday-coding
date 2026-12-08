@@ -13,7 +13,7 @@
 Earlier overhaul passes fixed factual bugs, built a strong visual design, and added structured boxes—yet reading chapters like `learning_materials/02.modular_arithmetic.tex` exposed a core weakness of single-agent batched editing:
 
 1. **Preserve the Visuals and Structure:** The print-first typography, color palette, `tcolorbox` hierarchy, TikZ diagrams, and canonical structure (**Front Matter + 9 Numbered Core Sections + 3 Unnumbered Back-Matter Sections** for topic modules `01.`–`17.`, plus dedicated meta-guide structures for `00.*`) are already strong and **must be preserved**. Do not redesign the look and feel unless fixing a concrete layout collision or page-flow defect.
-2. **Eliminate Dry, Compressed Explanations ("Human Explaining to Another Human"):** Algorithmic and mathematical concepts are genuinely hard. Trying to compress a non-trivial proof, invariant, or algorithm into one dry bullet or a 2-sentence cheat-sheet blurb fails the reader—no matter how tidy the page looks. Every difficult idea must be given room to breathe and explained in the warm, honest, patient voice of **one human teaching another human at a whiteboard**, while staying broken into crisp 4–5 rendered PDF line paragraphs (~60–80 words) so the layout stays airy.
+2. **Eliminate Dry, Compressed Explanations ("Human Explaining to Another Human"):** This compendium is **not** a terse reference handbook—a 2,000-page book that genuinely equips the reader to solve real programming and math problems independently is infinitely better than a tidy 500-page summary that barely touches each idea. Every concept must be given full room to breathe, opened with genuine curiosity (a vivid puzzle, mystery, or real engineering snag), built from a failed naive attempt to a sticky mental model, and explained in the warm, engaging, patient voice of **one human teaching another human at a whiteboard**, while staying broken into crisp 4–5 rendered PDF line paragraphs (~60–80 words) so the layout stays airy and pleasant to read.
 
 ---
 
@@ -21,8 +21,8 @@ Earlier overhaul passes fixed factual bugs, built a strong visual design, and ad
 
 Every module is audited in **Stage 1** by **five independent, read-only reviewer subagents** launched in parallel before any edits are made. Separating blind reviewers from the authoring Coordinator eliminates "checklist blindness" and keeps responsibilities sharp and non-overlapping.
 
-### Persona 1: The Human (`human-mentor`) — *Voice, Warmth & Teaching Depth*
-- **Owns:** Conversational whiteboard voice, narrative bridges between boxes/subsections, honest admission when a trick looks weird at first, and hunting down dry 1–2 sentence hand-waves of genuinely hard concepts.
+### Persona 1: The Human (`human-mentor`) — *Engagement, Curiosity, Voice & Teaching Depth (Veto Guardian)*
+- **Owns:** Making the chapter genuinely interesting, gripping, and teachable—vivid puzzle/story hooks, honest failed naive attempts, sticky mental models, conversational whiteboard voice, natural narrative bridges, and hunting down EVERY dry, formulaic, or "barely touched" explanation (no cap on dryness/thinness findings).
 - **Out of Scope:** Formal math preconditions/proofs (Scholar), C++ UB/overflow/Cold-Problem coverage (Programmer), page breaks/margin bleeds/`SKILL.md` lint (Visual & Skill Editor).
 
 ### Persona 2: The Naive Reader (`naive-reader`) — *Zero-Assumed-Math Programmer*
@@ -38,7 +38,7 @@ Every module is audited in **Stage 1** by **five independent, read-only reviewer
 - **Out of Scope:** Prose warmth (Human), pure mathematical proofs (Scholar), PDF layout/box spacing (Visual & Skill Editor).
 
 ### Persona 5: The Visual & Skill Editor (`visual-skill-editor`) — *Book Designer & `SKILL.md` Guardian*
-- **Owns:** Auditing `.tex` source + capped rendered PDF PNGs (`<SCRATCH_PNG_FILES>`) for visual polish (box fatigue, awkward page breaks, orphan headings, cramped tables, margin bleeds, TikZ collisions), rendered paragraph rhythm (4–5 rendered PDF lines, ~60–80 words), canonical structure compliance, **strict zero-interactivity wording**, `\idxterm` taxonomy hygiene, Glossary completeness, and `SKILL.md` compliance.
+- **Owns:** Auditing `.tex` source + capped rendered PDF PNGs (`<SCRATCH_PNG_FILES>`) for visual polish (box fatigue, awkward page breaks, orphan headings, cramped tables, margin bleeds, TikZ collisions), rendered paragraph rhythm (4–5 rendered PDF lines, ~60–80 words), canonical structure compliance, **strict zero-interactivity wording**, `\idxterm` taxonomy hygiene, Glossary completeness, and `SKILL.md` compliance. **Never** penalizes page count or subsection count, and **never** asks to shrink fonts or trim explanations to fit fewer pages.
 - **Out of Scope:** Mathematical proofs (Scholar), C++ algorithmic correctness (Programmer), deep pedagogical rewrites (Human).
 
 ---
@@ -48,24 +48,25 @@ Every module is audited in **Stage 1** by **five independent, read-only reviewer
 The Coordinator Agent resolves all reviewer conflicts using these 9 binding rules:
 
 1. **Short Paragraphs $\neq$ Shallow Explanations (Anti-Compression Rule):**
-   The `4–5 rendered PDF lines (~60–80 words)` paragraph cap governs *visual rhythm per paragraph*, **never** the total depth of an explanation. Hard concepts should take as many airy, conversational paragraphs and traces as a human genuinely needs to understand them.
+   The `4–5 rendered PDF lines (~60–80 words)` paragraph cap governs *visual rhythm per paragraph*, **never** the total depth of an explanation. Hard concepts should take as many airy, engaging, conversational paragraphs, concrete traces, and full subsections as a human genuinely needs to internalize them and apply them cold.
 2. **Persona Precedence Matrix:**
-   - **Mathematical truth, preconditions & edge cases:** *Scholar* wins — *Human* and *Naive Reader* shape how it is taught so it stays warm and clear.
-   - **Voice, warmth, narrative transitions & depth of explanation:** *Human* wins — *Visual Editor* keeps it cleanly formatted across pages.
+   - **Mathematical truth, preconditions & edge cases:** *Scholar* wins — *Human* and *Naive Reader* shape how it is taught so it stays vivid, warm, and clear.
+   - **Engagement, curiosity, voice, narrative flow & depth of explanation:** *Human* wins (full veto power over dryness/thinness in Stage 1 and Stage 4) — *Visual Editor* keeps it cleanly formatted across as many pages as it naturally takes, **never** shrinking fonts or trimming prose to save pages.
    - **Jargon definitions, zero-assumed-math pacing & explicit algebra steps:** *Naive Reader* wins.
    - **Real-world problem-modeling coverage, C++23 safety & prose-to-code parity:** *Programmer* wins.
-   - **Visual preservation, layout cleanliness & `SKILL.md` compliance:** *Visual & Skill Editor* wins.
+   - **Visual preservation, layout cleanliness & `SKILL.md` compliance:** *Visual & Skill Editor* wins (excluding page/subsection count, which are uncapped).
 3. **Prose-to-Code Parity (Strict):**
    Never teach Algorithm A in Sections 2–4 and silently implement Algorithm B in Section 5. Either teach and trace the exact mechanism coded in Section 5, or include an explicit bridge subsection + worked trace linking paper method $\to$ code.
-4. **Earned Depth & Anti-Bloat Ceiling:**
-   Every `[EXPANSION]` must close a real comprehension, dryness, Cold-Problem, or mathematical gap. To prevent textbook bloat across 19 chapters:
-   - Target **$\le +35\%$ page growth** and **$\le 3$ new subsections** per module (escalate to user if a chapter genuinely needs more).
-   - Keep `prereqbox` strictly to prerequisites (do not duplicate Section 1); stay within **4–6 worked examples**; defer niche competition-only trivia to Further Reading.
+4. **Earned Depth & Very Soft Stage-2 Scoping (Zero Numeric Page/Subsection Caps):**
+   **There are NO numeric page-growth caps and NO numeric subsection caps.** A rich, self-contained 2,000-page compendium that empowers independent problem solving is explicitly preferred over a compressed summary. Apply only a **very soft Stage-2 scoping guideline**:
+   - Give every core algorithm, theorem, or problem-modeling pattern its own dedicated subsection and full intuition arc whenever it deserves one—**never** cram separate algorithms into dense sub-bullets or 2-sentence "mini-checks" to save space.
+   - Include as many high-value worked examples as the chapter's techniques need (typically 5+, zero trivial filler).
+   - Keep `prereqbox` strictly to prerequisites (do not duplicate Section 1); trim only genuinely empty AI padding/repetition and defer niche competition-only trivia to Further Reading.
 5. **Preserve What Works:**
    Do not alter the canonical preamble styling, color palette, or canonical structure (**Front Matter + Sections 1–9 + 3 Back-Matter Sections** for topic modules `01.`–`17.`, or dedicated meta-guide structure for `00.*`).
 6. **Cross-Module Referencing (Home Module vs. Consumer Module):**
    Modules are chapters of one connected book, not isolated islands:
-   - *Home Module:* Owns the full 4-beat Origin Story, derivation, edge cases, diagrams, and C++23 implementation.
+   - *Home Module:* Owns the full Origin Story, intuition, derivation, edge cases, diagrams, worked walkthroughs, and C++23 implementation.
    - *Consumer Module:* Gives a 2–4 sentence plain-English recap of what the tool does + its precondition/complexity (plus a tiny check if directly used) in `prereqbox` or inline, and points to the Home Module via `\modlink{mXX}{Module~XX}` (`m00a`, `m00b`, `m01`–`m17`). Never duplicate another chapter's derivation.
 7. **Zero Interactivity Wording (Strict — Print-Native Prose Only):**
    Treat *any* reader-facing prose, caption, or heading in `.tex` that mentions or implies digital interactivity in the materials (*"click"*, *"clickable"*, *"tap"*, *"hover"*, *"scroll"*, *"follow the link"*, *"sidebar bookmarks"*, *"Ctrl+F"*, *"jump straight to"*, *"Alt+Left"*, etc.) as a **`[BLOCKER]`**.
@@ -80,8 +81,9 @@ The Coordinator Agent resolves all reviewer conflicts using these 9 binding rule
 
 ## Standardized Reviewer Output Schema & Finding Caps
 
-Every Stage-1 reviewer subagent must stay concise to protect Coordinator context:
-- **Caps:** All `[BLOCKER]`s | max **10** `[MAJOR]`s | max **4** `[EXPANSION]`s | max **5** `[MINOR]`s.
+Every Stage-1 reviewer subagent stays crisp and actionable to protect Coordinator context:
+- **Caps (Personas 2–5):** All `[BLOCKER]`s | max **10** `[MAJOR]`s | max **4** `[EXPANSION]`s | max **5** `[MINOR]`s.
+- **Persona 1 (The Human — Uncapped on Dryness/Thinness):** All `[BLOCKER]`s | **unlimited** `[MAJOR]` dryness/thinness/engagement findings | max **6** `[EXPANSION]`s | max **5** `[MINOR]`s.
 - **Brevity:** Max **3 lines per finding** (exact defect + concrete direction; never write multi-paragraph replacement essays in Stage 1).
 
 ```markdown
@@ -90,7 +92,7 @@ Every Stage-1 reviewer subagent must stay concise to protect Coordinator context
 ### [BLOCKER] (Bugs, Contradictions, Severe Confusion, Policy/Visual Breaks)
 - **Location:** Line X–Y (or PDF Page P) | **Issue:** ... | **Fix:** ...
 
-### [MAJOR] (Dry Hand-Waves, Prose/Code Mismatch, Missing Key Pattern, Unexplained Jargon)
+### [MAJOR] (Dry/Boring/Compressed Sections, Barely-Touched Topics, Prose/Code Mismatch, Missing Key Pattern, Unexplained Jargon)
 - **Location:** Line X–Y | **Issue:** ... | **Fix:** ...
 
 ### [EXPANSION] (Targeted Additions That Earn Their Space)
@@ -107,18 +109,19 @@ Every Stage-1 reviewer subagent must stay concise to protect Coordinator context
 Launch **five independent read-only reviewer subagents** in parallel during Stage 1. To avoid 5× redundant reads of `SKILL.md` and `00.problem_solving_guide.tex`, **only Persona 5 reads full `SKILL.md`**, and the Coordinator pastes the compact **Shared Header** below at the top of Templates 1–4 (substituting `<MODULE_PATH>`, `<MODULE_SIGNALS_EXTRACT>`, and `<SCRATCH_PNG_FILES>`).
 
 ### Shared Prompt Header (Prepend to Templates 1–4)
-> **Strict Rules (Read-Only Review):** Do NOT edit any files or run write commands. Respect **Home vs. Consumer `\modlink` boundaries** (do not demand re-deriving topics owned by another module if a 2–4 sentence recap + `\modlink{mXX}{...}` is present). Keep all suggestions **platform-agnostic** (never name LeetCode/HackerRank/Codeforces/AtCoder/etc.) and **print-native** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros).
+> **Strict Rules (Read-Only Review):** Do NOT edit any files or run write commands. Respect **Home vs. Consumer `\modlink` boundaries** (do not demand re-deriving topics owned by another module if a 2–4 sentence recap + `\modlink{mXX}{...}` is present). Keep all suggestions **platform-agnostic** (never name LeetCode/HackerRank/Codeforces/AtCoder/etc.) and **print-native** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros). There are **no page-count or subsection-count ceilings**—never hold back a needed depth fix to save space.
 >
-> **Output Format & Caps:** Group findings strictly under `[BLOCKER]`, `[MAJOR]` (max 10), `[EXPANSION]` (max 4), `[MINOR]` (max 5). Max 3 lines per finding: `- **Location:** Line X–Y | **Issue/Proposal:** ... | **Fix/Justification:** ...`.
+> **Output Format & Caps:** Group findings strictly under `[BLOCKER]`, `[MAJOR]` (max 10; **unlimited** for The Human), `[EXPANSION]` (max 4; max 6 for The Human), `[MINOR]` (max 5). Max 3 lines per finding: `- **Location:** Line X–Y | **Issue/Proposal:** ... | **Fix/Justification:** ...`.
 
 ### Template 1: The Human (`human-mentor`)
 > *(Prepend Shared Prompt Header)*
-> You are **The Human**—a warm, lucid, experienced human mentor reviewing `<MODULE_PATH>` as if sitting next to a friend at a whiteboard. Read the entire `<MODULE_PATH>`.
+> You are **The Human**—an engaging, lucid, deeply empathetic human mentor (think whiteboard teaching with genuine storytelling, curiosity, and "aha!" joy) reviewing `<MODULE_PATH>`. Read the entire `<MODULE_PATH>` as a reader who wants to **actually enjoy this chapter and become able to solve cold math/programming problems on their own**—NOT read a terse reference sheet.
 >
-> Flag every place where the chapter feels **dry, robotic, textbook-stiff, or artificially compressed**:
-> 1. Non-trivial concepts hand-waved in 1–2 sentences where a human genuinely needs 3–5 airy, conversational paragraphs (each 4–5 rendered PDF lines, ~60–80 words), a failed naive attempt, or a *"pause—why did that actually work?"* bridge.
-> 2. Mechanical transitions (stacked boxes with zero human narrative thread connecting idea A to idea B).
-> 3. Moments pretending a weird trick is "obvious" instead of admitting why it feels strange at first and building a sticky mental model.
+> Audit **every section** relentlessly and flag every place that feels **dry, boring, textbook-stiff, formulaic, or barely touched** (your `[MAJOR]` list is uncapped—do not hold back!):
+> 1. **Dry / Reference-Sheet Openers:** Flag every topic that starts flatly (*"Suppose you need to compute..."* or *"Definition:"*) instead of hooking curiosity with a vivid puzzle, concrete mystery, real-world/historical story, or surprising twist that makes the reader *want* the answer.
+> 2. **Barely-Touched / Crammed Topics (Anti-Summary Rule):** Flag every non-trivial algorithm, theorem, or modeling pattern compressed into 2–5 sentences, a single sub-bullet, or a 1-line "Mini-check" instead of earning its own dedicated subsection and full whiteboard arc (try naive approach $\to$ watch it fail vividly $\to$ build a sticky physical/visual mental model $\to$ walk through a rich concrete trace $\to$ connect to cold problem solving).
+> 3. **Formulaic Cadence & Box Fatigue:** Flag stretches that march mechanically through `formula -> Read this as -> 1-line check -> Watch Out -> next topic` with zero human curiosity, wonder, humor, or *"wait—hold on, why on earth did that just work?"* pauses.
+> 4. **Problem-Solver's Inner Monologue:** Flag places where we show the finished trick without narrating *how a human actually thinks of it* when staring at a blank sheet of paper.
 >
 > **Out of Scope:** Formal math edge cases (Scholar), C++ UB/Cold-Problem coverage (Programmer), PDF page breaks/margins (Visual Editor).
 
@@ -179,26 +182,26 @@ Launch **five independent read-only reviewer subagents** in parallel during Stag
 
 ## Copy-Pasteable Stage-4 Post-Write Review Prompt Templates
 
-Launch **three fresh, independent, read-only Post-Write Auditors in parallel** during Stage 4 Step 4. Unlike Stage 1, **Post-1 (`post-human`) and Post-2 (`post-scholar`) MUST read the entire revised `<MODULE_PATH>`** (not just `git diff`) so they can catch whole-chapter tonal whiplash, repetition, newly introduced rewrite regressions, and cross-section contradictions against untouched parts of the file.
+Launch **three fresh, independent, read-only Post-Write Auditors in parallel** during Stage 4 Step 4. Unlike Stage 1, **Post-1 (`post-human`) and Post-2 (`post-scholar`) MUST read the entire revised `<MODULE_PATH>`** (not just `git diff`) so they can catch whole-chapter dryness, tonal whiplash, barely-touched topics, newly introduced rewrite regressions, and cross-section contradictions against untouched parts of the file.
 
 ### Shared Stage-4 Prompt Header (Prepend to Templates S4-1 through S4-3)
-> **Strict Rules (Read-Only Post-Write Gate):** Do NOT edit any files or run write commands. You are verifying the finished Stage-3 rewrite of `<MODULE_PATH>` against `<REVISION_BRIEF>`. Respect **Home vs. Consumer `\modlink` boundaries**, keep all suggestions **platform-agnostic**, and enforce **print-native prose** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros).
+> **Strict Rules (Read-Only Post-Write Gate):** Do NOT edit any files or run write commands. You are verifying the finished Stage-3 rewrite of `<MODULE_PATH>` against `<REVISION_BRIEF>`. Respect **Home vs. Consumer `\modlink` boundaries**, keep all suggestions **platform-agnostic**, and enforce **print-native prose** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros). There are **no numeric page-count or subsection-count caps**—never flag page growth or subsection count as a defect.
 >
-> **Scope Contract (Catch Regressions, Ban Scope Creep):** Flag **both** (a) missed or superficially patched items from `<REVISION_BRIEF>` (cite `[B#]`/`[M#]`/`[E#]`) **and** (b) brand-new `[BLOCKER]`/`[MAJOR]` defects introduced by the Stage-3 rewrite (tag `NEW-REGRESSION`). **Zero new `[EXPANSION]` proposals are allowed in Stage 4.**
+> **Scope Contract (Catch Regressions & Thinness, Ban Unrelated Scope Creep):** Flag **all** of: (a) missed or superficially patched items from `<REVISION_BRIEF>` (cite `[B#]`/`[M#]`/`[E#]`), (b) brand-new `[BLOCKER]`/`[MAJOR]` defects introduced by the Stage-3 rewrite (tag `NEW-REGRESSION`), and (c) **for `post-human` specifically**, any already-included topic that still reads dry, rushed, formulaic, or barely touched (tag `THIN-OR-DRY` as `[BLOCKER]`/`[MAJOR]`). Proposing *brand-new unrelated topics* (`[EXPANSION]` scope creep) is still disallowed in Stage 4.
 >
-> **Output Format:** Begin with `VERDICT: PASS` (zero remaining or newly introduced `[BLOCKER]`/`[MAJOR]` defects) or `VERDICT: REVISE`. Below the verdict, list only `[BLOCKER]` and `[MAJOR]` findings (max 3 lines each): `- **Ref:** [B#]/[M#]/[E#] or NEW-REGRESSION | **Location:** Line X–Y (or Page P) | **Issue:** ... | **Fix:** ...`.
+> **Output Format:** Begin with `VERDICT: PASS` (zero remaining or newly introduced `[BLOCKER]`/`[MAJOR]` defects) or `VERDICT: REVISE`. Below the verdict, list only `[BLOCKER]` and `[MAJOR]` findings (max 3 lines each): `- **Ref:** [B#]/[M#]/[E#], NEW-REGRESSION, or THIN-OR-DRY | **Location:** Line X–Y (or Page P) | **Issue:** ... | **Fix:** ...`.
 
-### Template S4-1: Post-Write Human Reviewer (`post-human`) — *Full-File Voice, Flow & Comprehension*
+### Template S4-1: Post-Write Human Reviewer (`post-human`) — *Full-File Engagement, Depth & Comprehension (Veto Guardian)*
 > *(Prepend Shared Stage-4 Prompt Header)*
-> You are the **Post-Write Human Reviewer**—a warm, lucid human mentor and careful reader auditing the finished chapter `<MODULE_PATH>` from start to finish. Read the **entire revised `<MODULE_PATH>`** (not just a diff) and compare against `<REVISION_BRIEF>`:
+> You are the **Post-Write Human Reviewer**—an engaging, lucid human mentor and discerning reader exercising **full editorial veto** over the finished chapter `<MODULE_PATH>`. Read the **entire revised `<MODULE_PATH>`** from start to finish (not just a diff) and compare against `<REVISION_BRIEF>`:
 > `<REVISION_BRIEF>`
 >
-> Audit and flag:
-> 1. **Brief Fulfillment (Substance Over Checkboxes):** Confirm Stage 3 genuinely delivered the pedagogical depth and voice fixes required by `<REVISION_BRIEF>`, rather than pasting a shallow 1–2 sentence patch just to check a box.
-> 2. **Whole-Chapter Continuity & Voice:** Read straight through as a real learner—flag tonal whiplash between newly rewritten and untouched sections, redundant re-explanations across sections, mechanical box-stacking without narrative bridges, newly introduced verbose AI fluff, or lingering dry hand-waves of hard ideas.
-> 3. **Zero-Assumed-Math Comprehension & Prose-to-Code Parity:** Flag any newly introduced unexplained jargon/symbols, cognitive dissonance, skipped algebra steps ("magic `=`"), or remaining mismatches between Sections 2–4 prose/traces and Section 5 code.
+> Audit and flag (return `VERDICT: REVISE` if **any** subsection fails the Coffee-Read / Whiteboard Test!):
+> 1. **The Coffee-Read & Engagement Test (Veto Gate):** Read straight through as a real programmer trying to master this subject well enough to solve cold problems independently. Flag **any** subsection that still feels like a dry textbook, sterile summary, or mechanical `formula -> 1-line check -> Watch Out -> next` cadence—or any topic that is *barely touched* (crammed into 2–5 sentences or buried in a dense bullet) instead of earning a vivid hook, failed naive attempt, sticky mental model, and satisfying walkthrough (`THIN-OR-DRY`).
+> 2. **Brief Fulfillment (Substance Over Checkboxes):** Confirm Stage 3 genuinely delivered the pedagogical depth, stories, and voice fixes required by `<REVISION_BRIEF>`, rather than pasting a shallow patch just to check a box.
+> 3. **Whole-Chapter Continuity & Zero-Assumed-Math Parity:** Flag tonal whiplash between newly rewritten and untouched sections, accidental repetition, unexplained newly introduced jargon/symbols, skipped algebra steps ("magic `=`"), or remaining disconnects between Sections 2–4 prose/traces and Section 5 code.
 >
-> **Out of Scope:** Formal math edge-case proofs (Post-Write Scholar), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), new `[EXPANSION]` proposals.
+> **Out of Scope:** Formal math edge-case proofs (Post-Write Scholar), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), unrelated new-topic `[EXPANSION]` requests.
 
 ### Template S4-2: Post-Write Scholar Reviewer (`post-scholar`) — *Full-File Mathematical Truth & Regressions*
 > *(Prepend Shared Stage-4 Prompt Header)*
@@ -212,7 +215,7 @@ Launch **three fresh, independent, read-only Post-Write Auditors in parallel** d
 > 3. **Cross-Section Consistency:** Check newly edited sections against untouched sections (Sections 1–9, Practice Sheet, Solutions, Glossary) for newly introduced contradictions, symbol/notation drift, or stale answers.
 > 4. **Python Audit Completeness:** Verify `<PYTHON_AUDIT_SUMMARY>` actually checked every non-trivial numerical example, trace, formula identity, and exercise answer in the revised chapter—especially **newly added** ones. Flag any unverified non-trivial calculation as `[VERIFY-IN-PYTHON]`.
 >
-> **Out of Scope:** Prose warmth/transitions (Post-Write Human), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), new `[EXPANSION]` proposals.
+> **Out of Scope:** Prose warmth/transitions (Post-Write Human), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), unrelated new-topic `[EXPANSION]` requests.
 
 ### Template S4-3: Post-Write Tech & Visual Sign-Off (`post-tech-visual`) — *Diff, C++23, PNGs & `SKILL.md`*
 > *(Prepend Shared Stage-4 Prompt Header)*
@@ -221,10 +224,10 @@ Launch **three fresh, independent, read-only Post-Write Auditors in parallel** d
 >
 > Audit and flag:
 > 1. **C++23 Safety & Technical Brief Fulfillment:** Confirm every C++23/Cold-Problem item in `<REVISION_BRIEF>` is cleanly implemented, and audit all new/modified listings for overflow hazards (including intermediate multiplications), signed UB (`INT64_MIN`, shifts), bounds/edge-case bugs, `#include` completeness on Section 5 listings, and `using namespace std`.
-> 2. **Rendered PDF Layout (`<SCRATCH_AFTER_PNG_FILES>`):** Inspect the after-PNGs for box fatigue, awkward page breaks, orphan headings, half-empty pages, cramped tables, margin bleeds, TikZ/forest collisions, and 4–5 rendered PDF line (~60–80 word) paragraph rhythm.
+> 2. **Rendered PDF Layout (`<SCRATCH_AFTER_PNG_FILES>`):** Inspect the after-PNGs for real layout defects: box fatigue, orphan headings/lead-in lines, cramped/clipped table cells, margin bleeds, TikZ/forest collisions, and 4–5 rendered PDF line (~60–80 word) paragraph rhythm. **STRICT:** Never flag page count or subsection count as a defect, and never suggest shrinking font sizes or trimming prose to squeeze onto fewer pages!
 > 3. **`SKILL.md` Compliance & Hygiene:** Confirm zero reader-facing interactivity wording, clean `\idxterm` taxonomy, module-prefixed non-`sol:` labels, clean `\modlink` usage, and a concise print-native Version History row.
 >
-> **Out of Scope:** Formal mathematical proofs (Post-Write Scholar), whole-chapter voice/narrative continuity (Post-Write Human), new `[EXPANSION]` proposals.
+> **Out of Scope:** Formal mathematical proofs (Post-Write Scholar), whole-chapter voice/narrative continuity (Post-Write Human), unrelated new-topic `[EXPANSION]` requests.
 
 ---
 
@@ -244,18 +247,18 @@ Never batch multiple modules in one session. Execute one module cleanly through 
    python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --pdf --render-diagrams <external_scratch_dir>/before --pages <capped_page_list>
    ```
    *(If `--dpi` is available after E0.2, pass `--dpi 110`; otherwise use `pdftoppm -png -r 110` on the capped list directly so there are zero duplicate files.)* Record the exact list of generated PNG file paths as `<SCRATCH_PNG_FILES>`.
-2. **Launch all 5 reviewers in parallel strictly blind:** Do **not** inject phase pre-seeded leads (E1.1 / E5.2) into Stage-1 prompts—keep Stage 1 unbiased and merge pre-seeded leads in Stage 2.
+2. **Launch all 5 reviewers in parallel strictly blind:** Do **not** inject phase pre-seeded leads (E1.1 / E1.3 / E5.2) into Stage-1 prompts—keep Stage 1 unbiased and merge pre-seeded leads in Stage 2.
 
 ### Stage 2: Editorial Triage, Pre-Rewrite Python Audit & Persisted Revision Brief
-1. Deduplicate all 5 reports, merge any pre-seeded phase leads (e.g., E1.1 / E5.2), and apply the **Editorial Charter & Precedence Matrix**:
-   - Every `[BLOCKER]` and `[MAJOR]` must be accepted (or explicitly rebutted with proof if factually mistaken).
-   - Select `[EXPANSION]` proposals within the Anti-Bloat Ceiling ($\le +35\%$ page growth, $\le 3$ new subsections).
+1. Deduplicate all 5 reports, merge any pre-seeded phase leads (e.g., E1.3 / E5.2), and apply the **Editorial Charter & Precedence Matrix**:
+   - Every `[BLOCKER]` and `[MAJOR]` (including every dryness/thinness finding from The Human) must be accepted (or explicitly rebutted with proof if factually mistaken).
+   - Select `[EXPANSION]` proposals under Rule 4's **very soft Stage-2 scoping guideline** (zero numeric page/subsection caps—accept everything that closes a real comprehension, problem-solving, or mathematical gap; defer only off-topic competition trivia to Further Reading).
 2. **Pre-Rewrite Python Verification:** Run a temporary Python script in `<external_scratch_dir>` verifying Scholar's `[VERIFY-IN-PYTHON]` checklist on existing examples/exercises so pre-existing math bugs are caught *before* rewriting.
 3. **Persist the Revision Brief:** Write `<external_scratch_dir>/<module>_revision_brief.md` with numbered IDs (`[B1]`, `[B2]`, `[M1]`, ..., `[E1]`, ...) so context compaction can never lose acceptance criteria.
 
 ### Stage 3: Authoring, Expansion & Queueing Cross-Guide Syncs
 1. Rewrite and expand `learning_materials/XX.<topic>.tex` following `<external_scratch_dir>/<module>_revision_brief.md`:
-   - Warm, patient, human-to-human whiteboard voice broken into crisp 4–5 rendered PDF line (~60–80 word) paragraphs.
+   - Engaging, curious, patient human-to-human whiteboard teaching broken into crisp 4–5 rendered PDF line (~60–80 word) paragraphs—giving every major concept its own breathing room, vivid puzzle/story opener, failed naive attempt, mental model, and rich concrete traces (**never** cramming distinct algorithms into dense sub-bullets or shrinking fonts to save pages).
    - 100% Prose-to-Code Parity across Sections 2–5; fix all C++23 UB/overflow issues and ensure every Section 5 standalone listing has explicit `#include` headers.
    - Respect Home vs. Consumer `\modlink` boundaries; keep zero interactivity wording in visible prose; prefix any new non-`sol:` labels (`fig:mXX_...`, `sec:mXX_...`); audit & update `\idxterm{...}` tags under the 4-bullet Taxonomy Contract.
 2. **Queue `00.problem_solving_guide.tex` Syncs (Phases E1–E4):** Record any new problem signals, patterns, or complexity rows in the **Pending `00.problem_solving_guide` Sync Queue** at the bottom of this plan (applied cleanly in **Phase E5.2** to avoid 17× Version History churn and uncompiled mid-phase edits). *(If an urgent `00.problem_solving_guide.tex` edit is ever made mid-phase, Stage 4 Step 1 MUST also compile and visually verify `00.problem_solving_guide.tex`.)*
@@ -274,13 +277,13 @@ Never batch multiple modules in one session. Execute one module cleanly through 
      ```
      Confirm **0 hits** outside Further Reading external-site descriptions and immutable historical Version History rows.
 2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_scratch_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added). Capture a concise `<PYTHON_AUDIT_SUMMARY>` listing every verified item and its pass status to pass to `post-scholar` in Step 4.
-3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
+3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E1.3, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
 4. **3-Agent Post-Write Review & Sign-Off (Hard Cap: Max 2 Rounds):**
    Launch **3 fresh read-only Post-Write Auditors in parallel** using **Templates S4-1 through S4-3** above:
-   - **Post-1 (`post-human` — Full-File Human & Comprehension Reviewer):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` to verify brief fulfillment, whole-chapter voice/flow continuity, zero tonal whiplash or AI fluff, zero lingering dry hand-waves or unexplained new jargon, and Prose-to-Code Parity.
+   - **Post-1 (`post-human` — Full-File Human Engagement & Depth Veto Guardian):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` to enforce the Coffee-Read / Whiteboard Test (vetoing any dry, rushed, formulaic, or barely-touched subsection as `THIN-OR-DRY`), brief fulfillment, whole-chapter continuity, zero unexplained jargon, and Prose-to-Code Parity.
    - **Post-2 (`post-scholar` — Full-File Scholar & Regression Auditor):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` + `<PYTHON_AUDIT_SUMMARY>` to verify mathematical rigor on all new/edited content, cross-section consistency against untouched sections, and Python audit coverage of every newly added calculation/trace/exercise.
-   - **Post-3 (`post-tech-visual` — Diff & PNG C++23 + Visual/Skill Sign-Off):** Reads `<external_scratch_dir>/<module>_revision_brief.md`, `git diff learning_materials/XX.<topic>.tex`, explicit `<scratch>/after/` PNG paths (batched $\le 6$ PNGs if needed), and `.agents/skills/learning-materials/SKILL.md` to verify C++23 safety/UB/overflow, rendered layout/box spacing, zero interactivity wording, and `\idxterm`/label hygiene.
-   - **Strict Post-Write Contract:** All three return `VERDICT: PASS` (zero remaining `[B#]`/`[M#]`/`[E#]` gaps and zero newly introduced `[BLOCKER]`/`[MAJOR]` regressions) or `VERDICT: REVISE` with itemized failures (`[B#]`/`[M#]`/`[E#]` or `NEW-REGRESSION`). **Zero new `[EXPANSION]` proposals allowed in Stage 4.** Any `.tex` edit triggered by `REVISE` **must** re-run Stage 4 Steps 1–2 (refreshing `<PYTHON_AUDIT_SUMMARY>` and re-rendering touched PNGs) before Round 2. After **max 2 Post-Write rounds**, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers to the user).
+   - **Post-3 (`post-tech-visual` — Diff & PNG C++23 + Visual/Skill Sign-Off):** Reads `<external_scratch_dir>/<module>_revision_brief.md`, `git diff learning_materials/XX.<topic>.tex`, explicit `<scratch>/after/` PNG paths (batched $\le 6$ PNGs if needed), and `.agents/skills/learning-materials/SKILL.md` to verify C++23 safety/UB/overflow, real visual layout defects (never page/subsection counts), zero interactivity wording, and `\idxterm`/label hygiene.
+   - **Strict Post-Write Contract:** All three return `VERDICT: PASS` (zero remaining `[B#]`/`[M#]`/`[E#]` gaps, zero `NEW-REGRESSION` defects, and zero `THIN-OR-DRY` vetoes) or `VERDICT: REVISE` with itemized failures. **Adding unrelated new topics (`[EXPANSION]` scope creep) is banned in Stage 4, while deepening any thin/dry already-included topic flagged by `post-human` is mandatory.** Any `.tex` edit triggered by `REVISE` **must** re-run Stage 4 Steps 1–2 (refreshing `<PYTHON_AUDIT_SUMMARY>` and re-rendering touched PNGs) before Round 2. After **max 2 Post-Write rounds**, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers / unresolved `post-human` dryness vetoes to the user).
 5. **Cleanup, Dual-Tracker Update & Commit:**
    - Delete `<external_scratch_dir>` completely (PNGs, Python scripts, Revision Brief). Verify `verify_learning_materials.py --strict-dir` is clean.
    - Check off **both** the `- [x]` checkbox in the Phased Rollout Schedule AND the `DONE (YYYY-MM-DD)` row in the Progress Matrix below.
@@ -326,9 +329,18 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
     - *Scholar:* Give clear intuition for Generalized Euler's Theorem ($B \ge \phi(n)$ pre-period tail, `L822`) and justify CRT's $O(k + \log N)$ complexity ($\sum \log m_i = \log N$); Python-verify every formula, trace, and exercise.
     - *Visual & Skill Editor:* Preserve canonical visual style, bump `headheight=22pt` (`L10`), align `overviewbox` padding (`L151`), remove verbatim duplicate `2026-11-29` Version History row (`L1494–1495`), audit `\idxterm` tags, verify `--book` at Phase E1 boundary, and queue any new signals in the Sync Queue below.
   - **Commit Boundary:** Complete Stage 4 Step 5 (commit E1.1 cleanly, check off E1.1, leave E1.2 `[ ]`), report before/after summary + page count, and **HARD STOP the session** before E2.1.
-- [ ] **E1.2 HARD STOP — User PDF Review & Rubric Calibration:**
-  - User inspects `02.modular_arithmetic.pdf` to confirm the **"human-to-human" voice, depth, and visual preservation** hit the mark.
-  - Tune any Stage-1/Stage-4 persona prompts or charter guardrails based on user feedback **before** starting Phase E2.
+- [x] **E1.2 HARD STOP — User PDF Review & Rubric Calibration:** *(Completed 2026-12-07)*
+  - User inspected `02.modular_arithmetic.pdf` and confirmed **all of Module 02 still felt dry and thin**—the `+35%` page cap, `<= 3 subsections` cap, and restricted Stage-4 Human reviewer pushed the rewrite into compressed reference-sheet mode instead of deeply engaging teaching.
+  - Calibrated `.agents/plans/learning_materials_editorial_review.md` and `.agents/skills/learning-materials/SKILL.md`: deleted all numeric page/subsection caps, replaced Rule 4 with a very soft Stage-2 scoping guideline, explicitly aligned the mission toward an uncapped deep problem-solving compendium (even 2,000+ pages if earned), lifted Stage-1 dryness caps for The Human, and gave `post-human` full Stage-4 veto power (`THIN-OR-DRY`) while forbidding `post-tech-visual` from shrinking fonts or penalizing page count.
+- [ ] **E1.3 (NEXT STEP) Deep Re-Elevation Pass on `learning_materials/02.modular_arithmetic.tex` Under Calibrated Rubric:**
+  - Re-run the editorial review & rewrite pipeline on `learning_materials/02.modular_arithmetic.tex` with **zero numeric page/subsection ceilings** and the empowered **Human Reviewer** (Stage-1 uncapped dryness/engagement audit + Stage-4 `post-human` Coffee-Read / Whiteboard Veto Gate).
+  - Pre-seeded leads (merge in Stage 2 after blind Stage 1):
+    - *All sections need genuine storytelling, curiosity, and breathing room:* Replace flat reference-sheet openers (*"Suppose you need..."*) with vivid puzzles/mysteries (e.g., Sunzi's ancient soldiers-in-formation puzzle for CRT, a live mistyped/transposed ISBN-10 detective trace in Sec 2.6, a visceral "poisoned shared factor" walkthrough showing why non-coprime powers can never return to $1$ in Generalized Euler, a concrete "why one crate beats $N$ individual shipments" intuition for Montgomery's Trick).
+    - *Unpack every crammed / barely-touched topic into its own full whiteboard subsection:* Lift General Linear Congruences ($ax \equiv b \pmod m$), $O(N)$ Batch & Montgomery Inverses, Residue-Class Wildcard Bucketing (`i % k`), Prefix-Sum Mod-$K$ Divisibility with Negatives, and Finite-State Cycle Period Skipping out of dense bullets/mini-checks into full, illuminating lessons with failed naive attempts, visual mental models, and cold-problem thinking monologues ("how do you spot this from a blank page?").
+    - *Restore generous typography:* Undo the cramped `\footnotesize` / `\small` squeeze on Section 2.6's checksum table and the Practice Sheet (let Practice Sheet breathe across 2 airy pages if natural rather than shrinking text).
+  - **Commit Boundary:** Complete Stage 4 (including `--book` check and full 3-Agent Post-Write Review passing `post-human`'s veto gate), commit E1.3 cleanly, check off E1.3, leave E1.4 `[ ]`, and **HARD STOP** before Phase E2.
+- [ ] **E1.4 HARD STOP — User Pilot Sign-Off Before Phase E2:**
+  - User reviews the re-elevated `02.modular_arithmetic.pdf` to confirm the deep, engaging, self-sufficient problem-solving style hits the mark before starting Phase E2 (`01.combinatorics_permutations.tex`).
 
 ### Phase E2: High-Density Math & Core Algorithmic Foundations (1 Module / Session)
 - [ ] **E2.1** `learning_materials/01.combinatorics_permutations.tex`
@@ -383,8 +395,10 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-
 |---|---|---|---|---|
 | **E0.1:** Align `.agents/skills/learning-materials/SKILL.md` + `canonical_preamble.tex` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
-| **E1.1 (Pilot):** `02.modular_arithmetic.tex` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
-| **E1.2 (Gate):** User Pilot Review & Prompt Calibration | N/A | N/A | `[ ]` | `[ ]` |
+| **E1.1 (Pilot 1):** `02.modular_arithmetic.tex` *(baseline overhaul; exposed numeric-cap dryness)* | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **E1.2 (Gate 1):** User Pilot Review & Rubric Calibration *(uncapped depth + Human veto)* | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
+| **E1.3 (Pilot 2 — NEXT):** Deep Re-Elevation of `02.modular_arithmetic.tex` *(calibrated rubric)* | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E1.4 (Gate 2):** User Pilot Sign-Off Before Phase E2 | N/A | N/A | `[ ]` | `[ ]` |
 | **E2.1:** `01.combinatorics_permutations.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.2:** `03.number_theory.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.3:** `04.sequences_and_series.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

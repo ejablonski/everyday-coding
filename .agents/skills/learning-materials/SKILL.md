@@ -93,12 +93,13 @@ Every document is written for a reader who:
 
 ## Pedagogical Writing Style: "Human Explaining to Another Human"
 
-The single highest priority of prose quality is that **every chapter must read like a sharp, patient human sitting next to a peer at a whiteboard**—never like a dry textbook, a sterile encyclopedia, or a compressed 1-sentence AI cheat sheet.
+The single highest priority of prose quality is that **every chapter must read like an engaging, curious, patient human mentor sitting next to a peer at a whiteboard**—never like a dry textbook, a sterile encyclopedia, or a compressed reference cheat sheet. **There are NO page-count or subsection-count caps** (a rich 2,000-page compendium that truly enables independent problem solving is far better than a tidy 500-page summary that barely touches each topic).
 
-1. **Voice, Warmth & Room to Breathe (Anti-Dryness Rule)**:
-   - **Short paragraphs $\neq$ shallow explanations:** Keep individual prose paragraphs to **4–5 lines (~60–80 words)** for crisp visual rhythm—**never** as an excuse to cram a hard concept into 1–2 telegraphic sentences. A genuinely difficult idea (such as *why* coprime cancellation is legal modulo $m$, *why* iterative Extended Euclid tracks the exact same equation as back-substitution, or *why* DP loops run backward vs. forward) **should** take 3–6 airy, conversational paragraphs plus a worked trace until it genuinely clicks.
-   - **Be honest about what is weird or hard:** Acknowledge when a trick looks like black magic on first sight, try the obvious naive approach first to see *where* it breaks, and pause to ask *"wait—why did that actually work?"* before moving on.
-   - **Connect boxes with a human narrative thread:** Avoid mechanical box-stacking (`formulabox` $\to$ `watchoutbox` $\to$ `tryitbox` with zero transition). Bridge subsections and cards with natural conversational signposts explaining *why* the next question arises from the previous one.
+1. **Engagement, Curiosity & Room to Breathe (Anti-Dryness & Anti-Summary Rule)**:
+   - **Short paragraphs $\neq$ shallow explanations:** Keep individual prose paragraphs to **4–5 lines (~60–80 words)** for crisp visual rhythm—**never** as an excuse to cram a hard concept into 2–5 sentences, a dense sub-bullet, or a 1-line "Mini-check." Every core concept should take as many airy, engaging paragraphs, dedicated subsections, and concrete traces as a human genuinely needs to internalize it and apply it cold.
+   - **Hook curiosity before formulas:** Open major topics with a vivid puzzle, historical or engineering mystery, or counterintuitive paradox that makes the reader *want* the answer—never a flat *"Suppose you need to compute..."* or *"Definition:"*.
+   - **Teach the solver's inner monologue:** Let the reader try the obvious naive approach first, watch *viscerally* where it breaks, build a memorable physical/visual mental model, and pause to ask *"wait—why on earth did that actually work?"* before formalizing the rule.
+   - **Break formulaic cadence & box-stacking:** Never march mechanically through `formula` $\to$ `Read this as` $\to$ `1-line check` $\to$ `watchoutbox` $\to$ `tryitbox` $\to$ next topic. Weave genuine human narrative threads between boxes and subsections, and **never** shrink fonts or crush spacing to save pages.
    - **Avoid robotic phrasing:** Replace stiff textbook lead-ins (*"Observe that..."*, *"It follows immediately..."*, *"One readily verifies..."*) with direct, active human language.
 
 2. **The 4-Beat "Origin Story" with Semantic Lead-In Labels**:
@@ -172,7 +173,7 @@ Every **topic monograph (`01.`–`17.`)** follows this exact structure (**Front 
 1. **Foundations / Core Concepts** — Start from absolute zero in increasing complexity with concrete real-world or programming analogies.
 2. **Main Topics** — Sub-topics in logical order. Open subsections with a local `notationbox` when introducing 2+ symbols; use warm 4-beat Origin Stories, `formulabox`/`watchoutbox`, concrete step-by-step walkthroughs, and compact `tryitbox` drills.
 3. **Key Algorithmic Patterns** — Why naive/brute-force fails $\to$ what the efficient technique is (plain English first) $\to$ practical modeling patterns (passing the Cold-Problem Test) and visual traces.
-4. **Worked Examples** — 4–6 distinct, high-value examples covering different techniques (zero trivial filler). Every step numbered and reproducible on paper, maintaining strict prose-to-code parity.
+4. **Worked Examples** — 5+ distinct, high-value examples covering all core techniques (as many as the topic genuinely needs; zero trivial filler). Every step numbered and reproducible on paper, maintaining strict prose-to-code parity.
 5. **C++23 Implementations** — Modern C++23 (`std::ranges`/`std::views` where clarifying, `[[nodiscard]]`, `constexpr`, `noexcept`, `std::optional` for failure/domain boundaries). No `using namespace std;`. Plain-English conceptual explanation *before* every non-trivial listing; zero UB or unguarded overflow hazards. **Every standalone Section 5 listing MUST include explicit `#include` headers** (so `verify_learning_materials.py --cpp` compiles it; intentionally buggy `Debug` `tryitbox` snippets omit `#include` so they are skipped).
 6. **Problem Pattern Recognition** — Three-step decision process (What does the problem ask for? $\to$ What is the key constraint? $\to$ Is input too large for brute force?) plus a modern `booktabs` 3-column table (`Keywords in the Problem`, `Plain English Meaning`, `Tool to Use`).
 7. **Summary and Complexity Reference** — Modern `booktabs` 4-column table (`Task / Operation`, `Time`, `Space`, `Use When`; use `xltabular` with `\endhead` and no outer `center` when > 15 rows). Every non-obvious complexity bound must be justified in the chapter text.
@@ -318,13 +319,13 @@ After creating or revising a learning material document, run all five passes bef
   4. Restrained canonical color harmony (red strictly for pruned/error/conflict states).
   5. Overall book rhythm (no box fatigue, no awkward orphan headers, clean paragraph spacing, strong visual pedagogy at 100% view scale).
   Fix defects, recompile, re-inspect, and delete all temporary PNGs.
-- **Pass 5 (Multi-Persona Adversarial Review — Voice, Comprehension & Cold-Problem Test):**
-  For any new module or editorial overhaul pass, **do not rely solely on author self-review**—run the independent read-only **5-Persona Review Panel** defined in `.agents/plans/learning_materials_editorial_review.md`:
-  1. **The Human** — Eliminates dry/telegraphic 1-sentence hand-waves and ensures warm, patient, whiteboard-style human-to-human teaching.
+- **Pass 5 (Multi-Persona Adversarial Review — Engagement, Depth, Comprehension & Cold-Problem Test):**
+  For any new module or editorial overhaul pass, **do not rely solely on author self-review**—run the independent read-only **5-Persona Stage-1 Panel** and **3-Agent Stage-4 Post-Write Review** defined in `.agents/plans/learning_materials_editorial_review.md`:
+  1. **The Human (Veto Guardian)** — Audits storytelling, curiosity hooks, and genuine teaching depth with **full Stage-1 (uncapped) and Stage-4 (`THIN-OR-DRY`) veto power** against dry, formulaic, or barely-touched explanations.
   2. **The Naive Reader** — Catches unexplained jargon, cognitive dissonance, skipped algebra steps, trivial filler examples, and prose-to-code mismatches.
-  3. **The Scholar** — Audits mathematical rigor, hidden preconditions, complexity justifications, and completeness.
+  3. **The Scholar** — Audits mathematical rigor, hidden preconditions, complexity justifications, and completeness (including full-file Stage-4 regression & Python audit checks).
   4. **The Programmer** — Applies **The Cold-Problem Test** (disguised real-world puzzles) and hunts C++23 UB/overflow bugs and missing practical idioms.
-  5. **The Visual & Skill Editor** — Preserves the canonical visual identity and verifies layout rhythm, strict zero-interactivity wording, up-to-date `\idxterm{...}` entries, and 100% `SKILL.md` compliance on rendered PNGs.
+  5. **The Visual & Skill Editor** — Preserves the canonical visual identity and verifies layout hygiene, strict zero-interactivity wording, up-to-date `\idxterm{...}` entries, and 100% `SKILL.md` compliance on rendered PNGs (**never** penalizing page/subsection count or shrinking typography to save pages).
 
 ---
 
