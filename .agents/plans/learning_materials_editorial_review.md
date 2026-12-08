@@ -318,7 +318,7 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
   - [x] Synced `learning_materials/complete_study_guide.tex`: added missing `ostream` to `\lstset`, fixed stale comment `18` $\to$ `19`, updated `17 Connected Algorithmic Monographs`, scrubbed interactivity wording on `L383`, `L396`, and `L611`, rebuilt `complete_study_guide.pdf` (652 pages, 0 errors), and visually verified Cover, Study Roadmap, and Index opener PNGs.
 
 ### Phase E1: Gold-Standard Pilot — `02.modular_arithmetic.tex` (HARD STOP for User Review)
-- [ ] **E1.1 Run Full 5-Persona Review & Expansion on `learning_materials/02.modular_arithmetic.tex`:**
+- [x] **E1.1 Run Full 5-Persona Review & Expansion on `learning_materials/02.modular_arithmetic.tex`:** *(Completed 2026-12-07 — 31 → 41 pages, 0 errors, 0 warnings, `cpp_checked=5`, 3-Agent Post-Write Sign-Off passed)*
   - Run Stage 1 strictly **blind**, then merge these pre-seeded leads in **Stage 2 Triage**:
     - *Human / Warmth:* Replace dry compressed blurbs with conversational whiteboard walkthroughs and smooth narrative transitions between sections and boxes.
     - *Naive Reader:* Resolve the Fermat "cancel $4!$" vs. "never divide under modulo" contradiction + prove intuitively why coprime multiplication shuffles $\{1, \dots, p-1\}$ without collisions; clarify *Lagrange's Theorem*, *multiplicative order*, *orthogonal idempotents*, and check `$\mathbb{F}_2$` gloss (`L853`); replace trivial Worked Example 1 (*"100 hours from 3:00"*) with a high-value trace; bridge paper back-substitution $\to$ iterative `ext_gcd` table and orthogonal-switch CRT $\to$ pairwise `solve_crt`.
@@ -367,7 +367,11 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
 
 During Phases E1–E4, whenever a module adds a new problem-modeling pattern, signal phrasing, complexity row, or Glossary term that belongs in `00.problem_solving_guide.tex`, append a concise bullet here instead of editing `00.problem_solving_guide.tex` 17 times:
 
-- *(Queue starts empty; populate during E1.1–E4.5 and drain completely in E5.2.)*
+- *(From E1.1 `02.modular_arithmetic.tex`):* Add symptom rows routing to `\modlink{m02}{Mod.~02}`:
+  - `"subarray sum divisible by K"` $\to$ Prefix-Sum Residue Buckets (`\modlink{m02}{02} / \modlink{m04}{04}`).
+  - `"non-coprime periodic collision"` / `"ax \equiv b \pmod m"` $\to$ Generalized CRT / Linear Congruence (`\modlink{m02}{Mod.~02}`).
+  - `"invert N numbers mod p"` / `"batch inverses"` $\to$ Linear / Montgomery Batch Inverse (`\modlink{m02}{Mod.~02}`).
+  - `"huge decimal string mod m"` / `"power tower a^{b^c} mod m"` $\to$ Horner Mod / Generalized Euler Reduction (`\modlink{m02}{Mod.~02}`).
 
 ---
 
@@ -379,7 +383,7 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-
 |---|---|---|---|---|
 | **E0.1:** Align `.agents/skills/learning-materials/SKILL.md` + `canonical_preamble.tex` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
-| **E1.1 (Pilot):** `02.modular_arithmetic.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E1.1 (Pilot):** `02.modular_arithmetic.tex` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E1.2 (Gate):** User Pilot Review & Prompt Calibration | N/A | N/A | `[ ]` | `[ ]` |
 | **E2.1:** `01.combinatorics_permutations.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.2:** `03.number_theory.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

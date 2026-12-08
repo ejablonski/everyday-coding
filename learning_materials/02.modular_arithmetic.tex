@@ -7,7 +7,7 @@
 \renewcommand{\familydefault}{\sfdefault}
 \renewcommand{\ttdefault}{txtt}
 \usepackage{upquote}
-\usepackage[margin=0.85in, headheight=15pt]{geometry}
+\usepackage[margin=0.85in, headheight=22pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[helvet]{sfmath}
 \usepackage{microtype}
@@ -23,12 +23,14 @@
 \usepackage[explicit]{titlesec}
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage{listings}
-\usepackage{hyperref}
 \usepackage{graphicx}
 
 % --- Diagram Packages ---
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% Load hyperref last (after graphicx and diagram packages)
+\usepackage{hyperref}
 
 % --- Unified Print-Safe Color Palette ---
 \definecolor{primaryblue}{RGB}{24, 75, 140}
@@ -45,9 +47,9 @@
 \definecolor{codestr}{RGB}{194, 65, 12}
 \definecolor{codegray}{RGB}{105, 115, 125}
 
-% --- Global Typography & Spacing ---
+% --- Global Typography & Spacing (Synced with complete_study_guide.tex) ---
 \linespread{1.08}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \setlength{\tabcolsep}{7pt}
 \setlist[itemize]{itemsep=3pt, topsep=4pt, leftmargin=1.5em}
 \setlist[enumerate]{itemsep=4pt, topsep=4pt, leftmargin=1.6em}
@@ -69,7 +71,7 @@
 
 % --- Section & Subsection Styling (High-Contrast + Per-Section Page Breaks) ---
 \newcommand{\sectionbreak}{}
-\newcommand{\subsectionbreak}{\Needspace*{8\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{11\baselineskip}}
 
 \titleformat{\section}[block]
   {\Large\bfseries\color{primaryblue}}
@@ -132,11 +134,12 @@
 \theoremstyle{definition}
 \newtheorem{example}{Example}[section]
 
-% --- Semantic Narrative Beat Labels & Solution Trap Diagnostic ---
+% --- Semantic Narrative Beat Labels, Trap Diagnostic & Compendium Hooks ---
 \newcommand{\painbeat}{\textbf{\color{accentamber}The Problem:} }
 \newcommand{\ahabeat}{\textbf{\color{accentteal}The ``Aha!'' Insight:} }
 \newcommand{\examplebeat}{\textbf{\color{primaryblue}Mini-Example First:} }
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
+\newcommand{\whybeat}{\textbf{\color{accentteal}Why This Exists:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
 \providecommand{\idxterm}[1]{}
@@ -148,7 +151,7 @@
     colback=accentteal!5, colframe=accentteal!25,
     borderline west={3.5pt}{0pt}{accentteal},
     arc=3pt, boxrule=0.5pt,
-    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
     fonttitle=\bfseries\color{accentteal},
     title={#1},
     attach title to upper={\par\vspace{3pt}}
@@ -243,14 +246,14 @@
     title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}Answer: p.~\pageref*{sol:#3}}}
 }
 
-% --- Modern C++23 Code Listing Setup ---
+% --- Modern C++23 Code Listing Setup (Synced with complete_study_guide.tex) ---
 \lstset{
     language=C++,
     basicstyle=\small\ttfamily\color{codeink},
     keywordstyle=\color{codekw}\bfseries,
-    morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
+    morekeywords={constexpr,consteval,constinit,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
     keywordstyle=[2]\color{codetype}\bfseries,
-    morekeywords=[2]{std,vector,span,deque,string,string_view,size_t,int64_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,priority_queue,unordered_map,unordered_set,map,set,ranges,views,nodiscard,ostream},
+    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int32_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,greater,less,plus,multiplies,numeric_limits,hash,ranges,views,nodiscard,ostream,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate,abs,min,max,sort,unique,reverse},
     moredelim=[l][\color{codeblue}\bfseries]{\#},
     deletestring=[b]',
     commentstyle=\color{codegreen}\itshape,
@@ -287,32 +290,36 @@
     colback=primaryblue!6, colframe=primaryblue!20,
     borderline west={5pt}{0pt}{primaryblue},
     arc=4pt, boxrule=0.6pt,
-    left=14pt, right=14pt, top=10pt, bottom=10pt,
-    before skip=0pt, after skip=8pt
+    left=14pt, right=14pt, top=8pt, bottom=8pt,
+    before skip=0pt, after skip=6pt
 ]
-    {\footnotesize\bfseries\color{accentteal}MODULE 02 \quad|\quad ALGORITHMS \& DATA STRUCTURES STUDY GUIDE}\\[4pt]
-    {\Huge\bfseries\color{primaryblue}Modular Arithmetic}\\[4pt]
-    {\large\color{codegray}Clock Arithmetic, Overflow Prevention, Modular Inverses, CRT, and C++23 Templates}\\[5pt]
+    {\footnotesize\bfseries\color{accentteal}MODULE 02 \quad|\quad ALGORITHMS \& DATA STRUCTURES STUDY GUIDE}\\[3pt]
+    {\Huge\bfseries\color{primaryblue}Modular Arithmetic}\\[3pt]
+    {\large\color{codegray}Clock Arithmetic, Overflow Safety, Modular Inverses, CRT, Residue Buckets, and C++23 Templates}\\[4pt]
     {\footnotesize\color{codegray}Updated \today}
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-Modular arithmetic is the math of remainders and wrap-around---you already use it on 12-hour clocks, circular buffers, and hash tables. Written for programmers building mathematical intuition from first principles, this guide explains \emph{why} addition and multiplication survive remainders while division breaks, how binary exponentiation computes $a^{10^{18}} \bmod m$ in microseconds, how Fermat's Little Theorem and Extended Euclid invert numbers, and how Euler's Theorem and the Chinese Remainder Theorem align periodic cycles---backed by visual diagrams, overflow-safe C++23 code, eight inline drills, and a mixed practice sheet.
+Modular arithmetic is the math of remainders and wrap-around---you already use it on 12-hour clocks, circular buffers, and hash tables. Written for programmers building mathematical intuition from first principles, this chapter explains \emph{why} addition and multiplication survive remainders while division breaks, how binary exponentiation computes $a^{10^{18}} \bmod m$ in microseconds, and how Fermat's Little Theorem, Extended Euclid, and $O(N)$ batch inverses unlock modular division.
+
+You will also learn how Euler's Theorem reduces towering exponents, how generalized CRT aligns both coprime and non-coprime periodic clocks, and how residue-class bucketing (\texttt{i \% k}) and cycle period skipping solve disguised algorithmic puzzles---backed by visual diagrams, overflow-safe C++23 code, eight inline drills, and a mixed practice sheet.
 \end{overviewbox}
 
-\vspace{1pt}
-{\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
+\vspace{-2pt}
+{\setlength{\parskip}{0pt}\linespread{0.96}\selectfont\footnotesize\tableofcontents}
 
+\clearpage
+\markboth{Before You Start}{}
 \begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
 You do \textbf{not} need to remember abstract algebra or university number theory to master this chapter. Every theorem here grows out of elementary division with remainders and standard C++ integer math. Here is the complete warm-up toolkit before Section~1:
 
 \begin{enumerate}[itemsep=3pt, topsep=3pt]
     \item \textbf{Integer Division, Quotient, and Remainder:}
-    Dividing any integer $a$ by a positive integer $m$ packs $q$ full copies of $m$ into $a$ with a leftover remainder $r$:
+    Dividing any integer $a$ by a positive integer $m$ packs $q$ full copies of $m$ into $a$ with a unique leftover remainder $r$:
     \[
         a = q \cdot m + r, \qquad 0 \le r < m.
     \]
-    For example, $17 = 3 \cdot 5 + 2$ (quotient $q = 3$, remainder $r = 2$). The mathematical symbol $\mathbb{Z}$ simply means ``all whole numbers'' $\{\dots, -2, -1, 0, 1, 2, \dots\}$.
+    For example, $17 = 3 \cdot 5 + 2$ (quotient $q = 3$, canonical Euclidean remainder $\text{rem}(17, 5) = 2$). The symbol $\mathbb{Z}$ simply means ``all whole numbers'' $\{\dots, -2, -1, 0, 1, 2, \dots\}$.
 
     \item \textbf{Divisibility Notation ($m \mid a$ Is a True/False Test, Not a Fraction!):}
     A vertical bar $m \mid a$ reads ``$m$ divides $a$ evenly'' (in C++: \texttt{a \% m == 0}). Notice the order: the \emph{divisor} stands on the left! So $4 \mid 12$ is \textbf{true} ($12 = 3 \cdot 4$), while $5 \nmid 12$ (``$5$ does not divide $12$'') is \textbf{true}. Never confuse $m \mid a$ (boolean test) with $m / a$ (division).
@@ -320,8 +327,8 @@ You do \textbf{not} need to remember abstract algebra or university number theor
     \item \textbf{Prime, Composite, GCD, and Coprime:}
     \begin{itemize}[itemsep=1pt, topsep=2pt]
         \item A \textbf{prime} ($2, 3, 5, 7, 11, \dots$) is an integer $> 1$ divisible only by $1$ and itself. A \textbf{composite} ($4, 6, 8, 9, 10, \dots$) splits into smaller factors.
-        \item $\gcd(a, b)$ is the \textbf{greatest common divisor}---the largest positive integer dividing both $a$ and $b$ (e.g., $\gcd(12, 18) = 6$).
-        \item Two integers are \textbf{coprime} (relatively prime) when $\gcd(a, b) = 1$, meaning they share \emph{no} common factor greater than $1$. Neither number needs to be prime: $8 = 2^3$ and $15 = 3 \cdot 5$ are coprime! (See \modlink{m03}{Module~03} for deep dives on primes and GCD.)
+        \item $\gcd(a, b)$ is the \textbf{greatest common divisor}---the largest positive integer dividing both $a$ and $b$ when $a, b$ are not both zero (e.g., $\gcd(12, 18) = 6$; by convention $\gcd(0, 0) = 0$).
+        \item Two integers are \textbf{coprime} (relatively prime) when $\gcd(a, b) = 1$, meaning they share \emph{no} common factor greater than $1$. Neither number needs to be prime: $8 = 2^3$ and $15 = 3 \cdot 5$ are coprime! (See \modlink{m03}{Module~03} for deep dives on primes, GCD, and $\operatorname{lcm}$.)
     \end{itemize}
 
     \item \textbf{Exponent Rules and Binary Powers:}
@@ -329,10 +336,10 @@ You do \textbf{not} need to remember abstract algebra or university number theor
     \[
         a^{x + y} = a^x \cdot a^y \qquad \text{and} \qquad (a^x)^2 = a^{2x}.
     \]
-    Sanity-check: $2^{3 + 2} = 2^5 = 32 = 8 \times 4 = 2^3 \cdot 2^2$, and $(2^3)^2 = 8^2 = 64 = 2^6$. Since every integer $b$ splits into a sum of powers of $2$ (its binary bits), $a^b$ splits into a product of repeated squares!
+    Sanity-check: $2^{3 + 2} = 2^5 = 32 = 8 \times 4 = 2^3 \cdot 2^2$, and $(2^3)^2 = 8^2 = 64 = 2^6$. Since every \textbf{non-negative integer} $b \ge 0$ splits into a sum of powers of $2$ (its binary bits), $a^b$ splits into a product of repeated squares!
 
     \item \textbf{C++ Signed Integer Limits (Why Overflow Sneaks Up):}
-    A signed 32-bit \texttt{int} caps out at $2^{31} - 1 = 2{,}147{,}483{,}647 \approx 2.14 \times 10^9$. A signed 64-bit \texttt{std::int64\_t} caps out at $2^{63} - 1 \approx 9.22 \times 10^{18}$. In C++, signed integer overflow is \textbf{Undefined Behavior}---so multiplying two numbers around $10^9$ inside \texttt{int} breaks silently even if you apply \texttt{\% M} right after!
+    A signed 32-bit \texttt{int} caps out at $2^{31} - 1 = 2{,}147{,}483{,}647 \approx 2.14 \times 10^9$. A signed 64-bit \texttt{std::int64\_t} caps out at $2^{63} - 1 \approx 9.22 \times 10^{18}$, while an unsigned 64-bit \texttt{std::uint64\_t} reaches $2^{64} - 1 \approx 1.84 \times 10^{19}$. In C++, signed integer overflow is \textbf{Undefined Behavior}---so multiplying two numbers around $10^9$ inside \texttt{int} breaks silently even if you apply \texttt{\% M} right after!
 \end{enumerate}
 \end{prereqbox}
 
@@ -342,33 +349,37 @@ You do \textbf{not} need to remember abstract algebra or university number theor
 % ============================================================================
 \section{Foundations}
 % ============================================================================
+\idxterm{Modular Arithmetic}
 
 Ordinary arithmetic stretches forever along an infinite number line. Modular arithmetic bends that line into a finite circle so numbers wrap smoothly back to $0$ every $m$ steps.
 
 \subsection{Clock Arithmetic and Congruence}
+\idxterm{Congruence}\idxterm{Residue Class}
 
 \begin{notationbox}[Symbols Used in Foundations]
 $m$ (or $n$) & Positive integer \textbf{modulus} where numbers wrap around & $m = 12$ or $m = 10^9 + 7$ \\
 $a \equiv b \pmod m$ & ``$a$ is congruent to $b$ modulo $m$'' (same remainder) & $14 \equiv 2 \pmod{12}$ \\
 $m \mid (a - b)$ & ``$m$ divides $(a - b)$ evenly'' (zero remainder) & $12 \mid (14 - 2)$ \\
+$\text{rem}(a, m)$ & Canonical Euclidean remainder of $a \div m$ in $[0, m - 1]$ & $\text{rem}(-3, 12) = 9$ \\
 $\mathbb{Z}/m\mathbb{Z}$ & Closed clock system (ring) of the $m$ remainders $\{0, \dots, m - 1\}$ & $\mathbb{Z}/12\mathbb{Z} = \{0, \dots, 11\}$ \\
 \end{notationbox}
 
-Think of a standard 12-hour clock where $12$ is labeled $0$. If it is $9{:}00$ and $5$ hours pass, you land on $2{:}00$ rather than $14{:}00$ because $14$ wraps past $12$ with remainder $2$. Why do we write a three-bar symbol $14 \equiv 2 \pmod{12}$ instead of $14 = 2$? Because $14$ and $2$ are different integers, yet they land on the \emph{exact same spot} on a 12-hour clock!
+Think of a standard 12-hour clock where $12$ is labeled $0$. If it is $9{:}00$ and $5$ hours pass, you land on $2{:}00$ rather than $14{:}00$ because $14$ wraps past $12$ with remainder $2$. Likewise, $100$ hours after $3{:}00$ is $3 + 100 = 103 = 8 \times 12 + 7$, landing squarely on $7{:}00$---the $8$ full laps around the face vanish completely.
+
+Why do we write a three-bar symbol $14 \equiv 2 \pmod{12}$ instead of $14 = 2$? Because $14$ and $2$ are different integers, yet they sit at the \emph{exact same spot} on a 12-hour clock. That equivalence is captured cleanly in three interchangeable ways:
 
 \begin{formulabox}[Congruence Modulo $m$ in Plain English]
 \[
     a \equiv b \pmod m \quad \Longleftrightarrow \quad m \mid (a - b) \quad \Longleftrightarrow \quad \text{rem}(a, m) = \text{rem}(b, m)
 \]
-\textbf{Read this as:} The double arrow $\Longleftrightarrow$ means ``if and only if'' (these three statements are 100\% equivalent). Two integers $a$ and $b$ are congruent modulo $m$ when they sit at the exact same spot on an $m$-hour clock---equivalently, their difference $a - b$ is an exact multiple of $m$.
+\textbf{Read this as:} The double arrow $\Longleftrightarrow$ means ``if and only if'' (these three statements are 100\% equivalent). Here $\text{rem}(a, m) \in [0, m - 1]$ is the canonical non-negative Euclidean remainder from the warm-up box: two integers are congruent modulo $m$ when they land on the exact same clock tick, or equivalently when their difference $a - b$ is an exact multiple of $m$.
 \end{formulabox}
 
-\noindent\textbf{Negative Modulo Intuition (Math vs.\ C++ \texttt{\%}):}
-What is $-17 \bmod 5$? Think of stepping forward by full $5$-hour laps until you land inside $[0, 4]$:
+Positive numbers are effortless on a clock, so let's immediately test where programmers actually get bitten: \textbf{negative numbers}. What is $-17 \bmod 5$? Picture stepping forward by full $5$-hour laps until you land inside $[0, 4]$:
 \[
     -17 \xrightarrow{+5} -12 \xrightarrow{+5} -7 \xrightarrow{+5} -2 \xrightarrow{+5} \mathbf{3}.
 \]
-In mathematical division, $-17 = (-4) \cdot 5 + \mathbf{3}$ (non-negative remainder $3 \in [0, 4]$). In C++, however, integer division \texttt{-17 / 5} truncates \emph{toward zero} to \texttt{-3}, forcing $-17 = (-3) \cdot 5 + (\mathbf{-2})$, so C++ evaluates \texttt{(-17) \% 5} as \texttt{-2}! Adding \texttt{m} once whenever \texttt{r < 0} repairs it to $-2 + 5 = 3$ (Figure~\ref{fig:mod-clock}).
+In mathematical Euclidean division, $-17 = (-4) \cdot 5 + \mathbf{3}$, giving the canonical remainder $3 \in [0, 4]$. In C++, however, integer division \texttt{-17 / 5} truncates \emph{toward zero} to \texttt{-3}, forcing $-17 = (-3) \cdot 5 + (\mathbf{-2})$ so C++ evaluates \texttt{(-17) \% 5} as \texttt{-2}! Adding \texttt{m} once whenever \texttt{r < 0} repairs it to $-2 + 5 = 3$ (Figure~\ref{fig:m02_mod_clock}).
 
 \begin{figure}[htbp]
 \centering
@@ -411,7 +422,7 @@ In mathematical division, $-17 = (-4) \cdot 5 + \mathbf{3}$ (non-negative remain
     \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (7.75, 4.6)
         {Residue Classes in $\mathbb{Z}/12\mathbb{Z}$:};
     \node[anchor=north west, font=\footnotesize, align=left, text width=7.2cm] at (7.75, 4.05) {
-        Every integer lands in exactly one bucket $r \in \{0, \dots, 11\}$:\\[4pt]
+        Every integer lands in exactly one bucket \mbox{$r \in \{0, \dots, 11\}$}:\\[4pt]
         $[0] = \{\dots, -24, -12, \mathbf{0}, 12, 24, \dots\}$\\
         $[2] = \{\dots, -22, -10, \mathbf{2}, 14, 26, \dots\}$\\
         $[9] = \{\dots, -15, -3, \mathbf{9}, 21, 33, \dots\}$
@@ -423,32 +434,39 @@ In mathematical division, $-17 = (-4) \cdot 5 + \mathbf{3}$ (non-negative remain
         {C++ Pitfall --- Negative \texttt{\%} Operator:};
     \node[anchor=north west, font=\footnotesize, align=left, text width=7.2cm] at (7.75, 0.78) {
         C++ \texttt{(-3) \% 12} evaluates to \texttt{-3}, not \texttt{9} (sign follows the dividend). Always normalize into $[0, m - 1]$:\\[5pt]
-        \colorbox{codebg}{\texttt{\small int64\_t r = a \% m; return r < 0 ? r + m : r;}}
+        \colorbox{codebg}{\texttt{\scriptsize std::int64\_t r = a \% m; return r < 0 ? r + m : r;}}
     };
 \end{tikzpicture}
 \caption{The modular arithmetic clock face ($\mathbb{Z}/12\mathbb{Z}$). Addition advances clockwise, subtraction winds counter-clockwise, and C++'s truncated \texttt{\%} operator needs a sign fix to stay inside $[0, m - 1]$.}
-\label{fig:mod-clock}
+\label{fig:m02_mod_clock}
 \end{figure}
 
-Every modulus $m$ partitions all integers into exactly $m$ disjoint buckets called \textbf{residue classes}: $[r] = \{r + k \cdot m \mid k \in \mathbb{Z}\}$. Mathematicians call this closed $m$-bucket system $\mathbb{Z}/m\mathbb{Z}$ a \textbf{ring} because you can add, subtract, and multiply any two buckets and always land cleanly inside another bucket of the same set!
+Every modulus $m$ partitions all integers into $m$ disjoint buckets called \textbf{residue classes}: $[r] = \{r + k \cdot m \mid k \in \mathbb{Z}\}$. Think of each bucket as a free substitution license---for addition, subtraction, and multiplication, you can swap any huge integer sitting in bucket $[2]$ for plain $2$ before doing the math! Mathematicians call this closed $m$-bucket system $\mathbb{Z}/m\mathbb{Z}$ a \textbf{ring}.
 
 \subsection{Why Modular Arithmetic Matters in Programming}
+\idxterm{Safe Modulo}\idxterm{Integer Overflow}
 
-Modular arithmetic shows up in software engineering and algorithmic problem solving in three distinct ways:
+Modular arithmetic shows up in software engineering and algorithmic problem solving in four distinct ways:
 \begin{enumerate}
     \item \textbf{Answers too huge to store:} Counting and DP problems routinely produce values with thousands of digits. Reporting the answer modulo $M = 10^9 + 7$ keeps every intermediate number small by reducing after every step.
-    \item \textbf{Cyclic / wrap-around indexing:} Ring buffers, round-robin load balancers, and circular arrays advance via \texttt{next = (cur + step) \% N}---direct modulo with no heavy machinery.
-    \item \textbf{Modular division:} Whenever a formula divides (such as $\binom{n}{k} = \frac{n!}{k!(n-k)!}$), raw integer division \texttt{(a / b) \% M} is mathematically broken; you must multiply by $b$'s \textbf{modular inverse} (Section~\ref{sec:inverses}).
+    \item \textbf{Cyclic / wrap-around indexing:} Ring buffers, round-robin load balancers, and circular arrays advance safely in either direction via \texttt{next = safe\_mod(cur + step, N)} (reducing \texttt{step \% N} first if \texttt{|step|} could overflow \texttt{cur + step}).
+    \item \textbf{Residue bucketing and periodicity:} Grouping indices by \texttt{i \% k} checks repeating patterns even with \texttt{?} wildcards, and bucketing prefix sums by \texttt{safe\_mod(pref, K)} counts subarrays divisible by $K$ in linear time (Section~3).
+    \item \textbf{Modular division:} Whenever a formula divides (such as $\binom{n}{k} = \frac{n!}{k!(n-k)!}$), raw integer division \texttt{(a / b) \% M} is mathematically broken; you must multiply by $b$'s \textbf{modular inverse} (Section~\ref{sec:m02_inverses}).
 \end{enumerate}
 
-\begin{calloutbox}{Why Specifically $M = 10^9 + 7$ (and $998{,}244{,}353$)?}
-Three engineering properties make $M = 1{,}000{,}000{,}007$ the universal default:
+If you have ever wondered why algorithmic problems almost always pick the same two strange-looking nine-digit moduli, the reason is purely practical engineering:
+
+\begin{calloutbox}{Why Specifically $M = 10^9 + 7$ and $998{,}244{,}353$?}
+Three hardware-friendly properties make $M = 1{,}000{,}000{,}007$ the universal default:
 \begin{itemize}
     \item \textbf{Prime:} Every nonzero value $1 \dots M - 1$ has a unique modular multiplicative inverse.
     \item \textbf{32-bit safe addition:} $2M = 2{,}000{,}000{,}014 < 2^{31} - 1 = 2{,}147{,}483{,}647$, so adding two reduced values fits inside a signed 32-bit \texttt{int}.
     \item \textbf{64-bit safe multiplication:} $M^2 \approx 10^{18} < 2^{63} - 1 \approx 9.22 \times 10^{18}$, so multiplying two reduced values fits inside a signed 64-bit \texttt{std::int64\_t} before applying \texttt{\% M}.
 \end{itemize}
+The second famous prime, $998{,}244{,}353 = 119 \cdot 2^{23} + 1$, shares all three safety bounds \emph{and} packs a giant power of two ($2^{23}$) into $M - 1$, which unlocks fast modular polynomial multiplication (Number Theoretic Transform).
 \end{calloutbox}
+
+Before moving to the core theorems, test your negative-modulo reflexes on four small C++ expressions by hand:
 
 \begin{tryitbox}{Edge Cases}{C++ Truncated Remainder vs.\ Mathematical Modulo}{ex1}
 Evaluate both the raw C++ expression \texttt{a \% m} and the canonical mathematical remainder in $[0, m - 1]$ for each pair:
@@ -461,19 +479,19 @@ Evaluate both the raw C++ expression \texttt{a \% m} and the canonical mathemati
 \section{Main Topics: Core Theorems and Techniques}
 % ============================================================================
 
-This section builds every essential modular tool from small concrete cases: safe reduction rules, binary exponentiation, modular inverses (Extended Euclid and Fermat), the Chinese Remainder Theorem, and Euler's Totient Theorem.
+This section builds every essential modular tool from small concrete cases: safe reduction rules, binary exponentiation, modular inverses (Extended Euclid, Fermat, linear congruences, and batch inverses), generalized Chinese Remainder Theorem, and Euler's Totient Theorem.
 
 \subsection{Why $+, -, \times$ Preserve Remainders --- But Division Breaks}
 
-\painbeat Suppose you must compute $(10^8 \times 10^8 + 10^8) \bmod 7$. Computing the full product first overflows a 32-bit integer (and multiplying ten such numbers overflows even 64-bit \texttt{int64\_t}).
+Suppose you need $(10^8 \times 10^8 + 10^8) \bmod 7$. Computing the full product first overflows a 32-bit integer, and multiplying ten such numbers overflows even 64-bit \texttt{std::int64\_t}. Why are we allowed to throw away multiples of $7$ \emph{early}, right in the middle of the calculation?
 
-\ahabeat Write any two integers as multiples of $m$ plus their remainders: $a = q_1 m + r_1$ and $b = q_2 m + r_2$. Expand their product using ordinary high-school multiplication:
+Write any two integers as multiples of $m$ plus their canonical remainders: $a = q_1 m + r_1$ and $b = q_2 m + r_2$, with $r_1, r_2 \in [0, m - 1]$. Expand their product using ordinary high-school multiplication:
 \[
     a \cdot b = (q_1 m + r_1)(q_2 m + r_2)
     = q_1 q_2 m^2 + q_1 r_2 m + q_2 r_1 m + r_1 r_2
     = \underbrace{(q_1 q_2 m + q_1 r_2 + q_2 r_1)\cdot m}_{\text{exact multiple of } m \text{ (remainder } 0)} + r_1 r_2.
 \]
-Every term containing $m$ vanishes modulo $m$, leaving only $r_1 \cdot r_2$! The exact same cancellation happens for $a + b = (q_1 + q_2)m + (r_1 + r_2)$ and $a - b = (q_1 - q_2)m + (r_1 - r_2)$.
+Notice how every term carrying a factor of $m$ vanishes modulo $m$, leaving only $r_1 \cdot r_2$! The exact same cancellation happens for $a + b = (q_1 + q_2)m + (r_1 + r_2)$ and $a - b = (q_1 - q_2)m + (r_1 - r_2)$.
 
 \examplebeat Test on $a = 17 = 2(7) + 3$ ($r_1 = 3$) and $b = 10 = 1(7) + 3$ ($r_2 = 3$) modulo $m = 7$:
 \begin{itemize}
@@ -481,8 +499,10 @@ Every term containing $m$ vanishes modulo $m$, leaving only $r_1 \cdot r_2$! The
     \item Reduce first: $((17 \bmod 7) \times (10 \bmod 7)) \bmod 7 = (3 \times 3) \bmod 7 = 9 \bmod 7 = 2$. Exact match!
 \end{itemize}
 
+This gives us the three workhorse reduction rules you will use in virtually every modular program:
+
 \begin{formulabox}[Reduce-As-You-Go Rules (Remainders Survive $+, -, \times$)]
-If $a \equiv r_1 \pmod m$ and $b \equiv r_2 \pmod m$, then:
+Let $r_1 = \text{rem}(a, m)$ and $r_2 = \text{rem}(b, m)$ be canonical remainders in $[0, m - 1]$. Then:
 \[
 \begin{aligned}
     (a + b) \bmod m &= (r_1 + r_2) \bmod m, \\
@@ -490,12 +510,20 @@ If $a \equiv r_1 \pmod m$ and $b \equiv r_2 \pmod m$, then:
     (a \cdot b) \bmod m &= (r_1 \cdot r_2) \bmod m.
 \end{aligned}
 \]
-\textbf{Read this as:} You may safely take \texttt{\% m} after \emph{every} addition, subtraction, or multiplication without ever changing the final remainder.
+\textbf{Read this as:} Reduce both operands into $[0, m - 1]$ first; then you may safely apply \texttt{\% m} after \emph{every} addition, subtraction, or multiplication. Adding $+m$ inside subtraction is redundant mathematically, but since $r_1, r_2 \in [0, m - 1]$, it guarantees $r_1 - r_2 + m \ge 1$ so C++'s \texttt{\%} never turns negative.
 \end{formulabox}
 
+Those three rules look almost too clean---so let's try to break them with division. Why does division betray us when addition, subtraction, and multiplication all survived?
+
+When we threw away the hidden multiple of $m$ inside $a = q m + r$, adding or multiplying kept that multiple glued to $m$. Dividing by $c$, however, \emph{chops the hidden multiple in pieces}: $(q m + r) / c = q \cdot (m / c) + r / c$, and $q \cdot (m / c)$ is no longer guaranteed to be a multiple of $m$! Once you discard $q m$, you permanently destroy the piece that $c$ needed to divide.
+
 \begin{watchoutbox}[Watch Out --- Why Raw Division Breaks Immediately]
-Try $(6 / 2) \bmod 4$: the true integer quotient is $3$, so $(6 / 2) \bmod 4 = \mathbf{3}$. Yet if you reduce the numerator first, $6 \equiv 2 \pmod 4$, and $(2 / 2) \bmod 4 = \mathbf{1} \neq 3$! Worse, for $(10 / 2) \bmod 7 = 5$, reducing first gives $3 / 2$, which is not even an integer! \textbf{Never divide directly after taking a modulo}---always multiply by a modular inverse (Section~\ref{sec:inverses}).
+Try $(6 / 2) \bmod 4$: write $6 = 1 \cdot 4 + 2$. Dividing $6$ by $2$ turns the hidden $4$ into $4 / 2 = 2$, so the true quotient is $2 + 1 = \mathbf{3} \pmod 4$. Yet if you reduce the numerator first, you discard the $4$ and get $2 / 2 = \mathbf{1} \neq 3$! Worse, for $(10 / 2) \bmod 7 = 5$, reducing first gives $3 / 2$, which is not even an integer.
+
+\textbf{Rule of thumb:} Never divide directly after taking a modulo. Whenever $\gcd(b, m) = 1$, replace division by $b$ with multiplication by its modular inverse $b^{-1} \bmod m$ (Section~\ref{sec:m02_inverses}). When $\gcd(b, m) > 1$ (like dividing by $2$ modulo $4$) and $b \mid a$, no inverse exists---you must divide \emph{before} reducing modulo $m$, or compute $(a \bmod (b m)) / b$.
 \end{watchoutbox}
+
+Here is a classic real-world bug combining both 32-bit overflow and broken modular division---see if you can diagnose both lines and find the exact answer using only the rules we have built so far:
 
 \begin{tryitbox}{Debug}{Spotting Modular Overflow and Broken Division}{ex2}
 A programmer wants $(a \cdot b) / c \pmod M$ with $M = 10^9 + 7$, $a = 10^9$, $b = 10^9$, $c = 2$ (knowing $2 \mid ab$), and writes:
@@ -504,7 +532,7 @@ int M = 1'000'000'007;
 int prod = (a * b) % M;   // Bug 1
 int ans  = (prod / c) % M; // Bug 2
 \end{lstlisting}
-Explain why \textbf{both} lines fail and state the exact true value of $(a \cdot b / 2) \bmod (10^9 + 7)$ when $a = b = 10^9$ (hint: $10^9 \equiv -7 \pmod M$).
+Explain why \textbf{both} lines fail and find the exact value of $(a \cdot b / 2) \bmod (10^9 + 7)$. \emph{Hint:} First reduce $10^9 \equiv -7 \pmod M$ to get $ab \equiv 49 \pmod M$; since $49$ is odd, remember you may add one full copy of $M$ ($49 \equiv 49 + M \pmod M$) to make it even before halving!
 \end{tryitbox}
 
 \subsection{Modular Binary Exponentiation ($O(\log b)$)}
@@ -512,29 +540,39 @@ Explain why \textbf{both} lines fail and state the exact true value of $(a \cdot
 
 \painbeat Computing $a^b \bmod m$ by multiplying $a$ into an accumulator $b$ times takes $O(b)$ steps. When $b = 10^{18}$, a naive loop would run for centuries.
 
-\ahabeat Write the exponent $b$ in \textbf{binary}! Every exponent is a sum of distinct powers of two, so $a^b$ splits into a product of repeated squares $a^1, a^2, a^4, a^8, \dots$---each square costs just \emph{one} multiplication from the previous square!
+\ahabeat Write the exponent $b \ge 0$ in \textbf{binary}! Every non-negative exponent is a sum of distinct powers of two, so $a^b$ splits into a product of repeated squares $a^1, a^2, a^4, a^8, \dots$---and each new square costs just \emph{one} multiplication from the previous square!
 
 \examplebeat For $a^{13}$, note $13 = 8 + 4 + 1 = (1101)_2$. Therefore:
 \[
     a^{13} = a^{8 + 4 + 1} = a^8 \cdot a^4 \cdot a^1.
 \]
-Instead of $12$ multiplications, we compute $a \to a^2 \to a^4 \to a^8$ (3 squarings) and multiply the three active powers corresponding to the $1$-bits of $13$ (3 multiplications)---6 operations total! For $b = 10^{18}$, $\lfloor \log_2(10^{18}) \rfloor = 59$, so at most $119$ multiplications finish the entire job!
+Instead of $12$ multiplications, we build $a \to a^2 \to a^4 \to a^8$ ($3$ squarings) and multiply the three active powers corresponding to the $1$-bits of $13$ ($3$ multiplications)---$6$ operations total! For $b = 10^{18}$, the floor $\lfloor \log_2(10^{18}) \rfloor$ (rounded down) equals $59$, meaning $b$ has $60$ bits: at most $59$ squarings plus $60$ multiplies ($119$ operations) finish the entire job!
+
+Before reading the loop, pause for one tiny algebraic identity that connects the recursive math to the iterative code:
+\[
+    a^{2k} = (a^2)^k \qquad \text{and} \qquad a^{2k + 1} = a \cdot (a^2)^k.
+\]
+Read that left-to-right as a conveyor belt. Imagine \texttt{base} rolling down a belt that squares it every step ($a^1 \to a^2 \to a^4 \to a^8 \dots$), while \texttt{exp} shifts right one bit at a time. Whenever the lowest bit of \texttt{exp} is $1$, we bank the current \texttt{base} into \texttt{result}; then we square \texttt{base} for the next bit position.
+
+What about the boundary case $0^0 \bmod m$? Because \texttt{result} starts at $1$ (the \textbf{empty product}) and the loop runs zero times when $b = 0$, binary exponentiation naturally returns $1 \bmod m$ (which is $1$ for $m \ge 2$, and $0$ for $m = 1$).
 
 \begin{formulabox}[Binary Exponentiation Recurrence]
 \[
     a^b \bmod m =
     \begin{cases}
         1 \bmod m & \text{if } b = 0, \\
-        \bigl(a^{b/2} \bmod m\bigr)^2 \bmod m & \text{if } b > 0 \text{ is even}, \\
-        \bigl(a \cdot (a^{(b-1)/2} \bmod m)^2\bigr) \bmod m & \text{if } b > 0 \text{ is odd},
+        \bigl((a^2 \bmod m)^{b/2}\bigr) \bmod m & \text{if } b > 0 \text{ is even}, \\
+        \bigl(a \cdot (a^2 \bmod m)^{(b-1)/2}\bigr) \bmod m & \text{if } b > 0 \text{ is odd},
     \end{cases}
     \qquad (\text{integer } b \ge 0,\; m \ge 1).
 \]
-\textbf{Read this as:} Inspect the lowest bit of $b$. If it is $1$, multiply \texttt{result} by \texttt{base}; then square \texttt{base} and shift $b$ right by $1$ bit, reducing modulo $m$ on every single multiplication.
+\textbf{Read this as:} Inspect the lowest bit of $b$. If it is $1$, multiply \texttt{result} by \texttt{base}; then halve $b$ (right-shift by $1$) and square \texttt{base} if any bits remain, reducing modulo $m$ on every multiplication.
 \end{formulabox}
 
-\invariantbeat{Binary Exponentiation} Before each iteration of the \texttt{while (exp > 0)} loop, $\text{result} \cdot \text{base}^{\text{exp}} \equiv a^{b} \pmod m$. Watch this stay glued to $a^{13}$ across Figure~\ref{fig:bin-exp}:
-$1 \cdot a^{13} = a \cdot (a^2)^6 = a \cdot (a^4)^3 = a^5 \cdot (a^8)^1 = a^{13} \cdot (a^8)^0 = a^{13}$.
+Notice why the loop cannot possibly go wrong: every time we shrink \texttt{exp} in half, we compensate by squaring \texttt{base} (and banking one spare copy of \texttt{base} into \texttt{result} when \texttt{exp} is odd). That freezes the product $\text{result} \cdot \text{base}^{\text{exp}}$ to the exact target $a^b$:
+
+\invariantbeat{Binary Exponentiation} Before each iteration of \texttt{while (exp > 0)}, $\text{result} \cdot \text{base}^{\text{exp}} \equiv a^{b} \pmod m$. Watch it stay glued to $a^{13}$ across Figure~\ref{fig:m02_bin_exp}:
+$1 \cdot a^{13} = a \cdot (a^2)^6 = a \cdot (a^4)^3 = a^5 \cdot (a^8)^1 = a^{13} \cdot (a^8)^0 = a^{13}$ (skipping the unused final squaring to $a^{16}$ once \texttt{exp} hits $0$).
 
 \begin{figure}[htbp]
 \centering
@@ -545,12 +583,12 @@ $1 \cdot a^{13} = a \cdot (a^2)^6 = a \cdot (a^4)^3 = a^5 \cdot (a^8)^1 = a^{13}
     card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
 ]
     % Native full-width container (0.0 to 15.6cm, zero resizebox/scale double-scaling)
-    \draw[card] (0.0, -4.85) rectangle (15.6, 4.75);
+    \draw[card] (0.0, -4.15) rectangle (15.6, 4.75);
     \node[anchor=north west, font=\bfseries\normalsize, text=primaryblue] at (0.35, 4.45)
         {Binary Exponentiation: Computing $a^{13} = a^8 \cdot a^4 \cdot a^1$ in $O(\log b)$ Multiplications};
 
     % --- Left Panel: Bit Decomposition & Trace (x: 0.35 to 7.85) ---
-    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (0.35, -4.45) rectangle (7.85, 3.8);
+    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (0.35, -3.75) rectangle (7.85, 3.8);
     \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.6, 3.55)
         {Bit Decomposition: $b = 13_{10} = 1101_2$};
 
@@ -578,79 +616,101 @@ $1 \cdot a^{13} = a \cdot (a^2)^6 = a \cdot (a^4)^3 = a^5 \cdot (a^8)^1 = a^{13}
         $\bullet$ \textbf{Iter 3} ($b_3=1$): $\text{res} \leftarrow a^5 \cdot a^8 = \mathbf{a^{13}}$;\; $b \leftarrow 0$ (stop; no final square!)
     };
 
-    \draw[fill=codegreen!12, draw=codegreen, rounded corners=2pt, thick] (0.6, -4.2) rectangle (7.6, -3.55);
-    \node[font=\scriptsize\bfseries, text=codegreen] at (4.1, -3.875)
+    \draw[fill=codegreen!12, draw=codegreen, rounded corners=2pt, thick] (0.6, -3.5) rectangle (7.6, -2.85);
+    \node[font=\scriptsize\bfseries, text=codegreen] at (4.1, -3.175)
         {Exact Cost: $3 \text{ squarings} + 3 \text{ accums} = 6 \ll 12 \text{ naive}$};
 
     % --- Right Panel: Recurrence, Invariant & Applications (x: 8.15 to 15.25) ---
-    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (8.15, -4.45) rectangle (15.25, 3.8);
+    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (8.15, -3.75) rectangle (15.25, 3.8);
     \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (8.4, 3.55)
-        {Recurrence \& Modular Rules:};
+        {Recurrence \& Modular Rules ($b \ge 0$):};
 
     \node[anchor=north west, font=\footnotesize, align=left, text width=6.6cm] at (8.4, 3.0) {
         \textbf{1. Divide-and-Conquer Recurrence:}\\[3pt]
         $a^b = \begin{cases}
         1 & \text{if } b = 0, \\
-        (a^{b/2})^2 & \text{if } b \text{ even}, \\
-        a \cdot (a^{(b-1)/2})^2 & \text{if } b \text{ odd}.
+        (a^2)^{b/2} & \text{if } b > 0 \text{ even}, \\
+        a \cdot (a^2)^{(b-1)/2} & \text{if } b > 0 \text{ odd}.
         \end{cases}$
     };
 
-    \draw[draw=codeframe!70] (8.4, 0.72) -- (15.0, 0.72);
+    \draw[draw=codeframe!70] (8.4, 0.85) -- (15.0, 0.85);
 
-    \node[anchor=north west, font=\footnotesize, align=left, text width=6.6cm] at (8.4, 0.48) {
+    \node[anchor=north west, font=\footnotesize, align=left, text width=6.6cm] at (8.4, 0.62) {
         \textbf{2. Modular Reduction Invariant:}\\[2pt]
-        Normalize $\text{base} \leftarrow a \bmod m$ upfront, and apply \texttt{\% m} after \textbf{every} squaring and accumulator multiply so values never overflow 64 bits.
+        Normalize $\text{base} \leftarrow a \bmod m$ upfront, and apply \mbox{\texttt{\% m}} after \textbf{every} squaring and multiply. Fits in \texttt{uint64\_t} for $m \le 2^{32} - 1$ (use \texttt{mul\_mod} above $2^{32} - 1$).
     };
 
-    \draw[draw=codeframe!70] (8.4, -1.35) -- (15.0, -1.35);
+    \draw[draw=codeframe!70] (8.4, -1.52) -- (15.0, -1.52);
 
-    \node[anchor=north west, font=\footnotesize, align=left, text width=6.6cm] at (8.4, -1.6) {
+    \node[anchor=north west, font=\footnotesize, align=left, text width=6.6cm] at (8.4, -1.72) {
         \textbf{3. Generalization \& Complexity:}\\[2pt]
         $\bullet$ Works for any associative operation (matrices, permutations, polynomials).\\
         $\bullet$ \textbf{Time:} $O(\log b)$ multiplications.\quad \textbf{Space:} $O(1)$.
     };
 \end{tikzpicture}
-\caption{Binary exponentiation via repeated squaring and bit decomposition. Stopping before the unused final squaring at $b = 0$ yields exactly $3$ squarings and $3$ accumulator updates for $a^{13}$.}
-\label{fig:bin-exp}
+\caption{Binary exponentiation via repeated squaring and bit decomposition ($b \ge 0$). Stopping before the unused final squaring at $b = 0$ yields exactly $3$ squarings and $3$ accumulator updates for $a^{13}$.}
+\label{fig:m02_bin_exp}
 \end{figure}
 
+\Needspace*{9\baselineskip}
+Trace a fresh exponent by hand so the right-to-left bit rhythm becomes second nature:
+
 \begin{tryitbox}{Trace}{Hand-Tracing Binary Exponentiation Modulo 7}{ex3}
-Write $13$ in binary ($1101_2$) and trace \texttt{result}, \texttt{base}, and \texttt{exp} on every iteration to compute $3^{13} \bmod 7$. Verify your final answer in one line using $3^6 \equiv 1 \pmod 7$.
+Write $11$ in binary ($1011_2$) and trace \texttt{result}, \texttt{base}, and \texttt{exp} on every iteration to compute $3^{11} \bmod 7$. Verify your final answer in one line using $3^6 \equiv 1 \pmod 7$ (check directly: $3^3 = 27 \equiv -1 \pmod 7$, so $3^6 \equiv (-1)^2 = 1$; Section~\ref{sec:m02_inverses} explains why this works for all primes).
 \end{tryitbox}
 
-\subsection{Modular Inverses: Extended Euclid vs.\ Fermat's Little Theorem}\label{sec:inverses}
-\idxterm{Modular Inverse}\idxterm{Fermat's Little Theorem}\idxterm{Extended Euclidean Algorithm}
+\subsection{Modular Inverses, Linear Congruences, and Batch Inverses}\label{sec:m02_inverses}
+\idxterm{Modular Inverse}\idxterm{Fermat's Little Theorem}\idxterm{Extended Euclidean Algorithm}\idxterm{Bezout's Identity@B\'{e}zout's Identity}\idxterm{Linear Congruence}\idxterm{Batch Modular Inverse}
 
 \begin{notationbox}[Symbols Used in Modular Inverses]
-$a^{-1} \bmod m$ & Integer $x \in [0, m - 1]$ satisfying $a \cdot x \equiv 1 \pmod m$ & $3^{-1} \equiv 5 \pmod 7$ ($3 \times 5 = 15 \equiv 1$) \\
-$\gcd(a, m)$ & Greatest common divisor of $a$ and $m$ & $\gcd(a, m) = 1$ if and only if inverse exists \\
+$a^{-1} \bmod m$ & Integer $x \in [0, m - 1]$ satisfying $a \cdot x \equiv 1 \pmod m$ ($m \ge 2$) & $3^{-1} \equiv 5 \pmod 7$ ($3 \times 5 = 15 \equiv 1$) \\
+$\gcd(a, m)$ & Greatest common divisor of $a$ and $m$ & Inverse exists iff $\gcd(a, m) = 1$ ($m \ge 2$) \\
 $x, y$ & B\'{e}zout integers satisfying $a x + m y = \gcd(a, m)$ & $17(-5) + 43(2) = 1$ \\
 $p$ & Prime modulus (required for Fermat's Little Theorem) & $p = 10^9 + 7$ \\
 \end{notationbox}
 
-\painbeat To compute $(a / b) \bmod m$, you cannot divide directly. Searching every candidate $x \in \{1, \dots, m - 1\}$ until $b \cdot x \equiv 1 \pmod m$ takes $O(m)$ time---far too slow when $m = 10^9 + 7$.
+Saying ``$1/3$ equals $5$ on a 7-hour clock'' sounds absurd the first time you hear it---how can a fraction be a whole number? The trick is to stop thinking of division as slicing a pie and think of it as \textbf{undoing multiplication}. On a 7-hour clock, multiplying by $3$ and then multiplying by $5$ multiplies by $15 \equiv 1 \pmod 7$, bringing you right back where you started! So multiplying by $5$ \emph{literally undoes} multiplying by $3$.
 
-\ahabeat Division by $b$ is just multiplication by $b^{-1}$. When $\gcd(b, m) = 1$, there are two $O(\log m)$ methods to compute $b^{-1} \bmod m$:
+Checking every candidate $x \in \{1, \dots, m - 1\}$ until $a \cdot x \equiv 1 \pmod m$ takes $O(m)$ time---far too slow when $m = 10^9 + 7$. Before building our two $O(\log m)$ inverse engines, let's resolve an apparent paradox from Section~2.1: if division is banned under modulo, when \emph{are} we allowed to cancel a common factor $c$ from both sides of $a c \equiv b c \pmod m$?
+
+\noindent\textbf{The Coprime Cancellation Law (Resolving the Division Paradox):}
+Write $a c \equiv b c \pmod m$ using divisibility: $m \mid c(a - b)$. Divide both $m$ and $c$ by their shared factor $g = \gcd(c, m)$:
+\[
+    \frac{m}{g} \;\Big|\; \frac{c}{g}(a - b).
+\]
+Now $m/g$ and $c/g$ share \emph{no} prime factors at all, so $m/g$ must divide $(a - b)$ completely! That gives the exact \textbf{Modular Cancellation Law}:
+\[
+    a c \equiv b c \pmod m \quad \Longleftrightarrow \quad a \equiv b \pmod{\frac{m}{\gcd(c, m)}}.
+\]
+Look at what happens in the two cases:
+\begin{itemize}
+    \item \textbf{When $\gcd(c, m) > 1$:} Cancelling $c$ shrinks the modulus! On $2 \cdot 2 \equiv 0 \cdot 2 \pmod 4$, cancelling $2$ only proves $2 \equiv 0 \pmod 2$, \emph{not} $2 \equiv 0 \pmod 4$.
+    \item \textbf{When $\gcd(c, m) = 1$ (coprime):} $m / 1 = m$, so the modulus stays untouched---you may cancel any coprime factor $c$ cleanly from both sides!
+\end{itemize}
 
 \noindent\textbf{Method 1 --- Fermat's Little Theorem (Prime modulus $p$ only):}
-Test $p = 5$ and $a = 2$ on the nonzero remainders $\{1, 2, 3, 4\}$:
+Now watch what happens when you multiply every nonzero remainder modulo a prime $p = 5$ by $a = 2$:
 \[
     \{1, 2, 3, 4\} \xrightarrow{\times 2 \bmod 5} \{2, 4, 1, 3\} \quad (\text{the exact same } 4 \text{ numbers shuffled!}).
 \]
-Multiply all four numbers on both sides together:
+Wait---why did multiplying by $2$ produce zero collisions and zero $0$s? Compare it with a failed composite attempt: multiplying $\{1, 2, 3, 4, 5\}$ by $2 \pmod 6$ collapses into $\{2, 4, 0, 2, 4\}$ (duplicates and a zero!). For a prime $p$ with $p \nmid a$, if two distinct inputs $i, j \in \{1, \dots, p - 1\}$ ever collided ($a i \equiv a j \pmod p$), the Coprime Cancellation Law immediately cancels $a$ to force $i \equiv j \pmod p$---contradiction! Nor can $a i \equiv 0 \pmod p$ happen since $p$ divides neither $a$ nor $i$.
+
+So $\{a \cdot 1, a \cdot 2, \dots, a \cdot (p - 1)\} \bmod p$ is guaranteed to be a collision-free shuffle of $\{1, 2, \dots, p - 1\}$. Multiply all $p - 1$ numbers on both sides together (on our $p = 5$ test):
 \[
     (2 \cdot 1)(2 \cdot 2)(2 \cdot 3)(2 \cdot 4) \equiv 1 \cdot 2 \cdot 3 \cdot 4 \pmod 5
     \implies 2^4 \cdot 4! \equiv 1 \cdot 4! \pmod 5.
 \]
-Because $5$ is prime, $4! = 24$ shares no factor with $5$ ($\gcd(4!, 5) = 1$), so we may cleanly cancel $4!$ from both sides! That leaves $2^4 \equiv 1 \pmod 5$. In general, for any prime $p$ not dividing $a$:
+Because $p = 5$ is prime, $4! = 24$ shares no factor with $5$ ($\gcd(4!, 5) = 1$). By our Coprime Cancellation Law, cancelling $4!$ leaves the modulus untouched: $2^4 \equiv 1 \pmod 5$! In general, for any prime $p$ and any $a$ with $p \nmid a$:
 \[
     a^{p - 1} \equiv 1 \pmod p \quad \Longrightarrow \quad a \cdot a^{p - 2} \equiv 1 \pmod p,
 \]
 so $a^{p - 2} \bmod p$ is literally $a^{-1}$! On our example: $2^{-1} \equiv 2^{5 - 2} = 8 \equiv \mathbf{3} \pmod 5$ (check: $2 \times 3 = 6 \equiv 1$).
 
-\noindent\textbf{Method 2 --- Extended Euclidean Algorithm (Any modulus $m$ with $\gcd(a, m) = 1$):}
-What if $m$ is composite, like finding $7^{-1} \bmod 10$? \textbf{B\'{e}zout's Identity} says Euclid's division steps can be reversed to write $\gcd(a, m)$ as a linear combination $a x + m y = \gcd(a, m)$. Watch this on $(a, m) = (7, 10)$:
+\noindent\textbf{Method 2 --- Extended Euclidean Algorithm (Any modulus $m \ge 2$ with $\gcd(a, m) = 1$):}
+What if $m$ is composite, like finding $7^{-1} \bmod 10$? \textbf{B\'{e}zout's Identity} says Euclid's division steps can be reversed to write $\gcd(a, m)$ as a linear combination $a x + m y = \gcd(a, m)$ in $O(\log(\min(|a|, |m|) + 2))$ steps (each pair of Euclidean steps shrinks the smaller remainder by at least half; see \modlink{m03}{Module~03} for the full proof).
+
+Watch the classic two-pass pen-and-paper method on $(a, m) = (7, 10)$:
 \begin{enumerate}[itemsep=1pt]
     \item \textbf{Forward Euclid} (solve each line for its remainder):
     \[
@@ -662,42 +722,103 @@ What if $m$ is composite, like finding $7^{-1} \bmod 10$? \textbf{B\'{e}zout's I
     \[
         1 = 7 - 2 \cdot (10 - 1 \cdot 7) = 7 - 2 \cdot 10 + 2 \cdot 7 = \mathbf{3} \cdot 7 + (-2) \cdot 10.
     \]
-    \item \textbf{Take both sides modulo $10$:} The $(-2) \cdot 10$ term vanishes cleanly modulo $10$, leaving $3 \cdot 7 \equiv 1 \pmod{10}$! Thus $7^{-1} \equiv \mathbf{3} \pmod{10}$ (check: $7 \times 3 = 21 \equiv 1 \pmod{10}$).
+    \item \textbf{Take both sides modulo $10$:} The $(-2) \cdot 10$ term vanishes modulo $10$, leaving $3 \cdot 7 \equiv 1 \pmod{10}$, so $7^{-1} \equiv \mathbf{3} \pmod{10}$.
 \end{enumerate}
-\emph{Code intuition:} The iterative \texttt{ext\_gcd} function in Section~5 avoids recursion by tracking two variables \texttt{(old\_x, x)} representing each remainder as a combination of the original $a$ and $m$; whenever \texttt{old\_r} shrinks by \texttt{q * r}, subtracting \texttt{q * x} from \texttt{old\_x} keeps $a \cdot x_k + m \cdot y_k = r_k$ true at every single step!
 
-\begin{formulabox}[Two $O(\log m)$ Modular Inverse Methods]
+\noindent\textbf{Bridging Paper Back-Substitution $\to$ Forward Iterative Code (\texttt{ext\_gcd}):}
+Back-substitution is great on a whiteboard, yet our C++23 \texttt{ext\_gcd} in Section~5.2 runs a single forward loop with \emph{zero} recursion and \emph{zero} backtracking. How does it pull that off?
+
+Instead of waiting until the end to unwind remainders, let every remainder carry its own ``recipe'' $(x, y)$ showing how many copies of the original $a$ and $m$ build it: $a \cdot x + m \cdot y = r$. Start with the two trivial recipes $a = 1 \cdot a + 0 \cdot m$ (so \texttt{old\_r = a, old\_x = 1, old\_y = 0}) and $m = 0 \cdot a + 1 \cdot m$ (so \texttt{r = m, x = 0, y = 1}). Whenever Euclid computes the next remainder $r_{\text{new}} = \text{old\_r} - q \cdot r$, substitute the two existing recipes:
+\[
+    r_{\text{new}} = (a \cdot \text{old\_x} + m \cdot \text{old\_y}) - q(a \cdot x + m \cdot y)
+    = a \cdot (\text{old\_x} - q \cdot x) + m \cdot (\text{old\_y} - q \cdot y).
+\]
+Subtracting $q \cdot x$ from \texttt{old\_x} and $q \cdot y$ from \texttt{old\_y} updates the recipe on the fly! Watch this forward table reproduce $3 \cdot 7 + (-2) \cdot 10 = 1$ on \texttt{ext\_gcd(7, 10)} (notice how iteration 0 has $q = 0$ simply because $7 < 10$, harmlessly swapping the pair into $(10, 7)$):
+
+\begingroup\footnotesize\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.2cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Step}} & \textcolor{primaryblue}{\textbf{Quotient $q$}} & \textcolor{primaryblue}{\textbf{$r$}} & \textcolor{primaryblue}{\textbf{$x$}} & \textcolor{primaryblue}{\textbf{$y$}} & \textcolor{primaryblue}{\textbf{Recipe Check ($7x + 10y = r$)}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Init 0 & --- & $7$ & $1$ & $0$ & $7(1) + 10(0) = 7$ (\texttt{old\_r, old\_x, old\_y}) \\
+Init 1 & --- & $10$ & $0$ & $1$ & $7(0) + 10(1) = 10$ (\texttt{r, x, y}) \\
+Iter 0 & $7 / 10 = 0$ & $7$ & $1$ & $0$ & $7(1) + 10(0) = 7$ (auto-swap) \\
+Iter 1 & $10 / 7 = 1$ & $3$ & $-1$ & $1$ & $7(-1) + 10(1) = 3$ \\
+Iter 2 & $7 / 3 = 2$ & $\mathbf{1}$ & $\mathbf{3}$ & $\mathbf{-2}$ & $7(\mathbf{3}) + 10(\mathbf{-2}) = \mathbf{1}$ (shifts to \texttt{old\_*} on Iter 3) \\
+Iter 3 & $3 / 1 = 3$ & $0$ & $-10$ & $7$ & Loop stops when $r = 0$; returns \texttt{\{1, 3, -2\}}! \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+
+The instant \texttt{r} hits $0$, \texttt{(old\_r, old\_x, old\_y)} already holds the finished B\'{e}zout triple---no stack, no back-substitution!
+
+\begin{formulabox}[Two $O(\log m)$ Modular Inverse Methods ($m \ge 2$)]
 \[
 \begin{aligned}
     \text{Prime } p,\; p \nmid a \text{ (Fermat):}\quad & a^{-1} \equiv a^{p - 2} \pmod p \\
-    \text{Any coprime } m \text{ (Extended Euclid):}\quad & a x + m y = 1 \implies a^{-1} \equiv x \pmod m
+    \text{Any } m \ge 2,\; \gcd(a, m) = 1 \text{ (Extended Euclid):}\quad & a x + m y = 1 \implies a^{-1} \equiv x \pmod m
 \end{aligned}
 \]
-\textbf{Read this as:} Use Fermat ($a^{p-2} \bmod p$) when $p$ is prime and $p \nmid a$---it is 5 lines using \texttt{mod\_pow}. Use Extended Euclid whenever $m$ is composite or unknown, as long as $\gcd(a, m) = 1$.
+\textbf{Read this as:} Use Fermat ($a^{p-2} \bmod p$) when $p$ is prime and $p \nmid a$---it is one call to \texttt{mod\_pow}. Use Extended Euclid whenever $m$ is composite or unknown, as long as $\gcd(a, m) = 1$.
 \end{formulabox}
+
+Before trusting inverses blindly, check the two exact ways they fail---and notice \emph{why} $\gcd(a, m) = 1$ is strictly necessary, not just sufficient:
 
 \begin{watchoutbox}[Watch Out --- Two Ways Inverses Fail]
 \begin{itemize}
-    \item \textbf{Non-coprime inputs ($\gcd(a, m) > 1$):} No inverse exists at all! For example, $2x \bmod 6$ only ever hits $\{0, 2, 4\}$---it can never equal $1$.
-    \item \textbf{Fermat on a composite modulus:} Never compute $a^{m - 2} \bmod m$ when $m$ is composite! For $a = 3, m = 10$, $3^{8} = 6561 \equiv 1 \pmod{10}$, yet $3 \times 1 \not\equiv 1 \pmod{10}$ (the real inverse is $7$).
+    \item \textbf{Non-coprime inputs ($\gcd(a, m) = d > 1$):} No inverse exists at all! If $a x \equiv 1 \pmod m$ held, then $a x + m y = 1$ for some integer $y$; since $d$ divides both $a$ and $m$, $d$ would have to divide $1$, which is impossible for $d > 1$. (Concretely, $2x \bmod 6$ only ever hits $\{0, 2, 4\}$.)
+    \item \textbf{Fermat on a composite modulus:} Never compute $a^{m - 2} \bmod m$ when $m$ is composite! For $a = 3, m = 10$, $3^{8} = 6{,}561 \equiv 1 \pmod{10}$, yet $3 \times 1 \not\equiv 1 \pmod{10}$ (the real inverse is $7$).
 \end{itemize}
 \end{watchoutbox}
 
-\begin{tryitbox}{Trace}{Inverting $5 \bmod 11$ via Extended Euclid and Fermat}{ex4}
+\noindent\textbf{Two High-Leverage Extensions Practitioners Use Constantly:}
+Once you have \texttt{ext\_gcd} and Fermat in your toolkit, two problems that look much harder collapse in a few lines:
+
 \begin{enumerate}
-    \item Find $5^{-1} \bmod 11$ using the Extended Euclidean Algorithm (write the forward division and back-substitution into $5x + 11y = 1$).
-    \item Confirm your answer using Fermat's Little Theorem by computing $5^9 \bmod 11$ via repeated squaring.
+    \item \textbf{General Linear Congruences ($a x \equiv b \pmod m$):}
+    What if the right-hand side is $b$ instead of $1$, or $\gcd(a, m) = g > 1$? Write $a x + m y = b$. Just as above, any common divisor $g = \gcd(a, m)$ divides the left-hand side, so a solution exists \textbf{if and only if $g \mid b$}. When $g \mid b$, divide the entire equation (including the modulus!) by $g$:
+    \[
+        \frac{a}{g} x \equiv \frac{b}{g} \pmod{\frac{m}{g}}.
+    \]
+    Now $\gcd(a/g, m/g) = 1$, so inverting $a/g$ modulo $m/g$ gives one base solution $x_0 \in [0, m/g - 1]$, and adding multiples of $m/g$ produces all $g$ distinct solutions modulo $m$: $x_0, x_0 + m/g, \dots, x_0 + (g - 1)(m/g)$.
+    \emph{Mini-check:} Solve $6x \equiv 9 \pmod{15}$. Here $g = \gcd(6, 15) = 3 \mid 9$. Divide by $3$: $2x \equiv 3 \pmod 5$. Since $2^{-1} \equiv 3 \pmod 5$, $x_0 \equiv 3 \times 3 \equiv 4 \pmod 5$, giving all three solutions $x \in \{4, 9, 14\} \pmod{15}$!
+
+    \item \textbf{$O(N)$ Batch Modular Inverses (Prime $p$):}
+    Calling \texttt{mod\_pow} $N = 10^6$ times inside a loop costs $O(N \log p) \approx 3 \times 10^7$ multiplications. Two classic tricks drop this to linear time:
+    \begin{itemize}[itemsep=2pt]
+        \item \emph{All inverses $1^{-1}, \dots, N^{-1} \bmod p$ ($N < p$):} Divide $p$ by $i$: $p = \lfloor p / i \rfloor \cdot i + (p \bmod i)$. Reduce modulo $p$ to get $0 \equiv \lfloor p/i \rfloor \cdot i + (p \bmod i) \pmod p$, then multiply both sides by $i^{-1} \cdot (p \bmod i)^{-1}$:
+        \[
+            0 \equiv \lfloor p / i \rfloor \cdot (p \bmod i)^{-1} + i^{-1}
+            \implies i^{-1} \equiv -\lfloor p / i \rfloor \cdot (p \bmod i)^{-1}
+            \equiv \bigl(p - \lfloor p / i \rfloor\bigr) \cdot (p \bmod i)^{-1} \pmod p,
+        \]
+        with base case $1^{-1} = 1$. Adding $p$ to $-\lfloor p/i \rfloor$ keeps the multiplier positive without changing its remainder, and since $p \bmod i < i$, the lookup is already known! Check on $p = 7$: $\text{inv}[1]=1$, $\text{inv}[2] = (7-3)\text{inv}[1] = 4$, $\text{inv}[3] = (7-2)\text{inv}[1] = 5$, $\text{inv}[4] = (7-1)\text{inv}[3] = 30 \equiv 2$, $\text{inv}[5] = (7-1)\text{inv}[2] = 24 \equiv 3$, $\text{inv}[6] = (7-1)\text{inv}[1] = 6$.
+        \item \emph{Montgomery's Trick (any $N$ nonzero values $v_0, \dots, v_{N-1} \bmod p$):} Build prefix products $P_k = v_0 v_1 \cdots v_k \bmod p$ (with empty prefix $P_{-1} = 1$) and run \textbf{one single} \texttt{mod\_pow} to invert the total product $P_{N-1}^{-1}$. Sweeping backward cancels every earlier factor automatically:
+        \[
+            P_{k-1} \cdot P_k^{-1} = (v_0 \cdots v_{k-1})(v_0 \cdots v_{k-1} v_k)^{-1} \equiv v_k^{-1} \pmod p,
+            \qquad P_{k-1}^{-1} \equiv P_k^{-1} \cdot v_k \pmod p.
+        \]
+        \emph{Tiny check on $[2, 3, 4] \bmod 7$:} Prefixes $P = [2, 6, 3]$; one \texttt{mod\_pow} gives $P_2^{-1} = 3^{-1} = 5$. Sweep back: $4^{-1} \equiv P_1 \cdot 5 = 30 \equiv \mathbf{2}$, update $P_1^{-1} = 5 \cdot 4 \equiv 6$; $3^{-1} \equiv P_0 \cdot 6 = 12 \equiv \mathbf{5}$, update $P_0^{-1} = 6 \cdot 3 \equiv 4$; $2^{-1} \equiv P_{-1} \cdot 4 = \mathbf{4}$---all three inverses $[4, 5, 2]$ in $O(N + \log p)$ total time! (This is the same idea behind inverse factorials in \modlink{m01}{Module~01}.)
+    \end{itemize}
+\end{enumerate}
+
+Try a genuine three-step Extended Euclid inversion on paper now, then verify it via Fermat's Little Theorem:
+
+\begin{tryitbox}{Trace}{Inverting $9 \bmod 23$ via Extended Euclid and Fermat}{ex4}
+\begin{enumerate}
+    \item Find $9^{-1} \bmod 23$ using the Extended Euclidean Algorithm (write the forward divisions and either back-substitution or the forward recipe table into $9x + 23y = 1$).
+    \item Confirm your answer using Fermat's Little Theorem by computing $9^{21} \bmod 23$ via repeated squaring.
 \end{enumerate}
 \end{tryitbox}
 
 \subsection{Chinese Remainder Theorem (Aligning Periodic Clocks)}
 \idxterm{Chinese Remainder Theorem (CRT)}
 
-\begin{notationbox}[Symbols Used in CRT and Euler's Theorem]
-$n_1, \dots, n_k$ & Pairwise coprime moduli ($\gcd(n_i, n_j) = 1$ for $i \neq j$) & $n_1 = 3,\; n_2 = 5,\; n_3 = 7$ \\
-$N$ & Product of all moduli ($N = \prod_{i=1}^{k} n_i$) & $N = 3 \times 5 \times 7 = 105$ \\
+\begin{notationbox}[Symbols Used in CRT]
+$n_1, \dots, n_k$ & Moduli (clock lengths); pairwise coprime for basic CRT & $n_1 = 3,\; n_2 = 5,\; n_3 = 7$ \\
+$N$ & Product of pairwise coprime moduli ($N = \prod_{i=1}^{k} n_i$) & $N = 3 \times 5 \times 7 = 105$ \\
 $M_i$ & Partial product excluding $n_i$ ($M_i = N / n_i$) & $M_1 = 35,\; M_2 = 21,\; M_3 = 15$ \\
-$\phi(n)$ & Euler's Totient: count of integers in $[1, n]$ coprime to $n$ & $\phi(12) = 4$ ($\{1, 5, 7, 11\}$) \\
+$\operatorname{lcm}(a, b)$ & Least common multiple ($a \cdot b / \gcd(a, b)$) & $\operatorname{lcm}(6, 10) = 30$ \\
 \end{notationbox}
 
 \painbeat Suppose three independent periodic clocks (a 3-hour, a 5-hour, and a 7-hour clock) currently read $2$, $3$, and $2$. What time $x$ aligns all three clocks at once? Brute-forcing $x = 0, 1, 2, \dots$ fails completely if the product of moduli is $10^{18}$.
@@ -707,8 +828,8 @@ By hand, list numbers leaving remainder $2 \pmod 3$: $2, 5, \mathbf{8}, 11, 14, 
 
 Now ask: \emph{how can we construct $x = 8$ directly without scanning?} Build two independent ``magic switches''---each switch turns on ($= 1$) for its own clock while staying invisible ($= 0$) on the other clock:
 \begin{itemize}[itemsep=1pt]
-    \item \textbf{Switch 1 (for clock $3$):} Must be a multiple of $5$ (so $\equiv 0 \pmod 5$) that equals $1 \pmod 3$. Check multiples of $5$: $5 \equiv 2$, $\mathbf{10} \equiv 1 \pmod 3$. So $e_1 = 10$ ($= 5 \times 5^{-1} \bmod 3 = 5 \times 2$).
-    \item \textbf{Switch 2 (for clock $5$):} Must be a multiple of $3$ (so $\equiv 0 \pmod 3$) that equals $1 \pmod 5$. Check multiples of $3$: $3 \equiv 3$, $\mathbf{6} \equiv 1 \pmod 5$. So $e_2 = 6$ ($= 3 \times 3^{-1} \bmod 5 = 3 \times 2$).
+    \item \textbf{Switch 1 (for clock $3$):} Must be a multiple of $5$ (so $\equiv 0 \pmod 5$) that equals $1 \pmod 3$. Check multiples of $5$: $5 \equiv 2$, $\mathbf{10} \equiv 1 \pmod 3$. Notice $e_1 = 10 = 5 \cdot (5^{-1} \bmod 3) = 5 \cdot 2$.
+    \item \textbf{Switch 2 (for clock $5$):} Must be a multiple of $3$ (so $\equiv 0 \pmod 3$) that equals $1 \pmod 5$. Check multiples of $3$: $3 \equiv 3$, $\mathbf{6} \equiv 1 \pmod 5$. Notice $e_2 = 6 = 3 \cdot (3^{-1} \bmod 5) = 3 \cdot 2$.
 \end{itemize}
 Now dial in \emph{any} targets $(a_1, a_2) = (2, 3)$ by scaling each switch and adding:
 \[
@@ -716,7 +837,11 @@ Now dial in \emph{any} targets $(a_1, a_2) = (2, 3)$ by scaling each switch and 
 \]
 Check both clocks: $38 \bmod 3 = 2(1) + 3(0) = 2$ and $38 \bmod 5 = 2(0) + 3(1) = 3$!
 
-\ahabeat That exact same switch trick works for any $k$ pairwise coprime clocks! For clock $i$, let $M_i = N / n_i$ be the product of all \emph{other} moduli, so $M_i \equiv 0 \pmod{n_j}$ for every $j \neq i$. Multiplying $M_i$ by its inverse $M_i^{-1} \bmod n_i$ makes the switch $e_i = M_i \cdot (M_i^{-1} \bmod n_i)$ equal $1 \pmod{n_i}$ and $0$ modulo every other clock---completely independent (mathematicians call this \textbf{orthogonal})! Summing $\sum a_i e_i$ lets every clock see \emph{only} its own target remainder $a_i$ (Figure~\ref{fig:crt-clocks}).
+\ahabeat That exact same switch trick works for any $k$ pairwise coprime clocks! For clock $i$, let $M_i = N / n_i$ be the product of all \emph{other} moduli, so $M_i \equiv 0 \pmod{n_j}$ for every $j \neq i$. Because $n_i$ is coprime to every other $n_j$, it is also coprime to their product $M_i$---guaranteeing the inverse $(M_i^{-1} \bmod n_i)$ always exists!
+
+Multiplying $M_i$ by $(M_i^{-1} \bmod n_i)$ makes the switch $e_i = M_i \cdot (M_i^{-1} \bmod n_i)$ equal $1 \pmod{n_i}$ and $0$ modulo every other clock---completely independent (mathematicians call this \textbf{orthogonal}). Summing $\sum a_i e_i$ lets every clock see \emph{only} its own target $a_i$ (Figure~\ref{fig:m02_crt_clocks}).
+
+Why is that solution \textbf{unique} modulo $N$? Suppose two integers $x$ and $x'$ satisfied all $k$ congruences. Then $x - x'$ is divisible by every $n_i$ individually; since the $n_i$ share no common factors, their entire product $N$ must divide $x - x'$, meaning $x \equiv x' \pmod N$!
 
 \begin{figure}[htbp]
 \centering
@@ -765,7 +890,7 @@ Check both clocks: $38 \bmod 3 = 2(1) + 3(0) = 2$ and $38 \bmod 5 = 2(0) + 3(1) 
     };
 \end{tikzpicture}
 \caption{Chinese Remainder Theorem as aligning periodic clocks. Each congruence marks an evenly spaced rhythm; pairwise coprime periods guarantee a unique simultaneous alignment modulo $N = 3 \times 5 \times 7 = 105$.}
-\label{fig:crt-clocks}
+\label{fig:m02_crt_clocks}
 \end{figure}
 
 \begin{formulabox}[Chinese Remainder Theorem (Pairwise Coprime Moduli)]
@@ -773,15 +898,32 @@ For pairwise coprime $n_1, \dots, n_k$ with $N = \prod_{i=1}^{k} n_i$ and $M_i =
 \[
     x \equiv \sum_{i=1}^{k} a_i \cdot M_i \cdot (M_i^{-1} \bmod n_i) \pmod N.
 \]
-\textbf{Read this as:} Each switch $M_i \cdot M_i^{-1}$ equals $1$ on clock $i$ and $0$ on all other clocks. Scale switch $i$ by $a_i$, add them up, and reduce modulo $N$.
+\textbf{Read this as:} Each switch $M_i \cdot (M_i^{-1} \bmod n_i)$ equals $1$ on clock $i$ and $0$ on all other clocks. Scale switch $i$ by $a_i$, add them up, and reduce modulo $N$.
 \end{formulabox}
 
+\noindent\textbf{Bridging Switches $\to$ Pairwise Merging (And Solving Non-Coprime CRT!):}
+The magic-switch formula is wonderful on paper, yet in code (Section~5.2, \texttt{solve\_crt}) we merge clocks \textbf{two at a time}. Why? First, pairwise merging never multiplies all $k$ moduli upfront into giant intermediate products; second, it generalizes effortlessly when two clocks are \textbf{not coprime}!
+
+Suppose we already merged the first few clocks into $x \equiv r_1 \pmod{m_1}$, and a new clock arrives demanding $x \equiv r_2 \pmod{m_2}$. Every solution to the first clock has the form $x = r_1 + m_1 \cdot t$ (stepping forward by $m_1$ keeps all earlier clocks frozen!). Plug that into the second clock:
+\[
+    r_1 + m_1 \cdot t \equiv r_2 \pmod{m_2} \quad \Longleftrightarrow \quad m_1 \cdot t \equiv r_2 - r_1 \pmod{m_2}.
+\]
+That is just our \textbf{Linear Congruence} from Section~\ref{sec:m02_inverses}! Let $g = \gcd(m_1, m_2)$ via \texttt{ext\_gcd(m1, m2)} giving $m_1 u + m_2 v = g$. A solution exists \textbf{if and only if} $g \mid (r_2 - r_1)$. Dividing both $m_1 t \equiv r_2 - r_1 \pmod{m_2}$ and $m_1 u + m_2 v = g$ by $g$ gives $(m_1/g) t \equiv (r_2 - r_1)/g$ and $(m_1/g) u \equiv 1 \pmod{m_2 / g}$---so $u$ is literally $(m_1/g)^{-1} \bmod (m_2/g)$, and multiplying by $u$ isolates $t \equiv \frac{r_2 - r_1}{g} \cdot u \pmod{m_2 / g}$:
+\[
+    x_{\text{new}} = r_1 + m_1 \cdot t, \qquad m_{\text{new}} = \operatorname{lcm}(m_1, m_2) = \frac{m_1}{g} \cdot m_2.
+\]
+\emph{Mini-check (non-coprime):} Merge $x \equiv 3 \pmod 6$ and $x \equiv 7 \pmod{10}$. Here $g = \gcd(6, 10) = 2$, and $2 \mid (7 - 3) = 4$ (solvable!). Step along $x = 3 + 6t \equiv 7 \pmod{10} \implies 6t \equiv 4 \pmod{10} \implies 3t \equiv 2 \pmod 5$. Since $3^{-1} \equiv 2 \pmod 5$, $t \equiv 4 \pmod 5$, giving $x = 3 + 6(4) = \mathbf{27} \pmod{30}$! (Check: $27 \bmod 6 = 3$ and $27 \bmod 10 = 7$.)
+
+\emph{Why is CRT's runtime $O(k + \log N)$ instead of $O(k \log N)$?} On step $i$, \texttt{ext\_gcd(cur\_m \% m\_i, m\_i)} runs in $O(1 + \log m_i)$ time under fixed-width $O(1)$ arithmetic. Summing across all $k$ congruences gives $\sum_{i=1}^{k} O(1 + \log m_i) = O\bigl(k + \log(\prod m_i)\bigr) = O(k + \log N)$!
+
 \begin{watchoutbox}[Watch Out --- Non-Coprime Moduli Can Have Zero Solutions]
-Basic CRT requires pairwise coprime moduli ($\gcd(n_i, n_j) = 1$). If two moduli share a factor $g = \gcd(n_1, n_2) > 1$, a solution exists \emph{only} when $a_1 \equiv a_2 \pmod g$ (for example, $x \equiv 1 \pmod 4$ and $x \equiv 2 \pmod 6$ is impossible: $x$ cannot be both odd and even!).
+When two moduli share a factor $g = \gcd(n_1, n_2) > 1$, a simultaneous solution exists \textbf{if and only if} $a_1 \equiv a_2 \pmod g$ (and when it does, it is unique modulo $\operatorname{lcm}(n_1, n_2)$). For example, $x \equiv 1 \pmod 4$ and $x \equiv 2 \pmod 6$ has $g = 2$, yet $1 \not\equiv 2 \pmod 2$---impossible, because $x$ cannot be both odd and even!
 \end{watchoutbox}
 
+Lock in the two-clock construction with a quick hand trace before moving to Euler's Theorem:
+
 \begin{tryitbox}{Trace}{Solving a Two-Clock CRT Puzzle}{ex5}
-Find the smallest positive integer $x$ satisfying both congruences using the CRT formula:
+Find the smallest positive integer $x$ satisfying both congruences using either the CRT switch formula or pairwise merging:
 \[
     x \equiv 3 \pmod 5 \qquad \text{and} \qquad x \equiv 4 \pmod 7.
 \]
@@ -789,11 +931,17 @@ Check your final answer against both moduli.
 \end{tryitbox}
 
 \subsection{Euler's Totient Function and Euler's Theorem}
-\idxterm{Euler's Theorem}
+\idxterm{Euler's Theorem}\idxterm{Euler's Totient Function}
 
-\painbeat What if a problem asks for $a^B \bmod n$ where $n$ is \emph{composite} (say $n = 10$ or $n = 100$) or the exponent $B$ itself is a tower like $2^{10^{18}}$? Fermat's Little Theorem cannot help because $n$ is not prime.
+\begin{notationbox}[Symbols Used in Euler's Theorem]
+$\phi(n)$ & Euler's Totient: count of integers in $[1, n]$ coprime to $n$ ($n \ge 1$) & $\phi(12) = 4$ ($\{1, 5, 7, 11\}$) \\
+$\prod_{\text{prime } p \mid n}$ & Product over every \textbf{distinct prime} $p$ dividing $n$ & For $n = 12 = 2^2 \cdot 3$: $p \in \{2, 3\}$ \\
+$B$ & Non-negative integer exponent (often huge, e.g., $2^{10^{18}}$) & $a^B \bmod n$ ($B \ge 0$) \\
+\end{notationbox}
 
-\examplebeat Watch what happens on composite $n = 10$. List $\{1, 2, \dots, 10\}$ and keep \textbf{only} the integers coprime to $10$ (no shared factor of $2$ or $5$):
+What if a problem asks for $a^B \bmod n$ where $n$ is \emph{composite} (say $n = 10$ or $n = 100$) or the exponent $B$ itself is a tower like $2^{10^{18}}$? Fermat's Little Theorem requires a prime modulus, so it cannot help here.
+
+Let's replay our exact Fermat shuffle experiment on composite $n = 10$. List $\{1, 2, \dots, 10\}$ and keep \textbf{only} the integers coprime to $10$ (no shared factor of $2$ or $5$):
 \[
     \{1, 3, 7, 9\} \qquad (\text{count} = \phi(10) = 4).
 \]
@@ -801,47 +949,71 @@ Now pick any base coprime to $10$, say $a = 3$, and multiply every survivor by $
 \[
     \{1, 3, 7, 9\} \xrightarrow{\times 3 \bmod 10} \{3, 9, 21, 27\} \bmod 10 = \{3, 9, 1, 7\} \quad (\text{exact same } 4 \text{ numbers shuffled!}).
 \]
-Multiply all four numbers on both sides: $3^4 \cdot (1 \cdot 3 \cdot 7 \cdot 9) \equiv (1 \cdot 3 \cdot 7 \cdot 9) \pmod{10}$. Since every factor in $1 \cdot 3 \cdot 7 \cdot 9$ is coprime to $10$, cancel that product from both sides to get $3^4 \equiv 1 \pmod{10}$ (check: $3^4 = 81 \equiv 1 \pmod{10}$!).
+Why does this shuffle work for \emph{every} $n \ge 1$ and every $a$ with $\gcd(a, n) = 1$? First, multiplying two numbers coprime to $n$ always stays coprime to $n$. Second, by our Coprime Cancellation Law, $a i \equiv a j \pmod n \implies i \equiv j \pmod n$, so zero collisions can occur!
 
-\ahabeat Fermat's Little Theorem was never magic---it is simply the prime special case of \textbf{Euler's Theorem}! When $n = p$ is prime, every integer in $\{1, \dots, p - 1\}$ is coprime to $p$, so $\phi(p) = p - 1$, and $a^{\phi(p)} \equiv 1 \pmod p$ reduces right back to $a^{p - 1} \equiv 1 \pmod p$!
+Multiplying all $\phi(n)$ survivors on both sides yields $3^4 \cdot (1 \cdot 3 \cdot 7 \cdot 9) \equiv (1 \cdot 3 \cdot 7 \cdot 9) \pmod{10}$. Since every factor in $1 \cdot 3 \cdot 7 \cdot 9$ is coprime to $10$, cancelling that product leaves $3^4 \equiv 1 \pmod{10}$ (check: $3^4 = 81 \equiv 1 \pmod{10}$!).
 
-\begin{formulabox}[Euler's Totient $\phi(n)$ and Euler's Theorem]
+\ahabeat Fermat's Little Theorem was never separate magic---it is just the prime special case of \textbf{Euler's Theorem}! When $n = p$ is prime, every integer in $\{1, \dots, p - 1\}$ is coprime to $p$, so $\phi(p) = p - 1$, and $a^{\phi(p)} \equiv 1 \pmod p$ collapses straight back to $a^{p - 1} \equiv 1 \pmod p$.
+
+And why does $a^{\phi(n)} \equiv 1 \pmod n$ let us shrink a massive exponent $B$? Divide $B$ by $\phi(n)$: $B = q \cdot \phi(n) + r$ where $r = B \bmod \phi(n)$. Then:
+\[
+    a^B = a^{q \cdot \phi(n) + r} = \bigl(a^{\phi(n)}\bigr)^q \cdot a^r \equiv 1^q \cdot a^r = a^{B \bmod \phi(n)} \pmod n.
+\]
+As a bonus, when $n \ge 2$ and $\gcd(a, n) = 1$, peeling off one factor of $a$ from $a^{\phi(n)} \equiv 1$ gives Euler's inverse formula $a^{-1} \equiv a^{\phi(n) - 1} \pmod n$ (generalizing Fermat's $a^{p-2}$ to composite moduli!).
+
+\begin{formulabox}[Euler's Totient $\phi(n)$ and Euler's Theorem ($n \ge 1,\; B \ge 0$)]
 \[
 \begin{aligned}
-    \phi(n) &= n \prod_{p \mid n} \left(1 - \frac{1}{p}\right) \\
-    \text{When } \mathbf{\gcd(a, n) = 1}:\quad a^{\phi(n)} &\equiv 1 \pmod n \implies a^B \equiv a^{B \bmod \phi(n)} \pmod n
+    \phi(n) &= n \prod_{\text{prime } p \mid n} \left(1 - \frac{1}{p}\right) \\
+    \text{When } \mathbf{\gcd(a, n) = 1}:\quad a^{\phi(n)} &\equiv 1 \pmod n, \quad a^B \equiv a^{B \bmod \phi(n)} \pmod n, \quad a^{-1} \equiv a^{\phi(n) - 1} \pmod n \; (n \ge 2)
 \end{aligned}
 \]
-\textbf{Read this as:} $\phi(n)$ counts how many integers from $1$ to $n$ share no factor with $n$ (for prime $p$, $\phi(p) = p - 1$; for prime power $p^k$, $\phi(p^k) = p^{k-1}(p - 1)$; see \modlink{m03}{Module~03} for the step-by-step derivation of the product formula). Whenever $a$ and $n$ are coprime, powers of $a$ reset every $\phi(n)$ steps!
+\textbf{Read this as:} The big $\prod$ multiplies one $(1 - 1/p)$ factor for each \emph{distinct} prime $p$ dividing $n$. Check on $n = 12 = 2^2 \cdot 3$: $\phi(12) = 12\bigl(1 - \tfrac{1}{2}\bigr)\bigl(1 - \tfrac{1}{3}\bigr) = 12 \cdot \tfrac{1}{2} \cdot \tfrac{2}{3} = 4$ (matching $\{1, 5, 7, 11\}$; see \modlink{m03}{Module~03} for the derivation and $O(\sqrt{n})$ trial-factoring implementation).
 \end{formulabox}
 
-\begin{watchoutbox}[Watch Out --- Exponent Reduction Strictly Requires $\gcd(a, n) = 1$!]
-Reducing $a^B \bmod n$ to $a^{B \bmod \phi(n)} \bmod n$ is \textbf{invalid} whenever $\gcd(a, n) > 1$!
-\begin{itemize}
-    \item \textbf{Counterexample:} Take $a = 2, n = 4, B = 4$. Here $\phi(4) = 2$ and $4 \bmod 2 = 0$. The naive shortcut gives $2^0 = 1 \pmod 4$, whereas the true value is $2^4 = 16 \equiv \mathbf{0} \pmod 4$!
-    \item \textbf{Generalized rule (when $\gcd(a, n) > 1$ and $B \ge \phi(n)$):} Powers of $a$ enter a repeating loop only \emph{after} a short warm-up prefix, so shift the exponent into the repeating tail via $a^B \equiv a^{\phi(n) + (B \bmod \phi(n))} \pmod n$. Check on $2^{10} \bmod 12$ ($\phi(12) = 4$): powers are $2^1=2,\; 2^2=4,\; 2^3=8,\; 2^4=4,\; 2^5=8, \dots$; the formula gives $2^{4 + (10 \bmod 4)} = 2^6 = 64 \equiv \mathbf{4} \pmod{12}$ (exact match!).
+Now let's try to break this shortcut! What happens if $\gcd(a, n) > 1$---say $a = 2, n = 12$, where $\phi(12) = 4$? Watch the powers of $2 \bmod 12$:
+\[
+    2^1 = 2 \;\longrightarrow\; \underbrace{2^2 = 4 \;\longrightarrow\; 2^3 = 8 \;\longrightarrow\; 2^4 = 4 \;\longrightarrow\; 2^5 = 8 \;\longrightarrow\; \dots}_{\text{repeating loop!}}
+\]
+Picture a \textbf{lollipop} ($\rho$-shape): the powers walk down a short non-repeating handle ($2^1 = 2$) before entering a repeating cycle ($4 \leftrightarrow 8$) that \emph{never} returns to $1$ or $2$! That is why naive $a^{B \bmod \phi(n)}$ blows up---reducing $B$ modulo $4$ yanks you backward off the cycle onto the handle (or all the way back to $2^0 = 1$).
+
+Number theory guarantees two reassuring bounds for \emph{any} $a$ and $n$: the handle length is always $\le \phi(n)$, and the cycle length always divides $\phi(n)$! Therefore, whenever $B \ge \phi(n)$, adding one extra $+\phi(n)$ shift pushes the exponent safely past the handle into the repeating loop at the exact right phase:
+\[
+    a^B \equiv a^{\phi(n) + (B \bmod \phi(n))} \pmod n \qquad (\text{any } a, n \ge 1,\; B \ge \phi(n)).
+\]
+\emph{Sanity-check both sides of the threshold on $n = 12$ ($\phi(12) = 4$):} For $B = 10 \ge 4$, $2^{4 + (10 \bmod 4)} = 2^6 = 64 \equiv \mathbf{4} \pmod{12}$, matching $2^{10} = 1024 \equiv 4$. Wait---what if $B < \phi(n)$, say $B = 1$? Then $2^1 = 2$, whereas the shifted formula gives $2^{4 + 1} = 32 \equiv 8 \neq 2$! That is why power-tower solvers track a simple saturating threshold: keep the exact value while $B < \phi(n)$, and switch to $\phi(n) + (B \bmod \phi(n))$ the moment $B \ge \phi(n)$.
+
+\begin{watchoutbox}[Watch Out --- Exponent Reduction Strictly Requires $\gcd(a, n) = 1$ (or $B \ge \phi(n)$)!]
+Reducing $a^B \bmod n$ to $a^{B \bmod \phi(n)} \bmod n$ is \textbf{invalid} whenever $\gcd(a, n) > 1$:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Counterexample:} Take $a = 2, n = 4, B = 4$. Here $\phi(4) = 2$ and $4 \bmod 2 = 0$. The naive shortcut gives $2^0 = 1 \pmod 4$, whereas $2^4 = 16 \equiv \mathbf{0} \pmod 4$!
+    \item \textbf{Safe general rule:} If $B < \phi(n)$, compute $a^B \bmod n$ directly. If $B \ge \phi(n)$, use $a^{\phi(n) + (B \bmod \phi(n))} \bmod n$---it works whether $\gcd(a, n) = 1$ or not!
 \end{itemize}
 \end{watchoutbox}
+
+Catch this classic mistake in action right now:
 
 \begin{tryitbox}{Debug}{Breaking Naive Euler Exponent Reduction}{ex6}
 A student tries to compute $2^{100} \bmod 12$ by writing:
 ``$\phi(12) = 4$, and $100 \bmod 4 = 0$, so $2^{100} \equiv 2^0 \equiv 1 \pmod{12}$.''
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item Explain in one sentence why this reasoning is immediately impossible.
-    \item Compute the true value of $2^{100} \bmod 12$ by inspecting the small powers $2^1, 2^2, 2^3, 2^4, 2^5 \pmod{12}$.
+    \item Compute the true value of $2^{100} \bmod 12$ by inspecting $2^1, 2^2, 2^3, 2^4, 2^5 \pmod{12}$ and verify it with the generalized Euler rule.
 \end{enumerate}
 \end{tryitbox}
 
 \subsection{Real-World Systems Applications}
 
 Modular arithmetic quietly powers everyday engineering infrastructure:
-\begin{itemize}
-    \item \textbf{Public-Key Cryptography (RSA \& Diffie-Hellman):} RSA encrypts via $C = M^e \bmod n$ and decrypts via $M = C^d \bmod n$ where $d = e^{-1} \bmod \phi(n)$. Diffie-Hellman exchanges $g^a \bmod p$ and $g^b \bmod p$ to agree on $g^{ab} \bmod p$ without ever sending $a$ or $b$.
-    \item \textbf{Systems \& Data Structures:} Ring buffers advance via \texttt{(tail + 1) \% N}, hash tables map keys via \texttt{hash \% capacity}, round-robin schedulers route via \texttt{id \% K}, and linear congruential PRNGs step via $X_{n+1} = (a X_n + c) \bmod m$.
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Public-Key Cryptography (RSA \& Diffie-Hellman):} RSA encrypts via $C = M^e \bmod n$ and decrypts via $C^d \bmod n$ where $d = e^{-1} \bmod \phi(n)$. Why does that recover $M$? Because $ed = 1 + k\phi(n)$, Euler's Theorem gives $C^d = M^{ed} = M \cdot (M^{\phi(n)})^k \equiv M \cdot 1^k = M \pmod n$ (for $\gcd(M, n) = 1$)! Diffie-Hellman similarly exchanges $g^a \bmod p$ and $g^b \bmod p$ to agree on $g^{ab} \bmod p$ without ever sending $a$ or $b$.
+    \item \textbf{Systems \& Data Structures:} Ring buffers advance via \texttt{safe\_mod(tail + 1, N)}, hash tables map keys via \texttt{hash \% capacity}, round-robin schedulers route via \texttt{id \% K}, and linear congruential pseudo-random number generators (PRNGs) step via $X_{n+1} = (a X_n + c) \bmod m$.
 \end{itemize}
 
-\begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.3cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X}
+Another everyday use is \textbf{error-detecting checksums}: weighting each position modulo $10$ or a prime catches typos immediately (e.g., ISBN-10's prime modulus $11$ catches \emph{any} single mistyped digit or swapped adjacent pair):
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.15}\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.0cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Standard}} & \textcolor{primaryblue}{\textbf{Domain}} & \textcolor{primaryblue}{\textbf{Modular Checksum Rule}} \\
@@ -849,8 +1021,8 @@ Modular arithmetic quietly powers everyday engineering infrastructure:
 ISBN-10 & Books & $\sum_{i=1}^{10} (11 - i) x_i \equiv 0 \pmod{11}$ \\
 ISBN-13 & Books & $\sum_{i=1}^{13} w_i x_i \equiv 0 \pmod{10}$ with alternating $w_i \in \{1, 3\}$ \\
 Luhn & Payment Cards & Double alternate digits (subtract 9 if $> 9$); sum $\equiv 0 \pmod{10}$ \\
-IBAN & Banking & Numeric account string $\bmod 97 \equiv 1$ \\
-CRC32 & Networks / Files & Remainder of polynomial division over $\mathbb{F}_2$ (binary mod-$2$ arithmetic, where addition is XOR) \\
+IBAN & Banking & Numeric account string $\equiv 1 \pmod{97}$ \\
+CRC32 & Networks / Files & Remainder of mod-$2$ binary polynomial division (addition is XOR) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -858,7 +1030,9 @@ CRC32 & Networks / Files & Remainder of polynomial division over $\mathbb{F}_2$ 
 \section{Key Algorithmic Patterns}
 % ============================================================================
 
-When an algorithmic prompt involves huge numbers, cycles, or remainder constraints, map it directly to one of these five patterns:
+Recognizing modular arithmetic when a problem explicitly writes ``modulo $10^9 + 7$'' is easy. Recognizing it when remainders are \emph{disguised} inside repeating strings, negative subarray sums, or giant state-machine simulations is what separates textbook knowledge from real problem solving.
+
+First, here is the quick map of the core computational engines from Section~2:
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.4cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X}
@@ -866,51 +1040,150 @@ When an algorithmic prompt involves huge numbers, cycles, or remainder constrain
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Pattern}} & \textcolor{primaryblue}{\textbf{Why Naive Fails}} & \textcolor{primaryblue}{\textbf{Efficient Shortcut}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-Wrap-Around Indexing & Raw index grows out of bounds or goes negative & \texttt{((idx + step) \% N + N) \% N} in $O(1)$ \\
+Wrap-Around Indexing & Raw index goes out of bounds or negative & \texttt{safe\_mod(idx + step, N)} in $O(1)$ \\
 Reduce-As-You-Go & Multiplying many terms overflows 64-bit integers & Apply \texttt{\% M} after every $+, -, \times$ (or use \texttt{Modular<M>}) \\
 Binary Exponentiation & $b$ repeated multiplications time out ($b \le 10^{18}$) & Square base, halve exponent in $O(\log b)$ \\
-Modular Inverse & Raw division fails; linear search takes $O(m)$ & Fermat ($a^{p-2} \bmod p$) if prime; Extended Euclid otherwise \\
-CRT Reconstruction & Scanning $x = 1, 2, \dots$ takes $O(\prod n_i)$ & Orthogonal switch sum $\sum a_i M_i M_i^{-1} \bmod N$ \\
+Modular Inverse / Batch & Raw division fails; $N$ calls to \texttt{mod\_pow} take $O(N \log p)$ & Fermat / Ext.\ Euclid ($O(\log m)$); batch recurrence / Montgomery ($O(N)$) \\
+CRT Reconstruction & Scanning $x = 1, 2, \dots$ takes $O(\prod n_i)$ & Switch sum $\sum a_i M_i (M_i^{-1} \bmod n_i) \bmod N$ or pairwise merge \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
-\begin{calloutbox}{Pattern Bonus: Tracking Remainders via Pigeonhole Cycles}
-Some problems ask for the smallest number made only of repeated digits (like repunits $1, 11, 111, \dots$) divisible by $k$. You never build the giant decimal string---just update \texttt{rem = (rem * 10 + 1) \% k}! Because there are only $k$ possible remainders $\{0, \dots, k - 1\}$, by the Pigeonhole Principle you either hit $0$ or enter a cycle within at most $k$ steps!
+Now let's examine the two disguised modeling patterns that rarely announce ``modular arithmetic'' in the problem statement---yet collapse completely once you see the remainders.
+
+\subsection{Residue-Class Bucketing (\texttt{i \% k} Wildcards \& Prefix-Sum Divisibility)}
+\idxterm{Residue-Class Bucketing}\idxterm{Prefix-Sum Residue Bucket}
+
+\noindent\textbf{Pattern A --- Periodic Strings with Wildcards (\texttt{i \% k} Buckets):}
+Suppose a string of length $N$ contains letters and wildcard \texttt{?} characters (which may match any letter), and you must find the smallest period $k$ so the string repeats every $k$ positions ($s[i] = s[i + k]$ for all $i$). Standard string-matching tools like KMP prefix borders (\modlink{m09}{Module~09}) break immediately because \texttt{?} refuses to commit to one character upfront.
+
+Instead, ask what period $k$ really means: every pair of indices sharing the same remainder $r = i \bmod k$ ($r, r + k, r + 2k, \dots$) must carry the \emph{exact same} non-wildcard symbol! So to test a candidate period $k$ in $O(N)$ time and $O(k)$ space, keep one bucket per remainder $r \in \{0, \dots, k - 1\}$, skip \texttt{?}, record the first fixed symbol seen in bucket $r$, and report a conflict if a different fixed symbol ever lands in the same bucket (Figure~\ref{fig:m02_residue_buckets}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cell/.style={draw=codeframe, fill=white, thick, minimum width=1.0cm, minimum height=0.62cm, font=\small\bfseries\ttfamily, rounded corners=2pt},
+    cellA/.style={draw=primaryblue, fill=primaryblue!10, thick, minimum width=1.0cm, minimum height=0.62cm, font=\small\bfseries\ttfamily, text=primaryblue, rounded corners=2pt},
+    cellB/.style={draw=accentteal, fill=accentteal!10, thick, minimum width=1.0cm, minimum height=0.62cm, font=\small\bfseries\ttfamily, text=accentteal, rounded corners=2pt},
+    cellQ/.style={draw=codegray, fill=codebg, thick, dashed, minimum width=1.0cm, minimum height=0.62cm, font=\small\bfseries\ttfamily, text=codegray, rounded corners=2pt},
+    cellErr/.style={draw=red!70!black, fill=red!70!black!8, thick, dashed, minimum width=1.0cm, minimum height=0.62cm, font=\small\bfseries\ttfamily, text=red!70!black, rounded corners=2pt}
+]
+    \draw[draw=codeframe, fill=codebg, rounded corners=4pt, thick] (0.0, -3.00) rectangle (15.6, 3.65);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=primaryblue] at (0.35, 3.40)
+        {Residue-Class Bucketing (\texttt{i \% k}) on \texttt{s = "A?BA?BA"} --- Non-Monotonic Period Feasibility};
+
+    % Top strip: string indices and characters
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegray] at (0.35, 2.35) {Index $i$:};
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegray] at (0.35, 1.68) {\texttt{s[i]}:};
+    \foreach \idx/\ch/\st in {0/A/cellA, 1/?/cellQ, 2/B/cellB, 3/A/cellA, 4/?/cellQ, 5/B/cellB, 6/A/cellA} {
+        \pgfmathsetmacro{\xp}{2.45 + \idx * 1.48}
+        \node[font=\scriptsize\ttfamily, text=codegray] at (\xp, 2.35) {\idx};
+        \node[\st] at (\xp, 1.68) {\ch};
+    }
+
+    % Left card: k = 3 PASSES
+    \draw[draw=codegreen, fill=white, rounded corners=3pt, thick] (0.35, -2.70) rectangle (7.60, 0.92);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=codegreen] at (0.60, 0.72)
+        {Test $k = 3$ (\texttt{i \% 3}) --- VALID!};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.7cm] at (0.60, 0.18) {
+        $\bullet$ \textbf{Bucket $0$} ($i \in \{0, 3, 6\}$): \texttt{'A', 'A', 'A'} $\;\to\;$ all agree (\texttt{'A'})\\[3pt]
+        $\bullet$ \textbf{Bucket $1$} ($i \in \{1, 4\}$): \texttt{'?', '?'} $\;\to\;$ unconstrained (any symbol)\\[3pt]
+        $\bullet$ \textbf{Bucket $2$} ($i \in \{2, 5\}$): \texttt{'B', 'B'} $\;\to\;$ all agree (\texttt{'B'})\\[4pt]
+        {\color{codegreen}\textbf{Result:}} Zero bucket conflicts; period $k = 3$ works!
+    };
+
+    % Right card: k = 4 FAILS
+    \draw[draw=red!70!black, fill=white, dashed, rounded corners=3pt, thick] (8.00, -2.70) rectangle (15.25, 0.92);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=red!70!black] at (8.25, 0.72)
+        {Test $k = 4$ (\texttt{i \% 4}) --- CONFLICT!};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.7cm] at (8.25, 0.18) {
+        $\bullet$ \textbf{Bucket $0$} ($i \in \{0, 4\}$): \texttt{'A', '?'} $\;\to\;$ OK (\texttt{'A'})\\[3pt]
+        $\bullet$ \textbf{Bucket $1$} ($i \in \{1, 5\}$): \texttt{'?', 'B'} $\;\to\;$ OK (\texttt{'B'})\\[3pt]
+        $\bullet$ \textbf{Bucket $2$} ($i \in \{2, 6\}$): {\color{red!70!black}\textbf{\texttt{'B'} vs.\ \texttt{'A'} $\;\to\;$ CLASH!}}\\[4pt]
+        {\color{red!70!black}\textbf{Takeaway:}} $k = 3$ works while $k = 4$ fails---do \textbf{not} binary-search $k$!
+    };
+\end{tikzpicture}
+\caption{Residue-class bucketing (\texttt{i \% k}) for wildcard periodicity. Each bucket enforces agreement across every $k$-th position; because validity is non-monotonic in $k$, test candidate periods directly (or iterate sorted divisors of $N$ from \modlink{m03}{Module~03} when exact tiling $k \mid N$ is required).}
+\label{fig:m02_residue_buckets}
+\end{figure}
+
+Watch the crucial trap highlighted in Figure~\ref{fig:m02_residue_buckets}: $k = 3$ succeeds while $k = 4$ fails! Because feasibility is \textbf{not monotonic} in $k$, Binary Search on Answer (\modlink{m08}{Module~08}) is invalid here. If the problem requires exact tiling ($k \mid N$), list the $d(N)$ divisors of $N$ in $O(\sqrt{N})$ time via \modlink{m03}{Module~03} and test them in ascending order ($O(N \cdot d(N))$ total).
+
+\noindent\textbf{Pattern B --- Subarray Sums Divisible by $K$ (Prefix-Sum Residue Buckets):}
+Suppose an array contains positive \emph{and negative} integers, and you must count all contiguous subarrays whose sum is divisible by $K$. Build prefix sums $P[0] = 0,\; P[i] = a_0 + \dots + a_{i-1}$ (\modlink{m04}{Module~04}). A subarray $[l, r)$ has sum $P[r] - P[l]$, and:
+\[
+    K \mid (P[r] - P[l]) \quad \Longleftrightarrow \quad P[r] \equiv P[l] \pmod K \quad \Longleftrightarrow \quad \text{safe\_mod}(P[r], K) = \text{safe\_mod}(P[l], K).
+\]
+Every pair of prefix positions landing in the same remainder bucket forms one valid subarray! Sweep left-to-right maintaining a frequency array \texttt{cnt[0..K-1]} initialized with \texttt{cnt[0] = 1} (for $P[0] = 0$): at each new prefix remainder $r = \text{safe\_mod}(P[i], K)$, add \texttt{cnt[r]} to the answer and increment \texttt{cnt[r]}---$O(N)$ time!
+
+\emph{Mini-check (why C++ \texttt{\%} breaks here):} Take \texttt{arr = [4, -9, 2, 5, -3]}, $K = 5$. Prefix sums are $[0, 4, -5, -3, 2, -1]$. Canonical remainders mod $5$ are $[0, 4, 0, 2, 2, 4]$: buckets $0, 2, 4$ each appear twice, giving $1 + 1 + 1 = \mathbf{3}$ valid subarrays (\texttt{[4,-9]}, \texttt{[-9,2,5,-3]}, \texttt{[5]}). Raw C++ \texttt{\%} would evaluate \texttt{-3 \% 5 == -3} and \texttt{-1 \% 5 == -1}, crashing negative array indexing and missing two of the three matches!
+
+\subsection{Finite-State Cycle Period Skipping, Decimal Horner Reduction, and Repunits}
+\idxterm{Cycle Period Skipping}\idxterm{Repunit Divisibility}
+
+\noindent\textbf{Pattern C --- Jumping $K = 10^{18}$ Steps in a Finite State Machine:}
+Many puzzles give a deterministic rule $x_{t+1} = f(x_t)$ over a finite set of $S$ states and ask for $x_K$ after $K = 10^{18}$ steps. Because there are only $S$ possible states, the \textbf{Pigeonhole Principle} (if you place $S + 1$ items into $S$ buckets, at least two items must share a bucket) guarantees a state repeats within at most $S$ steps!
+
+Just like our Euler power lollipop, the trajectory traces a handle of length $\mu$ before entering a cycle of length $\lambda$:
+\[
+    x_K =
+    \begin{cases}
+        \text{direct } x_K & \text{if } K < \mu, \\
+        x_{\mu + ((K - \mu) \bmod \lambda)} & \text{if } K \ge \mu.
+    \end{cases}
+\]
+\emph{Mini-check:} Take $f(x) = (x^2 + 3) \bmod 11$ from $x_0 = 0$: $0 \to 3 \to \mathbf{1} \to 4 \to 8 \to \mathbf{1} \dots$. The handle has length $\mu = 2$ ($0, 3$) and the cycle has length $\lambda = 3$ ($1, 4, 8$). To find $x_{10^9}$ in 5 steps, compute $2 + ((10^9 - 2) \bmod 3) = 2 + 2 = 4$, giving $x_{10^9} = x_4 = \mathbf{8}$! Store \texttt{first\_seen[state] = step} to find $\mu$ and $\lambda$ in $O(\mu + \lambda)$ time and space---or see \modlink{m13}{Module~13} (Floyd's Tortoise \& Hare) when memory is restricted to $O(1)$.
+
+\noindent\textbf{Pattern D --- Streaming Huge Decimal Strings (Horner Reduction) and Repunits:}
+What if a problem hands you a $100{,}000$-digit decimal number as a string and asks for its remainder modulo $m$? Appending one decimal digit $d$ to an existing number $R$ always computes $10 R + d$ (for example, $111 = 10 \cdot 11 + 1$). By Section~2.1's reduce-as-you-go rule, you never need BigInt: simply fold left-to-right via \texttt{rem = (rem * 10 + (ch - '0')) \% m}!
+
+\begin{calloutbox}{Pattern Bonus: Why Repunit Divisibility Always Succeeds When $\gcd(k, 10) = 1$}
+A classic twist asks for the shortest all-ones number (repunit $R_L$: $1, 11, 111, \dots$) divisible by $k$. Track $R_{L+1} = 10 R_L + 1$ modulo $k$ via \texttt{rem = (rem * 10 + 1) \% k}. By the Pigeonhole Principle, within $k$ steps either you hit remainder $0$ or two lengths $1 \le i < j \le k$ share the same remainder ($R_i \equiv R_j \pmod k$).
+
+Wait---could remainders loop forever without ever hitting $0$? Subtracting two matching repunits gives $R_j - R_i = R_{j - i} \cdot 10^i \equiv 0 \pmod k$ (e.g., $11111 - 11 = 11100 = 111 \cdot 10^2$). When $\gcd(k, 10) = 1$ ($k$ divisible by neither $2$ nor $5$), the Coprime Cancellation Law cancels $10^i$, forcing $k \mid R_{j - i}$---a \emph{shorter} repunit of length $j - i < k$ must already have hit remainder $0$!
 \end{calloutbox}
 
+Now test your pattern-spotting instincts on a classic disguised exponent twist:
+
 \begin{tryitbox}{Twist}{Last Two Digits of a Giant Power}{ex7}
-Find the last two digits of $7^{2026}$ (i.e., evaluate $7^{2026} \bmod 100$) without a calculator.
-\emph{Hint:} Verify $\gcd(7, 100) = 1$, compute $\phi(100)$, and check $7^4 \bmod 100$.
+Find the last two decimal digits of $7^{2026}$ (i.e., evaluate $7^{2026} \bmod 100$) without a calculator. \emph{Hint:} Check whether $\gcd(7, 100) = 1$ first, then look for a short cycle in powers of $7 \bmod 100$.
 \end{tryitbox}
 
 % ============================================================================
 \section{Worked Examples}
 % ============================================================================
 
-Reproduce each worked example step by step on paper before checking the code in Section~5.
+Reproduce each worked example step by step on paper before checking the C++23 code in Section~5. Each one isolates a place where real solvers commonly get tripped up.
 
-\begin{example}[Clock Arithmetic: What Time Is It 100 Hours From 3:00?]
+\begin{example}[Wildcard Periodicity via \texttt{i \% k} Residue Buckets]
+Watch how grouping indices by remainder modulo $k$ settles a wildcard period puzzle---and exposes why smaller valid periods do not imply larger ones work. Find the smallest valid period $k \ge 1$ of \texttt{s = "A?B?A?B?"} (length $8$), and check whether the larger candidate $k = 6$ also works.
 \begin{enumerate}
-    \item Add the elapsed hours: $3 + 100 = 103$.
-    \item Divide by $12$: $103 = 8 \times 12 + 7 \implies 103 \equiv 7 \pmod{12}$.
-    \item Answer: \textbf{7:00}.
+    \item \textbf{Test $k = 1$:} All indices land in bucket $0$; \texttt{s[0]='A'} clashes with \texttt{s[2]='B'} $\implies$ invalid.
+    \item \textbf{Test $k = 2$:} Bucket $0 = \{0, 2, 4, 6\}$ holds \texttt{'A', 'B', 'A', 'B'} $\implies$ clash at $i = 2$!
+    \item \textbf{Test $k = 3$:} Bucket $0 = \{0, 3, 6\}$ holds \texttt{'A', '?', 'B'} $\implies$ clash at $i = 6$!
+    \item \textbf{Test $k = 4$:}
+    \begin{itemize}[itemsep=1pt]
+        \item Bucket $0 = \{0, 4\} \to$ \texttt{'A', 'A'} (OK);\quad Bucket $1 = \{1, 5\} \to$ \texttt{'?', '?'} (OK);
+        \item Bucket $2 = \{2, 6\} \to$ \texttt{'B', 'B'} (OK);\quad Bucket $3 = \{3, 7\} \to$ \texttt{'?', '?'} (OK).
+    \end{itemize}
+    \item \textbf{Test $k = 6$ (non-monotonicity check!):} Bucket $0 = \{0, 6\}$ holds \texttt{'A', 'B'} $\implies$ clash at $i = 6$!
+    \item \textbf{Answer:} Smallest valid period is $\mathbf{k = 4}$ (e.g., \texttt{"AABBAABB"}), while larger $k = 6$ fails.
 \end{enumerate}
 \end{example}
 
 \begin{example}[Binary Exponentiation: Compute $2^{19} \bmod 13$]
-Write $19 = 16 + 2 + 1 = (10011)_2$ and trace from the least-significant bit ($b_0$ to $b_4$) with $\text{res} = 1,\; \text{base} = 2$:
+Notice how reading the bits of $19$ from right to left keeps every intermediate number under $13^2 = 169$. Write $19 = 16 + 2 + 1 = (10011)_2$ and trace from the least-significant bit ($b_0$ to $b_4$) with $\text{res} = 1,\; \text{base} = 2$:
 \begin{enumerate}
     \item \textbf{Bit $b_0 = 1$ ($\text{exp} = 19$):} $\text{res} = (1 \times 2) \bmod 13 = 2$;\; $\text{base} = 2^2 \bmod 13 = 4$;\; $\text{exp} = 9$.
     \item \textbf{Bit $b_1 = 1$ ($\text{exp} = 9$):} $\text{res} = (2 \times 4) \bmod 13 = 8$;\; $\text{base} = 4^2 \bmod 13 = 3$;\; $\text{exp} = 4$.
     \item \textbf{Bit $b_2 = 0$ ($\text{exp} = 4$):} $\text{res}$ stays $8$;\; $\text{base} = 3^2 \bmod 13 = 9$;\; $\text{exp} = 2$.
     \item \textbf{Bit $b_3 = 0$ ($\text{exp} = 2$):} $\text{res}$ stays $8$;\; $\text{base} = 9^2 \bmod 13 = 81 \bmod 13 = 3$;\; $\text{exp} = 1$.
-    \item \textbf{Bit $b_4 = 1$ ($\text{exp} = 1$):} $\text{res} = (8 \times 3) \bmod 13 = 24 \bmod 13 = \mathbf{11}$;\; $\text{exp} = 0$ (done).
+    \item \textbf{Bit $b_4 = 1$ ($\text{exp} = 1$):} $\text{res} = (8 \times 3) \bmod 13 = 24 \bmod 13 = \mathbf{11}$;\; $\text{exp} = 0$ (done; no final square).
 \end{enumerate}
 \textbf{Check via Fermat:} $2^{12} \equiv 1 \pmod{13} \implies 2^{19} \equiv 2^7 = 128 = 9 \times 13 + 11 \equiv \mathbf{11} \pmod{13}$.
 \end{example}
 
-\begin{example}[Extended Euclidean Algorithm with Complete Back-Substitution: Find $17^{-1} \bmod 43$]
-We seek $x$ such that $17x \equiv 1 \pmod{43}$ (equivalently $17x + 43y = 1$).
+\begin{example}[Extended Euclidean Algorithm: Find $17^{-1} \bmod 43$]
+The \#1 pen-and-paper blunder in back-substitution is multiplying out terms like $2 \times 17$ into $34$---which erases the coefficients you need! Treat $43$ and $17$ like frozen algebraic variables and combine only their multipliers as you peel back each remainder:
 \begin{enumerate}
     \item \textbf{Forward Euclidean divisions} (isolate each remainder):
     \begin{align*}
@@ -918,44 +1191,39 @@ We seek $x$ such that $17x \equiv 1 \pmod{43}$ (equivalently $17x + 43y = 1$).
         17 &= 1 \times 9 + 8  &&\implies 8 = 17 - 1 \times 9 \\
         9  &= 1 \times 8 + 1  &&\implies 1 = 9 - 1 \times 8 \quad (\gcd = 1,\text{ inverse exists!})
     \end{align*}
-    \item \textbf{Backward substitution} (start from $1$ and eliminate $8$, then $9$):
+    \item \textbf{Backward substitution} (eliminate $8$, then $9$, keeping $43$ and $17$ frozen):
     \begin{align*}
         1 &= 9 - 1 \times 8 \\
           &= 9 - 1 \times (17 - 1 \times 9) = 2 \times 9 - 1 \times 17 \\
           &= 2 \times (43 - 2 \times 17) - 1 \times 17 = 2 \times 43 - 5 \times 17.
     \end{align*}
     \item \textbf{Reduce modulo $43$:} $-5 \times 17 \equiv 1 \pmod{43}$, so $17^{-1} \equiv -5 \equiv -5 + 43 = \mathbf{38} \pmod{43}$.
-    \item \textbf{Verify:} $17 \times 38 = 646 = 15 \times 43 + 1 \equiv 1 \pmod{43}$.
+    \item \textbf{Verify:} $17 \times 38 = 646 = 15 \times 43 + 1 \equiv 1 \pmod{43}$. (Forward \texttt{ext\_gcd(17, 43)} produces the exact same triple $(1, -5, 2)$ in 5 loop iterations, including the initial $q = 0$ auto-swap!)
 \end{enumerate}
 \end{example}
 
-\begin{example}[Chinese Remainder Theorem (Three Congruences)]
-Solve $x \equiv 2 \pmod 3,\; x \equiv 3 \pmod 5,\; x \equiv 2 \pmod 7$.
+\begin{example}[CRT Two Ways: Three Coprime Clocks and a Non-Coprime Merge]
+Watch how both the switch formula and pairwise merging yield the exact same alignment on three clocks, and how pairwise merging seamlessly handles a non-coprime fourth constraint. Solve $x \equiv 2 \pmod 3,\; x \equiv 3 \pmod 5,\; x \equiv 2 \pmod 7$:
 \begin{enumerate}
-    \item Pairwise coprime check: $\gcd(3, 5) = \gcd(3, 7) = \gcd(5, 7) = 1$; product $N = 3 \times 5 \times 7 = 105$.
-    \item Compute partial products $M_i = N / n_i$ and their inverses $M_i^{-1} \bmod n_i$:
-    \begin{itemize}
-        \item $M_1 = 35 \equiv 2 \pmod 3 \implies 35^{-1} \equiv 2 \pmod 3$ ($35 \times 2 = 70 \equiv 1$).
-        \item $M_2 = 21 \equiv 1 \pmod 5 \implies 21^{-1} \equiv 1 \pmod 5$ ($21 \times 1 = 21 \equiv 1$).
-        \item $M_3 = 15 \equiv 1 \pmod 7 \implies 15^{-1} \equiv 1 \pmod 7$ ($15 \times 1 = 15 \equiv 1$).
-    \end{itemize}
-    \item Combine the scaled switches (matching Figure~\ref{fig:crt-clocks}):
+    \item \textbf{Switch method (matching Figure~\ref{fig:m02_crt_clocks}):} Pairwise coprime product $N = 3 \times 5 \times 7 = 105$, partial products $M_1 = 35,\; M_2 = 21,\; M_3 = 15$, with inverses $35^{-1} \equiv 2 \pmod 3$, $21^{-1} \equiv 1 \pmod 5$, $15^{-1} \equiv 1 \pmod 7$. Combine:
     \[
         x \equiv 2(35)(2) + 3(21)(1) + 2(15)(1) = 140 + 63 + 30 = 233 \equiv \mathbf{23} \pmod{105}.
     \]
+    \item \textbf{Pairwise check (as coded in \texttt{solve\_crt}):} Merge clocks 1 \& 2 ($2 + 3t \equiv 3 \pmod 5 \implies 3t \equiv 1 \implies t = 2 \implies x \equiv 8 \pmod{15}$). Then merge with clock 3 ($8 + 15t \equiv 2 \pmod 7 \implies 1 + 1 \cdot t \equiv 2 \implies t = 1 \implies x = 8 + 15 = \mathbf{23} \pmod{105}$)!
+    \item \textbf{Now add a non-coprime clock $x \equiv 5 \pmod 6$:} Here $g = \gcd(105, 6) = 3$. Check consistency: $23 \equiv 2 \pmod 3$ and $5 \equiv 2 \pmod 3$---they agree! Solve $23 + 105t \equiv 5 \pmod 6 \implies 105t \equiv -18 \equiv 0 \pmod 6 \implies 35t \equiv 0 \pmod 2 \implies t \equiv 0 \pmod 2$, giving $x \equiv \mathbf{23} \pmod{\operatorname{lcm}(105, 6) = 210}$!
 \end{enumerate}
 \end{example}
 
-\begin{example}[Smallest Repunit Divisible by $k = 7$]
-Find the length of the shortest all-ones decimal number ($1, 11, 111, \dots$) divisible by $7$.
+\begin{example}[Smallest Repunit Divisible by $k = 7$ (Explicit Horner Steps)]
+Watch how reducing modulo $7$ after every appended digit replaces six-digit arithmetic with single-digit updates. Find the length of the shortest all-ones number ($1, 11, 111, \dots$) divisible by $7$:
 \begin{enumerate}
-    \item Since $7$ is divisible by neither $2$ nor $5$, a solution is guaranteed within $7$ steps.
-    \item Track $r \leftarrow (10r + 1) \bmod 7$:
-    \begin{itemize}
-        \item Length 1: $1 \bmod 7 = 1$;\quad Length 2: $11 \bmod 7 = 4$;\quad Length 3: $41 \bmod 7 = 6$;
-        \item Length 4: $61 \bmod 7 = 5$;\quad Length 5: $51 \bmod 7 = 2$;\quad Length 6: $21 \bmod 7 = \mathbf{0}$!
+    \item Since $\gcd(7, 10) = 1$, our Section~3.2 proof guarantees a solution of length $\le 7$.
+    \item Track $r \leftarrow (10r + 1) \bmod 7$ starting from $r = 0$:
+    \begin{itemize}[itemsep=1pt]
+        \item Length 1: $10(0) + 1 = 1 \equiv 1$;\quad Length 2: $10(1) + 1 = 11 \equiv 4$;\quad Length 3: $10(4) + 1 = 41 \equiv 6$;
+        \item Length 4: $10(6) + 1 = 61 \equiv 5$;\quad Length 5: $10(5) + 1 = 51 \equiv 2$;\quad Length 6: $10(2) + 1 = 21 \equiv \mathbf{0}$!
     \end{itemize}
-    \item Answer: length \textbf{6} (indeed $111{,}111 = 7 \times 15{,}873$).
+    \item Answer: length \textbf{6} (check: $111{,}111 = 7 \times 15{,}873$).
 \end{enumerate}
 \end{example}
 
@@ -963,13 +1231,15 @@ Find the length of the shortest all-ones decimal number ($1, 11, 111, \dots$) di
 \section{C++23 Implementations}
 % ============================================================================
 
-Every listing below compiles cleanly under \texttt{g++ -std=c++23 -Wall -Wextra}, normalizes negative remainders safely, and guards invalid inputs.
+Every standalone listing below compiles cleanly under \texttt{g++ -std=c++23 -Wall -Wextra}, normalizes negative remainders safely, guards overflow hazards, and matches the exact algorithms traced in Sections~2--4.
 
-\subsection{Safe Modulo and Standalone Binary Exponentiation}
+\subsection{Safe Modulo, Overflow-Safe 64-Bit \texttt{mul\_mod}, and Binary Exponentiation}
 
-Rather than writing \texttt{((a \% m) + m) \% m} (which runs two divisions and can overflow \texttt{(a \% m) + m} if \texttt{a >= 0} and \texttt{m > INT64\_MAX / 2}), we compute \texttt{r = a \% m} once and add \texttt{m} only when \texttt{r < 0}. Notice that \texttt{mod\_pow} also handles \texttt{mod == 1} (where every number is congruent to $0$) and skips the unused final squaring.
+Rather than writing \texttt{((a \% m) + m) \% m} (which runs two divisions and overflows \texttt{(a \% m) + m} whenever \texttt{a >= 0} and \texttt{m > INT64\_MAX / 2}), \texttt{safe\_mod} computes \texttt{r = a \% m} once and adds \texttt{m} only when \texttt{r < 0}.
 
-\begin{lstlisting}[caption={Safe Canonical Modulo and Standalone O(log exp) Binary Exponentiation}]
+Notice the subtle 64-bit multiplication boundary: in signed \texttt{std::int64\_t}, multiplying two operands up to $\lfloor\sqrt{2^{63} - 1}\rfloor = 3{,}037{,}000{,}499$ fits safely (so we use $m \le 3{,}037{,}000{,}499$ as the conservative signed modulus cap); casting to unsigned \texttt{std::uint64\_t} lifts the conservative modulus cap to $m \le 2^{32} - 1 = 4{,}294{,}967{,}295$ (since $(2^{32}-1)^2 < 2^{64}$). To support \emph{full 64-bit moduli} up to $2^{63} - 1$ with zero silent wrap-around, \texttt{mul\_mod} uses \texttt{unsigned \_\_int128} on GCC/Clang and falls back to $O(\log b)$ binary addition (mirroring \texttt{mod\_pow} with \texttt{+} replacing \texttt{*}) on compilers without 128-bit integers!
+
+\begin{lstlisting}[caption={Safe Canonical Modulo, 64-Bit Overflow-Safe mul\_mod, and O(log exp) mod\_pow}]
 #include <cstdint>
 #include <stdexcept>
 
@@ -981,32 +1251,80 @@ Rather than writing \texttt{((a \% m) + m) \% m} (which runs two divisions and c
     return (r < 0) ? (r + m) : r;
 }
 
-// Computes (base^exp) % mod in O(log exp) time.
-// Requires 0 < mod <= 4'294'967'295 so uint64_t products never overflow.
+// Computes (a * b) % m safely for any 1 <= m <= INT64_MAX without 64-bit overflow.
+[[nodiscard]] constexpr std::int64_t mul_mod(
+        std::int64_t a, std::int64_t b, std::int64_t m) {
+    if (m <= 0) throw std::invalid_argument("Modulus must be strictly positive");
+    const auto ua = static_cast<std::uint64_t>(safe_mod(a, m));
+    const auto ub = static_cast<std::uint64_t>(safe_mod(b, m));
+    const auto um = static_cast<std::uint64_t>(m);
+#ifdef __SIZEOF_INT128__
+    return static_cast<std::int64_t>(
+        (static_cast<unsigned __int128>(ua) * ub) % um);
+#else
+    // Portable O(log b) binary-addition fallback (uses uint64_t; safe since m <= INT64_MAX)
+    std::uint64_t res = 0, x = ua, y = ub;
+    while (y > 0) {
+        if (y & 1ULL) {
+            res += x;
+            if (res >= um) res -= um;
+        }
+        x += x;
+        if (x >= um) x -= um;
+        y >>= 1;
+    }
+    return static_cast<std::int64_t>(res);
+#endif
+}
+
+// Computes (base^exp) % mod in O(log exp) multiplications for any 1 <= mod <= INT64_MAX.
 [[nodiscard]] constexpr std::int64_t mod_pow(
         std::int64_t base, std::uint64_t exp, std::int64_t mod) {
     if (mod <= 0) throw std::invalid_argument("Modulus must be strictly positive");
     if (mod == 1) return 0;
 
-    std::uint64_t m = static_cast<std::uint64_t>(mod);
-    std::uint64_t b = static_cast<std::uint64_t>(safe_mod(base, mod));
-    std::uint64_t result = 1;
+    std::int64_t b = safe_mod(base, mod);
+    std::int64_t result = 1;
 
     while (exp > 0) {
-        if (exp & 1ULL) result = (result * b) % m;
+        if (exp & 1ULL) result = mul_mod(result, b, mod);
         exp >>= 1;
-        if (exp > 0) b = (b * b) % m; // Skip unused final squaring
+        if (exp > 0) b = mul_mod(b, b, mod); // Skip unused final squaring
     }
-    return static_cast<std::int64_t>(result);
+    return result;
 }
 \end{lstlisting}
 
-\subsection{Standalone Extended Euclidean Algorithm and Chinese Remainder Theorem}
+Test your eye for modular overflow and edge cases on this buggy version of \texttt{mod\_pow} before moving on:
 
-\texttt{mod\_inverse} returns \texttt{std::optional<std::int64\_t>} (empty when $\gcd(a, m) > 1$). \texttt{solve\_crt} merges congruences pairwise in $O(k + \log N)$ time without exceptions.
+\begin{tryitbox}{Debug}{Two Subtle Bugs and a Boundary Case in Modular Exponentiation}{ex8}
+Inspect this C++ \texttt{mod\_pow} implementation cold (test it on $M = 10^9 + 7$, $a = 4 \times 10^9$, $b = 13$, as well as $a = -3, b = 1$ and $m = 1, b = 0$):
+\begin{lstlisting}[numbers=none, xleftmargin=4pt, framexleftmargin=4pt]
+std::int64_t mod_pow_buggy(std::int64_t a, std::int64_t b, std::int64_t m) {
+    std::int64_t res = 1;
+    while (b > 0) {
+        if (b & 1) res = (res * a) % m;
+        a = (a * a) % m;
+        b >>= 1;
+    }
+    return res;
+}
+\end{lstlisting}
+Explain all \textbf{three} concrete failures on the inputs above and how Listing~1 prevents each one.
+\end{tryitbox}
 
-\begin{lstlisting}[caption={Standalone Extended Euclid, Modular Inverse, and Pairwise CRT Solver}]
+\subsection{Extended Euclid, Modular Inverse, and Generalized Pairwise CRT}
+
+Here is the exact forward recipe-table algorithm from Section~\ref{sec:m02_inverses} paired with our generalized non-coprime pairwise CRT solver from Section~2.4. Notice three strict safety guards:
+\begin{itemize}[itemsep=2pt]
+    \item \texttt{ext\_gcd} requires $a, b \neq \texttt{INT64\_MIN}$ (because dividing \texttt{INT64\_MIN / -1} or negating \texttt{INT64\_MIN} is signed overflow UB in C++).
+    \item \texttt{mod\_inverse} enforces $m \ge 2$ (matching Section~\ref{sec:m02_inverses} and \texttt{Modular::inv()}).
+    \item \texttt{solve\_crt} handles \emph{both} coprime and non-coprime congruences, checks \texttt{mod == 1} upfront, avoids negative \texttt{\%} via a branch on \texttt{diff}, computes \texttt{t} via overflow-safe \texttt{crt\_mul\_mod}, and checks \texttt{cur\_m > kMax / step\_m} before multiplying!
+\end{itemize}
+
+\begin{lstlisting}[caption={Extended Euclid, Modular Inverse, and Overflow-Safe Generalized CRT Solver}]
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <span>
 #include <utility>
@@ -1018,6 +1336,7 @@ struct GcdResult {
 };
 
 // Iterative Extended Euclidean Algorithm: O(log min(|a|, |b|)) time, O(1) space.
+// Precondition: a != INT64_MIN and b != INT64_MIN (avoids signed negation/div UB).
 [[nodiscard]] constexpr GcdResult ext_gcd(std::int64_t a, std::int64_t b) noexcept {
     std::int64_t old_r = a, r = b;
     std::int64_t old_x = 1, x = 0;
@@ -1036,36 +1355,73 @@ struct GcdResult {
     return {old_r, old_x, old_y};
 }
 
-// Returns a^(-1) mod m in [0, m - 1], or std::nullopt if gcd(a, m) != 1.
+// Returns a^(-1) mod m in [0, m - 1], or std::nullopt if m <= 1 or gcd(a, m) != 1.
 [[nodiscard]] constexpr std::optional<std::int64_t>
 mod_inverse(std::int64_t a, std::int64_t m) noexcept {
     if (m <= 1) return std::nullopt;
-    auto [g, x, y] = ext_gcd(a, m);
+    // Normalize a into [0, m - 1] first so ext_gcd never sees INT64_MIN
+    std::int64_t norm_a = a % m;
+    if (norm_a < 0) norm_a += m;
+    auto [g, x, y] = ext_gcd(norm_a, m);
     if (g != 1) return std::nullopt;
     std::int64_t inv = x % m;
     return (inv < 0) ? (inv + m) : inv;
 }
 
-// Solves x = r_i (mod m_i) for pairwise coprime m_i (product fits in int64_t).
-// Input pairs are {remainder, modulus}. Returns {x, N} or std::nullopt.
+// Local helper for 64-bit safe (a * b) % m with 0 <= a, b < m <= INT64_MAX.
+[[nodiscard]] constexpr std::int64_t crt_mul_mod(
+        std::int64_t a, std::int64_t b, std::int64_t m) noexcept {
+    const auto ua = static_cast<std::uint64_t>(a);
+    const auto ub = static_cast<std::uint64_t>(b);
+    const auto um = static_cast<std::uint64_t>(m);
+#ifdef __SIZEOF_INT128__
+    return static_cast<std::int64_t>(
+        (static_cast<unsigned __int128>(ua) * ub) % um);
+#else
+    std::uint64_t res = 0, x = ua, y = ub;
+    while (y > 0) {
+        if (y & 1ULL) {
+            res += x;
+            if (res >= um) res -= um;
+        }
+        x += x;
+        if (x >= um) x -= um;
+        y >>= 1;
+    }
+    return static_cast<std::int64_t>(res);
+#endif
+}
+
+// Solves x = r_i (mod m_i) for ANY positive moduli (coprime or non-coprime!).
+// Input pairs are {remainder, modulus}. Returns {x, lcm} in [0, lcm - 1],
+// or std::nullopt if no solution exists or lcm overflows int64_t.
 [[nodiscard]] constexpr std::optional<std::pair<std::int64_t, std::int64_t>>
 solve_crt(std::span<const std::pair<std::int64_t, std::int64_t>> congruences) noexcept {
+    constexpr std::int64_t kMax = std::numeric_limits<std::int64_t>::max();
     std::int64_t cur_r = 0;
     std::int64_t cur_m = 1;
     for (auto [rem, mod] : congruences) {
         if (mod <= 0) return std::nullopt;
+        if (mod == 1) continue;
+
         std::int64_t target = rem % mod;
         if (target < 0) target += mod;
 
-        // Solve cur_r + cur_m * k = target (mod mod)
-        auto inv = mod_inverse(cur_m % mod, mod);
-        if (!inv && mod != 1) return std::nullopt; // Moduli are not coprime
-        if (mod == 1) continue;
+        // Solve cur_r + cur_m * t = target (mod mod)
+        auto [g, u, v] = ext_gcd(cur_m % mod, mod);
+        std::int64_t diff = target - (cur_r % mod);
+        if (diff < 0) diff += mod;
+        if (diff % g != 0) return std::nullopt; // Inconsistent non-coprime clocks
 
-        std::int64_t diff = (target - cur_r % mod + mod) % mod;
-        std::int64_t k = (diff * (*inv)) % mod;
-        cur_r += cur_m * k;
-        cur_m *= mod;
+        std::int64_t step_m = mod / g;
+        if (cur_m > kMax / step_m) return std::nullopt; // Guard lcm overflow
+
+        std::int64_t u_norm = u % step_m;
+        if (u_norm < 0) u_norm += step_m;
+        std::int64_t t = crt_mul_mod((diff / g) % step_m, u_norm, step_m);
+
+        cur_r += cur_m * t; // Safe: cur_r + cur_m*(step_m - 1) < cur_m * step_m <= kMax
+        cur_m *= step_m;
     }
     return std::pair{cur_r, cur_m};
 }
@@ -1073,7 +1429,12 @@ solve_crt(std::span<const std::pair<std::int64_t, std::int64_t>> congruences) no
 
 \subsection{Production-Grade \texttt{Modular<Mod>} Value Type}
 
-Wrapping a normalized 64-bit value inside a template class prevents accidental unreduced intermediates. The \texttt{static\_assert} enforces $\text{Mod} \le 2^{32} - 1$ so \texttt{std::uint64\_t} products in \texttt{operator*=} can \emph{never} overflow (for 64-bit moduli up to $10^{18}$, cast through \texttt{\_\_int128} on GCC/Clang).
+Wrapping a normalized 64-bit value inside a template class prevents accidental unreduced intermediates across large DP or combinatorics codebases. Notice three thoughtful details in Listing~3:
+\begin{itemize}[itemsep=2pt]
+    \item \texttt{operator+=} and \texttt{operator-=} skip expensive hardware division by using a single conditional branch (\texttt{if (value\_ >= Mod) value\_ -= Mod}), and unary \texttt{operator-()} negates safely without negative \texttt{\%}.
+    \item \texttt{static\_assert(Mod <= 4'294'967'295LL)} ensures \texttt{std::uint64\_t} products in \texttt{operator*=} can \emph{never} overflow (for 64-bit moduli up to $2^{63} - 1$, swap in \texttt{mul\_mod}).
+    \item \texttt{inv()} reuses the exact same \texttt{(old\_r, r, old\_x, x)} recipe-table loop as \texttt{ext\_gcd} above (dropping only the unused \texttt{y} tracker) and throws cleanly when \texttt{Mod == 1} or $\gcd(\text{value\_}, \text{Mod}) \neq 1$.
+\end{itemize}
 
 \begin{lstlisting}[caption={Overflow-Checked C++23 Modular<Mod> Value Class}]
 #include <cstdint>
@@ -1085,7 +1446,7 @@ template <std::int64_t Mod>
 class Modular {
     static_assert(Mod > 0, "Modulus must be strictly positive");
     static_assert(Mod <= 4'294'967'295LL,
-                  "Mod^2 must fit in uint64_t (use __int128 for 64-bit moduli)");
+                  "Mod^2 must fit in uint64_t (use mul_mod for 64-bit moduli)");
 
 private:
     std::int64_t value_;
@@ -1102,6 +1463,10 @@ public:
     [[nodiscard]] constexpr std::int64_t get() const noexcept { return value_; }
     [[nodiscard]] static constexpr std::int64_t mod() noexcept { return Mod; }
 
+    [[nodiscard]] constexpr Modular operator-() const noexcept {
+        return Modular(value_ == 0 ? 0 : Mod - value_);
+    }
+
     // Binary exponentiation: O(log exp) multiplications
     [[nodiscard]] constexpr Modular pow(std::uint64_t exp) const noexcept {
         Modular base = *this;
@@ -1114,17 +1479,18 @@ public:
         return result;
     }
 
-    // Extended Euclidean modular inverse (works for any coprime Mod): O(log Mod)
+    // Iterative Extended Euclid (matches ext_gcd's (old_r, r, old_x, x) invariant)
     [[nodiscard]] constexpr Modular inv() const {
-        std::int64_t a = value_, m = Mod;
-        std::int64_t u = 0, v = 1;
-        while (a != 0) {
-            std::int64_t q = m / a;
-            m -= q * a; std::swap(a, m);
-            u -= q * v; std::swap(u, v);
+        if (Mod <= 1) throw std::runtime_error("Modular inverse requires Mod >= 2");
+        std::int64_t old_r = value_, r = Mod;
+        std::int64_t old_x = 1, x = 0;
+        while (r != 0) {
+            std::int64_t q = old_r / r;
+            old_r = std::exchange(r, old_r - q * r);
+            old_x = std::exchange(x, old_x - q * x);
         }
-        if (m != 1) throw std::runtime_error("Modular inverse does not exist");
-        return Modular(u);
+        if (old_r != 1) throw std::runtime_error("Modular inverse does not exist");
+        return Modular(old_x);
     }
 
     constexpr Modular& operator+=(const Modular& rhs) noexcept {
@@ -1166,42 +1532,115 @@ using Mint998244353  = Modular<998'244'353LL>;
 
 \subsection{Case Study: Repunit Divisibility in $O(k)$ Time and $O(1)$ Space}
 
-Using \texttt{std::int64\_t} for \texttt{remainder} prevents 32-bit overflow on \texttt{remainder * 10 + 1} even when $k$ approaches $2 \times 10^9$.
+Using \texttt{std::int64\_t} for both \texttt{length} and \texttt{remainder} eliminates 32-bit overflow on \texttt{remainder * 10 + 1} and matches the rest of Section~5's \texttt{snake\_case} / \texttt{std::optional} API. In practice, an $O(k)$ scan runs comfortably up to $k \le 10^7$.
 
 \begin{lstlisting}[caption={Overflow-Safe O(k) Repunit Divisibility via Modular Recurrence}]
 #include <cstdint>
+#include <optional>
 
 // Returns the length of the smallest repunit (1, 11, 111, ...) divisible by k,
-// or -1 if none exists.
-[[nodiscard]] constexpr int smallestRepunitDivByK(int k) noexcept {
+// or std::nullopt if none exists. Practical up to k <= 10^7.
+[[nodiscard]] constexpr std::optional<std::int64_t>
+smallest_repunit_divisible_by(std::int64_t k) noexcept {
     if (k <= 0 || k % 2 == 0 || k % 5 == 0) {
-        return -1; // Repunits end in 1 and cannot be divisible by 2 or 5
+        return std::nullopt; // Repunits end in 1 and cannot be divisible by 2 or 5
     }
 
     std::int64_t remainder = 0;
-    for (int length = 1; length <= k; ++length) {
+    for (std::int64_t length = 1; length <= k; ++length) {
         remainder = (remainder * 10 + 1) % k;
         if (remainder == 0) return length;
     }
-    return -1;
+    return std::nullopt;
 }
 \end{lstlisting}
 
-\begin{tryitbox}{Debug}{Two Subtle Bugs in Modular Exponentiation}{ex8}
-Spot \textbf{both} bugs in this C++ \texttt{mod\_pow} implementation (assume $M = 10^9 + 7$, $a = 4 \times 10^9$, $b = 13$):
-\begin{lstlisting}[numbers=none, xleftmargin=4pt, framexleftmargin=4pt]
-std::int64_t mod_pow_buggy(std::int64_t a, std::int64_t b, std::int64_t m) {
-    std::int64_t res = 1;
-    while (b > 0) {
-        if (b & 1) res = (res * a) % m; // Bug 1: what if a >= m or a < 0?
-        a = (a * a) % m;                // Bug 2: what if a = 4e9 on iter 0?
-        b >>= 1;
+\subsection{Batch Modular Inverses ($O(N)$) and Residue-Class Wildcard Periodicity}
+
+Here are the two practical Section~2.3 / Section~3.1 workhorses ready to drop into real problems: linear-time batch inverses (\texttt{batch\_inverses\_1\_to\_n} and Montgomery's \texttt{batch\_inverses\_arbitrary}), plus the $O(N)$ residue-class wildcard period validator (\texttt{has\_wildcard\_period}). Notice how \texttt{has\_wildcard\_period} tracks one slot per residue bucket \texttt{i \% k}, never allocates strings, and returns \texttt{false} the moment two fixed characters clash in the same bucket.
+
+\begin{lstlisting}[caption={O(N) Batch Modular Inverses and O(N) Residue-Class Wildcard Period Checker}]
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <stdexcept>
+#include <string_view>
+#include <vector>
+
+// Computes inv[i] = i^(-1) mod p for all 1 <= i <= n in O(n) time (prime p > n).
+[[nodiscard]] inline std::vector<std::int64_t>
+batch_inverses_1_to_n(int n, std::int64_t p) {
+    if (n < 0 || p < 2 || p <= n || p > 4'294'967'295LL) {
+        throw std::invalid_argument("Requires n >= 0, prime p >= 2 with p > n, and p <= 2^32 - 1");
     }
-    return res;                         // Also: what if m == 1 and b == 0?
+    const auto count = static_cast<std::size_t>(n);
+    std::vector<std::int64_t> inv(count + 1, 0);
+    if (count >= 1) inv[1] = 1;
+    const auto up = static_cast<std::uint64_t>(p);
+    for (std::size_t i = 2; i <= count; ++i) {
+        const auto q = up / i;
+        const auto prev = static_cast<std::uint64_t>(inv[static_cast<std::size_t>(up % i)]);
+        inv[i] = static_cast<std::int64_t>((up - (q * prev) % up) % up);
+    }
+    return inv;
+}
+
+// Montgomery's Trick: inverts all N nonzero values mod prime p in O(N + log p)
+// using a single modular exponentiation. Returns std::nullopt if any value == 0 mod p.
+[[nodiscard]] inline std::optional<std::vector<std::int64_t>>
+batch_inverses_arbitrary(std::span<const std::int64_t> vals, std::int64_t p) {
+    if (p < 2 || p > 4'294'967'295LL) return std::nullopt;
+    const std::size_t n = vals.size();
+    std::vector<std::int64_t> res(n);
+    if (n == 0) return res;
+
+    const auto up = static_cast<std::uint64_t>(p);
+    std::vector<std::uint64_t> pref(n);
+    std::uint64_t running = 1;
+    for (std::size_t i = 0; i < n; ++i) {
+        std::int64_t v = vals[i] % p;
+        if (v < 0) v += p;
+        if (v == 0) return std::nullopt; // Zero has no inverse
+        running = (running * static_cast<std::uint64_t>(v)) % up;
+        pref[i] = running;
+    }
+
+    // One Fermat binary exponentiation: inv_running = (total_product)^(p - 2) mod p
+    std::uint64_t inv_running = 1, base = running, exp = up - 2;
+    while (exp > 0) {
+        if (exp & 1ULL) inv_running = (inv_running * base) % up;
+        exp >>= 1;
+        if (exp > 0) base = (base * base) % up;
+    }
+
+    for (std::size_t i = n; i-- > 0;) {
+        std::uint64_t prev = (i > 0) ? pref[i - 1] : 1ULL;
+        res[i] = static_cast<std::int64_t>((inv_running * prev) % up);
+        std::int64_t v = vals[i] % p;
+        if (v < 0) v += p;
+        inv_running = (inv_running * static_cast<std::uint64_t>(v)) % up;
+    }
+    return res;
+}
+
+// Checks in O(N) time and O(min(k, N)) space whether s admits period k with '?' wildcards.
+[[nodiscard]] constexpr bool
+has_wildcard_period(std::string_view s, std::size_t k) {
+    if (k == 0) return false;
+    if (k >= s.size()) return true; // Every index sits in its own residue bucket
+    std::vector<char> bucket(k, '\0');
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '?') continue;
+        std::size_t r = i % k;
+        if (bucket[r] == '\0') {
+            bucket[r] = s[i];
+        } else if (bucket[r] != s[i]) {
+            return false; // Two positions in the same residue class disagree
+        }
+    }
+    return true;
 }
 \end{lstlisting}
-Explain the exact failure for $a = 4 \times 10^9$ (and for $a = -3, b = 1$ or $m = 1, b = 0$), and how our listing fixes all three.
-\end{tryitbox}
 
 % ============================================================================
 \section{Problem Pattern Recognition}
@@ -1215,21 +1654,23 @@ Run through these three checks before picking a modular algorithm.
     \begin{itemize}
         \item ``Return the answer modulo $10^9 + 7$'' $\to$ Reduce every $+, -, \times$ (or use \texttt{Modular<M>}).
         \item ``Position after $k$ steps on a ring/circle'' $\to$ Direct wrap-around \texttt{safe\_mod(idx + k, N)}.
+        \item ``Smallest repeating period with \texttt{?} wildcards'' $\to$ Residue-class buckets \texttt{i \% k} (pair with divisors in \modlink{m03}{Module~03} if $k \mid N$).
+        \item ``Subarrays with sum divisible by $K$'' $\to$ Prefix-sum residue buckets \texttt{safe\_mod(P[i], K)} (\modlink{m04}{Module~04}).
         \item ``Compute $a^b$ for huge $b$'' or ``last $k$ digits of $a^b$'' $\to$ Binary exponentiation modulo $m$ (or $10^k$).
-        \item ``Divide inside a modular count'' $\to$ Modular inverse.
-        \item ``Simultaneous remainders $x \equiv a_i \pmod{n_i}$'' $\to$ Chinese Remainder Theorem.
+        \item ``Divide inside a modular count'' $\to$ Modular inverse (or $O(N)$ batch inverses if inverting many values).
+        \item ``Simultaneous remainders $x \equiv a_i \pmod{n_i}$'' or $ax \equiv b \pmod m$ $\to$ Generalized CRT / Extended Euclid.
     \end{itemize}
     \item \textbf{Check the modulus constraint:}
     \begin{itemize}
-        \item Prime $p$ $\to$ Fermat's Little Theorem ($a^{p-2} \bmod p$).
-        \item Composite or unknown $m$ $\to$ Extended Euclid (works whenever $\gcd(a, m) = 1$).
-        \item Multiple congruences $\to$ Verify pairwise coprimality before applying basic CRT.
+        \item Prime $p$ $\to$ Fermat's Little Theorem ($a^{p-2} \bmod p$) or $O(N)$ batch inverse recurrence.
+        \item Composite or unknown $m \ge 2$ $\to$ Extended Euclid (works whenever $\gcd(a, m) = 1$, or solves $ax \equiv b \pmod m$ whenever $\gcd(a, m) \mid b$).
+        \item Multiple congruences $\to$ Pairwise \texttt{solve\_crt} handles both coprime and non-coprime moduli automatically.
     \end{itemize}
     \item \textbf{Check the scale of $b$ and $n$:}
     \begin{itemize}
-        \item $n \le 10^6$ (many $\binom{n}{k} \bmod p$) $\to$ $O(n)$ precomputed factorials + inverse factorials (\modlink{m01}{Module~01}).
+        \item $n \le 10^6$ (many $\binom{n}{k} \bmod p$ for prime $p > n$) $\to$ $O(n)$ precomputed factorials + inverse factorials (\modlink{m01}{Module~01}).
         \item $b \le 10^{18}$ $\to$ Binary exponentiation in $O(\log b)$ ($\le 60$ steps).
-        \item $b > 10^{18}$ (e.g., power tower) $\to$ Reduce $b$ modulo $\phi(m)$ via Euler's Theorem (check $\gcd(a, m) = 1$!).
+        \item $b > 10^{18}$ (e.g., power tower) or $10^{18}$ state transitions $\to$ Generalized Euler reduction ($B \ge \phi(m)$) or Cycle Period Skipping ($\mu + ((K - \mu) \bmod \lambda)$).
     \end{itemize}
 \end{enumerate}
 \end{calloutbox}
@@ -1244,12 +1685,15 @@ Run through these three checks before picking a modular algorithm.
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 ``return answer mod $10^9 + 7$'' & Result overflows 64-bit integers & Reduce every step / \texttt{Modular<M>} \\
 ``circular array'', ``ring buffer'', ``round-robin'' & Index wraps around after $N - 1$ & \texttt{safe\_mod(idx + step, N)} \\
+``shortest period'', ``wildcards \texttt{?}'' & Positions $i \bmod k$ must agree & Residue-class buckets (\texttt{i \% k}) \\
+``subarray sum divisible by $K$'' & Matching prefix sums modulo $K$ & Prefix-sum residue buckets \\
 ``compute $a^b$ ($b \le 10^{18}$)'' & Repeated multiply times out & Binary exponentiation $O(\log b)$ \\
-``divide modulo $M$'', ``expected value mod $p$'' & Raw division invalid under modulo & Inverse (Fermat or Extended Euclid) \\
-``$x \equiv a_i \pmod{n_i}$ for several $i$'' & Aligning multiple remainder clues & Chinese Remainder Theorem (CRT) \\
-``count coprimes in $[1, n]$'', ``exponent $> 10^{18}$'' & Multiplicative group size modulo $n$ & Euler's Totient $\phi(n)$ \\
+``divide modulo $M$'', ``expected value mod $p$'' & Raw division invalid under modulo & Inverse (Fermat / Ext.\ Euclid) \\
+``invert $N$ numbers mod $p$'' & $O(N \log p)$ calls too slow & Batch inverse / Montgomery $O(N)$ \\
+``$x \equiv a_i \pmod{n_i}$'', ``$ax \equiv b \pmod m$'' & Aligning periodic remainder clues & Generalized CRT / Ext.\ Euclid \\
+``count coprimes in $[1, n]$'', ``exponent $> 10^{18}$'' & Count of invertible remainders coprime to $n$ & Euler's Totient $\phi(n)$ \\
+``state after $10^{18}$ steps'', ``repunit mod $k$'' & Finite remainder state machine & Cycle skipping / Horner \texttt{\% k} \\
 ``last $k$ digits of $a^b$'' & Decimal tail equals remainder mod $10^k$ & \texttt{mod\_pow(a, b, $10^k$)} \\
-``smallest repunit divisible by $k$'' & Remainder state machine of size $k$ & Track \texttt{(rem * 10 + 1) \% k} \\
 ``parity / odd-even invariant'' & Behavior depends only on mod 2 & Bitwise \texttt{\& 1} or \texttt{\% 2} \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
@@ -1258,53 +1702,78 @@ Run through these three checks before picking a modular algorithm.
 \section{Summary and Complexity Reference}
 % ============================================================================
 
+Every time bound below assumes fixed-width 64-bit modular arithmetic ($O(1)$ per step, or $O(1)$ via 128-bit \texttt{mul\_mod}; add a $\log m$ factor if using the portable binary-addition fallback for $m > 2^{32} - 1$).
+
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.3cm} >{\centering\arraybackslash}p{2.4cm} >{\centering\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\centering\arraybackslash}p{3.1cm} >{\centering\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 Safe modulo / add / subtract & $O(1)$ & $O(1)$ & Every modular $+, -$ or negative wrap-around \\
-Modular multiply $(a \cdot b) \bmod m$ & $O(1)$ & $O(1)$ & Use 64-bit operands (or \texttt{\_\_int128} if $m > 2^{32}$) \\
+Modular multiply $(a \cdot b) \bmod m$ & $O(1)$ & $O(1)$ & Unsigned \texttt{uint64\_t} ($m \le 2^{32}{-}1$) or \texttt{mul\_mod} ($m \le 2^{63}{-}1$) \\
 Binary exponentiation $a^b \bmod m$ & $O(\log b)$ & $O(1)$ & Any large power ($b$ up to $10^{18}$) \\
-Extended Euclid $\gcd(a, b)$ & $O(\log \min(a,b))$ & $O(1)$ & Check coprimality and compute B\'{e}zout $(x, y)$ \\
-Modular inverse (Fermat) & $O(\log p)$ & $O(1)$ & Dividing modulo a \textbf{prime} $p$ \\
-Modular inverse (Extended Euclid) & $O(\log m)$ & $O(1)$ & Dividing modulo any coprime $m$ (prime or composite) \\
-Chinese Remainder Theorem ($k$ eqs) & $O(k + \log N)$ & $O(1)$ aux & Merging $k$ pairwise coprime congruences \\
-Euler's Totient $\phi(n)$ & $O(\sqrt{n})$ & $O(1)$ & Counting coprimes or reducing giant exponents \\
-Repunit remainder scan & $O(k)$ & $O(1)$ & Smallest all-ones multiple of $k$ \\
+Extended Euclid $\gcd(a, b)$ & $O(\log(\min(|a|,|b|){+}2))$ & $O(1)$ & Check coprimality, B\'{e}zout $(x, y)$, or $ax \equiv b \pmod m$ \\
+Modular inverse (Fermat) & $O(\log p)$ & $O(1)$ & Dividing modulo a \textbf{prime} $p$ ($p \nmid a$) \\
+Modular inverse (Ext.\ Euclid) & $O(\log m)$ & $O(1)$ & Dividing modulo any coprime $m \ge 2$ \\
+Batch inverses ($1 \dots N$ / arbitrary) & $O(N)$ / $O(N{+}\log p)$ & $O(N)$ & Inverting many values modulo prime $p$ \\
+Generalized CRT ($k$ eqs) & $O(k + \log N)$ & $O(1)$ aux & Merging $k$ coprime or non-coprime congruences \\
+Euler's Totient $\phi(n)$ & $O(\sqrt{n})$ & $O(1)$ & Trial factoring (\modlink{m03}{Module~03}); giant exponents \\
+Residue-class period check & $O(N)$ per $k$ & $O(\min(k, N))$ & Wildcard / periodic bucket consistency mod $k$ \\
+Prefix-sum residue buckets & $O(N)$ & $O(K)$ & Counting subarrays with sum divisible by $K$ \\
+Cycle period skipping / Repunit & $O(\mu + \lambda)$ / $O(k)$ & $O(\mu{+}\lambda)$ / $O(1)$ & Huge step counts or smallest repunit mod $k$ \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
+
+\begin{calloutbox}{Quick Selection \& Overflow Guardrails}
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{Signed vs.\ Unsigned Multiply Ceiling:} Signed \texttt{std::int64\_t} safely multiplies values up to $\lfloor\sqrt{2^{63}-1}\rfloor = 3{,}037{,}000{,}499$; unsigned \texttt{std::uint64\_t} reaches $2^{32} - 1 = 4{,}294{,}967{,}295$; above $2^{32} - 1$, always use \texttt{mul\_mod}.
+    \item \textbf{Fermat vs.\ Extended Euclid:} Use Fermat ($a^{p-2} \bmod p$) only when you \emph{know} $p$ is prime and $p \nmid a$. Whenever $m$ can be composite, or you are solving $ax \equiv b \pmod m$ or CRT, reach straight for \texttt{ext\_gcd}.
+    \item \textbf{Negative Inputs in Buckets:} Always normalize with \texttt{safe\_mod} before indexing any remainder table---raw C++ \texttt{\%} produces negative indices whenever the dividend is negative.
+\end{itemize}
+\end{calloutbox}
 
 % ============================================================================
 \section{Glossary}
 % ============================================================================
+\idxterm{Multiplicative Order}
 
 \subsection*{Core Concepts}
 \begin{itemize}
+    \item \textbf{Batch Modular Inverses:} Computing inverses of $1, \dots, N$ in $O(N)$ via the prime recurrence, or of any $N$ nonzero values in $O(N + \log p)$ via Montgomery's prefix-product trick.
     \item \textbf{B\'{e}zout's Identity:} For any integers $a, b$, there exist integers $x, y$ such that $ax + by = \gcd(a, b)$, computed by the Extended Euclidean Algorithm.
-    \item \textbf{Binary Exponentiation:} Computing $a^b \bmod m$ in $O(\log b)$ multiplications by decomposing $b$ into binary powers of two and squaring the base iteratively.
-    \item \textbf{Chinese Remainder Theorem (CRT):} Guarantees a unique solution modulo $N = \prod n_i$ for a system of congruences with pairwise coprime moduli.
-    \item \textbf{Congruence:} The relation $a \equiv b \pmod m$ meaning $a$ and $b$ leave the exact same remainder when divided by $m$.
+    \item \textbf{Binary Exponentiation:} Computing $a^b \bmod m$ in $O(\log b)$ multiplications by decomposing $b \ge 0$ into binary powers of two and squaring the base iteratively.
+    \item \textbf{Chinese Remainder Theorem (CRT):} Guarantees a unique solution modulo $N = \prod n_i$ for pairwise coprime moduli, and generalizes via pairwise merging to non-coprime moduli (solvable iff $\gcd(n_1, n_2) \mid (a_2 - a_1)$, unique modulo $\operatorname{lcm}$).
+    \item \textbf{Congruence:} The relation $a \equiv b \pmod m$ meaning $a$ and $b$ leave the exact same canonical Euclidean remainder when divided by $m$.
     \item \textbf{Coprime (Relatively Prime):} Two integers sharing no common positive divisor other than $1$ ($\gcd(a, b) = 1$).
-    \item \textbf{Euler's Theorem:} Generalization of Fermat's Little Theorem: $a^{\phi(n)} \equiv 1 \pmod n$ whenever $\gcd(a, n) = 1$.
+    \item \textbf{Euler's Theorem:} Generalization of Fermat's Little Theorem: $a^{\phi(n)} \equiv 1 \pmod n$ whenever $\gcd(a, n) = 1$ (with the generalized tail shift $a^B \equiv a^{\phi(n)+(B \bmod \phi(n))} \pmod n$ for any $a$ when $B \ge \phi(n)$).
+    \item \textbf{Extended Euclidean Algorithm:} Forward iterative extension of Euclid's GCD algorithm that tracks B\'{e}zout coefficients $(x, y)$ alongside each remainder in $O(\log(\min(|a|, |b|) + 2))$ time.
     \item \textbf{Fermat's Little Theorem:} For prime $p$ and $p \nmid a$, $a^{p-1} \equiv 1 \pmod p$, immediately giving $a^{-1} \equiv a^{p-2} \pmod p$.
-    \item \textbf{Modular Multiplicative Inverse:} An integer $x$ with $a \cdot x \equiv 1 \pmod m$; replaces division inside modular arithmetic (exists if and only if $\gcd(a, m) = 1$).
+    \item \textbf{Linear Congruence:} An equation $ax \equiv b \pmod m$; solvable iff $g = \gcd(a, m) \mid b$, yielding $g$ distinct solutions modulo $m$.
+    \item \textbf{Modular Multiplicative Inverse:} For $m \ge 2$, an integer $x \in [0, m - 1]$ with $a \cdot x \equiv 1 \pmod m$; replaces division inside modular arithmetic (exists if and only if $\gcd(a, m) = 1$).
     \item \textbf{Modulus ($m$ or $n$):} The positive integer at which clock arithmetic wraps back to $0$.
-    \item \textbf{Overflow:} Exceeding the maximum value representable by a fixed-width integer type (e.g., $2^{31}-1$ for 32-bit \texttt{int}, $2^{63}-1$ for 64-bit \texttt{int64\_t}).
+    \item \textbf{Multiplicative Order:} The smallest positive exponent $d \ge 1$ such that $a^d \equiv 1 \pmod n$ (for $\gcd(a, n) = 1$); always divides $\phi(n)$.
+    \item \textbf{Orthogonal Switch:} In CRT, a term $e_i = M_i \cdot (M_i^{-1} \bmod n_i)$ that equals $1 \pmod{n_i}$ and $0$ modulo every other clock $n_j$ ($j \neq i$).
+    \item \textbf{Overflow:} Exceeding the maximum value representable by a fixed-width integer type (e.g., $2^{31}-1$ for 32-bit \texttt{int}, $2^{63}-1$ for 64-bit \texttt{std::int64\_t}).
+    \item \textbf{Pigeonhole Principle:} Placing more than $k$ items into $k$ buckets guarantees at least one bucket holds two or more items (driving cycle detection and repunit proofs).
     \item \textbf{Repunit:} A base-10 integer consisting solely of the digit $1$ ($1, 11, 111, \dots$).
-    \item \textbf{Residue Class ($[r]$):} The infinite set of all integers sharing remainder $r$ modulo $m$.
+    \item \textbf{Residue Class ($[r]$) \& Residue-Class Bucketing:} The infinite set of integers sharing remainder $r$ modulo $m$; grouping array/string indices by \texttt{i \% k} enforces periodic consistency.
+    \item \textbf{Ring ($\mathbb{Z}/m\mathbb{Z}$):} An algebraic system closed under addition, subtraction, and multiplication (where division is only available for elements coprime to $m$).
+    \item \textbf{Undefined Behavior (UB):} Operations (such as signed integer overflow or \texttt{INT64\_MIN / -1} in C++) for which the language standard imposes no guarantees.
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
 \begin{itemize}
-    \item $a \equiv b \pmod m$: $a$ and $b$ are congruent modulo $m$ ($m \mid (a - b)$).
+    \item $\mathbb{Z}$ / $\mathbb{Z}/m\mathbb{Z}$: All integers $\{\dots, -1, 0, 1, \dots\}$ / the finite ring of $m$ residue classes $\{[0], \dots, [m - 1]\}$.
+    \item $a \equiv b \pmod m$ / $a \not\equiv b \pmod m$: $a$ and $b$ are congruent / not congruent modulo $m$.
+    \item $\Longleftrightarrow$ / $\implies$: ``If and only if'' (two-way equivalence) / ``implies'' (one-way logical consequence).
     \item $m \mid a$ / $m \nmid a$: ``$m$ divides $a$ evenly'' / ``$m$ does not divide $a$''.
-    \item $\gcd(a, b)$: Greatest common divisor of $a$ and $b$.
-    \item $a^{-1} \bmod m$: Modular multiplicative inverse of $a$ modulo $m$.
+    \item $\gcd(a, b)$ / $\operatorname{lcm}(a, b)$: Greatest common divisor / least common multiple of $a$ and $b$.
+    \item $a^{-1} \bmod m$: Modular multiplicative inverse of $a$ modulo $m$ ($m \ge 2$).
     \item $\phi(n)$: Euler's Totient Function---number of integers in $[1, n]$ coprime to $n$.
-    \item $\mathbb{Z}/m\mathbb{Z}$: The finite ring of residue classes $\{[0], [1], \dots, [m - 1]\}$ modulo $m$.
-    \item $\lfloor x \rfloor$: Floor of $x$ (largest integer $\le x$).
+    \item $\sum$ / $\prod$: Summation (repeated addition) / product (repeated multiplication) over an index set.
+    \item $n!$ / $\binom{n}{k}$: Factorial $1 \cdot 2 \cdots n$ / binomial coefficient ``$n$ choose $k$'' (\modlink{m01}{Module~01}).
+    \item $\lfloor x \rfloor$: Floor of $x$ (largest integer $\le x$, i.e., rounded down).
 \end{itemize}
 
 % ============================================================================
@@ -1313,10 +1782,10 @@ Repunit remainder scan & $O(k)$ & $O(1)$ & Smallest all-ones multiple of $k$ \\
 
 \subsection*{Free Online Resources (Start Here)}
 \begin{itemize}
-    \item \textbf{CP-Algorithms: Algebra} (\texttt{cp-algorithms.com}) --- Clean C++ derivations for binary exponentiation, Extended Euclid, modular inverses, Euler's Totient, and CRT.
-    \item \textbf{Art of Problem Solving Wiki} (\texttt{artofproblemsolving.com/wiki}) --- Accessible introductions to modular arithmetic, Fermat's Little Theorem, and CRT with worked math puzzles.
-    \item \textbf{Brilliant.org: Number Theory} (\texttt{brilliant.org/courses/number-theory}) --- Interactive puzzle-driven exploration of clock arithmetic and modular inverses.
-    \item \textbf{Project Euler} (\texttt{projecteuler.net}) --- Problems 26 (reciprocal cycles), 48 (last ten digits of self-powers), and 97 (last ten digits of a huge prime) apply this module directly.
+    \item \textbf{CP-Algorithms: Algebra} (\url{https://cp-algorithms.com}) --- Clean C++ derivations for binary exponentiation, Extended Euclid, batch inverses, Euler's Totient, and generalized CRT.
+    \item \textbf{Art of Problem Solving Wiki} (\url{https://artofproblemsolving.com/wiki}) --- Accessible introductions to modular arithmetic, Fermat's Little Theorem, and CRT with worked math puzzles.
+    \item \textbf{Brilliant.org: Number Theory} (\url{https://brilliant.org/courses/number-theory}) --- Interactive puzzle-driven exploration of clock arithmetic and modular inverses.
+    \item \textbf{Project Euler} (\url{https://projecteuler.net}) --- Problems 26 (reciprocal cycles), 48 (last ten digits of self-powers), and 97 (last ten digits of a huge prime) apply this module directly.
 \end{itemize}
 
 \subsection*{Books (When You Are Ready to Go Deeper)}
@@ -1335,51 +1804,47 @@ Repunit remainder scan & $O(k)$ & $O(1)$ & Smallest all-ones multiple of $k$ \\
 \noindent
 Solve these six mixed cold-start drills on scratch paper \emph{without} looking back at the chapter. Each drill tests a different thinking mode with zero hints about which subsection applies.
 
+\begingroup\small
+\setlength{\parskip}{1pt}
 \begin{tryitbox}{Triage}{Cold-Start Modular Diagnosis}{ex9}
 Identify the exact tool and time complexity for each disguised scenario:
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt, topsep=1pt]
     \item \textbf{Last Three Digits:} Compute the final $3$ decimal digits of $3^{10^{15}}$.
-    \item \textbf{Probability Mod Prime:} A DP counts $W$ winning configurations out of $10!$ equally likely permutations and asks for $(W / 10!) \bmod (10^9 + 7)$.
-    \item \textbf{Backup Alignment:} Three jobs run every $4$, $9$, and $5$ hours starting at offsets $1$, $2$, and $3$. Find the first hour they all collide.
+    \item \textbf{Probability Mod Prime:} A DP counts $W$ winning states out of $10!$ permutations and asks for $(W / 10!) \bmod (10^9 + 7)$.
+    \item \textbf{Backup Alignment:} Three jobs run every $4$, $9$, and $5$ hours starting at offsets $1$, $2$, and $3$; determine when they first align (bonus: find the exact hour $x$).
 \end{enumerate}
 \end{tryitbox}
 
 \begin{tryitbox}{Trace}{Affine Cipher Key via Extended Euclid}{ex10}
-An affine cipher over the 26-letter English alphabet encrypts letter $x$ as $(7x + 3) \bmod 26$. Decrypting requires $7^{-1} \bmod 26$. Compute $7^{-1} \bmod 26$ by hand using the Extended Euclidean Algorithm (forward divisions + back-substitution) and verify your answer.
+An affine cipher over the 26-letter alphabet encrypts letter $x$ as $(7x + 3) \bmod 26$. Decrypting requires $7^{-1} \bmod 26$. Compute $7^{-1} \bmod 26$ by hand using Extended Euclid (forward divisions + back-substitution or recipe table) and verify your answer.
 \end{tryitbox}
 
-\begin{tryitbox}{Debug}{Fermat's Theorem on a Composite Modulus}{ex11}
-To compute $3^{-1} \bmod 10$, someone applies Fermat's formula $a^{m - 2} \bmod m$:
-\[
-    3^{10 - 2} \bmod 10 = 3^8 \bmod 10 = 6{,}561 \bmod 10 = 1.
-\]
-Show why $1$ is \emph{not} $3^{-1} \bmod 10$, explain which precondition failed, and compute the true inverse $3^{-1} \bmod 10$ using Euler's Theorem ($\phi(10)$) or Extended Euclid.
+\begin{tryitbox}{Debug}{Fermat's Formula on a Composite Modulus}{ex11}
+To compute $5^{-1} \bmod 14$, someone applies Fermat's formula $a^{m - 2} \bmod m$: $5^{14 - 2} \bmod 14 = 5^{12} \bmod 14 \equiv 1$.
+Show why $1$ is \emph{not} $5^{-1} \bmod 14$, state which precondition failed, and compute the true inverse $5^{-1} \bmod 14$ using Euler's Theorem ($\phi(14)$) or Extended Euclid.
 \end{tryitbox}
 
-\begin{tryitbox}{Twist}{Modular Subtraction and Division Together}{ex12}
-Working modulo the prime $M = 11$ with $a = 3$ and $b = 8$, evaluate both:
-\[
-    (a - b) \bmod 11 \qquad \text{and} \qquad (a / b) \bmod 11,
-\]
-ensuring both final results lie in $[0, 10]$. Verify your quotient by multiplying back by $b$.
+\begin{tryitbox}{Twist}{Subarray Sums Divisible by $K$ With Negatives}{ex12}
+Given \texttt{arr = [3, -5, 2, 6, -2]} and $K = 4$, compute the prefix sums $P[0 \dots 5]$ and their canonical remainders modulo $4$, then count how many contiguous subarrays have sum divisible by $4$. Explain which match would vanish if you used raw C++ \texttt{\%}.
 \end{tryitbox}
 
 \begin{tryitbox}{Edge Cases}{Boundary Stress Test}{ex13}
 Evaluate or classify each boundary case without guessing:
-\begin{enumerate}
+\begin{enumerate}[itemsep=1pt, topsep=1pt]
     \item $0^0 \bmod 7$ (by the \texttt{mod\_pow} empty-product convention) and $5^{100} \bmod 1$.
-    \item Does $6^{-1} \bmod 9$ exist? Why or why not?
-    \item What does \texttt{safe\_mod(-14, 7)} return?
+    \item Does $6^{-1} \bmod 9$ exist? What about $6x \equiv 3 \pmod 9$?
+    \item On $2^B \bmod 12$ ($\phi(12) = 4$), compare the generalized Euler formula $2^{4 + (B \bmod 4)} \bmod 12$ against the true value at $B = 1$ ($< \phi$) vs.\ $B = 6$ ($\ge \phi$).
 \end{enumerate}
 \end{tryitbox}
 
 \begin{tryitbox}{Derive}{Discovering Multiplicative Order Modulo $7$}{ex14}
 Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
-\begin{enumerate}
-    \item What is the smallest positive cycle length (order) $d$ where $2^d \equiv 1 \pmod 7$, and how does $d$ relate to $\phi(7) = 6$?
+\begin{enumerate}[itemsep=1pt, topsep=1pt]
+    \item What is the smallest positive cycle length (order) $d$ where $2^d \equiv 1 \pmod 7$, and why must $d$ divide $\phi(7) = 6$?
     \item Use that cycle length to compute $2^{1000} \bmod 7$ in two lines.
 \end{enumerate}
 \end{tryitbox}
+\endgroup
 
 % ============================================================================
 \section*{Solutions to Pen-and-Paper Exercises}
@@ -1387,7 +1852,8 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
 \markboth{Solutions to Pen-and-Paper Exercises}{}
 % ============================================================================
 
-\begin{enumerate}
+\begingroup\setlength{\parskip}{2pt}
+\begin{enumerate}[itemsep=2pt, topsep=2pt]
     \item \label{sol:ex1}\textbf{Exercise 1 (Edge Cases) --- C++ \texttt{\%} vs.\ Math Modulo:}
     $(-1) \bmod 7$: C++ \texttt{-1}, math $\mathbf{6}$;\;
     $(-14) \bmod 7$: C++ \texttt{0}, math $\mathbf{0}$;\;
@@ -1397,49 +1863,50 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
 
     \item \label{sol:ex2}\textbf{Exercise 2 (Debug) --- Overflow \& Broken Division:}
     \textbf{Bug 1:} \texttt{a * b} $= 10^{18}$ overflows 32-bit \texttt{int} (UB!). Cast to \texttt{std::int64\_t}.
-    \textbf{Bug 2:} Raw integer division after \texttt{\% M} is invalid! Multiply by $2^{-1} \bmod M = (M + 1) / 2 = 500{,}000{,}004$.
-    True value: $10^9 \equiv -7 \pmod M \implies a \cdot b \equiv (-7)^2 = 49 \pmod M$. Multiply by $2^{-1}$: $(49 \times 500{,}000{,}004) \bmod M = (24 \times M + 500{,}000{,}028) \bmod M = \mathbf{500{,}000{,}028}$ (check: $2 \times 500{,}000{,}028 = 1{,}000{,}000{,}056 = M + 49 \equiv 49$).
-    \trapnote{Thinking \texttt{prod / 2} works because the original $ab$ was even---reducing modulo an odd prime $M$ can flip parity ($49$ is odd!), so you still need $2^{-1} \bmod M$.}
+    \textbf{Bug 2:} Raw integer division after \texttt{\% M} is invalid! First reduce $10^9 \equiv -7 \pmod M \implies ab \equiv (-7)^2 = 49 \pmod M$.
+    \textbf{Elementary even-shift (Section~2.1):} Add one copy of odd $M$: $49 \equiv 49 + M = 1{,}000{,}000{,}056 \pmod M$, which is even, so halving gives $\mathbf{500{,}000{,}028}$!
+    \textbf{Inverse method (Section~2.3):} Since $2 \cdot \frac{M+1}{2} = M + 1 \equiv 1 \pmod M$, we have $2^{-1} = \frac{M+1}{2} = 500{,}000{,}004$, and $49 \cdot \frac{M+1}{2} = 24(M + 1) + \frac{M+1}{2} \equiv 24 + 500{,}000{,}004 = \mathbf{500{,}000{,}028} \pmod M$.
+    \trapnote{Thinking \texttt{prod / 2} works because the original $ab$ was even---reducing modulo an odd prime $M$ can flip parity ($49$ is odd!), so you must shift by $M$ or multiply by $2^{-1} \bmod M$.}
 
-    \item \label{sol:ex3}\textbf{Exercise 3 (Trace) --- Binary Exponentiation $3^{13} \bmod 7$:}
-    $13 = (1101)_2$. Start $\text{res} = 1, \text{base} = 3$:
+    \item \label{sol:ex3}\textbf{Exercise 3 (Trace) --- Binary Exponentiation $3^{11} \bmod 7$:}
+    $11 = 8 + 2 + 1 = (1011)_2$. Start $\text{res} = 1, \text{base} = 3$:
     $b_0 = 1 \to \text{res} = 3,\; \text{base} = 9 \equiv 2$;\;
-    $b_1 = 0 \to \text{res} = 3,\; \text{base} = 4$;\;
-    $b_2 = 1 \to \text{res} = 12 \equiv 5,\; \text{base} = 16 \equiv 2$;\;
-    $b_3 = 1 \to \text{res} = 10 \equiv \mathbf{3}$.
-    Check: $3^{13} = (3^6)^2 \cdot 3 \equiv 1^2 \cdot 3 = 3 \pmod 7$.
-    \trapnote{Reading the bits of $13 = 1101_2$ left-to-right while updating \texttt{base = base * base}---the iterative \texttt{exp >{}>= 1} loop consumes bits right-to-left ($b_0$ first).}
+    $b_1 = 1 \to \text{res} = 6,\; \text{base} = 4$;\;
+    $b_2 = 0 \to \text{res} = 6,\; \text{base} = 16 \equiv 2$;\;
+    $b_3 = 1 \to \text{res} = 12 \equiv \mathbf{5}$ (stop; no final square).
+    Check: $3^{11} = 3^6 \cdot 3^5 \equiv 1 \cdot 243 = 34 \times 7 + 5 \equiv \mathbf{5} \pmod 7$.
+    \trapnote{Reading the bits of $11 = 1011_2$ left-to-right while updating \texttt{base = base * base}---the iterative \texttt{exp >{}>= 1} loop consumes bits right-to-left ($b_0$ first).}
 
-    \item \label{sol:ex4}\textbf{Exercise 4 (Trace) --- $5^{-1} \bmod 11$ Two Ways:}
-    \textbf{(1) Extended Euclid:} $11 = 2 \times 5 + 1 \implies 1 = 11 - 2 \times 5$, so $-2 \times 5 \equiv 1 \pmod{11} \implies 5^{-1} \equiv -2 \equiv \mathbf{9} \pmod{11}$.
-    \textbf{(2) Fermat:} $5^2 \equiv 3,\; 5^4 \equiv 9,\; 5^8 \equiv 81 \equiv 4 \implies 5^9 = 5^8 \cdot 5 \equiv 20 \equiv \mathbf{9} \pmod{11}$. Check: $5 \times 9 = 45 \equiv 1$.
-    \trapnote{Leaving the negative B\'{e}zout coefficient $-2$ unnormalized instead of adding $11$ to get $9 \in [0, 10]$.}
+    \item \label{sol:ex4}\textbf{Exercise 4 (Trace) --- $9^{-1} \bmod 23$ Two Ways:}
+    \textbf{(1) Extended Euclid:} Forward: $23 = 2(9) + 5$,\; $9 = 1(5) + 4$,\; $5 = 1(4) + 1$. Back-sub: $1 = 5 - 4 = 5 - (9 - 5) = 2(5) - 9 = 2(23 - 2 \cdot 9) - 9 = 2(23) - 5(9)$. Thus $9^{-1} \equiv -5 \equiv -5 + 23 = \mathbf{18} \pmod{23}$.
+    \textbf{(2) Fermat ($21 = 16 + 4 + 1$):} $9^2 = 81 \equiv 12$,\; $9^4 \equiv 144 \equiv 6$,\; $9^8 \equiv 36 \equiv 13$,\; $9^{16} \equiv 169 \equiv 8 \implies 9^{21} = 9^{16} \cdot 9^4 \cdot 9 \equiv 8 \cdot 6 \cdot 9 = 48 \cdot 9 \equiv 2 \cdot 9 = \mathbf{18} \pmod{23}$. Check: $9 \times 18 = 162 = 7 \times 23 + 1 \equiv 1$.
+    \trapnote{Leaving the negative B\'{e}zout coefficient $-5$ unnormalized instead of adding $23$ to get $18 \in [0, 22]$.}
 
     \item \label{sol:ex5}\textbf{Exercise 5 (Trace) --- Two-Clock CRT:}
     $N = 5 \times 7 = 35$, $M_1 = 7$, $M_2 = 5$.
     Inverses: $7^{-1} \equiv 2^{-1} \equiv 3 \pmod 5$ ($21 \equiv 1$);\; $5^{-1} \equiv 3 \pmod 7$ ($15 \equiv 1$).
     $x \equiv 3(7)(3) + 4(5)(3) = 63 + 60 = 123 \equiv \mathbf{18} \pmod{35}$. Check: $18 \bmod 5 = 3,\; 18 \bmod 7 = 4$.
-    \trapnote{Inverting $n_i$ modulo $M_i$ instead of inverting $M_i$ modulo $n_i$---each switch must satisfy $M_i \cdot M_i^{-1} \equiv 1 \pmod{n_i}$.}
+    \trapnote{Inverting $n_i$ modulo $M_i$ instead of inverting $M_i$ modulo $n_i$---each switch must satisfy $M_i \cdot (M_i^{-1} \bmod n_i) \equiv 1 \pmod{n_i}$.}
 
     \item \label{sol:ex6}\textbf{Exercise 6 (Debug) --- Broken Euler Reduction on $2^{100} \bmod 12$:}
-    \textbf{(1)} $\gcd(2, 12) = 2 \neq 1$, so Euler's shortcut does not apply (also $2^{100}$ is even, so it can never be $\equiv 1 \pmod{12}$!).
-    \textbf{(2)} Powers: $2^1 = 2,\; 2^2 = 4,\; 2^3 = 8,\; 2^4 = 16 \equiv 4,\; 2^5 \equiv 8$. Every even exponent $\ge 2$ gives $\mathbf{4}$, so $2^{100} \equiv \mathbf{4} \pmod{12}$.
+    \textbf{(1)} $\gcd(2, 12) = 2 \neq 1$, so basic Euler reduction does not apply (also $2^{100}$ is even, so it can never be $\equiv 1 \pmod{12}$!).
+    \textbf{(2)} Powers: $2^1 = 2,\; 2^2 = 4,\; 2^3 = 8,\; 2^4 = 16 \equiv 4,\; 2^5 \equiv 8$. Every even exponent $\ge 2$ gives $\mathbf{4}$. Generalized Euler confirms: $100 \ge 4 \implies 2^{4 + (100 \bmod 4)} = 2^4 = 16 \equiv \mathbf{4} \pmod{12}$.
     \trapnote{Applying $a^B \equiv a^{B \bmod \phi(n)} \pmod n$ without checking $\gcd(a, n) = 1$ first.}
 
     \item \label{sol:ex7}\textbf{Exercise 7 (Twist) --- Last Two Digits of $7^{2026}$:}
-    $\gcd(7, 100) = 1$ and $\phi(100) = 100(1 - \frac{1}{2})(1 - \frac{1}{5}) = 40$, so $7^{2026} \equiv 7^{26} \pmod{100}$. Better yet, $7^2 = 49$ and $7^4 = 49^2 = 2401 \equiv 1 \pmod{100}$, so $7^{26} = (7^4)^6 \cdot 7^2 \equiv 1 \cdot 49 = \mathbf{49} \pmod{100}$.
+    $\gcd(7, 100) = 1$ and $\phi(100) = 100(1 - \frac{1}{2})(1 - \frac{1}{5}) = 40$, so $7^{2026} \equiv 7^{26} \pmod{100}$. Even shorter: $7^2 = 49$ and $7^4 = 49^2 = 2401 \equiv 1 \pmod{100}$, so $7^{26} = (7^4)^6 \cdot 7^2 \equiv 1 \cdot 49 = \mathbf{49} \pmod{100}$.
     \trapnote{Computing $\phi(100) = 99$ by mistaking $100$ for a prime instead of factoring $100 = 2^2 \cdot 5^2 \implies \phi(100) = 40$.}
 
     \item \label{sol:ex8}\textbf{Exercise 8 (Debug) --- Bugs in \texttt{mod\_pow\_buggy}:}
-    \textbf{Bug 1:} Failing to normalize \texttt{a = safe\_mod(a, m)} before the loop leaves negative \texttt{a} returning negative results and large \texttt{a} unreduced.
-    \textbf{Bug 2:} For $a = 4 \times 10^9$, \texttt{a * a} $= 1.6 \times 10^{19} > 2^{63} - 1 \approx 9.22 \times 10^{18}$, overflowing signed 64-bit \texttt{int64\_t} immediately on iteration 0 (any $a > \lfloor\sqrt{2^{63} - 1}\rfloor = 3{,}037{,}000{,}499$ overflows before reduction).
-    \textbf{Bonus:} When $m = 1, b = 0$, the loop never runs and returns $1$ instead of $1 \bmod 1 = 0$.
+    \textbf{Bug 1 (no upfront normalization):} For $a = -3, b = 1$, skipping \texttt{safe\_mod(a, m)} leaves \texttt{res} negative ($-3$ instead of $M - 3$); large $a \ge m$ also enters unreduced.
+    \textbf{Bug 2 (signed 64-bit overflow):} For $a = 4 \times 10^9$, \texttt{a * a} $= 1.6 \times 10^{19} > 2^{63} - 1 \approx 9.22 \times 10^{18}$, triggering signed overflow UB immediately on iteration 0 (any unreduced $a > 3{,}037{,}000{,}499$ overflows). Listing~1 normalizes \texttt{b = safe\_mod(base, mod)} first and multiplies via \texttt{mul\_mod}.
+    \textbf{Boundary case ($m = 1, b = 0$):} The loop never executes and returns $1$ instead of $1 \bmod 1 = 0$; Listing~1 guards \texttt{if (mod == 1) return 0;}.
     \trapnote{Forgetting to reduce \texttt{base} \emph{before} the first squaring, or assuming \texttt{res = 1} is already reduced when \texttt{m == 1}.}
 
     \item \label{sol:ex9}\textbf{Exercise 9 (Triage) --- Cold-Start Modular Diagnosis:}
-    \textbf{(1)} Binary exponentiation modulo $1{,}000$ in $O(\log 10^{15}) \approx 50$ steps (or reduce exponent mod $\phi(1000) = 400$ first since $\gcd(3, 1000) = 1$).
+    \textbf{(1)} Binary exponentiation modulo $1{,}000$ in $O(\log 10^{15}) \approx 50$ steps (or reduce exponent mod $\phi(1000) = 400$ since $\gcd(3, 1000) = 1$, giving $3^0 \equiv 1$).
     \textbf{(2)} Modular inverse of $10!$ modulo prime $10^9 + 7$ via Fermat ($O(\log M)$).
-    \textbf{(3)} CRT on pairwise coprime moduli $4, 9, 5$ ($N = 180$) in $O(k + \log N)$ time.
+    \textbf{(3)} CRT on pairwise coprime moduli $4, 9, 5$ ($N = 180$) in $O(k + \log N)$ time (bonus exact answer: $x = \mathbf{173}$; check $173 \bmod 4 = 1,\; 173 \bmod 9 = 2,\; 173 \bmod 5 = 3$).
     \trapnote{Thinking ``last 3 digits'' needs BigInt string arithmetic instead of simply taking everything modulo $1{,}000$.}
 
     \item \label{sol:ex10}\textbf{Exercise 10 (Trace) --- Affine Cipher Key $7^{-1} \bmod 26$:}
@@ -1448,28 +1915,30 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
     Thus $7^{-1} \equiv -11 \equiv -11 + 26 = \mathbf{15} \pmod{26}$. Check: $7 \times 15 = 105 = 4 \times 26 + 1 \equiv 1$.
     \trapnote{Dropping a minus sign during back-substitution ($-2(-5) = +10$)---always verify $a \cdot x \bmod m = 1$ at the end!}
 
-    \item \label{sol:ex11}\textbf{Exercise 11 (Debug) --- Fermat Fails on Composite $m = 10$:}
-    $3 \times 1 = 3 \not\equiv 1 \pmod{10}$, so $1$ is wrong! Fermat's Little Theorem requires a \textbf{prime} modulus, and $10 = 2 \times 5$ is composite.
-    Using Euler's Theorem ($\gcd(3, 10) = 1,\; \phi(10) = 4$): $3^{-1} \equiv 3^{\phi(10) - 1} = 3^3 = 27 \equiv \mathbf{7} \pmod{10}$ (check: $3 \times 7 = 21 \equiv 1$).
-    \trapnote{Using $a^{m - 2} \bmod m$ blindly for every modulus---for composite $m$ with $\gcd(a, m) = 1$, the true exponent is $\phi(m) - 1$ (or use Extended Euclid).}
+    \item \label{sol:ex11}\textbf{Exercise 11 (Debug) --- Fermat Fails on Composite $m = 14$:}
+    $5 \times 1 = 5 \not\equiv 1 \pmod{14}$, so $1$ is wrong! Fermat's Little Theorem requires a \textbf{prime} modulus, and $14 = 2 \times 7$ is composite.
+    Using Euler's Theorem ($\gcd(5, 14) = 1,\; \phi(14) = 14(1-\tfrac{1}{2})(1-\tfrac{1}{7}) = 6$): $5^{-1} \equiv 5^{\phi(14) - 1} = 5^5 \pmod{14}$. Since $5^2 = 25 \equiv 11 \equiv -3$, $5^4 \equiv 9$, and $5^5 \equiv 45 \equiv \mathbf{3} \pmod{14}$ (check: $5 \times 3 = 15 \equiv 1$).
+    \trapnote{Using $a^{m - 2} \bmod m$ blindly for every modulus---for composite $m \ge 2$ with $\gcd(a, m) = 1$, the true exponent is $\phi(m) - 1$ (or use Extended Euclid).}
 
-    \item \label{sol:ex12}\textbf{Exercise 12 (Twist) --- Subtraction and Division Mod $11$:}
-    \textbf{Subtraction:} $(3 - 8) \bmod 11 = -5 \equiv -5 + 11 = \mathbf{6} \pmod{11}$.
-    \textbf{Division:} Find $8^{-1} \bmod 11$: $8 \times 7 = 56 = 5 \times 11 + 1 \implies 8^{-1} \equiv 7$. Then $3 \times 7 = 21 \equiv \mathbf{10} \pmod{11}$. Check: $8 \times 10 = 80 = 7 \times 11 + 3 \equiv 3 \pmod{11}$.
-    \trapnote{Reporting $-5$ for modular subtraction or dividing $3 / 8 = 0$ in integer arithmetic instead of multiplying by $8^{-1} \bmod 11$.}
+    \item \label{sol:ex12}\textbf{Exercise 12 (Twist) --- Subarray Sums Divisible by $4$ With Negatives:}
+    Prefix sums $P = [0, 3, -2, 0, 6, 4]$. Canonical remainders mod $4$: $[0, 3, 2, 0, 2, 0]$.
+    Counts: bucket $0$ appears $3$ times ($\binom{3}{2} = 3$ pairs), bucket $2$ appears $2$ times ($\binom{2}{2} = 1$ pair), bucket $3$ appears once ($0$ pairs) $\implies \mathbf{4}$ valid subarrays: \texttt{[3,-5,2]}, \texttt{[3,-5,2,6,-2]}, \texttt{[2,6]}, \texttt{[6,-2]}.
+    Raw C++ \texttt{-2 \% 4} yields \texttt{-2} instead of \texttt{2}, missing the match with $P[4] = 6$ (subarray \texttt{[2, 6]}) and risking negative array indexing!
+    \trapnote{Forgetting the initial empty prefix $P[0] = 0$ (\texttt{cnt[0] = 1}), which drops every valid subarray starting at index $0$.}
 
     \item \label{sol:ex13}\textbf{Exercise 13 (Edge Cases) --- Boundary Stress Test:}
     \textbf{(1)} $0^0 \bmod 7 = \mathbf{1}$ (empty product, loop runs 0 times); $5^{100} \bmod 1 = \mathbf{0}$ (every integer is divisible by $1$).
-    \textbf{(2)} \textbf{Does not exist:} $\gcd(6, 9) = 3 > 1$, so $6x \bmod 9$ only ever hits $\{0, 3, 6\}$ and can never reach $1$.
-    \textbf{(3)} \texttt{safe\_mod(-14, 7)} returns \textbf{0} (since \texttt{-14 \% 7 == 0}, which is not $< 0$).
-    \trapnote{Returning $1$ for $a^b \bmod 1$ because \texttt{result} starts at $1$, or trying to invert a number sharing a factor with the modulus.}
+    \textbf{(2)} $6^{-1} \bmod 9$ \textbf{does not exist} because $g = \gcd(6, 9) = 3 > 1$. However, $6x \equiv 3 \pmod 9$ \textbf{is solvable} because $g = 3 \mid 3$: dividing by $3$ gives $2x \equiv 1 \pmod 3 \implies x \equiv 2 \pmod 3$, yielding $3$ solutions $x \in \{2, 5, 8\} \pmod 9$.
+    \textbf{(3)} At $B = 1 < \phi(12) = 4$: true value $2^1 = \mathbf{2}$, whereas $2^{4 + 1} = 32 \equiv \mathbf{8} \neq 2$ (handle has not yet entered the cycle!). At $B = 6 \ge 4$: true value $2^6 = 64 \equiv \mathbf{4}$, matching $2^{4 + (6 \bmod 4)} = 2^6 \equiv \mathbf{4} \pmod{12}$.
+    \trapnote{Applying the generalized Euler shift $a^{\phi(n) + (B \bmod \phi(n))}$ when $B < \phi(n)$---only activate the shift once $B \ge \phi(n)$.}
 
     \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Multiplicative Order of $2 \bmod 7$:}
     Powers: $2^1 \equiv 2,\; 2^2 \equiv 4,\; 2^3 \equiv 1,\; 2^4 \equiv 2,\; 2^5 \equiv 4,\; 2^6 \equiv 1$.
-    \textbf{(1)} Order $d = \mathbf{3}$, which evenly divides $\phi(7) = 6$ (in group theory, Lagrange's Theorem guarantees the cycle length always divides the total count of coprime elements $\phi(n)$).
+    \textbf{(1)} Order $d = \mathbf{3}$, which evenly divides $\phi(7) = 6$. \emph{Why must $d \mid 6$?} Divide $6$ by $d$: $6 = q d + r$ with $0 \le r < d$. Then $1 \equiv 2^6 = (2^d)^q \cdot 2^r \equiv 1^q \cdot 2^r = 2^r \pmod 7$. Since $d$ is the \emph{smallest} positive exponent hitting $1$, $r$ cannot lie in $[1, d - 1]$, forcing $r = 0$ (i.e., $d \mid 6$).
     \textbf{(2)} $1000 = 3 \times 333 + 1 \implies 2^{1000} = (2^3)^{333} \cdot 2^1 \equiv 1^{333} \cdot 2 = \mathbf{2} \pmod 7$.
     \trapnote{Assuming the shortest cycle always equals $\phi(p) = p - 1$---the true order can be any divisor of $p - 1$, though $a^{p - 1} \equiv 1$ always holds too!}
 \end{enumerate}
+\endgroup
 
 % ============================================================================
 \section*{Version History}
@@ -1492,8 +1961,8 @@ Compute $2^k \bmod 7$ by hand for $k = 1, 2, 3, 4, 5, 6$.
 2026-11-26 & Disabled T1 monospace ligatures and fixed overfull lines in CRT example, C++23 intro, and Complexity Reference table. \\
 2026-11-29 & Math audit (Phase 6A): fixed Ex~8 overflow input ($a = 4 \times 10^9$), added $p \nmid a$ to Fermat formula box, added $b \ge 0, m \ge 1$ precondition, removed $b_0$ overload, and tightened CRT time bound to $O(k + \log N)$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
-2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Zero-Assumed-Math mentoring overhaul (Phase 3.1): added \texttt{prereqbox} onboarding, expanded negative modulo intuition, FOIL proof of modular multiplication, concrete Extended Euclid ($7^{-1} \bmod 10$) and Fermat ($p=5$) traces, 2-clock CRT walkthrough, composite $n=10$ Euler vs.\ Fermat walkthrough, and plain-English glosses. \\
+2026-12-07 & Editorial overhaul (Phase E1.1): removed duplicate Version History row; synced canonical preamble (\texttt{headheight=22pt}) and \texttt{m02\_}-prefixed labels; added Coprime Cancellation Law, forward \texttt{ext\_gcd} recipe table, linear congruences $ax \equiv b \pmod m$, $O(N)$ batch/Montgomery inverses, generalized non-coprime pairwise CRT, Euler lollipop-tail intuition, residue-class bucketing (\texttt{i \% k} wildcards with TikZ diagram + prefix-sum divisibility), and cycle period skipping; added portable 64-bit \texttt{mul\_mod}, fixed \texttt{solve\_crt} overflows, unified $m \ge 2$ inverse convention, stripped Ex~8 spoilers, replaced filler examples/drills, expanded Glossary and \texttt{\textbackslash idxterm} anchors, and smoothed human-to-human transitions throughout. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
