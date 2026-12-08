@@ -1,3 +1,0 @@
-VERDICT: REVISE
-
-- **Ref:** [M15] | **Location:** Line 1066–1068 (Page 16) | **Issue:** `[MAJOR]` The colon-ending lead-in line (*"Lock in the two-clock construction on a quick lighthouse puzzle before generalizing to non-coprime clocks:"*) is stranded at the bottom of Page 16 while Exercise 5 (`tryitbox`) breaks onto Page 17 because it lacks a `\Needspace*` guard (six other `tryitbox` colon lead-ins at Lines 477, 548, 801, 1165, 1432, and 1594 are similarly unguarded). | **Fix:** Add `\Needspace*{11\baselineskip}` immediately before Line 1066 (and before the other unguarded `tryitbox` colon lead-ins at Lines 477, 548, 801, 1165, 1432, 1594 so page reflow cannot strand them).

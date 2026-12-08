@@ -474,6 +474,7 @@ Three hardware-friendly properties make $M = 1{,}000{,}000{,}007$ the universal 
 The second famous prime, $998{,}244{,}353 = 119 \cdot 2^{23} + 1$, shares all three safety bounds \emph{and} packs a giant power of two ($2^{23}$) into $M - 1$, which unlocks fast modular polynomial multiplication (Number Theoretic Transform).
 \end{calloutbox}
 
+\Needspace*{11\baselineskip}
 Before diving into the core theorems, test your negative-modulo reflexes on four small C++ expressions by hand:
 
 \begin{tryitbox}{Edge Cases}{C++ Truncated Remainder vs.\ Mathematical Modulo}{ex1}
@@ -545,6 +546,7 @@ Try $(6 / 2) \bmod 4$: writing $6 = 1 \cdot 4 + 2$ shows that halving $6$ turns 
 \textbf{Rule of thumb:} Never divide directly after taking a modulo. Whenever $\gcd(b, m) = 1$, multiply by the modular inverse $b^{-1} \bmod m$ (Section~\ref{sec:m02_inverses}). When $\gcd(b, m) > 1$ and $b \mid a$, divide \emph{before} reducing modulo $m$, or compute $(a \bmod (bm)) / b$.
 \end{watchoutbox}
 
+\Needspace*{11\baselineskip}
 Here is a classic real-world bug combining both 32-bit overflow and broken modular division---diagnose both lines and find the exact answer using only the rules we have built so far:
 
 \begin{tryitbox}{Debug}{Spotting Modular Overflow and Broken Division}{ex2}
@@ -798,6 +800,7 @@ Before trusting inverses blindly, verify the two exact ways they fail---and see 
 \end{itemize}
 \end{watchoutbox}
 
+\Needspace*{11\baselineskip}
 Try a genuine three-step Extended Euclid inversion on paper now, then verify it via Fermat's Little Theorem:
 
 \begin{tryitbox}{Trace}{Inverting $9 \bmod 23$ via Extended Euclid and Fermat}{ex4}
@@ -1063,6 +1066,7 @@ For pairwise coprime integers $n_1, \dots, n_k \ge 2$ with $N = \prod_{i=1}^{k} 
 \textbf{Read this as:} Each switch $M_i \cdot (M_i^{-1} \bmod n_i)$ equals $1$ on clock $i$ and $0$ on all other clocks. Scale switch $i$ by $a_i$, add them up, and reduce modulo $N$.
 \end{formulabox}
 
+\Needspace*{11\baselineskip}
 Lock in the two-clock construction on a quick lighthouse puzzle before generalizing to non-coprime clocks:
 
 \begin{tryitbox}{Trace}{Syncing Two Blinking Lighthouses (Two-Clock CRT)}{ex5}
@@ -1162,6 +1166,7 @@ Sanity-check both sides of the threshold on $n = 12$ ($\phi(12) = 4$): at $B = 1
 \end{itemize}
 \end{watchoutbox}
 
+\Needspace*{11\baselineskip}
 Catch the non-coprime trap in action right now:
 
 \begin{tryitbox}{Debug}{Breaking Naive Euler Exponent Reduction}{ex6}
@@ -1429,6 +1434,7 @@ A classic puzzle asks for the shortest all-ones number (repunit $R_L$: $1, 11, 1
 Wait---could remainders loop forever without ever hitting $0$? Subtracting two matching repunits gives $R_j - R_i = R_{j - i} \cdot 10^i \equiv 0 \pmod k$ (e.g., $11111 - 11 = 11100 = 111 \cdot 10^2$). When $\gcd(k, 10) = 1$ ($k$ divisible by neither $2$ nor $5$), the Coprime Cancellation Law cancels $10^i$, forcing $k \mid R_{j - i}$---a \emph{shorter} repunit of length $j - i < k$ must already have hit remainder $0$!
 \end{calloutbox}
 
+\Needspace*{11\baselineskip}
 Test your cycle-skipping reflexes on a finite-state machine with a non-empty handle before tackling Section~4:
 
 \begin{tryitbox}{Twist}{Jumping Ahead on a 14-State Lollipop Machine}{ex7}
@@ -1511,7 +1517,7 @@ Work through each problem below on scratch paper before checking Section~5's cod
 \end{example}
 
 \begin{example}[Smallest All-Ones Multiple of $k = 7$ (Streaming Horner Recurrence)]
-\textbf{Blank-page inner monologue:} Suppose a puzzle asks for the shortest all-ones number ($1, 11, 111, \dots$) divisible by $k = 99{,}991$. Trying to build \texttt{11111...} in \texttt{int64\_t} overflows at length $19$! Instead of storing the repunit, stream its remainder modulo $k$ via Horner's rule $r \leftarrow (10r + 1) \bmod k$. Watch the trace on $k = 7$:
+\textbf{Blank-page inner monologue:} Suppose a puzzle asks for the shortest all-ones number ($1, 11, 111, \dots$) divisible by $k = 99{,}991$. Trying to build \texttt{11111...} in \texttt{int64\_t} overflows at length $20$! Instead of storing the repunit, stream its remainder modulo $k$ via Horner's rule $r \leftarrow (10r + 1) \bmod k$. Watch the trace on $k = 7$:
 \begin{enumerate}
     \item Since $\gcd(7, 10) = 1$, Section~3.4's Pigeonhole proof guarantees a solution of length $\le 7$.
     \item Track $r \leftarrow (10r + 1) \bmod 7$ starting from $r = 0$:
@@ -1591,6 +1597,7 @@ Notice the 64-bit multiplication boundary: signed \texttt{std::int64\_t} safely 
 }
 \end{lstlisting}
 
+\Needspace*{11\baselineskip}
 Test your eye for modular overflow and edge cases on this buggy version of \texttt{mod\_pow} before moving on:
 
 \begin{tryitbox}{Debug}{Two Subtle Bugs and a Boundary Case in Modular Exponentiation}{ex8}

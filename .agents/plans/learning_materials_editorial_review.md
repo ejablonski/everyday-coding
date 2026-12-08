@@ -538,7 +538,7 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
 - [x] **E1.2 HARD STOP — User PDF Review & Rubric Calibration:** *(Completed 2026-12-07)*
   - User inspected `02.modular_arithmetic.pdf` and confirmed **all of Module 02 still felt dry and thin**—the `+35%` page cap, `<= 3 subsections` cap, and restricted Stage-4 Human reviewer pushed the rewrite into compressed reference-sheet mode instead of deeply engaging teaching.
   - Calibrated `.agents/plans/learning_materials_editorial_review.md` and `.agents/skills/learning-materials/SKILL.md`: deleted all numeric page/subsection caps, replaced Rule 4 with a very soft Stage-2 scoping guideline, explicitly aligned the mission toward an uncapped deep problem-solving compendium (even 2,000+ pages if earned), lifted Stage-1 dryness caps for The Human, and gave `post-human` full Stage-4 veto power (`THIN-OR-DRY`) while forbidding `post-tech-visual` from shrinking fonts or penalizing page count.
-- [ ] **E1.3 (NEXT STEP) Deep Re-Elevation Pass on `learning_materials/02.modular_arithmetic.tex` Under Calibrated Rubric:**
+- [x] **E1.3 Deep Re-Elevation Pass on `learning_materials/02.modular_arithmetic.tex` Under Calibrated Rubric:** *(Completed 2026-12-08 — 41 → 50 pages, 0 errors, 0 warnings, `cpp_checked=5`, 17/17 Python math suites, 2 new TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
   - Start at **Stage 1** of the **Stage-Gated, Session-Resumable Execution Pipeline** above (stopping after each stage — `Stage 1 → 2 → 3A → 3B → 4` — for the user's prompt) with **zero numeric page/subsection ceilings**, **Rule 5's Clean-Slate Rewrite permission**, fresh **Stage-3A/3B authoring specialists**, and the empowered **Human Reviewer** (Stage-1 uncapped dryness/engagement audit + Stage-4 `post-human` Coffee-Read / Whiteboard Veto Gate).
   - Pre-seeded leads (merge in Stage 2 after blind Stage 1):
     - *Do NOT patch around dry legacy prose (Clean-Slate Rewrite):* The user confirmed **all of Module 02 felt dry**. Treat the entire narrative prose of Sections 1–4 as fair game to scrap and rewrite cleanly from a blank whiteboard—preserving the canonical LaTeX visual shell, good diagrams (`fig:m02_mod_clock`, `fig:m02_bin_exp`, `fig:m02_crt_clocks`, `fig:m02_residue_buckets`), verified C++23 logic, and immutable historical Version History rows.
@@ -608,8 +608,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E1.1 (Pilot 1):** `02.modular_arithmetic.tex` *(baseline overhaul; exposed numeric-cap dryness)* | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E1.2 (Gate 1):** User Pilot Review & Rubric Calibration *(uncapped depth + Human veto)* | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
-| **E1.3 (Pilot 2 — NEXT):** Deep Re-Elevation of `02.modular_arithmetic.tex` *(calibrated rubric)* | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E1.4 (Gate 2):** User Pilot Sign-Off Before Phase E2 | N/A | N/A | `[ ]` | `[ ]` |
+| **E1.3 (Pilot 2):** Deep Re-Elevation of `02.modular_arithmetic.tex` *(calibrated rubric)* | `DONE (2026-12-08)` | `DONE (2026-12-08)` | `DONE (2026-12-08)` | `DONE (2026-12-08)` |
+| **E1.4 (Gate 2 — NEXT):** User Pilot Sign-Off Before Phase E2 | N/A | N/A | `[ ]` | `[ ]` |
 | **E2.1:** `01.combinatorics_permutations.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.2:** `03.number_theory.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.3:** `04.sequences_and_series.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

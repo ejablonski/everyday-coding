@@ -1,3 +1,0 @@
-VERDICT: REVISE
-
-- **Ref:** NEW-REGRESSION `[MAJOR]` `[VERIFY-IN-PYTHON]` | **Location:** Line 1514 (Example 4.5) | **Issue:** Claims that building a repunit `11111...` in `int64_t` overflows at length $19$, which is false and was not checked in `stage4/python_audit_summary.md`: $R_{19} = 1{,}111{,}111{,}111{,}111{,}111{,}111 \le 2^{63} - 1 = 9{,}223{,}372{,}036{,}854{,}775{,}807$, so $R_{19}$ fits in `std::int64_t` and overflow first occurs at length $20$ ($R_{20} > 2^{63} - 1$). | **Fix:** Change `overflows at length $19$` to `overflows at length $20$` and add `R_19 <= INT64_MAX < R_20` to the Python audit.
