@@ -1,0 +1,216 @@
+% ============================================================================
+% Stage 3A Verified TikZ Diagrams for learning_materials/02.modular_arithmetic.tex
+% ============================================================================
+% Compatibility:
+%   - Uses ONLY canonical_preamble.tex / complete_study_guide.tex libraries:
+%       arrows.meta, positioning, decorations.pathreplacing
+%   - Uses ONLY canonical_preamble.tex colors:
+%       primaryblue, accentteal, accentamber, codegreen, codebg, codeframe,
+%       codeink, codegray
+%   - Native 0..15.6cm container width (zero double-scaling / no \resizebox)
+%   - Print-native captions (zero interactivity wording)
+%   - Preserves existing labels:
+%       fig:m02_mod_clock, fig:m02_bin_exp, fig:m02_crt_clocks,
+%       fig:m02_residue_buckets
+% ============================================================================
+
+
+% ============================================================================
+% [E1] Placement: Section 3.3 (Finite-State Cycle Period Skipping)
+%      Also cross-reference from Section 2.8 (Generalized Euler lollipop) via
+%      Figure~\ref{fig:m02_cycle_lollipop}.
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    tailNode/.style={circle, draw=accentamber, fill=accentamber!12, line width=1.2pt, minimum size=0.82cm, font=\small\bfseries, text=accentamber, inner sep=0pt},
+    entryNode/.style={circle, draw=primaryblue, fill=primaryblue!14, line width=1.6pt, minimum size=0.90cm, font=\small\bfseries, text=primaryblue, inner sep=0pt},
+    cycleNode/.style={circle, draw=accentteal, fill=accentteal!12, line width=1.2pt, minimum size=0.82cm, font=\small\bfseries, text=accentteal, inner sep=0pt},
+    landNode/.style={circle, draw=codegreen, fill=codegreen!14, line width=1.6pt, minimum size=0.86cm, font=\small\bfseries, text=codegreen, inner sep=0pt},
+    tailArrow/.style={-{Stealth[length=5.5pt]}, line width=1.3pt, accentamber},
+    cycleArrow/.style={-{Stealth[length=5.5pt]}, line width=1.3pt, accentteal}
+]
+    % Outer container card (natural width 0..15.6cm, zero double-scaling)
+    \draw[draw=codeframe, fill=codebg, rounded corners=4pt, thick] (0.0, -0.82) rectangle (15.6, 5.45);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.35, 5.20)
+        {Finite-State Lollipop ($\rho$-Shape): $f(x) = (x^2 + 3) \bmod 11$ starting from $x_0 = 0$};
+
+    % --- Left Panel: State-Transition Graph (x: 0.35 to 9.30) ---
+    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (0.35, 0.25) rectangle (9.30, 4.65);
+
+    % Handle (tail) nodes
+    \node[tailNode] (n0) at (1.35, 2.55) {0};
+    \node[tailNode] (n1) at (3.35, 2.55) {3};
+
+    % Cycle entry node
+    \node[entryNode] (n2) at (5.35, 2.55) {1};
+
+    % Remaining cycle nodes
+    \node[cycleNode] (n3) at (7.85, 3.65) {4};
+    \node[landNode]  (n4) at (7.85, 1.45) {8};
+
+    % Step-index labels (cleanly outside all edges)
+    \node[font=\scriptsize\bfseries, text=accentamber, above=3pt] at (n0.north) {$x_0$};
+    \node[font=\scriptsize, text=codegray, below=2pt] at (n0.south) {start};
+    \node[font=\scriptsize\bfseries, text=accentamber, above=3pt] at (n1.north) {$x_1$};
+
+    \node[fill=primaryblue!12, draw=primaryblue, rounded corners=2pt, inner sep=2pt,
+          font=\scriptsize\bfseries, text=primaryblue] at (5.10, 3.58) {entry ($x_2$)};
+    \draw[primaryblue!70, thin] (5.18, 3.33) -- (n2.105);
+
+    \node[font=\scriptsize\bfseries, text=accentteal, above=2pt] at (n3.north) {$x_3$};
+    \node[font=\scriptsize\bfseries, text=codegreen, below=2pt] at (n4.south) {$x_4 = x_{100}$};
+
+    % Handle arrows
+    \draw[tailArrow] (n0) -- node[above=2pt, font=\scriptsize, text=codegray] {$f$} (n1);
+    \draw[tailArrow] (n1) -- node[above=2pt, font=\scriptsize, text=codegray] {$f$} (n2);
+
+    % Cycle arrows
+    \draw[cycleArrow] (n2) to[bend left=18] (n3);
+    \draw[cycleArrow] (n3) to[bend left=22] (n4);
+    \draw[cycleArrow] (n4) to[bend left=18] (n2);
+
+    % Center cycle label
+    \node[font=\scriptsize\bfseries, text=accentteal, align=center] at (7.02, 2.55)
+        {Cycle\\$\lambda = 3$};
+
+    % Underbrace for handle length mu = 2
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, accentamber]
+        (1.35, 1.55) -- (5.35, 1.55)
+        node[midway, below=6pt, font=\scriptsize\bfseries, text=accentamber]
+        {Handle (pre-period): $\mu = 2$ steps};
+
+    % --- Right Panel: Skip Formula & Worked Jump (x: 9.60 to 15.25) ---
+    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (9.60, 0.25) rectangle (15.25, 4.65);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (9.85, 4.42)
+        {Jumping to Step $K$ ($K \ge \mu$):};
+
+    \node[draw=primaryblue!40, fill=primaryblue!6, rounded corners=2pt, inner sep=4.5pt,
+          font=\footnotesize\bfseries, text=primaryblue, align=center, text width=4.95cm]
+          at (12.425, 3.48) {$\text{idx} = \mu + \bigl((K - \mu) \bmod \lambda\bigr)$};
+
+    \draw[draw=codeframe!70] (9.85, 2.86) -- (15.00, 2.86);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=5.15cm, text=codeink] at (9.85, 2.68) {
+        \textbf{\color{primaryblue}Worked Jump ($K = 100$):}\\[4pt]
+        1. Enter cycle: $100 - 2 = 98$ steps left.\\[3pt]
+        2. Drop full laps: $98 \bmod 3 = 2$ ($32$ laps).\\[3pt]
+        3. Land at index $2 + 2 = 4$:\\[4pt]
+        \quad {\color{codegreen}\textbf{$x_{100} = x_4 = 8$}} \quad(in $O(\mu + \lambda)$ time!)
+    };
+
+    % --- Bottom Pigeonhole Guarantee Strip ---
+    \node[draw=primaryblue!30, fill=white, rounded corners=3pt, thick, font=\scriptsize, inner sep=4.5pt,
+          minimum width=14.9cm, text=codeink] at (7.80, -0.32) {
+        \textbf{\color{primaryblue}Pigeonhole Guarantee:} With $M$ states ($M = 11$), a repeat occurs in $\le M$ steps ($\mu + \lambda \le M$); any $K \le 10^{18}$ is one lookup.
+    };
+\end{tikzpicture}
+\caption{Finite-state lollipop ($\rho$-shape) for $f(x) = (x^2 + 3) \bmod 11$ starting at $x_0 = 0$. After walking the $\mu = 2$ handle steps ($0 \to 3 \to 1$), the sequence enters a $\lambda = 3$ cycle ($1 \to 4 \to 8 \to 1$) forever, so any step $K \ge \mu$ reduces to index $\mu + ((K - \mu) \bmod \lambda)$.}
+\label{fig:m02_cycle_lollipop}
+\end{figure}
+
+
+% ============================================================================
+% [E2] Placement: Section 2.5 (O(N) Batch Modular Inverses & Montgomery's Trick)
+%      Place immediately after introducing Montgomery's forward-prefix /
+%      single-inverse / backward-peel mechanism on [2, 3, 5, 2] mod 7.
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    inCell/.style={draw=codeframe, fill=white, thick, minimum width=1.12cm, minimum height=0.60cm, rounded corners=2pt, font=\small\bfseries, text=codeink},
+    prefCell/.style={draw=accentteal, fill=accentteal!10, thick, minimum width=1.12cm, minimum height=0.60cm, rounded corners=2pt, font=\small\bfseries, text=accentteal},
+    invCell/.style={draw=primaryblue, fill=primaryblue!10, thick, minimum width=1.12cm, minimum height=0.60cm, rounded corners=2pt, font=\small\bfseries, text=primaryblue},
+    resCell/.style={draw=codegreen, fill=codegreen!12, line width=1.2pt, minimum width=1.12cm, minimum height=0.60cm, rounded corners=2pt, font=\small\bfseries, text=codegreen},
+    fwdArrow/.style={-{Stealth[length=5pt]}, line width=1.2pt, accentteal},
+    bwdArrow/.style={-{Stealth[length=5pt]}, line width=1.2pt, primaryblue},
+    ambArrow/.style={-{Stealth[length=5pt]}, line width=1.3pt, accentamber}
+]
+    % Outer container card (natural width 0..15.6cm, zero double-scaling)
+    \draw[draw=codeframe, fill=codebg, rounded corners=4pt, thick] (0.0, -0.92) rectangle (15.6, 6.10);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.35, 5.85)
+        {Montgomery's Trick: Batch-Inverting $a = [2, 3, 5, 2] \pmod 7$ with Only One Modular Inverse};
+
+    % Inner white work area
+    \draw[draw=codeframe!90, fill=white, rounded corners=3pt, thick] (0.35, 0.15) rectangle (15.25, 5.30);
+
+    % Column headers: i = 0, 1, 2, 3
+    \foreach \idx/\xp in {0/4.05, 1/6.30, 2/8.55, 3/10.80} {
+        \node[font=\scriptsize\bfseries, text=codegray] at (\xp, 4.98) {$i = \idx$};
+    }
+
+    % Row 1: Input array a_i (y = 4.38)
+    \node[anchor=west, font=\scriptsize\bfseries, text=codeink] at (0.60, 4.38) {Input $a_i$:};
+    \node[inCell] (a0) at (4.05, 4.38) {2};
+    \node[inCell] (a1) at (6.30, 4.38) {3};
+    \node[inCell] (a2) at (8.55, 4.38) {5};
+    \node[inCell] (a3) at (10.80, 4.38) {2};
+
+    % Row 2: Forward prefix products P_i mod 7 (y = 3.28)
+    \node[anchor=west, font=\scriptsize\bfseries, text=accentteal, align=left] at (0.60, 3.28)
+        {1. Prefix $P_i$\\[-1pt]{\normalfont\tiny\color{codegray}($P_i = \prod_{j=0}^i a_j \bmod 7$)}};
+    \node[prefCell] (p0) at (4.05, 3.28) {2};
+    \node[prefCell] (p1) at (6.30, 3.28) {6};
+    \node[prefCell] (p2) at (8.55, 3.28) {2};
+    \node[prefCell] (p3) at (10.80, 3.28) {4};
+
+    \draw[fwdArrow] (p0) -- node[above=1pt, font=\scriptsize, text=accentteal] {$\times 3$} (p1);
+    \draw[fwdArrow] (p1) -- node[above=1pt, font=\scriptsize, text=accentteal] {$\times 5$} (p2);
+    \draw[fwdArrow] (p2) -- node[above=1pt, font=\scriptsize, text=accentteal] {$\times 2$} (p3);
+
+    % Row 3: Backward running inverse inv = P_i^{-1} mod 7 (y = 2.12)
+    \node[anchor=west, font=\scriptsize\bfseries, text=primaryblue, align=left] at (0.60, 2.12)
+        {3. Peel $P_i^{-1}$\\[-1pt]{\normalfont\tiny\color{codegray}($\text{inv} \leftarrow \text{inv}\cdot a_i \bmod 7$)}};
+    \node[invCell] (v0) at (4.05, 2.12) {4};
+    \node[invCell] (v1) at (6.30, 2.12) {6};
+    \node[invCell] (v2) at (8.55, 2.12) {4};
+    \node[invCell] (v3) at (10.80, 2.12) {2};
+
+    \draw[bwdArrow] (v3) -- node[above=1pt, font=\scriptsize, text=primaryblue] {$\times a_3(2)$} (v2);
+    \draw[bwdArrow] (v2) -- node[above=1pt, font=\scriptsize, text=primaryblue] {$\times a_2(5)$} (v1);
+    \draw[bwdArrow] (v1) -- node[above=1pt, font=\scriptsize, text=primaryblue] {$\times a_1(3)$} (v0);
+
+    % Right-hand single expensive inverse card (Step 2)
+    \node[draw=accentamber, fill=accentamber!10, line width=1.2pt, rounded corners=3pt,
+          inner sep=5pt, minimum height=1.76cm, align=center, text width=2.70cm, font=\scriptsize, text=codeink]
+          (oneinv) at (13.55, 2.70) {
+        {\bfseries\color{accentamber}2. One Inverse!}\\[4pt]
+        $P_3^{-1} = 4^{-1} \equiv \mathbf{2}$\\[3pt]
+        {\tiny\color{codegray}(only $O(\log p)$ call)}
+    };
+    \draw[ambArrow] (p3.east) -- (oneinv.west |- p3.east);
+    \draw[ambArrow] (oneinv.west |- v3.east) -- (v3.east);
+
+    % Subtle divider before Row 4
+    \draw[draw=codeframe!70, dashed] (0.60, 1.56) -- (14.95, 1.56);
+
+    % Row 4: Recovered individual inverses a_i^{-1} = inv * P_{i-1} mod 7 (y = 0.98)
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen, align=left] at (0.60, 0.98)
+        {4. Output $a_i^{-1}$\\[-1pt]{\normalfont\tiny\color{codegray}($P_i^{-1}\!\cdot P_{i-1} \bmod 7$)}};
+    \node[resCell] (r0) at (4.05, 0.98) {4};
+    \node[resCell] (r1) at (6.30, 0.98) {5};
+    \node[resCell] (r2) at (8.55, 0.98) {3};
+    \node[resCell] (r3) at (10.80, 0.98) {4};
+
+    % Exact peel formulas directly beneath each output cell
+    \node[font=\scriptsize, text=codegray] at (4.05, 0.44) {$4\cdot 1 \equiv 4$};
+    \node[font=\scriptsize, text=codegray] at (6.30, 0.44) {$6\cdot 2 \equiv 5$};
+    \node[font=\scriptsize, text=codegray] at (8.55, 0.44) {$4\cdot 6 \equiv 3$};
+    \node[font=\scriptsize, text=codegray] at (10.80, 0.44) {$2\cdot 2 \equiv 4$};
+
+    % Verification mini-badge in bottom-right of inner card
+    \node[draw=codegreen!50, fill=codegreen!6, rounded corners=2pt, inner sep=4pt,
+          font=\scriptsize, align=center, text width=2.70cm, text=codeink] at (13.55, 0.86) {
+        {\bfseries\color{codegreen}Check ($\bmod\;7$):}\\[2pt]
+        {\tiny $2{\cdot}4,\; 3{\cdot}5,\; 5{\cdot}3,\; 2{\cdot}4 \equiv 1$}
+    };
+
+    % --- Bottom Complexity Banner ---
+    \node[draw=primaryblue!30, fill=white, rounded corners=3pt, thick, font=\scriptsize, inner sep=4.5pt,
+          minimum width=14.9cm, text=codeink] at (7.80, -0.40) {
+        \textbf{\color{primaryblue}Total Cost:} \textbf{1} expensive inverse ($O(\log p)$) $+$ $3(N - 1)$ cheap multiplications $= \mathbf{O(N + \log p)}$ total (vs.\ $O(N \log p)$ individually).
+    };
+\end{tikzpicture}
+\caption{Montgomery's batch-inversion trick on $[2, 3, 5, 2] \pmod 7$. Multiply forward into prefix products $P_i$, invert the single total product $P_3 = 4$ once ($4^{-1} \equiv 2 \pmod 7$), and peel elements off backward in $O(1)$ multiplications each to recover $[4, 5, 3, 4]$.}
+\label{fig:m02_montgomery_peel}
+\end{figure}
