@@ -8,6 +8,6 @@
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-08)`
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-08)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2026-12-08)`
-- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2026-12-08)`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 3B for E1.3 (m02)`
+- **Next Prompt to Resume:** `Run Stage 4 for E1.3 (m02)`

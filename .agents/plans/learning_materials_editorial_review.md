@@ -591,6 +591,10 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"non-coprime periodic collision"` / `"ax \equiv b \pmod m"` $\to$ Generalized CRT / Linear Congruence (`\modlink{m02}{Mod.~02}`).
   - `"invert N numbers mod p"` / `"batch inverses"` $\to$ Linear / Montgomery Batch Inverse (`\modlink{m02}{Mod.~02}`).
   - `"huge decimal string mod m"` / `"power tower a^{b^c} mod m"` $\to$ Horner Mod / Generalized Euler Reduction (`\modlink{m02}{Mod.~02}`).
+- *(From E1.3 `02.modular_arithmetic.tex`):* Additional symptom rows routing to `\modlink{m02}{Mod.~02}`:
+  - `"expected value mod p"` / `"running product or ratio mod p with zero factors"` $\to$ Modular Fractions & $p$-adic Valuation `(non_p_prod, zero_count)` (`\modlink{m02}{Mod.~02}`).
+  - `"longest subarray sum divisible by K (with negatives)"` $\to$ Prefix-Sum First-Index Map `first_idx[safe_mod(P[i], K)]` (`\modlink{m02}{02} / \modlink{m04}{04}`).
+  - `"nested non-coprime power tower a^{b^c} mod n"` $\to$ Generalized Euler with saturating threshold `x < m ? x : m + (x % m)` (`\modlink{m02}{Mod.~02}`).
 
 ---
 
