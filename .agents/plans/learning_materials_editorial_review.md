@@ -177,6 +177,57 @@ Launch **five independent read-only reviewer subagents** in parallel during Stag
 
 ---
 
+## Copy-Pasteable Stage-4 Post-Write Review Prompt Templates
+
+Launch **three fresh, independent, read-only Post-Write Auditors in parallel** during Stage 4 Step 4. Unlike Stage 1, **Post-1 (`post-human`) and Post-2 (`post-scholar`) MUST read the entire revised `<MODULE_PATH>`** (not just `git diff`) so they can catch whole-chapter tonal whiplash, repetition, newly introduced rewrite regressions, and cross-section contradictions against untouched parts of the file.
+
+### Shared Stage-4 Prompt Header (Prepend to Templates S4-1 through S4-3)
+> **Strict Rules (Read-Only Post-Write Gate):** Do NOT edit any files or run write commands. You are verifying the finished Stage-3 rewrite of `<MODULE_PATH>` against `<REVISION_BRIEF>`. Respect **Home vs. Consumer `\modlink` boundaries**, keep all suggestions **platform-agnostic**, and enforce **print-native prose** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros).
+>
+> **Scope Contract (Catch Regressions, Ban Scope Creep):** Flag **both** (a) missed or superficially patched items from `<REVISION_BRIEF>` (cite `[B#]`/`[M#]`/`[E#]`) **and** (b) brand-new `[BLOCKER]`/`[MAJOR]` defects introduced by the Stage-3 rewrite (tag `NEW-REGRESSION`). **Zero new `[EXPANSION]` proposals are allowed in Stage 4.**
+>
+> **Output Format:** Begin with `VERDICT: PASS` (zero remaining or newly introduced `[BLOCKER]`/`[MAJOR]` defects) or `VERDICT: REVISE`. Below the verdict, list only `[BLOCKER]` and `[MAJOR]` findings (max 3 lines each): `- **Ref:** [B#]/[M#]/[E#] or NEW-REGRESSION | **Location:** Line X–Y (or Page P) | **Issue:** ... | **Fix:** ...`.
+
+### Template S4-1: Post-Write Human Reviewer (`post-human`) — *Full-File Voice, Flow & Comprehension*
+> *(Prepend Shared Stage-4 Prompt Header)*
+> You are the **Post-Write Human Reviewer**—a warm, lucid human mentor and careful reader auditing the finished chapter `<MODULE_PATH>` from start to finish. Read the **entire revised `<MODULE_PATH>`** (not just a diff) and compare against `<REVISION_BRIEF>`:
+> `<REVISION_BRIEF>`
+>
+> Audit and flag:
+> 1. **Brief Fulfillment (Substance Over Checkboxes):** Confirm Stage 3 genuinely delivered the pedagogical depth and voice fixes required by `<REVISION_BRIEF>`, rather than pasting a shallow 1–2 sentence patch just to check a box.
+> 2. **Whole-Chapter Continuity & Voice:** Read straight through as a real learner—flag tonal whiplash between newly rewritten and untouched sections, redundant re-explanations across sections, mechanical box-stacking without narrative bridges, newly introduced verbose AI fluff, or lingering dry hand-waves of hard ideas.
+> 3. **Zero-Assumed-Math Comprehension & Prose-to-Code Parity:** Flag any newly introduced unexplained jargon/symbols, cognitive dissonance, skipped algebra steps ("magic `=`"), or remaining mismatches between Sections 2–4 prose/traces and Section 5 code.
+>
+> **Out of Scope:** Formal math edge-case proofs (Post-Write Scholar), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), new `[EXPANSION]` proposals.
+
+### Template S4-2: Post-Write Scholar Reviewer (`post-scholar`) — *Full-File Mathematical Truth & Regressions*
+> *(Prepend Shared Stage-4 Prompt Header)*
+> You are the **Post-Write Scholar Reviewer**—a pedantic mathematician and algorithms professor performing final mathematical sign-off on the finished chapter `<MODULE_PATH>`. Read the **entire revised `<MODULE_PATH>`** (not just a diff), `<REVISION_BRIEF>`, and the Coordinator's Stage-4 Python verification log `<PYTHON_AUDIT_SUMMARY>`:
+> `<REVISION_BRIEF>`
+> `<PYTHON_AUDIT_SUMMARY>`
+>
+> Audit and flag:
+> 1. **Brief Fulfillment (Mathematical Rigor):** Confirm every mathematical `[B#]`/`[M#]`/`[E#]` item in `<REVISION_BRIEF>` is genuinely resolved with exact preconditions and justified bounds (not hand-waved).
+> 2. **New & Modified Math Audit:** Scrutinize every newly written or edited formula, theorem, proof sketch, domain boundary ($0, 1$, negatives, non-coprime, degenerate inputs), complexity justification, diagram annotation, and exercise solution for factual errors or unstated assumptions.
+> 3. **Cross-Section Consistency:** Check newly edited sections against untouched sections (Sections 1–9, Practice Sheet, Solutions, Glossary) for newly introduced contradictions, symbol/notation drift, or stale answers.
+> 4. **Python Audit Completeness:** Verify `<PYTHON_AUDIT_SUMMARY>` actually checked every non-trivial numerical example, trace, formula identity, and exercise answer in the revised chapter—especially **newly added** ones. Flag any unverified non-trivial calculation as `[VERIFY-IN-PYTHON]`.
+>
+> **Out of Scope:** Prose warmth/transitions (Post-Write Human), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), new `[EXPANSION]` proposals.
+
+### Template S4-3: Post-Write Tech & Visual Sign-Off (`post-tech-visual`) — *Diff, C++23, PNGs & `SKILL.md`*
+> *(Prepend Shared Stage-4 Prompt Header)*
+> You are the **Post-Write Tech & Visual Reviewer**—a C++23 engineer, book designer, and `.agents/skills/learning-materials/SKILL.md` guardian. Read `.agents/skills/learning-materials/SKILL.md`, `<REVISION_BRIEF>`, `git diff <MODULE_PATH>`, and inspect ONLY the rendered after-PNG files listed here: `<SCRATCH_AFTER_PNG_FILES>`.
+> `<REVISION_BRIEF>`
+>
+> Audit and flag:
+> 1. **C++23 Safety & Technical Brief Fulfillment:** Confirm every C++23/Cold-Problem item in `<REVISION_BRIEF>` is cleanly implemented, and audit all new/modified listings for overflow hazards (including intermediate multiplications), signed UB (`INT64_MIN`, shifts), bounds/edge-case bugs, `#include` completeness on Section 5 listings, and `using namespace std`.
+> 2. **Rendered PDF Layout (`<SCRATCH_AFTER_PNG_FILES>`):** Inspect the after-PNGs for box fatigue, awkward page breaks, orphan headings, half-empty pages, cramped tables, margin bleeds, TikZ/forest collisions, and 4–5 rendered PDF line (~60–80 word) paragraph rhythm.
+> 3. **`SKILL.md` Compliance & Hygiene:** Confirm zero reader-facing interactivity wording, clean `\idxterm` taxonomy, module-prefixed non-`sol:` labels, clean `\modlink` usage, and a concise print-native Version History row.
+>
+> **Out of Scope:** Formal mathematical proofs (Post-Write Scholar), whole-chapter voice/narrative continuity (Post-Write Human), new `[EXPANSION]` proposals.
+
+---
+
 ## Per-Module Execution Pipeline (Strict 1 Module per Session)
 
 Never batch multiple modules in one session. Execute one module cleanly through all four stages:
@@ -210,7 +261,7 @@ Never batch multiple modules in one session. Execute one module cleanly through 
 2. **Queue `00.problem_solving_guide.tex` Syncs (Phases E1–E4):** Record any new problem signals, patterns, or complexity rows in the **Pending `00.problem_solving_guide` Sync Queue** at the bottom of this plan (applied cleanly in **Phase E5.2** to avoid 17× Version History churn and uncompiled mid-phase edits). *(If an urgent `00.problem_solving_guide.tex` edit is ever made mid-phase, Stage 4 Step 1 MUST also compile and visually verify `00.problem_solving_guide.tex`.)*
 3. Append one concise, print-native `YYYY-MM-DD` row to the module's **Version History**.
 
-### Stage 4: Hard Verification, Python Math Audit & 2-Agent Delta Sign-Off
+### Stage 4: Hard Verification, Python Math Audit & 3-Agent Post-Write Review
 1. **Automated Hygiene, C++23, Build & Interactivity Gate:**
    - Render max 8–10 changed/diagram pages into `<external_scratch_dir>/after/` (separate from `before/` so stale PNGs never collide):
      ```bash
@@ -222,13 +273,14 @@ Never batch multiple modules in one session. Execute one module cleanly through 
      grep -inE '\b(click|clickable|tap|hover|scroll|sidebar|ctrl\+f|alt\+left|interactive)\b' learning_materials/XX.<topic>.tex
      ```
      Confirm **0 hits** outside Further Reading external-site descriptions and immutable historical Version History rows.
-2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_scratch_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added).
+2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_scratch_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added). Capture a concise `<PYTHON_AUDIT_SUMMARY>` listing every verified item and its pass status to pass to `post-scholar` in Step 4.
 3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
-4. **Surgical 2-Agent Diff-Scoped Delta Sign-Off (Hard Cap: Max 2 Rounds):**
-   Launch **2 fresh read-only Delta Auditors in parallel** passing: `(a)` `<external_scratch_dir>/<module>_revision_brief.md` (numbered `[B#]`/`[M#]` checklist), `(b)` `git diff learning_materials/XX.<topic>.tex`, and `(c)` explicit `<scratch>/after/` PNG paths (batched $\le 6$ PNGs if needed):
-   - **Delta-1 (`delta-pedagogy` — Human + Naive Reader):** Audits every `[B#]`/`[M#]` for voice warmth, zero dry 1-sentence hand-waves, zero jargon friction, and Prose-to-Code Parity.
-   - **Delta-2 (`delta-tech-visual` — Scholar + Programmer + Visual/Skill Editor):** Audits every `[B#]`/`[M#]` for math rigor/preconditions, C++23 safety, layout/box spacing on `<scratch>/after/` PNGs, zero interactivity wording, and `\idxterm` taxonomy.
-   - **Strict Delta Contract:** Both return `VERDICT: PASS` (zero remaining `[BLOCKER]`/`[MAJOR]`) or `VERDICT: REVISE` with itemized `[B#]`/`[M#]` failures. **Zero new `[EXPANSION]` proposals allowed in Stage 4.** Any `.tex` edit triggered by `REVISE` **must** re-run Stage 4 Steps 1–2 (and re-render touched PNGs) before Round 2. After **max 2 Delta rounds**, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers to the user).
+4. **3-Agent Post-Write Review & Sign-Off (Hard Cap: Max 2 Rounds):**
+   Launch **3 fresh read-only Post-Write Auditors in parallel** using **Templates S4-1 through S4-3** above:
+   - **Post-1 (`post-human` — Full-File Human & Comprehension Reviewer):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` to verify brief fulfillment, whole-chapter voice/flow continuity, zero tonal whiplash or AI fluff, zero lingering dry hand-waves or unexplained new jargon, and Prose-to-Code Parity.
+   - **Post-2 (`post-scholar` — Full-File Scholar & Regression Auditor):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` + `<PYTHON_AUDIT_SUMMARY>` to verify mathematical rigor on all new/edited content, cross-section consistency against untouched sections, and Python audit coverage of every newly added calculation/trace/exercise.
+   - **Post-3 (`post-tech-visual` — Diff & PNG C++23 + Visual/Skill Sign-Off):** Reads `<external_scratch_dir>/<module>_revision_brief.md`, `git diff learning_materials/XX.<topic>.tex`, explicit `<scratch>/after/` PNG paths (batched $\le 6$ PNGs if needed), and `.agents/skills/learning-materials/SKILL.md` to verify C++23 safety/UB/overflow, rendered layout/box spacing, zero interactivity wording, and `\idxterm`/label hygiene.
+   - **Strict Post-Write Contract:** All three return `VERDICT: PASS` (zero remaining `[B#]`/`[M#]`/`[E#]` gaps and zero newly introduced `[BLOCKER]`/`[MAJOR]` regressions) or `VERDICT: REVISE` with itemized failures (`[B#]`/`[M#]`/`[E#]` or `NEW-REGRESSION`). **Zero new `[EXPANSION]` proposals allowed in Stage 4.** Any `.tex` edit triggered by `REVISE` **must** re-run Stage 4 Steps 1–2 (refreshing `<PYTHON_AUDIT_SUMMARY>` and re-rendering touched PNGs) before Round 2. After **max 2 Post-Write rounds**, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers to the user).
 5. **Cleanup, Dual-Tracker Update & Commit:**
    - Delete `<external_scratch_dir>` completely (PNGs, Python scripts, Revision Brief). Verify `verify_learning_materials.py --strict-dir` is clean.
    - Check off **both** the `- [x]` checkbox in the Phased Rollout Schedule AND the `DONE (YYYY-MM-DD)` row in the Progress Matrix below.
@@ -238,7 +290,7 @@ Never batch multiple modules in one session. Execute one module cleanly through 
 
 ## Special Module Adaptation Rules (Phase E5)
 
-The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `01.`–`17.` 9-section topic skeleton—adapt Stage-1 templates explicitly:
+The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `01.`–`17.` 9-section topic skeleton—adapt both Stage-1 and Stage-4 templates explicitly:
 
 - **`00.cpp_reference.tex` (E5.1):**
   - Exempt from the 9-section topic skeleton, 6-mode/11–14 drill quota, Practice Sheet, Glossary, and Further Reading (`00B` uses an 8-section reference layout, `\whybeat`, and inline drills + Solutions).
@@ -276,7 +328,7 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
   - **Commit Boundary:** Complete Stage 4 Step 5 (commit E1.1 cleanly, check off E1.1, leave E1.2 `[ ]`), report before/after summary + page count, and **HARD STOP the session** before E2.1.
 - [ ] **E1.2 HARD STOP — User PDF Review & Rubric Calibration:**
   - User inspects `02.modular_arithmetic.pdf` to confirm the **"human-to-human" voice, depth, and visual preservation** hit the mark.
-  - Tune any persona prompts or charter guardrails based on user feedback **before** starting Phase E2.
+  - Tune any Stage-1/Stage-4 persona prompts or charter guardrails based on user feedback **before** starting Phase E2.
 
 ### Phase E2: High-Density Math & Core Algorithmic Foundations (1 Module / Session)
 - [ ] **E2.1** `learning_materials/01.combinatorics_permutations.tex`
@@ -321,9 +373,9 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
 
 ## Progress Matrix (Live Agent Tracker)
 
-Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-Persona Audit, Rewrite + Full Python Math Audit, Visual Inspection, and 2-Agent Delta Sign-Off).
+Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-Persona Audit, Rewrite + Full Python Math Audit, Visual Inspection, and 3-Agent Post-Write Sign-Off).
 
-| Deliverable | 5-Persona Audit | Rewrite & Math Verify | Visual & Delta Sign-Off | Status |
+| Deliverable | 5-Persona Audit | Rewrite & Math Verify | Visual & Post-Write Sign-Off | Status |
 |---|---|---|---|---|
 | **E0.1:** Align `.agents/skills/learning-materials/SKILL.md` + `canonical_preamble.tex` | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E0.2:** Pre-Pilot Tooling (`verify_learning_materials.py`) & `complete_study_guide.tex` Parity | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
