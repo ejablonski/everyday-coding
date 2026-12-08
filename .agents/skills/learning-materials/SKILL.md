@@ -286,9 +286,9 @@ Include diagrams wherever visual intuition significantly accelerates comprehensi
 
 When creating or revising a learning material:
 
-1. Read this skill (`SKILL.md`) and check the active plans for open checkpoints:
+1. Read this skill (`SKILL.md`), check `.agents/scratch/` for any active `<module_id>/state.md` resume checkpoint, and check the active plans for open checkpoints:
    - `.agents/plans/learning_materials_v2_upgrades.md` (Compendium, Module 17, Triage Overhaul & Catch2 v3 practice katas roadmap)
-   - `.agents/plans/learning_materials_editorial_review.md` (5-Persona Editorial Review & "Human-to-Human" Expansion plan — executes before Catch2 v3 practice katas)
+   - `.agents/plans/learning_materials_editorial_review.md` (Stage-Gated, Session-Resumable 5-Persona Editorial Review & "Human-to-Human" Expansion plan — executes 1 stage per user prompt using fresh Stage-3A/3B specialists before Catch2 v3 practice katas)
 2. For new modules, copy `.agents/skills/learning-materials/references/canonical_preamble.tex` and assign the next sequential `XX.` prefix.
 3. Author or revise `learning_materials/XX.<topic>.tex` adhering to all Front Matter + Sections 1–9 + Back Matter requirements, the **"Human Explaining to Another Human"** voice & depth standard, Prose-to-Code Parity, the Cold-Problem Test, cross-module referencing (`\modlink`), strict zero-interactivity wording, updated `\idxterm{...}` index tags, 6–8 inline + 5–6 Practice Sheet `tryitbox` drills across all 6 modes, platform-agnostic rules, and diagram guidelines.
 4. Append a single concise `YYYY-MM-DD` row to the document's **Version History** section.
@@ -320,8 +320,8 @@ After creating or revising a learning material document, run all five passes bef
   4. Restrained canonical color harmony (red strictly for pruned/error/conflict states).
   5. Overall book rhythm (no box fatigue, no awkward orphan headers, clean paragraph spacing, strong visual pedagogy at 100% view scale).
   Fix defects, recompile, re-inspect, and delete all temporary PNGs.
-- **Pass 5 (Multi-Persona Adversarial Review — Engagement, Depth, Comprehension & Cold-Problem Test):**
-  For any new module or editorial overhaul pass, **do not rely solely on author self-review**—run the independent read-only **5-Persona Stage-1 Panel** and **3-Agent Stage-4 Post-Write Review** defined in `.agents/plans/learning_materials_editorial_review.md`:
+- **Pass 5 (Multi-Persona Adversarial Review & Clean-Context Specialist Authoring):**
+  For any new module or editorial overhaul pass, **do not rely solely on author self-review or author inside a bloated review context**—follow the stage-gated pipeline (`Stage 1 → 2 → 3A → 3B → 4`, stopping after every stage for the user's prompt and persisting text handoffs under `.agents/scratch/<module_id>/`, deleted in Stage 4 Step 5) in `.agents/plans/learning_materials_editorial_review.md`, using fresh Stage-3A/3B authoring specialists (`cpp-engineer`, conditional `diagram-artist`, `prose-writer`, and Stage-4 `revision-writer`) alongside the independent read-only **5-Persona Stage-1 Panel** and **3-Agent Stage-4 Post-Write Review**:
   1. **The Human (Veto Guardian)** — Audits storytelling, curiosity hooks, and genuine teaching depth with **full Stage-1 (uncapped) and Stage-4 (`THIN-OR-DRY`) veto power** against dry, formulaic, or barely-touched explanations.
   2. **The Naive Reader** — Catches unexplained jargon, cognitive dissonance, skipped algebra steps, trivial filler examples, and prose-to-code mismatches.
   3. **The Scholar** — Audits mathematical rigor, hidden preconditions, complexity justifications, and completeness (including full-file Stage-4 regression & Python audit checks).

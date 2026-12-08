@@ -19,7 +19,7 @@ Earlier overhaul passes fixed factual bugs, built a strong visual design, and ad
 
 ## The 5-Persona Adversarial Review Panel
 
-Every module is audited in **Stage 1** by **five independent, read-only reviewer subagents** launched in parallel before any edits are made. Separating blind reviewers from the authoring Coordinator eliminates "checklist blindness" and keeps responsibilities sharp and non-overlapping.
+Every module is audited in **Stage 1** by **five independent, read-only reviewer subagents** launched in parallel before any edits are made. Separating blind reviewers from the Coordinator and fresh Stage-3 authoring specialists eliminates "checklist blindness", prevents context bloat during writing, and keeps responsibilities sharp and non-overlapping.
 
 ### Persona 1: The Human (`human-mentor`) — *Engagement, Curiosity, Voice & Teaching Depth (Veto Guardian)*
 - **Owns:** Making the chapter genuinely interesting, gripping, and teachable—vivid puzzle/story hooks, honest failed naive attempts, sticky mental models, conversational whiteboard voice, natural narrative bridges, and hunting down EVERY dry, formulaic, or "barely touched" explanation (no cap on dryness/thinness findings).
@@ -124,7 +124,7 @@ Launch **five independent read-only reviewer subagents** in parallel during Stag
 > 2. **Barely-Touched / Crammed Topics (Anti-Summary Rule):** Flag every non-trivial algorithm, theorem, or modeling pattern compressed into 2–5 sentences, a single sub-bullet, or a 1-line "Mini-check" instead of earning its own dedicated subsection and full whiteboard arc (try naive approach $\to$ watch it fail vividly $\to$ build a sticky physical/visual mental model $\to$ walk through a rich concrete trace $\to$ connect to cold problem solving).
 > 3. **Formulaic Cadence & Box Fatigue:** Flag stretches that march mechanically through `formula -> Read this as -> 1-line check -> Watch Out -> next topic` with zero human curiosity, wonder, humor, or *"wait—hold on, why on earth did that just work?"* pauses.
 > 4. **Problem-Solver's Inner Monologue:** Flag places where we show the finished trick without narrating *how a human actually thinks of it* when staring at a blank sheet of paper.
-> 5. **Scrap vs. Patch (`[CLEAN-SLATE REWRITE]`):** Whenever a legacy section, subsection, example, or exercise is fundamentally dry or structurally weak so incremental patching won't save it, explicitly mark it **`[CLEAN-SLATE REWRITE]`** so the Coordinator discards the legacy prose and writes it fresh from scratch!
+> 5. **Scrap vs. Patch (`[CLEAN-SLATE REWRITE]`):** Whenever a legacy section, subsection, example, or exercise is fundamentally dry or structurally weak so incremental patching won't save it, explicitly mark it **`[CLEAN-SLATE REWRITE]`** so Stage 3 discards the legacy prose and writes it fresh from scratch!
 >
 > **Out of Scope:** Formal math edge cases (Scholar), C++ UB/Cold-Problem coverage (Programmer), PDF page breaks/margins (Visual Editor).
 
@@ -183,50 +183,128 @@ Launch **five independent read-only reviewer subagents** in parallel during Stag
 
 ---
 
+## Copy-Pasteable Stage-3 Authoring Subagent Prompt Templates
+
+To prevent a context-bloated Coordinator from authoring prose, code, or TikZ diagrams, **all `.tex` authoring happens inside fresh, write-enabled subagents** split into **Stage 3A (technical specialists in parallel)** followed by **Stage 3B (clean-context prose writer)**—plus a clean-context **Stage-4 Surgical Revision Writer (`S3-R`)** if Stage 4 returns `VERDICT: REVISE`.
+
+Running **Stage 3A before Stage 3B** locks in **100% Prose-to-Code Parity** automatically (the Prose Writer writes Sections 2–4 directly against the finalized, unit-tested C++23 code) and keeps compiler/TikZ debugging noise completely out of the Prose Writer's context window.
+
+### Template S3-A1: C++23 Engineer (`cpp-engineer`) — *Stage 3A (Skipped on `00.problem_solving_guide.tex`)*
+> **Role & Clean Context:** You are the **C++23 Engineer** for `<MODULE_PATH>` (`<MODULE_ID>`). You are running in a fresh write-enabled context.
+>
+> **Inputs to Read:**
+> 1. `.agents/skills/learning-materials/SKILL.md` (C++23 standards, `#include` rules, platform-agnostic & print-native rules).
+> 2. `.agents/scratch/<MODULE_ID>/revision_brief.md` (focus on all C++23, algorithmic implementation, Cold-Problem code pattern, and UB/overflow items).
+> 3. `<MODULE_PATH>` (specifically Section 5 and any inline C++ snippets referenced by the brief).
+>
+> **Strict Rules:**
+> - **NEVER edit `learning_materials/` directly.** Write your final verified listings ONLY to `.agents/scratch/<MODULE_ID>/stage3/sec5_code.tex` and your test log to `.agents/scratch/<MODULE_ID>/stage3/cpp_test_report.md`.
+> - Every Section 5 standalone `lstlisting` MUST include explicit `#include` headers (required by `verify_learning_materials.py --cpp`), zero `using namespace std`, `[[nodiscard]]` where appropriate, safe sentinels (`INF = max() / 2`), and zero signed UB / intermediate multiplication overflow.
+> - **Compile AND Execute Live Runtime Unit Tests:** Copy each listing into an isolated test harness inside `<external_temp_dir>` (strictly outside the repository), compile with `g++ -std=c++23 -Wall -Wextra -Werror`, and run edge-case tests (`0`, `1`, negatives, `INT64_MIN`, max-range `int64_t` multiplications, non-coprime/degenerate inputs, empty containers, randomized stress checks against brute force where applicable).
+> - Delete all temporary `.cpp` files and compiled binaries from `<external_temp_dir>` before finishing.
+>
+> **Outputs to Write:**
+> 1. `.agents/scratch/<MODULE_ID>/stage3/sec5_code.tex` — Clean, drop-in LaTeX `lstlisting` blocks (with brief LaTeX comments noting exact function signatures, invariants, and preconditions so `prose-writer` maintains 100% Prose-to-Code Parity).
+> 2. `.agents/scratch/<MODULE_ID>/stage3/cpp_test_report.md` — Concise table listing every listing name, compiler flags/warnings (`0`), runtime edge cases tested, and pass status.
+
+### Template S3-A2: Diagram Artist (`diagram-artist`) — *Stage 3A (Conditional: Spawn Only When Brief Adds/Rebuilds TikZ or `forest` Diagrams)*
+> **Role & Clean Context:** You are the **Diagram Artist** for `<MODULE_PATH>` (`<MODULE_ID>`). You are running in a fresh write-enabled context dedicated exclusively to TikZ/`forest` visual pedagogy.
+>
+> **Inputs to Read:**
+> 1. `.agents/skills/learning-materials/SKILL.md` (TikZ/`forest` color palette, `lmprunedarrow`, label prefixing, and visual inspection rules).
+> 2. `.agents/skills/learning-materials/references/canonical_preamble.tex` (to verify exact active `\usetikzlibrary` libraries and canonical colors/styles — never invent un-synced macros or libraries).
+> 3. `.agents/scratch/<MODULE_ID>/revision_brief.md` (focus on all diagram creation/rebuild items).
+> 4. Existing figure blocks in `<MODULE_PATH>` (to match visual conventions and avoid label collisions).
+>
+> **Strict Rules:**
+> - **NEVER edit `learning_materials/` directly.** Write your final verified `figure` environments ONLY to `.agents/scratch/<MODULE_ID>/stage3/diagrams.tex` and your inspection notes to `.agents/scratch/<MODULE_ID>/stage3/diagram_report.md`.
+> - Every figure MUST have a clear caption, a module-prefixed label (`\label{fig:<MODULE_ID>_...}`), zero double-scaling, restrained canonical colors (red strictly for pruned/error/conflict states), and zero reader-facing interactivity wording.
+> - **Render & Visually Inspect Every Figure:** Build a minimal standalone `.tex` wrapper using `canonical_preamble.tex` inside `<external_temp_dir>` (strictly outside the repository), compile with `pdflatex`, render each diagram page via `pdftoppm -png -r 150`, and visually inspect every PNG for collisions, overlapping labels, clipped arrows, unreadable subscripts, and page-wide proportions. Iterate until spotless.
+> - Delete all temporary `.tex`, `.pdf`, `.aux`, `.log`, and `.png` files from `<external_temp_dir>` before finishing. **NEVER** save PNGs inside `.agents/scratch/`.
+>
+> **Outputs to Write:**
+> 1. `.agents/scratch/<MODULE_ID>/stage3/diagrams.tex` — Drop-in verified `\begin{figure}...\end{figure}` environments with placement hints in comments.
+> 2. `.agents/scratch/<MODULE_ID>/stage3/diagram_report.md` — List of every figure label, visual inspection checklist result, and placement guidance for `prose-writer`.
+
+### Template S3-B: Fresh Prose & Teaching Writer (`prose-writer`) — *Stage 3B (Runs After Stage 3A)*
+> **Role & Clean Context:** You are the **Prose & Teaching Writer** rewriting `<MODULE_PATH>` (`<MODULE_ID>`). You have a 100% clean context window—your sole mission is to turn this chapter into a gripping, deeply illuminating, print-native "human explaining to another human at a whiteboard" monograph that equips the reader to solve cold problems independently.
+>
+> **Inputs to Read (Read ONLY These):**
+> 1. `.agents/skills/learning-materials/SKILL.md`
+> 2. `.agents/scratch/<MODULE_ID>/revision_brief.md` (your binding checklist of `[B#]`, `[M#]`, `[E#]` items)
+> 3. `.agents/scratch/<MODULE_ID>/reviews/01_human.md` (raw voice, storytelling, and `[CLEAN-SLATE REWRITE]` feedback from The Human)
+> 4. `.agents/scratch/<MODULE_ID>/stage3/sec5_code.tex` *(if present — treat as the locked, unit-tested Section 5 source of truth)*
+> 5. `.agents/scratch/<MODULE_ID>/stage3/diagrams.tex` *(if present — treat as the visually verified figure source of truth)*
+> 6. `<MODULE_PATH>` (current chapter source)
+>
+> **Strict Writing Rules:**
+> 1. **Rule 5 Clean-Slate Rewrite (Scrap Weak Prose Freely):** Preserve the visual/structural shell (canonical preamble styling, `tcolorbox` hierarchy, top-level Front Matter + Sections 1–9 + 3 Back-Matter Sections, verified diagrams, `\modlink`/`\idxterm`/label conventions, and immutable historical Version History rows). Whenever a legacy section, subsection, example, or exercise is dry, stiff, or shallow (especially anything tagged `[CLEAN-SLATE REWRITE]`), **discard the old prose outright and write it fresh from a blank whiteboard.**
+> 2. **Uncapped Earned Depth, Crisp Visual Rhythm:** Zero numeric page or subsection caps! Give every core algorithm, theorem, and problem-modeling pattern its own full subsection, vivid puzzle/story hook, honest failed naive attempt, sticky mental model, concrete worked trace, and cold-problem inner monologue—all broken into airy **4–5 rendered PDF line (~60–80 word) paragraphs** so every page breathes. Never shrink fonts or cram distinct algorithms into bullets to save pages.
+> 3. **100% Prose-to-Code & Diagram Parity:** Integrate `stage3/sec5_code.tex` and `stage3/diagrams.tex` verbatim into `<MODULE_PATH>` (do NOT silently alter tested C++23 logic or verified TikZ coordinates). Make sure Sections 2–4 teach and trace the *exact* algorithms/conventions coded in Section 5 (or provide an explicit worked bridge trace).
+> 4. **Zero Interactivity, Platform-Agnostic, `\modlink` & `\idxterm` Hygiene:** Zero "click/clickable/tap/scroll/sidebar" wording in visible prose; keep `\modlink{mXX}{...}` and `Answer: p.~\pageref*{sol:...}` macros intact; respect Home vs. Consumer boundaries; prefix new non-`sol:` labels (`fig:<MODULE_ID>_...`, `sec:<MODULE_ID>_...`); audit & update `\idxterm{...}` entries (10–20 Title Case, max 2-level, `makeindex`-safe).
+> 5. **Version History:** Append one concise, print-native `YYYY-MM-DD` row to the module's **Version History** table (leave all prior rows untouched unless removing a verbatim duplicate requested in the brief).
+>
+> **Outputs to Write:**
+> 1. Updated `<MODULE_PATH>` directly.
+> 2. `.agents/scratch/<MODULE_ID>/stage3/writer_handoff.md` — Concise summary mapping every `[B#]`/`[M#]`/`[E#]` ID to what was done, listing sections clean-slate rewritten, noting any newly added calculations/examples for Stage-4 Python auditing, and listing exact items to append to the **Pending `00.problem_solving_guide` Sync Queue** (do NOT edit `00.problem_solving_guide.tex` mid-phase unless Phase E5.2).
+
+### Template S3-R: Fresh Surgical Revision Writer (`revision-writer`) — *Stage 4 REVISE Round Only*
+> **Role & Clean Context:** You are the **Surgical Revision Writer** resolving Stage-4 Round-1 `VERDICT: REVISE` findings on `<MODULE_PATH>` (`<MODULE_ID>`) in a fresh write-enabled context.
+>
+> **Inputs to Read (Read ONLY These):**
+> 1. `.agents/skills/learning-materials/SKILL.md`
+> 2. `.agents/scratch/<MODULE_ID>/stage4/revise_r1.md` (the consolidated list of remaining `[B#]`/`[M#]`/`[E#]` gaps, `NEW-REGRESSION` defects, and `THIN-OR-DRY` vetoes)
+> 3. `.agents/scratch/<MODULE_ID>/stage3/sec5_code.tex` and/or `diagrams.tex` *(only if re-updated by `cpp-engineer`/`diagram-artist` for this revision round)*
+> 4. `<MODULE_PATH>`
+>
+> **Strict Rules:**
+> - Fix **every** item in `stage4/revise_r1.md` thoroughly (if `post-human` flagged a `THIN-OR-DRY` section for `[CLEAN-SLATE REWRITE]`, scrap and rewrite that section completely—do not apply a shallow bandage).
+> - Do **not** introduce unrelated new-topic `[EXPANSION]` scope creep.
+> - Preserve all untouched verified sections, canonical formatting, zero interactivity wording, `\idxterm` hygiene, and Version History (update the current `YYYY-MM-DD` row if needed rather than adding a duplicate date row).
+> - Append a short `## Round-1 Revision Notes` section to `.agents/scratch/<MODULE_ID>/stage3/writer_handoff.md` confirming every `revise_r1.md` item addressed.
+
+---
+
 ## Copy-Pasteable Stage-4 Post-Write Review Prompt Templates
 
-Launch **three fresh, independent, read-only Post-Write Auditors in parallel** during Stage 4 Step 4. Unlike Stage 1, **Post-1 (`post-human`) and Post-2 (`post-scholar`) MUST read the entire revised `<MODULE_PATH>`** (not just `git diff`) so they can catch whole-chapter dryness, tonal whiplash, barely-touched topics, newly introduced rewrite regressions, and cross-section contradictions against untouched parts of the file.
+Launch **three fresh, independent, read-only Post-Write Auditors in parallel** during Stage 4 Step 4. Substitute `<MODULE_PATH>`, `<MODULE_ID>`, and `<SCRATCH_AFTER_PNG_FILES>`. Each auditor reads `.agents/scratch/<MODULE_ID>/revision_brief.md` (and `stage4/python_audit_summary.md` for Post-2) **directly from disk** rather than pasting huge blocks into the prompt. Unlike Stage 1, **Post-1 (`post-human`) and Post-2 (`post-scholar`) MUST read the entire revised `<MODULE_PATH>`** (not just `git diff`) so they can catch whole-chapter dryness, tonal whiplash, barely-touched topics, newly introduced rewrite regressions, and cross-section contradictions against untouched parts of the file.
 
 ### Shared Stage-4 Prompt Header (Prepend to Templates S4-1 through S4-3)
-> **Strict Rules (Read-Only Post-Write Gate):** Do NOT edit any files or run write commands. You are verifying the finished Stage-3 rewrite of `<MODULE_PATH>` against `<REVISION_BRIEF>`. Respect **Home vs. Consumer `\modlink` boundaries**, keep all suggestions **platform-agnostic**, and enforce **print-native prose** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros). There are **no numeric page-count or subsection-count caps**—never flag page growth or subsection count as a defect.
+> **Strict Rules (Read-Only Post-Write Gate):** Do NOT edit any files or run write commands. You are verifying the finished Stage-3 rewrite of `<MODULE_PATH>` against `.agents/scratch/<MODULE_ID>/revision_brief.md`. Respect **Home vs. Consumer `\modlink` boundaries**, keep all suggestions **platform-agnostic**, and enforce **print-native prose** (zero "click/clickable/tap/scroll/sidebar" wording; preserve `\modlink` and `Answer: p. XX` macros). There are **no numeric page-count or subsection-count caps**—never flag page growth or subsection count as a defect.
 >
-> **Scope Contract (Catch Regressions & Thinness, Ban Unrelated Scope Creep):** Flag **all** of: (a) missed or superficially patched items from `<REVISION_BRIEF>` (cite `[B#]`/`[M#]`/`[E#]`), (b) brand-new `[BLOCKER]`/`[MAJOR]` defects introduced by the Stage-3 rewrite (tag `NEW-REGRESSION`), and (c) **for `post-human` specifically**, any already-included topic that still reads dry, rushed, formulaic, or barely touched (tag `THIN-OR-DRY` as `[BLOCKER]`/`[MAJOR]`). Proposing *brand-new unrelated topics* (`[EXPANSION]` scope creep) is still disallowed in Stage 4.
+> **Scope Contract (Catch Regressions & Thinness, Ban Unrelated Scope Creep):** Flag **all** of: (a) missed or superficially patched items from `revision_brief.md` (cite `[B#]`/`[M#]`/`[E#]`), (b) brand-new `[BLOCKER]`/`[MAJOR]` defects introduced by the Stage-3 rewrite (tag `NEW-REGRESSION`), and (c) **for `post-human` specifically**, any already-included topic that still reads dry, rushed, formulaic, or barely touched (tag `THIN-OR-DRY` as `[BLOCKER]`/`[MAJOR]`). Proposing *brand-new unrelated topics* (`[EXPANSION]` scope creep) is still disallowed in Stage 4.
 >
 > **Output Format:** Begin with `VERDICT: PASS` (zero remaining or newly introduced `[BLOCKER]`/`[MAJOR]` defects) or `VERDICT: REVISE`. Below the verdict, list only `[BLOCKER]` and `[MAJOR]` findings (max 3 lines each): `- **Ref:** [B#]/[M#]/[E#], NEW-REGRESSION, or THIN-OR-DRY | **Location:** Line X–Y (or Page P) | **Issue:** ... | **Fix:** ...`.
 
 ### Template S4-1: Post-Write Human Reviewer (`post-human`) — *Full-File Engagement, Depth & Comprehension (Veto Guardian)*
 > *(Prepend Shared Stage-4 Prompt Header)*
-> You are the **Post-Write Human Reviewer**—an engaging, lucid human mentor and discerning reader exercising **full editorial veto** over the finished chapter `<MODULE_PATH>`. Read the **entire revised `<MODULE_PATH>`** from start to finish (not just a diff) and compare against `<REVISION_BRIEF>`:
-> `<REVISION_BRIEF>`
+> You are the **Post-Write Human Reviewer**—an engaging, lucid human mentor and discerning reader exercising **full editorial veto** over the finished chapter `<MODULE_PATH>`. Read `.agents/scratch/<MODULE_ID>/revision_brief.md` and the **entire revised `<MODULE_PATH>`** from start to finish (not just a diff).
 >
 > Audit and flag (return `VERDICT: REVISE` if **any** subsection fails the Coffee-Read / Whiteboard Test!):
 > 1. **The Coffee-Read & Engagement Test (Veto Gate):** Read straight through as a real programmer trying to master this subject well enough to solve cold problems independently. Flag **any** subsection that still feels like a dry textbook, sterile summary, patched-over legacy draft, or mechanical `formula -> 1-line check -> Watch Out -> next` cadence—or any topic that is *barely touched* (crammed into 2–5 sentences or buried in a dense bullet) instead of earning a vivid hook, failed naive attempt, sticky mental model, and satisfying walkthrough (`THIN-OR-DRY`; call for a **`[CLEAN-SLATE REWRITE]`** when patching won't fix a weak section).
-> 2. **Brief Fulfillment (Substance Over Checkboxes):** Confirm Stage 3 genuinely delivered the pedagogical depth, stories, and voice fixes required by `<REVISION_BRIEF>`, rather than pasting a shallow patch just to check a box.
+> 2. **Brief Fulfillment (Substance Over Checkboxes):** Confirm Stage 3 genuinely delivered the pedagogical depth, stories, and voice fixes required by `revision_brief.md`, rather than pasting a shallow patch just to check a box.
 > 3. **Whole-Chapter Continuity & Zero-Assumed-Math Parity:** Flag tonal whiplash between newly rewritten and untouched sections, accidental repetition, unexplained newly introduced jargon/symbols, skipped algebra steps ("magic `=`"), or remaining disconnects between Sections 2–4 prose/traces and Section 5 code.
 >
 > **Out of Scope:** Formal math edge-case proofs (Post-Write Scholar), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), unrelated new-topic `[EXPANSION]` requests.
 
 ### Template S4-2: Post-Write Scholar Reviewer (`post-scholar`) — *Full-File Mathematical Truth & Regressions*
 > *(Prepend Shared Stage-4 Prompt Header)*
-> You are the **Post-Write Scholar Reviewer**—a pedantic mathematician and algorithms professor performing final mathematical sign-off on the finished chapter `<MODULE_PATH>`. Read the **entire revised `<MODULE_PATH>`** (not just a diff), `<REVISION_BRIEF>`, and the Coordinator's Stage-4 Python verification log `<PYTHON_AUDIT_SUMMARY>`:
-> `<REVISION_BRIEF>`
-> `<PYTHON_AUDIT_SUMMARY>`
+> You are the **Post-Write Scholar Reviewer**—a pedantic mathematician and algorithms professor performing final mathematical sign-off on the finished chapter `<MODULE_PATH>`. Read `.agents/scratch/<MODULE_ID>/revision_brief.md`, `.agents/scratch/<MODULE_ID>/stage4/python_audit_summary.md`, and the **entire revised `<MODULE_PATH>`** (not just a diff).
 >
 > Audit and flag:
-> 1. **Brief Fulfillment (Mathematical Rigor):** Confirm every mathematical `[B#]`/`[M#]`/`[E#]` item in `<REVISION_BRIEF>` is genuinely resolved with exact preconditions and justified bounds (not hand-waved).
+> 1. **Brief Fulfillment (Mathematical Rigor):** Confirm every mathematical `[B#]`/`[M#]`/`[E#]` item in `revision_brief.md` is genuinely resolved with exact preconditions and justified bounds (not hand-waved).
 > 2. **New & Modified Math Audit:** Scrutinize every newly written or edited formula, theorem, proof sketch, domain boundary ($0, 1$, negatives, non-coprime, degenerate inputs), complexity justification, diagram annotation, and exercise solution for factual errors or unstated assumptions.
 > 3. **Cross-Section Consistency:** Check newly edited sections against untouched sections (Sections 1–9, Practice Sheet, Solutions, Glossary) for newly introduced contradictions, symbol/notation drift, or stale answers.
-> 4. **Python Audit Completeness:** Verify `<PYTHON_AUDIT_SUMMARY>` actually checked every non-trivial numerical example, trace, formula identity, and exercise answer in the revised chapter—especially **newly added** ones. Flag any unverified non-trivial calculation as `[VERIFY-IN-PYTHON]`.
+> 4. **Python Audit Completeness:** Verify `stage4/python_audit_summary.md` actually checked every non-trivial numerical example, trace, formula identity, and exercise answer in the revised chapter—especially **newly added** ones. Flag any unverified non-trivial calculation as `[VERIFY-IN-PYTHON]`.
 >
 > **Out of Scope:** Prose warmth/transitions (Post-Write Human), C++23 UB/overflow and PDF layout/PNGs (Post-Write Tech & Visual), unrelated new-topic `[EXPANSION]` requests.
 
 ### Template S4-3: Post-Write Tech & Visual Sign-Off (`post-tech-visual`) — *Diff, C++23, PNGs & `SKILL.md`*
 > *(Prepend Shared Stage-4 Prompt Header)*
-> You are the **Post-Write Tech & Visual Reviewer**—a C++23 engineer, book designer, and `.agents/skills/learning-materials/SKILL.md` guardian. Read `.agents/skills/learning-materials/SKILL.md`, `<REVISION_BRIEF>`, `git diff <MODULE_PATH>`, and inspect ONLY the rendered after-PNG files listed here: `<SCRATCH_AFTER_PNG_FILES>`.
-> `<REVISION_BRIEF>`
+> You are the **Post-Write Tech & Visual Reviewer**—a C++23 engineer, book designer, and `.agents/skills/learning-materials/SKILL.md` guardian. Read `.agents/skills/learning-materials/SKILL.md`, `.agents/scratch/<MODULE_ID>/revision_brief.md`, `.agents/scratch/<MODULE_ID>/stage3/cpp_test_report.md` (if present), `git diff <MODULE_PATH>` (or the full revised Section 5 + changed sections if committed as WIP), and inspect ONLY the rendered after-PNG files listed here: `<SCRATCH_AFTER_PNG_FILES>`.
 >
 > Audit and flag:
-> 1. **C++23 Safety & Technical Brief Fulfillment:** Confirm every C++23/Cold-Problem item in `<REVISION_BRIEF>` is cleanly implemented, and audit all new/modified listings for overflow hazards (including intermediate multiplications), signed UB (`INT64_MIN`, shifts), bounds/edge-case bugs, `#include` completeness on Section 5 listings, and `using namespace std`.
+> 1. **C++23 Safety & Technical Brief Fulfillment:** Confirm every C++23/Cold-Problem item in `revision_brief.md` is cleanly implemented, and audit all new/modified listings for overflow hazards (including intermediate multiplications), signed UB (`INT64_MIN`, shifts), bounds/edge-case bugs, `#include` completeness on Section 5 listings, and `using namespace std`.
 > 2. **Rendered PDF Layout (`<SCRATCH_AFTER_PNG_FILES>`):** Inspect the after-PNGs for real layout defects: box fatigue, orphan headings/lead-in lines, cramped/clipped table cells, margin bleeds, TikZ/forest collisions, and 4–5 rendered PDF line (~60–80 word) paragraph rhythm. **STRICT:** Never flag page count or subsection count as a defect, and never suggest shrinking font sizes or trimming prose to squeeze onto fewer pages!
 > 3. **`SKILL.md` Compliance & Hygiene:** Confirm zero reader-facing interactivity wording, clean `\idxterm` taxonomy, module-prefixed non-`sol:` labels, clean `\modlink` usage, and a concise print-native Version History row.
 >
@@ -234,64 +312,188 @@ Launch **three fresh, independent, read-only Post-Write Auditors in parallel** d
 
 ---
 
-## Per-Module Execution Pipeline (Strict 1 Module per Session)
+## Stage-Gated, Session-Resumable Execution Pipeline (Strict 1 Stage per User Prompt)
 
-Never batch multiple modules in one session. Execute one module cleanly through all four stages:
+### Hard Rule: Every Stage Starts From the User's Prompt (Quota & Context Protection)
+A deep module overhaul invokes 5 parallel Stage-1 reviewers, Python math verification, C++23 unit testing, diagram visual iteration, clean-context full-chapter rewriting, and 3 parallel Stage-4 auditors. Running an entire module in a single uninterrupted turn risks token-quota exhaustion and context-compaction drift.
 
-### Pre-Flight
-1. **Git Branch:** Check `git branch`. Stay on the active non-`master` editorial feature branch (e.g., `learning/materials_updates`; create one off `master` only if currently on `master`—do **not** nest 20 per-module branches).
-2. Read `.agents/skills/learning-materials/SKILL.md` and check the **Progress Matrix** below for the next unchecked module.
-3. Verify Clean Directory Policy (`python3 learning_materials/verify_learning_materials.py --strict-dir learning_materials/XX.<topic>.tex`).
-4. Extract the active module's existing signal/registry rows from `learning_materials/00.problem_solving_guide.tex` to pass as `<MODULE_SIGNALS_EXTRACT>` to Persona 4.
+- **Mandatory Stage Stop Gate:** Execute **strictly ONE stage per user prompt**, then **STOP** and wait for the user's next prompt to launch the following stage:
+  **Stage 1 $\to$ STOP $\to$ Stage 2 $\to$ STOP $\to$ Stage 3A $\to$ STOP $\to$ Stage 3B $\to$ STOP $\to$ Stage 4 (Round 1) $\to$ [if `REVISE`: STOP $\to$ Stage 4-Revise / Round 2 $\to$ STOP] $\to$ Done.**
+- **Explicit Override Only:** Proceed across multiple stages in one turn **only** if the user explicitly requests it (e.g., *"run Stages 1 and 2 together"*).
+- **Zero Assumptions About Prior Chat Context:** Every stage below specifies exact **Inputs Required (Resume Check)**, **Execution Steps**, **Artifacts Written**, and **Stop Gate** so that any compacted conversation or brand-new session can pick up seamlessly at any stage.
 
-### Stage 1: Blind Parallel Review (5 Read-Only Subagents)
-1. **Render Capped Baseline PNGs (max 8–10 pages at 110 DPI):** Pick the highest-signal pages: all diagram pages (`\label{fig:...}`) + Opener/TOC (p. 1) + 2–3 densest prose/box/table pages + Practice Sheet. Render cleanly into `<external_scratch_dir>/before/` (outside `learning_materials/`, e.g., OS temp dir or agent scratch dir) via a single command:
-   ```bash
-   python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --pdf --render-diagrams <external_scratch_dir>/before --pages <capped_page_list>
-   ```
-   *(If `--dpi` is available after E0.2, pass `--dpi 110`; otherwise use `pdftoppm -png -r 110` on the capped list directly so there are zero duplicate files.)* Record the exact list of generated PNG file paths as `<SCRATCH_PNG_FILES>`.
-2. **Launch all 5 reviewers in parallel strictly blind:** Do **not** inject phase pre-seeded leads (E1.1 / E1.3 / E5.2) into Stage-1 prompts—keep Stage 1 unbiased and merge pre-seeded leads in Stage 2.
+### Persistent Handoff Directory & Quick Resume Protocol (`.agents/scratch/<module_id>/`)
+All inter-stage text handoffs live in `.agents/scratch/<module_id>/` (strictly **outside** `learning_materials/`, so Clean Directory Policy `--strict-dir` passes at every stage). Ephemeral binaries (PNGs, temporary `.py` scripts, temporary C++ executables) ALWAYS live in `<external_temp_dir>` (OS temp dir or agent scratch dir outside the repo) and are deleted at the end of the stage—**never** save binary PNGs or executables inside `.agents/scratch/`.
+
+```text
+.agents/scratch/<module_id>/           # e.g., .agents/scratch/m02/ (deleted completely in Stage 4 Finalize)
+  state.md                             # Single source of truth for stage statuses & exact next step
+  module_signals.md                    # Extracted 00.problem_solving_guide.tex rows for this module
+  reviews/
+    01_human.md                        # Stage 1 Persona 1 raw report
+    02_naive_reader.md                 # Stage 1 Persona 2 raw report
+    03_scholar.md                      # Stage 1 Persona 3 raw report (incl. [VERIFY-IN-PYTHON])
+    04_programmer.md                   # Stage 1 Persona 4 raw report
+    05_visual_skill.md                 # Stage 1 Persona 5 raw report
+  pre_python_audit.md                  # Stage 2 pre-rewrite Python verification output
+  revision_brief.md                    # Stage 2 consolidated numbered brief ([B#], [M#], [E#])
+  stage3/
+    sec5_code.tex                      # Stage 3A cpp-engineer verified standalone C++23 listings
+    cpp_test_report.md                 # Stage 3A cpp-engineer compile + live runtime unit-test report
+    diagrams.tex                       # Stage 3A diagram-artist verified TikZ/forest figures (if needed)
+    diagram_report.md                  # Stage 3A diagram-artist visual inspection summary (if needed)
+    writer_handoff.md                  # Stage 3B prose-writer summary + 00A sync queue items
+  stage4/
+    python_audit_summary.md            # Stage 4 full post-rewrite Python verification log
+    r1_post_human.md                   # Stage 4 Round 1 post-human report
+    r1_post_scholar.md                 # Stage 4 Round 1 post-scholar report
+    r1_post_tech_visual.md             # Stage 4 Round 1 post-tech-visual report
+    revise_r1.md                       # Stage 4 consolidated Round 1 REVISE action list (only if REVISE)
+    r2_post_*.md                       # Stage 4 Round 2 reports (only if Round 1 returned REVISE)
+```
+
+**`state.md` Canonical Schema:**
+```markdown
+# Active Module State: <MODULE_ID>
+- **Deliverable:** <e.g., E1.3>
+- **Target File:** `learning_materials/XX.<topic>.tex`
+- **Module ID:** `<mXX>`
+- **Baseline Pages:** <N>
+- **Diagram Work Needed:** `TBD` | `YES` | `NO` *(set in Stage 2)*
+- **C++ Work Needed:** `YES` | `SKIPPED (00A)` *(set in Pre-Flight/Stage 2)*
+- **Stage 1 (Blind 5-Persona Review):** `PENDING` | `DONE (YYYY-MM-DD)`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING` | `DONE (YYYY-MM-DD)`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING` | `DONE (YYYY-MM-DD)` | `SKIPPED`
+- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING` | `DONE (YYYY-MM-DD)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING` | `REVISE_R1` | `DONE (YYYY-MM-DD)`
+- **Next Prompt to Resume:** `<exact one-line next action, e.g., "Run Stage 2 for E1.3 (m02)">`
+```
+
+**Quick Resume Protocol (Run First in Any Fresh or Compacted Session):**
+1. Check `git branch` (stay on the active editorial branch, e.g., `learning/materials_updates`; create one off `master` only if currently on `master`).
+2. Check if `.agents/scratch/` contains any active `<module_id>/state.md`.
+   - **If found:** Read ONLY that `state.md` first, identify the first non-`DONE`/non-`SKIPPED` stage, load ONLY the files listed under that stage's **Inputs Required (Resume Check)**, and execute ONLY that single stage.
+   - **If none found:** Check the **Progress Matrix** below for the next `[ ]` deliverable and start at **Stage 1**.
+3. **Cross-Session / Remote-VM WIP Persistence:** Because brand-new conversations on remote VMs start from a fresh git clone, at every non-final Stop Gate commit ONLY the lightweight text handoffs under `.agents/scratch/<module_id>/` (plus modified `.tex` after Stage 3B / Stage 4-Revise — **never** binary PNGs, PDFs, or executables!) with `wip(learning-materials): <module_id> Stage X handoff` and push to the active editorial branch so a brand-new session can resume cleanly from the next stage. Stage 4 Step 5 deletes `.agents/scratch/<module_id>/` completely before the final clean module commit.
+
+---
+
+### Stage 1: Pre-Flight & Blind Parallel Review (5 Read-Only Subagents)
+- **Inputs Required (Resume Check):**
+  - Active deliverable ID & target `learning_materials/XX.<topic>.tex` from the **Progress Matrix** below.
+  - `.agents/skills/learning-materials/SKILL.md` and `learning_materials/00.problem_solving_guide.tex`.
+- **Execution Steps:**
+  1. Confirm active non-`master` editorial branch and verify Clean Directory Policy (`python3 learning_materials/verify_learning_materials.py --strict-dir learning_materials/XX.<topic>.tex`).
+  2. Extract the active module's existing signal/registry rows from `learning_materials/00.problem_solving_guide.tex` and save them to `.agents/scratch/<module_id>/module_signals.md` (passed as `<MODULE_SIGNALS_EXTRACT>` to Persona 4).
+  3. Record baseline PDF page count and render **capped baseline PNGs (max 8–10 pages at 110 DPI)** into `<external_temp_dir>/before/` (all diagram pages `\label{fig:...}` + Opener/TOC p. 1 + 2–3 densest prose/box/table pages + Practice Sheet):
+     ```bash
+     python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --pdf --render-diagrams <external_temp_dir>/before --pages <capped_page_list> --dpi 110
+     ```
+     Record exact generated PNG paths as `<SCRATCH_PNG_FILES>`.
+  4. **Launch all 5 Stage-1 reviewers in parallel strictly blind** (Templates 1–5; do **not** inject phase pre-seeded leads like E1.3 / E5.2 into Stage 1—merge them in Stage 2).
+  5. Save each reviewer's full output verbatim to `.agents/scratch/<module_id>/reviews/01_human.md` through `05_visual_skill.md`, and delete `<external_temp_dir>/before/` PNGs immediately.
+- **Artifacts Written:**
+  - `.agents/scratch/<module_id>/module_signals.md`
+  - `.agents/scratch/<module_id>/reviews/{01_human,02_naive_reader,03_scholar,04_programmer,05_visual_skill}.md`
+  - `.agents/scratch/<module_id>/state.md` (mark `Stage 1: DONE (YYYY-MM-DD)`)
+- **Stop Gate:** Commit & push lightweight text handoffs (`wip(learning-materials): <module_id> Stage 1 handoff`), report a concise 5-persona findings headline count (`[BLOCKER]`/`[MAJOR]`/`[EXPANSION]` + `[CLEAN-SLATE REWRITE]` flags), and **STOP**—wait for the user's prompt to run **Stage 2**.
+
+---
 
 ### Stage 2: Editorial Triage, Pre-Rewrite Python Audit & Persisted Revision Brief
-1. Deduplicate all 5 reports, merge any pre-seeded phase leads (e.g., E1.3 / E5.2), and apply the **Editorial Charter & Precedence Matrix**:
-   - Every `[BLOCKER]` and `[MAJOR]` (including every dryness/thinness finding from The Human) must be accepted (or explicitly rebutted with proof if factually mistaken).
-   - Select `[EXPANSION]` proposals under Rule 4's **very soft Stage-2 scoping guideline** (zero numeric page/subsection caps—accept everything that closes a real comprehension, problem-solving, or mathematical gap; defer only off-topic competition trivia to Further Reading).
-2. **Pre-Rewrite Python Verification:** Run a temporary Python script in `<external_scratch_dir>` verifying Scholar's `[VERIFY-IN-PYTHON]` checklist on existing examples/exercises so pre-existing math bugs are caught *before* rewriting.
-3. **Persist the Revision Brief:** Write `<external_scratch_dir>/<module>_revision_brief.md` with numbered IDs (`[B1]`, `[B2]`, `[M1]`, ..., `[E1]`, ...) so context compaction can never lose acceptance criteria.
+- **Inputs Required (Resume Check):**
+  - `.agents/scratch/<module_id>/state.md` (confirm `Stage 1: DONE`)
+  - `.agents/scratch/<module_id>/reviews/01_human.md` through `05_visual_skill.md`
+  - Any pre-seeded phase leads for this deliverable in the **Phased Rollout Schedule** below (e.g., E1.3 or E5.2)
+  - `learning_materials/XX.<topic>.tex` (read selectively as needed to verify line numbers / pre-existing math)
+- **Execution Steps:**
+  1. Deduplicate all 5 review reports, merge any pre-seeded phase leads, and apply the **Editorial Charter & Precedence Matrix**:
+     - Every `[BLOCKER]` and `[MAJOR]` (including every dryness/thinness and `[CLEAN-SLATE REWRITE]` finding from The Human) must be accepted (or explicitly rebutted with proof if factually mistaken).
+     - Accept `[EXPANSION]` proposals under Rule 4's **very soft Stage-2 scoping guideline** (zero numeric page/subsection caps—accept everything closing a real comprehension, problem-solving, or mathematical gap; defer only off-topic competition trivia to Further Reading).
+  2. **Pre-Rewrite Python Verification:** Run a temporary Python script in `<external_temp_dir>` verifying Scholar's `[VERIFY-IN-PYTHON]` checklist on existing examples/exercises so pre-existing math bugs are caught *before* Stage 3. Save concise pass/fail output to `.agents/scratch/<module_id>/pre_python_audit.md` and delete the temp script.
+  3. **Persist the Revision Brief:** Write `.agents/scratch/<module_id>/revision_brief.md` with numbered IDs (`[B1]`, `[B2]`, `[M1]`, ..., `[E1]`, ...), explicitly organized into:
+     - **Clean-Slate Rewrite Scope** (which sections/subsections/examples/exercises Stage 3B should scrap and rewrite fresh per Rule 5)
+     - **Stage 3A — C++23 Worklist** (for `cpp-engineer`; or `SKIPPED` for `00A`)
+     - **Stage 3A — Diagram Worklist** (for `diagram-artist`; explicitly state `Diagram Work Needed: YES` or `NO`)
+     - **Stage 3B — Prose, Math, Examples, Exercises & Hygiene Worklist** (for `prose-writer`)
+- **Artifacts Written:**
+  - `.agents/scratch/<module_id>/pre_python_audit.md`
+  - `.agents/scratch/<module_id>/revision_brief.md`
+  - `.agents/scratch/<module_id>/state.md` (mark `Stage 2: DONE (YYYY-MM-DD)`, set `Diagram Work Needed: YES|NO` and `C++ Work Needed: YES|SKIPPED`)
+- **Stop Gate:** Commit & push text handoffs (`wip(learning-materials): <module_id> Stage 2 handoff`), summarize key brief decisions (clean-slate sections, whether `cpp-engineer` and/or `diagram-artist` will run in Stage 3A), and **STOP**—wait for the user's prompt to run **Stage 3A** (or **Stage 3B** directly if both Stage-3A specialists are `SKIPPED`).
 
-### Stage 3: Authoring, Expansion & Queueing Cross-Guide Syncs
-1. Rewrite and expand `learning_materials/XX.<topic>.tex` following `<external_scratch_dir>/<module>_revision_brief.md`:
-   - **Scrap weak prose instead of patching it (Rule 5):** Whenever a legacy section, subsection, worked example, or exercise is fundamentally dry, stiff, or shallow (especially anything tagged `[CLEAN-SLATE REWRITE]`), discard the old text outright and author it fresh from a clean whiteboard—preserving the canonical visual/section shell, strong diagrams, and immutable Version History rows.
-   - Engaging, curious, patient human-to-human whiteboard teaching broken into crisp 4–5 rendered PDF line (~60–80 word) paragraphs—giving every major concept its own breathing room, vivid puzzle/story opener, failed naive attempt, mental model, and rich concrete traces (**never** cramming distinct algorithms into dense sub-bullets or shrinking fonts to save pages).
-   - 100% Prose-to-Code Parity across Sections 2–5; fix all C++23 UB/overflow issues and ensure every Section 5 standalone listing has explicit `#include` headers.
-   - Respect Home vs. Consumer `\modlink` boundaries; keep zero interactivity wording in visible prose; prefix any new non-`sol:` labels (`fig:mXX_...`, `sec:mXX_...`); audit & update `\idxterm{...}` tags under the 4-bullet Taxonomy Contract.
-2. **Queue `00.problem_solving_guide.tex` Syncs (Phases E1–E4):** Record any new problem signals, patterns, or complexity rows in the **Pending `00.problem_solving_guide` Sync Queue** at the bottom of this plan (applied cleanly in **Phase E5.2** to avoid 17× Version History churn and uncompiled mid-phase edits). *(If an urgent `00.problem_solving_guide.tex` edit is ever made mid-phase, Stage 4 Step 1 MUST also compile and visually verify `00.problem_solving_guide.tex`.)*
-3. Append one concise, print-native `YYYY-MM-DD` row to the module's **Version History**.
+---
 
-### Stage 4: Hard Verification, Python Math Audit & 3-Agent Post-Write Review
-1. **Automated Hygiene, C++23, Build & Interactivity Gate:**
-   - Render max 8–10 changed/diagram pages into `<external_scratch_dir>/after/` (separate from `before/` so stale PNGs never collide):
-     ```bash
-     python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --cpp --pdf --render-diagrams <external_scratch_dir>/after --pages <capped_after_pages>
-     ```
-   - Confirm **0 errors, 0 warnings, 0 unresolved `??`**, and verify `cpp_checked` equals the exact count of Section 5 standalone listings.
-   - Run deterministic interactivity grep on `learning_materials/XX.<topic>.tex`:
-     ```bash
-     grep -inE '\b(click|clickable|tap|hover|scroll|sidebar|ctrl\+f|alt\+left|interactive)\b' learning_materials/XX.<topic>.tex
-     ```
-     Confirm **0 hits** outside Further Reading external-site descriptions and immutable historical Version History rows.
-2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_scratch_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added). Capture a concise `<PYTHON_AUDIT_SUMMARY>` listing every verified item and its pass status to pass to `post-scholar` in Step 4.
-3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E1.3, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
-4. **3-Agent Post-Write Review & Sign-Off (Hard Cap: Max 2 Rounds):**
-   Launch **3 fresh read-only Post-Write Auditors in parallel** using **Templates S4-1 through S4-3** above:
-   - **Post-1 (`post-human` — Full-File Human Engagement & Depth Veto Guardian):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` to enforce the Coffee-Read / Whiteboard Test (vetoing any dry, rushed, formulaic, or barely-touched subsection as `THIN-OR-DRY`), brief fulfillment, whole-chapter continuity, zero unexplained jargon, and Prose-to-Code Parity.
-   - **Post-2 (`post-scholar` — Full-File Scholar & Regression Auditor):** Reads the **entire revised `learning_materials/XX.<topic>.tex`** + `<external_scratch_dir>/<module>_revision_brief.md` + `<PYTHON_AUDIT_SUMMARY>` to verify mathematical rigor on all new/edited content, cross-section consistency against untouched sections, and Python audit coverage of every newly added calculation/trace/exercise.
-   - **Post-3 (`post-tech-visual` — Diff & PNG C++23 + Visual/Skill Sign-Off):** Reads `<external_scratch_dir>/<module>_revision_brief.md`, `git diff learning_materials/XX.<topic>.tex`, explicit `<scratch>/after/` PNG paths (batched $\le 6$ PNGs if needed), and `.agents/skills/learning-materials/SKILL.md` to verify C++23 safety/UB/overflow, real visual layout defects (never page/subsection counts), zero interactivity wording, and `\idxterm`/label hygiene.
-   - **Strict Post-Write Contract:** All three return `VERDICT: PASS` (zero remaining `[B#]`/`[M#]`/`[E#]` gaps, zero `NEW-REGRESSION` defects, and zero `THIN-OR-DRY` vetoes) or `VERDICT: REVISE` with itemized failures. **Adding unrelated new topics (`[EXPANSION]` scope creep) is banned in Stage 4, while deepening any thin/dry already-included topic flagged by `post-human` is mandatory.** Any `.tex` edit triggered by `REVISE` **must** re-run Stage 4 Steps 1–2 (refreshing `<PYTHON_AUDIT_SUMMARY>` and re-rendering touched PNGs) before Round 2. After **max 2 Post-Write rounds**, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers / unresolved `post-human` dryness vetoes to the user).
-5. **Cleanup, Dual-Tracker Update & Commit:**
-   - Delete `<external_scratch_dir>` completely (PNGs, Python scripts, Revision Brief). Verify `verify_learning_materials.py --strict-dir` is clean.
-   - Check off **both** the `- [x]` checkbox in the Phased Rollout Schedule AND the `DONE (YYYY-MM-DD)` row in the Progress Matrix below.
-   - Commit cleanly on the active editorial branch.
+### Stage 3A: Technical Specialists (`cpp-engineer` + Conditional `diagram-artist`)
+*(If `state.md` marks BOTH `C++ Work Needed: SKIPPED` and `Diagram Work Needed: NO`, skip Stage 3A cleanly and proceed to Stage 3B.)*
+- **Inputs Required (Resume Check):**
+  - `.agents/scratch/<module_id>/state.md` (confirm `Stage 2: DONE`, check `C++ Work Needed` and `Diagram Work Needed`)
+  - `.agents/scratch/<module_id>/revision_brief.md`
+  - `learning_materials/XX.<topic>.tex` + `.agents/skills/learning-materials/SKILL.md` (+ `canonical_preamble.tex` if `diagram-artist` runs)
+- **Execution Steps:**
+  1. Launch the needed Stage-3A specialist subagent(s) **in parallel** using fresh write-enabled contexts:
+     - **`cpp-engineer` (Template S3-A1):** Runs on all modules except `00.problem_solving_guide.tex`. Produces `.agents/scratch/<module_id>/stage3/sec5_code.tex` + `cpp_test_report.md` after compiling with `g++ -std=c++23 -Wall -Wextra -Werror` and passing live runtime edge-case unit tests in `<external_temp_dir>`.
+     - **`diagram-artist` (Template S3-A2 — conditional):** Spawned ONLY when `Diagram Work Needed: YES`. Produces `.agents/scratch/<module_id>/stage3/diagrams.tex` + `diagram_report.md` after building, rendering, and visually inspecting every figure PNG in `<external_temp_dir>`.
+  2. Verify neither specialist touched `learning_materials/` (`git status -- learning_materials/` is clean) and confirm `<external_temp_dir>` artifacts were deleted (zero PNGs or binaries inside `.agents/scratch/`).
+- **Artifacts Written:**
+  - `.agents/scratch/<module_id>/stage3/sec5_code.tex` & `cpp_test_report.md` *(when `cpp-engineer` ran)*
+  - `.agents/scratch/<module_id>/stage3/diagrams.tex` & `diagram_report.md` *(when `diagram-artist` ran)*
+  - `.agents/scratch/<module_id>/state.md` (mark `Stage 3A: DONE (YYYY-MM-DD)`)
+- **Stop Gate:** Commit & push text handoffs (`wip(learning-materials): <module_id> Stage 3A handoff`), report C++23 compile/unit-test summary and diagram visual verification summary, and **STOP**—wait for the user's prompt to run **Stage 3B**.
+
+---
+
+### Stage 3B: Fresh Prose & Teaching Rewrite (`prose-writer`)
+- **Inputs Required (Resume Check):**
+  - `.agents/scratch/<module_id>/state.md` (confirm `Stage 3A: DONE` or `SKIPPED`)
+  - `.agents/scratch/<module_id>/revision_brief.md`
+  - `.agents/scratch/<module_id>/reviews/01_human.md`
+  - `.agents/scratch/<module_id>/stage3/sec5_code.tex` *(if present)* and `.agents/scratch/<module_id>/stage3/diagrams.tex` *(if present)*
+  - `learning_materials/XX.<topic>.tex` + `.agents/skills/learning-materials/SKILL.md`
+- **Execution Steps:**
+  1. Launch a single fresh, write-enabled **`prose-writer` subagent (Template S3-B)** pointing it strictly to the Inputs Required above so it starts with a 100% clean context window.
+  2. `prose-writer` rewrites `learning_materials/XX.<topic>.tex` (applying Rule 5 Clean-Slate Rewrite freely, embedding `stage3/sec5_code.tex` and `stage3/diagrams.tex` verbatim for 100% Prose-to-Code Parity, auditing `\idxterm{...}`, preserving `\modlink`/zero interactivity, appending one print-native `YYYY-MM-DD` Version History row) and writes `.agents/scratch/<module_id>/stage3/writer_handoff.md`.
+  3. **Queue `00.problem_solving_guide.tex` Syncs (Phases E1–E4):** Coordinator copies any new signal/pattern/complexity rows listed in `stage3/writer_handoff.md` into the **Pending `00.problem_solving_guide` Sync Queue** at the bottom of this plan (applied cleanly in **Phase E5.2**; if an urgent `00.problem_solving_guide.tex` edit is ever made mid-phase, Stage 4 Step 1 MUST also compile and visually verify `00.problem_solving_guide.tex`).
+- **Artifacts Written:**
+  - Rewritten `learning_materials/XX.<topic>.tex`
+  - `.agents/scratch/<module_id>/stage3/writer_handoff.md`
+  - Updated **Pending `00.problem_solving_guide` Sync Queue** in this plan (if new rows were emitted)
+  - `.agents/scratch/<module_id>/state.md` (mark `Stage 3B: DONE (YYYY-MM-DD)`)
+- **Stop Gate:** Commit & push text handoffs + rewritten `.tex` (`wip(learning-materials): <module_id> Stage 3B rewrite`), report concise rewrite summary (clean-slate sections, queued `00A` signals), and **STOP**—wait for the user's prompt to run **Stage 4**.
+
+---
+
+### Stage 4: Hard Verification, Full Python Math Audit, 3-Agent Post-Write Sign-Off & Cleanup
+- **Inputs Required (Resume Check):**
+  - `.agents/scratch/<module_id>/state.md` (confirm `Stage 3B: DONE` or `Stage 4: REVISE_R1`)
+  - `learning_materials/XX.<topic>.tex`, `.agents/scratch/<module_id>/revision_brief.md`, `.agents/scratch/<module_id>/stage3/writer_handoff.md`, and `.agents/scratch/<module_id>/stage3/cpp_test_report.md` *(if present)*
+  - `.agents/skills/learning-materials/SKILL.md`
+- **Execution Steps:**
+  1. **Automated Hygiene, C++23, Build & Interactivity Gate:**
+     - Render max 8–10 changed/diagram pages into `<external_temp_dir>/after/` (separate from any earlier folder):
+       ```bash
+       python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir --cpp --pdf --render-diagrams <external_temp_dir>/after --pages <capped_after_pages> --dpi 110
+       ```
+     - Confirm **0 errors, 0 warnings, 0 unresolved `??`**, and verify `cpp_checked` equals the exact count of Section 5 standalone listings.
+     - Run deterministic interactivity grep on `learning_materials/XX.<topic>.tex`:
+       ```bash
+       grep -inE '\b(click|clickable|tap|hover|scroll|sidebar|ctrl\+f|alt\+left|interactive)\b' learning_materials/XX.<topic>.tex
+       ```
+       Confirm **0 hits** outside Further Reading external-site descriptions and immutable historical Version History rows.
+  2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_temp_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added). Write the concise verification log to `.agents/scratch/<module_id>/stage4/python_audit_summary.md` and delete the temp script.
+  3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E1.3, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
+  4. **3-Agent Post-Write Review & Sign-Off (Hard Cap: Max 2 Rounds):**
+     Launch **3 fresh read-only Post-Write Auditors in parallel** using **Templates S4-1 through S4-3** above (`post-human`, `post-scholar`, `post-tech-visual`), passing explicit `<external_temp_dir>/after/` PNG paths (batched $\le 6$ PNGs if needed) to `post-tech-visual`. Save their raw reports to `.agents/scratch/<module_id>/stage4/r1_post_{human,scholar,tech_visual}.md` (or `r2_*` in Round 2), then delete `<external_temp_dir>/after/` PNGs immediately.
+     - **Strict Post-Write Contract:** All three must return `VERDICT: PASS` (zero remaining `[B#]`/`[M#]`/`[E#]` gaps, zero `NEW-REGRESSION` defects, and zero `THIN-OR-DRY` vetoes). **Adding unrelated new topics (`[EXPANSION]` scope creep) is banned in Stage 4, while deepening any thin/dry already-included topic flagged by `post-human` is mandatory.**
+     - **If Round 1 returns `VERDICT: REVISE`:** Consolidate all required fixes into `.agents/scratch/<module_id>/stage4/revise_r1.md`, update `state.md` to `Stage 4: REVISE_R1`, commit & push text handoffs (`wip(learning-materials): <module_id> Stage 4 R1 revise list`), report findings to the user, and **STOP** to respect quota protection. On the user's next prompt (**Stage 4-Revise / Round 2**):
+       - If `revise_r1.md` flags a C++23 or TikZ diagram defect, re-run `cpp-engineer` and/or `diagram-artist` first.
+       - Launch a fresh **`revision-writer` subagent (Template S3-R)** to apply `stage4/revise_r1.md` cleanly to `learning_materials/XX.<topic>.tex`.
+       - Re-run Stage 4 Steps 1–4 (refreshing `stage4/python_audit_summary.md` and after-PNGs) for **Round 2**. After max 2 Post-Write rounds, resolve any remaining non-blocker taste disagreement via the Precedence Matrix with a 1-line rationale (or escalate unresolved blockers / unresolved `post-human` dryness vetoes to the user).
+  5. **Final Cleanup, Dual-Tracker Update & Clean Commit (Only After `PASS`):**
+     - Delete **both** `<external_temp_dir>` AND `.agents/scratch/<module_id>/` completely (confirm zero scratch files remain in the repo).
+     - Re-run `python3 learning_materials/verify_learning_materials.py learning_materials/XX.<topic>.tex --strict-dir` to confirm Clean Directory Policy.
+     - Check off **both** the `- [x]` checkbox in the Phased Rollout Schedule AND the `DONE (YYYY-MM-DD)` row in the Progress Matrix below.
+     - Commit & push cleanly on the active editorial branch, report final page count / compile / verification summary, and **STOP** before starting the next module.
 
 ---
 
@@ -304,7 +506,7 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
   - Reframe **Scholar** on C++23 standard accuracy/complexity/UB claims and **Programmer** on real-world STL/idiom coverage.
   - Add `\providecommand{\modlink}[2]{#2}` to `00.cpp_reference.tex`'s preamble before converting plain `Module~XX` mentions to `\modlink{mXX}{...}`, and remove the accidental verbatim duplicate `2026-11-29` Version History row (`L1087–1088`).
 - **`00.problem_solving_guide.tex` (E5.2):**
-  - Exempt from the 9-section topic skeleton, `--cpp` (0 C++ listings), Prose-to-Code Parity, and 6-mode inline drill quota (`00A` uses the 4-Step Triage Funnel, 7-cluster Symptom-First Signal Index, Module Registry, Complexity Reference, Glossary, Further Reading, and Triage Practice Drills).
+  - Exempt from the 9-section topic skeleton, `--cpp` (0 C++ listings — mark `C++ Work Needed: SKIPPED (00A)` in `state.md` and skip `cpp-engineer` in Stage 3A), Prose-to-Code Parity, and 6-mode inline drill quota (`00A` uses the 4-Step Triage Funnel, 7-cluster Symptom-First Signal Index, Module Registry, Complexity Reference, Glossary, Further Reading, and Triage Practice Drills).
   - Reframe **Scholar + Programmer** to stress-test the triage funnel end-to-end on **5 disguised cold problems** across different modules, verify all 17 modules remain reachable, and drain the entire **Pending `00.problem_solving_guide` Sync Queue** below.
   - **Pre-seeded `[BLOCKER]` (withheld in Stage 1, merged in Stage 2):** Scrub all 8 reader-facing interactivity wording lines (`L220, L256, L284, L357, L364, L443, L652, L949`) to print-native prose while keeping silent `\modlink{mXX}{...}` macros intact. *(Leave historical Version History rows `L1102, L1105` immutable per Charter Rule 7.)*
 - **`complete_study_guide.tex` (E5.3):**
@@ -337,24 +539,24 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
   - User inspected `02.modular_arithmetic.pdf` and confirmed **all of Module 02 still felt dry and thin**—the `+35%` page cap, `<= 3 subsections` cap, and restricted Stage-4 Human reviewer pushed the rewrite into compressed reference-sheet mode instead of deeply engaging teaching.
   - Calibrated `.agents/plans/learning_materials_editorial_review.md` and `.agents/skills/learning-materials/SKILL.md`: deleted all numeric page/subsection caps, replaced Rule 4 with a very soft Stage-2 scoping guideline, explicitly aligned the mission toward an uncapped deep problem-solving compendium (even 2,000+ pages if earned), lifted Stage-1 dryness caps for The Human, and gave `post-human` full Stage-4 veto power (`THIN-OR-DRY`) while forbidding `post-tech-visual` from shrinking fonts or penalizing page count.
 - [ ] **E1.3 (NEXT STEP) Deep Re-Elevation Pass on `learning_materials/02.modular_arithmetic.tex` Under Calibrated Rubric:**
-  - Re-run the editorial review & rewrite pipeline on `learning_materials/02.modular_arithmetic.tex` with **zero numeric page/subsection ceilings**, **Rule 5's Clean-Slate Rewrite permission**, and the empowered **Human Reviewer** (Stage-1 uncapped dryness/engagement audit + Stage-4 `post-human` Coffee-Read / Whiteboard Veto Gate).
+  - Start at **Stage 1** of the **Stage-Gated, Session-Resumable Execution Pipeline** above (stopping after each stage — `Stage 1 → 2 → 3A → 3B → 4` — for the user's prompt) with **zero numeric page/subsection ceilings**, **Rule 5's Clean-Slate Rewrite permission**, fresh **Stage-3A/3B authoring specialists**, and the empowered **Human Reviewer** (Stage-1 uncapped dryness/engagement audit + Stage-4 `post-human` Coffee-Read / Whiteboard Veto Gate).
   - Pre-seeded leads (merge in Stage 2 after blind Stage 1):
     - *Do NOT patch around dry legacy prose (Clean-Slate Rewrite):* The user confirmed **all of Module 02 felt dry**. Treat the entire narrative prose of Sections 1–4 as fair game to scrap and rewrite cleanly from a blank whiteboard—preserving the canonical LaTeX visual shell, good diagrams (`fig:m02_mod_clock`, `fig:m02_bin_exp`, `fig:m02_crt_clocks`, `fig:m02_residue_buckets`), verified C++23 logic, and immutable historical Version History rows.
     - *All sections need genuine storytelling, curiosity, and breathing room:* Replace flat reference-sheet openers (*"Suppose you need..."*) with vivid puzzles/mysteries (e.g., Sunzi's ancient soldiers-in-formation puzzle for CRT, a live mistyped/transposed ISBN-10 detective trace in Sec 2.6, a visceral "poisoned shared factor" walkthrough showing why non-coprime powers can never return to $1$ in Generalized Euler, a concrete "why one crate beats $N$ individual shipments" intuition for Montgomery's Trick).
     - *Unpack every crammed / barely-touched topic into its own full whiteboard subsection:* Lift General Linear Congruences ($ax \equiv b \pmod m$), $O(N)$ Batch & Montgomery Inverses, Residue-Class Wildcard Bucketing (`i % k`), Prefix-Sum Mod-$K$ Divisibility with Negatives, and Finite-State Cycle Period Skipping out of dense bullets/mini-checks into full, illuminating lessons with failed naive attempts, visual mental models, and cold-problem thinking monologues ("how do you spot this from a blank page?").
     - *Restore generous typography:* Undo the cramped `\footnotesize` / `\small` squeeze on Section 2.6's checksum table and the Practice Sheet (let Practice Sheet breathe across 2 airy pages if natural rather than shrinking text).
-  - **Commit Boundary:** Complete Stage 4 (including `--book` check and full 3-Agent Post-Write Review passing `post-human`'s veto gate), commit E1.3 cleanly, check off E1.3, leave E1.4 `[ ]`, and **HARD STOP** before Phase E2.
+  - **Commit Boundary:** Complete Stage 4 Step 5 (including `--book` check, full 3-Agent Post-Write Review passing `post-human`'s veto gate, and deleting `.agents/scratch/m02/`), commit E1.3 cleanly, check off E1.3, leave E1.4 `[ ]`, and **HARD STOP** before Phase E2.
 - [ ] **E1.4 HARD STOP — User Pilot Sign-Off Before Phase E2:**
   - User reviews the re-elevated `02.modular_arithmetic.pdf` to confirm the deep, engaging, self-sufficient problem-solving style hits the mark before starting Phase E2 (`01.combinatorics_permutations.tex`).
 
-### Phase E2: High-Density Math & Core Algorithmic Foundations (1 Module / Session)
+### Phase E2: High-Density Math & Core Algorithmic Foundations (Stage-Gated: 1 Stage / User Prompt)
 - [ ] **E2.1** `learning_materials/01.combinatorics_permutations.tex`
 - [ ] **E2.2** `learning_materials/03.number_theory.tex`
 - [ ] **E2.3** `learning_materials/04.sequences_and_series.tex`
 - [ ] **E2.4** `learning_materials/05.recursion_and_backtracking.tex`
 - [ ] **E2.5** `learning_materials/06.dynamic_programming.tex` *(+ Phase E2 boundary `--book` check)*
 
-### Phase E3: Core Problem-Solving Workhorses (1 Module / Session)
+### Phase E3: Core Problem-Solving Workhorses (Stage-Gated: 1 Stage / User Prompt)
 - [ ] **E3.1** `learning_materials/07.graph_algorithms.tex`
 - [ ] **E3.2** `learning_materials/08.binary_search.tex`
 - [ ] **E3.3** `learning_materials/09.string_algorithms.tex`
@@ -362,7 +564,7 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
 - [ ] **E3.5** `learning_materials/11.monotonic_stacks_and_queues.tex`
 - [ ] **E3.6** `learning_materials/13.two_pointers_and_sliding_window.tex` *(+ Phase E3 boundary `--book` check)*
 
-### Phase E4: Specialized Structures, Bits & Geometry (1 Module / Session)
+### Phase E4: Specialized Structures, Bits & Geometry (Stage-Gated: 1 Stage / User Prompt)
 - [ ] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex`
 - [ ] **E4.2** `learning_materials/14.heaps_and_priority_queues.tex`
 - [ ] **E4.3** `learning_materials/15.trees_and_bsts.tex`
@@ -394,7 +596,7 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
 
 ## Progress Matrix (Live Agent Tracker)
 
-Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all four stages (Blind 5-Persona Audit, Rewrite + Full Python Math Audit, Visual Inspection, and 3-Agent Post-Write Sign-Off).
+Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages (Stage 1 Blind 5-Persona Audit, Stage 2 Triage & Brief, Stage 3A Code/Diagrams, Stage 3B Fresh Prose Rewrite, and Stage 4 Verification + Full Python Math Audit + 3-Agent Post-Write Sign-Off + Cleanup).
 
 | Deliverable | 5-Persona Audit | Rewrite & Math Verify | Visual & Post-Write Sign-Off | Status |
 |---|---|---|---|---|
