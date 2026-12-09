@@ -102,8 +102,8 @@ git branch -D lc-373
 
 ### String
 - [x] **Q1.** [520. Detect Capital](https://leetcode.com/problems/detect-capital) (`Easy`) — `LeetCode/520.detect_capital`
-- [ ] **Q2.** [482. License Key Formatting](https://leetcode.com/problems/license-key-formatting) (`Easy`) — `LeetCode/482.license_key_formatting`
-- [ ] **Q3.** [831. Masking Personal Information](https://leetcode.com/problems/masking-personal-information) (`Medium`) — `LeetCode/831.masking_personal_information`
+- [x] **Q2.** [482. License Key Formatting](https://leetcode.com/problems/license-key-formatting) (`Easy`) — `LeetCode/482.license_key_formatting`
+- [x] **Q3.** [831. Masking Personal Information](https://leetcode.com/problems/masking-personal-information) (`Medium`) — `LeetCode/831.masking_personal_information`
 
 ### String Matching
 - [ ] **Q1.** [459. Repeated Substring Pattern](https://leetcode.com/problems/repeated-substring-pattern) (`Easy`) — `LeetCode/459.repeated_substring_pattern`
