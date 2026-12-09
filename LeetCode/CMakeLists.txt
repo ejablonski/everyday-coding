@@ -22,6 +22,7 @@ add_executable(LeetCodeSolutions
   724.find_the_pivot_integer/724.find_the_pivot_integer_tests.cpp
   728.self_dividing_numbers/728.self_dividing_numbers_tests.cpp
   739.daily_temperatures/739.daily_temperatures_tests.cpp
+  831.masking_personal_information/831.masking_personal_information_tests.cpp
   856.score_of_parentheses/856.score_of_parentheses_tests.cpp
   921.minimum_add_to_make_parentheses_valid/921.minimum_add_to_make_parentheses_valid_tests.cpp
   1015.smallest_integer_divisible_by_k/1015.smallest_integer_divisible_by_k_tests.cpp
