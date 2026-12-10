@@ -101,6 +101,7 @@ pdflatex <filename>.tex
 - [724. Find The Pivot Integer](./LeetCode/724.find_the_pivot_integer)
 - [728. Self Dividing Numbers](./LeetCode/728.self_dividing_numbers)
 - [739. Daily Temperatures](./LeetCode/739.daily_temperatures)
+- [796. Rotate String](./LeetCode/739.rotate_string)
 - [831. Masking Personal Information](./LeetCode/831.masking_personal_information)
 - [856. Score of Parentheses](./LeetCode/856.score_of_parentheses)
 - [921. Minimum Add to Make Parentheses Valid](./LeetCode/921.minimum_add_to_make_parentheses_valid)
