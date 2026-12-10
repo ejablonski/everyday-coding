@@ -93,6 +93,7 @@ pdflatex <filename>.tex
 - [263. Ugly Number](./LeetCode/263.ugly_number)
 - [301. Remove Invalid Parentheses](./LeetCode/301.remove_invalid_parentheses)
 - [448. Find All Numbers Disappeared In An Array](./LeetCode/448.find_all_numbers_disappeared_in_an_array)
+- [459. Repeated Substring Pattern](./LeetCode/459.repeated_substring_pattern)
 - [485. Max Consecutive Ones](./LeetCode/485.max_consecutive_ones)
 - [636. Exclusive Time of Functions](./LeetCode/636.exclusive_time_of_functions)
 - [645. Set Mismatch](./LeetCode/645.set_mismatch)
