@@ -106,8 +106,8 @@ git branch -D lc-373
 - [x] **Q3.** [831. Masking Personal Information](https://leetcode.com/problems/masking-personal-information) (`Medium`) — `LeetCode/831.masking_personal_information`
 
 ### String Matching
-- [ ] **Q1.** [459. Repeated Substring Pattern](https://leetcode.com/problems/repeated-substring-pattern) (`Easy`) — `LeetCode/459.repeated_substring_pattern`
-- [ ] **Q2.** [796. Rotate String](https://leetcode.com/problems/rotate-string) (`Easy`) — `LeetCode/796.rotate_string`
+- [x] **Q1.** [459. Repeated Substring Pattern](https://leetcode.com/problems/repeated-substring-pattern) (`Easy`) — `LeetCode/459.repeated_substring_pattern`
+- [x] **Q2.** [796. Rotate String](https://leetcode.com/problems/rotate-string) (`Easy`) — `LeetCode/796.rotate_string`
 - [ ] **Q3.** [686. Repeated String Match](https://leetcode.com/problems/repeated-string-match) (`Medium`) — `LeetCode/686.repeated_string_match`
 
 ## Unit 3: Association Slope
