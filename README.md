@@ -98,6 +98,7 @@ pdflatex <filename>.tex
 - [636. Exclusive Time of Functions](./LeetCode/636.exclusive_time_of_functions)
 - [645. Set Mismatch](./LeetCode/645.set_mismatch)
 - [678. Valid Parenthesis String](./LeetCode/678.valid_parenthesis_string)
+- [686. Repeated String Match](./LeetCode/686.repeated_string_match)
 - [724. Find The Pivot Integer](./LeetCode/724.find_the_pivot_integer)
 - [728. Self Dividing Numbers](./LeetCode/728.self_dividing_numbers)
 - [739. Daily Temperatures](./LeetCode/739.daily_temperatures)

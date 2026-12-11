@@ -20,6 +20,7 @@ add_executable(LeetCodeSolutions
   636.exclusive_time_of_functions/636.exclusive_time_of_functions_test.cpp
   645.set_mismatch/645.set_mismatch_tests.cpp
   678.valid_parenthesis_string/678.valid_parenthesis_string_tests.cpp
+  686.repeated_string_match/686.repeated_string_match_tests.cpp
   724.find_the_pivot_integer/724.find_the_pivot_integer_tests.cpp
   728.self_dividing_numbers/728.self_dividing_numbers_tests.cpp
   739.daily_temperatures/739.daily_temperatures_tests.cpp
