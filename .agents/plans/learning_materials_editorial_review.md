@@ -595,6 +595,11 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"expected value mod p"` / `"running product or ratio mod p with zero factors"` $\to$ Modular Fractions & $p$-adic Valuation `(non_p_prod, zero_count)` (`\modlink{m02}{Mod.~02}`).
   - `"longest subarray sum divisible by K (with negatives)"` $\to$ Prefix-Sum First-Index Map `first_idx[safe_mod(P[i], K)]` (`\modlink{m02}{02} / \modlink{m04}{04}`).
   - `"nested non-coprime power tower a^{b^c} mod n"` $\to$ Generalized Euler with saturating threshold `x < m ? x : m + (x % m)` (`\modlink{m02}{Mod.~02}`).
+- *(From E2.1 `01.combinatorics_permutations.tex`):* Add symptom rows routing to `\modlink{m01}{Mod.~01}`:
+  - `"distribute identical items with max cap u per bin"` $\to$ Stars & Bars + PIE (`\modlink{m01}{Mod.~01}`).
+  - `"choose k non-adjacent elements from n"` $\to$ Gap / Spacer Method $\binom{n-k+1}{k}$ (`\modlink{m01}{Mod.~01}`).
+  - `"non-negative sum <= n"` $\to$ Slack-Variable Stars & Bars $\binom{n+k}{k}$ (`\modlink{m01}{Mod.~01}`).
+  - `"C(n, k) mod p with n <= 10^12, small k"` $\to$ $O(k)$ modular product / Lucas's Theorem (`\modlink{m01}{Mod.~01}`).
 
 ---
 
