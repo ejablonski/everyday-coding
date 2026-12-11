@@ -1,0 +1,664 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for Module 03 (learning_materials/03.number_theory.tex)
+% Section 5: C++23 Implementations (Listings 5.1 -- 5.9)
+% All 9 listings are standalone (#include-complete), pure ASCII, zero
+% `using namespace std`, and verified with:
+%   1. g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror (individually)
+%   2. g++ -std=c++23 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined (runtime suite)
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 5.1: Primality Testing (6k +/- 1) + Deterministic 64-Bit Miller-Rabin
+% Signatures:
+%   bool is_prime(std::int64_t n) noexcept
+%   std::uint64_t mul_mod_u64(std::uint64_t a, std::uint64_t b, std::uint64_t mod) noexcept
+%   std::uint64_t pow_mod_u64(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) noexcept
+%   bool is_prime_u64(std::uint64_t n) noexcept
+% Preconditions / Invariants:
+%   - is_prime: O(sqrt(n)) deterministic for all signed 64-bit n; returns false for n <= 1.
+%     Loop condition `i <= n / i` avoids signed i * i overflow near INT64_MAX.
+%   - mul_mod_u64 / pow_mod_u64: require mod > 0; use GCC/Clang __uint128_t for
+%     overflow-free 64x64 -> 128-bit modular multiplication.
+%   - is_prime_u64: deterministic for ALL 64-bit unsigned integers [0, 2^64 - 1]
+%     using the 12-prime base set {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37}.
+%     Writes n - 1 = d * 2^s via std::countr_zero(d); checks a^d == 1 or a^(2^r * d) == n - 1.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={$O(\sqrt{n})$ Trial Division ($6k \pm 1$) and Deterministic 64-Bit Miller--Rabin}]
+#include <array>
+#include <bit>
+#include <cstdint>
+
+[[nodiscard]] constexpr bool is_prime(std::int64_t n) noexcept {
+    if (n <= 1) return false;
+    if (n <= 3) return true;
+    if (n % 2 == 0 || n % 3 == 0) return false;
+
+    for (std::int64_t i = 5; i <= n / i; i += 6) {
+        if (n % i == 0 || n % (i + 2) == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Requires mod > 0; uses 128-bit intermediate product (GCC/Clang on 64-bit targets).
+[[nodiscard]] constexpr std::uint64_t mul_mod_u64(
+    std::uint64_t a, std::uint64_t b, std::uint64_t mod) noexcept {
+    return static_cast<std::uint64_t>(
+        (static_cast<__uint128_t>(a) * b) % mod);
+}
+
+[[nodiscard]] constexpr std::uint64_t pow_mod_u64(
+    std::uint64_t base, std::uint64_t exp, std::uint64_t mod) noexcept {
+    std::uint64_t result = 1 % mod;
+    base %= mod;
+    while (exp > 0) {
+        if (exp & 1ULL) {
+            result = mul_mod_u64(result, base, mod);
+        }
+        base = mul_mod_u64(base, base, mod);
+        exp >>= 1;
+    }
+    return result;
+}
+
+[[nodiscard]] constexpr bool is_prime_u64(std::uint64_t n) noexcept {
+    if (n < 2) return false;
+
+    // Deterministic base set for all 64-bit unsigned integers (0 <= n < 2^64)
+    constexpr std::array<std::uint64_t, 12> bases = {
+        2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37
+    };
+    for (std::uint64_t p : bases) {
+        if (n == p) return true;
+        if (n % p == 0) return false;
+    }
+
+    // Factor n - 1 = d * 2^s with d odd
+    std::uint64_t d = n - 1;
+    const int s = std::countr_zero(d);
+    d >>= s;
+
+    for (std::uint64_t a : bases) {
+        std::uint64_t x = pow_mod_u64(a, d, n);
+        if (x == 1 || x == n - 1) continue;
+
+        bool composite = true;
+        for (int r = 1; r < s; ++r) {
+            x = mul_mod_u64(x, x, n);
+            if (x == n - 1) {
+                composite = false;
+                break;
+            }
+        }
+        if (composite) return false;
+    }
+    return true;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.2: Extracting All Divisors in Sorted O(sqrt(n)) Order
+% Signature:
+%   std::vector<std::int64_t> get_divisors(std::int64_t n)
+% Preconditions / Invariants:
+%   - Returns empty vector for n <= 0 (including 0 and INT64_MIN).
+%   - Two-vector trick: `small` collects divisors <= sqrt(n) in ascending order;
+%     `large` collects paired divisors > sqrt(n) in descending order.
+%   - Appending `large | std::views::reverse` yields strictly ascending divisors
+%     in O(sqrt(n)) time with zero sorting.
+%   - Guard `i != n / i` prevents duplicating sqrt(n) for perfect squares.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Extracting All Positive Divisors in Sorted $O(\sqrt{n})$ Time Without Sorting}]
+#include <cstdint>
+#include <ranges>
+#include <vector>
+
+[[nodiscard]] std::vector<std::int64_t> get_divisors(std::int64_t n) {
+    std::vector<std::int64_t> small;
+    std::vector<std::int64_t> large;
+    if (n <= 0) return small;
+
+    for (std::int64_t i = 1; i <= n / i; ++i) {
+        if (n % i == 0) {
+            small.push_back(i);
+            if (i != n / i) {
+                large.push_back(n / i);
+            }
+        }
+    }
+
+    small.reserve(small.size() + large.size());
+    for (std::int64_t d : large | std::views::reverse) {
+        small.push_back(d);
+    }
+    return small;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.3: Prime Factorization in O(sqrt(n)) + Legendre's Formula
+% Signatures:
+%   std::vector<std::pair<std::int64_t, int>> prime_factorize(std::int64_t n)
+%   std::int64_t legendre_vp(std::int64_t n, std::int64_t p) noexcept
+% Preconditions / Invariants:
+%   - prime_factorize: returns empty vector for n <= 1 (guards against 0 % 2 == 0).
+%     Strips factor 2 first, then odd d = 3, 5, ... while d <= n / d.
+%     Returns (prime, exponent) pairs in strictly ascending prime order.
+%   - legendre_vp: computes v_p(n!) = sum_{k >= 1} floor(n / p^k) in O(log_p n) time.
+%     Precondition: p is prime (returns 0 safely if n < 0 or p <= 1).
+%     Divides n /= p each iteration instead of multiplying p^k, so zero overflow
+%     even at n = INT64_MAX (since v_p(n!) <= n - 1 < INT64_MAX).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Overflow-Safe Prime Factorization in $O(\sqrt{n})$ and Legendre's Formula $v_p(n!)$}]
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+[[nodiscard]] std::vector<std::pair<std::int64_t, int>> prime_factorize(std::int64_t n) {
+    std::vector<std::pair<std::int64_t, int>> factors;
+    if (n <= 1) return factors;
+
+    if (n % 2 == 0) {
+        int count = 0;
+        while (n % 2 == 0) {
+            ++count;
+            n /= 2;
+        }
+        factors.emplace_back(2, count);
+    }
+
+    for (std::int64_t d = 3; d <= n / d; d += 2) {
+        if (n % d == 0) {
+            int count = 0;
+            while (n % d == 0) {
+                ++count;
+                n /= d;
+            }
+            factors.emplace_back(d, count);
+        }
+    }
+
+    if (n > 1) {
+        factors.emplace_back(n, 1);
+    }
+    return factors;
+}
+
+// Legendre's formula: exact exponent of prime p in n! in O(log_p n) time.
+// Precondition: p is prime (returns 0 safely if n < 0 or p <= 1).
+[[nodiscard]] constexpr std::int64_t legendre_vp(std::int64_t n, std::int64_t p) noexcept {
+    if (n < 0 || p <= 1) return 0;
+    std::int64_t exponent = 0;
+    while (n >= p) {
+        n /= p;
+        exponent += n;
+    }
+    return exponent;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.4: Euclidean GCD, Overflow-Safe LCM & Capped Iterated LCM
+% Signatures:
+%   std::uint64_t abs_u64(std::int64_t x) noexcept
+%   std::uint64_t gcd_u64(std::int64_t a, std::int64_t b) noexcept
+%   std::uint64_t lcm_u64(std::int64_t a, std::int64_t b) noexcept
+%   std::optional<std::int64_t> capped_lcm(std::span<const std::int64_t> values, std::int64_t limit) noexcept
+% Preconditions / Invariants:
+%   - abs_u64: converts signed int64_t to exact unsigned magnitude without signed UB,
+%     including INT64_MIN (-2^63 -> 2^63).
+%   - gcd_u64: UB-free Euclidean GCD; gcd_u64(0, 0) == 0; safe for INT64_MIN.
+%   - lcm_u64: zero-safe (returns 0 if either input is 0); divides before multiplying
+%     to minimize intermediate value. Caller ensures true LCM <= UINT64_MAX.
+%   - capped_lcm: computes LCM of all elements in `values` if it is <= limit, else
+%     returns std::nullopt. Conventions: empty span has LCM 1; any 0 yields LCM 0;
+%     negative inputs use |v| via abs_u64; limit < 0 always returns std::nullopt.
+%     Uses `cur / g > ulimit / x` to detect overflow before multiplying.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={UB-Free Euclidean GCD, Divide-First LCM, and Overflow-Capped Iterated LCM}]
+#include <algorithm>
+#include <cstdint>
+#include <optional>
+#include <span>
+
+[[nodiscard]] constexpr std::uint64_t abs_u64(std::int64_t x) noexcept {
+    return x < 0 ? 0ULL - static_cast<std::uint64_t>(x)
+                 : static_cast<std::uint64_t>(x);
+}
+
+[[nodiscard]] constexpr std::uint64_t gcd_raw_u64(
+    std::uint64_t a, std::uint64_t b) noexcept {
+    while (b != 0) {
+        std::uint64_t rem = a % b;
+        a = b;
+        b = rem;
+    }
+    return a;
+}
+
+[[nodiscard]] constexpr std::uint64_t gcd_u64(std::int64_t a, std::int64_t b) noexcept {
+    return gcd_raw_u64(abs_u64(a), abs_u64(b));
+}
+
+// Precondition: true lcm(|a|, |b|) fits in std::uint64_t.
+[[nodiscard]] constexpr std::uint64_t lcm_u64(std::int64_t a, std::int64_t b) noexcept {
+    std::uint64_t ua = abs_u64(a);
+    std::uint64_t ub = abs_u64(b);
+    if (ua == 0 || ub == 0) return 0;
+    return (ua / gcd_raw_u64(ua, ub)) * ub;
+}
+
+// Returns lcm(|values[0]|, ..., |values[k-1]|) if <= limit, or std::nullopt if it exceeds limit.
+[[nodiscard]] constexpr std::optional<std::int64_t> capped_lcm(
+    std::span<const std::int64_t> values, std::int64_t limit) noexcept {
+    if (limit < 0) return std::nullopt;
+    if (std::ranges::contains(values, std::int64_t{0})) return 0;
+    if (limit == 0) return std::nullopt;
+
+    const auto ulimit = static_cast<std::uint64_t>(limit);
+    std::uint64_t cur = 1;
+    for (std::int64_t v : values) {
+        const std::uint64_t x = abs_u64(v);
+        const std::uint64_t g = gcd_raw_u64(cur, x);
+        if (cur / g > ulimit / x) {
+            return std::nullopt;
+        }
+        cur = (cur / g) * x;
+    }
+    return static_cast<std::int64_t>(cur);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.5: Sieve of Eratosthenes & Euler's Linear Sieve
+% Signatures:
+%   std::vector<int> sieve_primes(int max_n)
+%   struct LinearSieveResult { std::vector<int> primes; std::vector<int> spf; };
+%   LinearSieveResult linear_sieve(int max_n)
+% Preconditions / Invariants:
+%   - sieve_primes: O(N log log N) time, O(N) bytes (std::vector<char>).
+%     Uses std::size_t loop indices so ++i and m += p never trigger signed overflow.
+%     Returns empty vector for max_n < 2.
+%   - linear_sieve: O(N) time, O(N) space; marks every composite x = i * p exactly once
+%     via its smallest prime factor p. Stops inner loop once p > spf[i] (equivalently
+%     after p divides i) or p > max_n / i.
+%     Returns empty vectors for max_n < 0; sets spf[1] = 1 for max_n >= 1.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Sieve of Eratosthenes ($O(N \log\log N)$) and Euler's Linear Sieve ($O(N)$)}]
+#include <cstddef>
+#include <vector>
+
+[[nodiscard]] std::vector<int> sieve_primes(int max_n) {
+    if (max_n < 2) return {};
+    const auto limit = static_cast<std::size_t>(max_n);
+
+    std::vector<char> is_prime(limit + 1, 1);
+    is_prime[0] = 0;
+    is_prime[1] = 0;
+
+    for (std::size_t p = 2; p <= limit / p; ++p) {
+        if (is_prime[p]) {
+            for (std::size_t m = p * p; m <= limit; m += p) {
+                is_prime[m] = 0;
+            }
+        }
+    }
+
+    std::vector<int> primes;
+    for (std::size_t i = 2; i <= limit; ++i) {
+        if (is_prime[i]) {
+            primes.push_back(static_cast<int>(i));
+        }
+    }
+    return primes;
+}
+
+struct LinearSieveResult {
+    std::vector<int> primes;
+    std::vector<int> spf;
+};
+
+[[nodiscard]] LinearSieveResult linear_sieve(int max_n) {
+    if (max_n < 0) return {};
+    const auto limit = static_cast<std::size_t>(max_n);
+
+    LinearSieveResult res;
+    res.spf.assign(limit + 1, 0);
+    if (limit >= 1) res.spf[1] = 1;
+
+    for (std::size_t i = 2; i <= limit; ++i) {
+        if (res.spf[i] == 0) {
+            res.spf[i] = static_cast<int>(i);
+            res.primes.push_back(static_cast<int>(i));
+        }
+        for (int p : res.primes) {
+            const auto up = static_cast<std::size_t>(p);
+            // Stop once p > spf[i] (equivalently, after p divides i)
+            if (p > res.spf[i] || up > limit / i) {
+                break;
+            }
+            res.spf[i * up] = p;
+        }
+    }
+    return res;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.6: SpfFactorizer (is_prime, factorize, divisors)
+% Signatures:
+%   explicit SpfFactorizer(int max_n)
+%   bool is_prime(int x) const noexcept
+%   std::vector<std::pair<int, int>> factorize(int x) const
+%   std::vector<int> divisors(int x) const
+% Preconditions / Invariants:
+%   - Constructor: O(N log log N) time, O(N) ints. Uses std::iota + `if (spf[j] == j)`
+%     so only the smallest prime factor claims j. Safe for max_n <= 0 (stores {0}).
+%   - is_prime(x): O(1); returns false for x < 2 or x > max_n.
+%   - factorize(x): O(log x); returns ascending (prime, exponent) pairs; empty if x <= 1 or x > max_n.
+%   - divisors(x): O(log x + tau(x)) iterative expansion from prime-power pairs;
+%     returns all positive divisors (unsorted); empty if x <= 0 or x > max_n; {1} for x == 1.
+%     Every intermediate product divides x <= max_n <= INT_MAX, so zero int overflow.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Smallest Prime Factor (SPF) Sieve with $O(1)$ Primality, $O(\log x)$ Factorization, and $O(\log x + \tau(x))$ Divisor Expansion}]
+#include <cstddef>
+#include <numeric>
+#include <utility>
+#include <vector>
+
+class SpfFactorizer {
+private:
+    std::vector<int> spf;
+
+public:
+    explicit SpfFactorizer(int max_n)
+        : spf(max_n > 0 ? static_cast<std::size_t>(max_n) + 1 : 1, 0) {
+        std::iota(spf.begin(), spf.end(), 0);
+        const std::size_t limit = spf.size() - 1;
+
+        for (std::size_t i = 2; i <= limit / i; ++i) {
+            if (spf[i] == static_cast<int>(i)) {
+                for (std::size_t j = i * i; j <= limit; j += i) {
+                    if (spf[j] == static_cast<int>(j)) {
+                        spf[j] = static_cast<int>(i);
+                    }
+                }
+            }
+        }
+    }
+
+    [[nodiscard]] bool is_prime(int x) const noexcept {
+        if (x < 2 || static_cast<std::size_t>(x) >= spf.size()) return false;
+        return spf[static_cast<std::size_t>(x)] == x;
+    }
+
+    [[nodiscard]] std::vector<std::pair<int, int>> factorize(int x) const {
+        std::vector<std::pair<int, int>> factors;
+        if (x <= 1 || static_cast<std::size_t>(x) >= spf.size()) return factors;
+
+        while (x > 1) {
+            int p = spf[static_cast<std::size_t>(x)];
+            int count = 0;
+            while (x % p == 0) {
+                ++count;
+                x /= p;
+            }
+            factors.emplace_back(p, count);
+        }
+        return factors;
+    }
+
+    // Expands prime-power pairs into all tau(x) positive divisors (unsorted).
+    [[nodiscard]] std::vector<int> divisors(int x) const {
+        if (x <= 0 || static_cast<std::size_t>(x) >= spf.size()) return {};
+        std::vector<int> divs = {1};
+        for (auto [p, exp] : factorize(x)) {
+            const std::size_t base_count = divs.size();
+            int p_pow = 1;
+            for (int e = 1; e <= exp; ++e) {
+                p_pow *= p;
+                for (std::size_t i = 0; i < base_count; ++i) {
+                    divs.push_back(divs[i] * p_pow);
+                }
+            }
+        }
+        return divs;
+    }
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.7: Segmented Sieve for High Ranges [L, R]
+% Signatures:
+%   std::int64_t isqrt(std::int64_t n) noexcept
+%   std::vector<std::int64_t> segmented_sieve(std::int64_t L, std::int64_t R)
+% Preconditions / Invariants:
+%   - isqrt: exact floor(sqrt(n)) for all 64-bit n >= 0 (returns 0 for n <= 0),
+%     correcting any long double rounding with two short while-loops.
+%   - segmented_sieve: finds all primes in [L, R] in O((R - L + 1) log log R + sqrt(R) log log R)
+%     time and O(sqrt(R) + (R - L + 1)) bytes RAM (practical domain: R <= 10^14, R - L <= 10^7).
+%   - Keeps `limit` in std::int64_t (no 32-bit int narrowing).
+%   - Guards `if (rem != 0 && p - rem > R - L) continue;` before `L + (p - rem)` AND
+%     `if (m > R - p) break;` before `m += p` so zero signed 64-bit overflow UB even near INT64_MAX.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Overflow-Free Segmented Sieve Finding All Primes in Range $L$ to $R$}]
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+[[nodiscard]] std::int64_t isqrt(std::int64_t n) noexcept {
+    if (n <= 0) return 0;
+    auto r = static_cast<std::int64_t>(std::sqrt(static_cast<long double>(n)));
+    while ((r + 1) <= n / (r + 1)) ++r;
+    while (r > n / r) --r;
+    return r;
+}
+
+// Practical RAM domain: R <= 10^14 and R - L <= 10^7.
+[[nodiscard]] std::vector<std::int64_t> segmented_sieve(std::int64_t L, std::int64_t R) {
+    if (L > R || R < 2) return {};
+    L = std::max<std::int64_t>(L, 2);
+
+    const std::int64_t limit = isqrt(R);
+    std::vector<char> small(static_cast<std::size_t>(limit) + 1, 1);
+    std::vector<std::int64_t> base_primes;
+    for (std::int64_t p = 2; p <= limit; ++p) {
+        if (small[static_cast<std::size_t>(p)]) {
+            base_primes.push_back(p);
+            if (p <= limit / p) {
+                for (std::int64_t m = p * p; m <= limit; m += p) {
+                    small[static_cast<std::size_t>(m)] = 0;
+                }
+            }
+        }
+    }
+
+    const auto len = static_cast<std::size_t>(R - L) + 1;
+    std::vector<char> is_prime(len, 1);
+
+    for (std::int64_t p : base_primes) {
+        const std::int64_t rem = L % p;
+        // Guard against L + (p - rem) signed overflow near INT64_MAX
+        if (rem != 0 && p - rem > R - L) {
+            continue;
+        }
+        const std::int64_t first = (rem == 0) ? L : L + (p - rem);
+        const std::int64_t start = std::max(p * p, first);
+
+        for (std::int64_t m = start; m <= R; m += p) {
+            is_prime[static_cast<std::size_t>(m - L)] = 0;
+            if (m > R - p) break; // Guard against m + p overflow near INT64_MAX
+        }
+    }
+
+    std::vector<std::int64_t> primes;
+    for (std::size_t i = 0; i < len; ++i) {
+        if (is_prime[i]) {
+            primes.push_back(L + static_cast<std::int64_t>(i));
+        }
+    }
+    return primes;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.8: Harmonic Divisor Sieve (divisor_tables, max_gcd_pair, count_exact_gcd_pairs)
+% Signatures:
+%   struct DivisorTables { std::vector<int> count; std::vector<std::int64_t> sum; };
+%   DivisorTables divisor_tables(int max_val)
+%   int max_gcd_pair(std::span<const int> values)
+%   std::vector<std::int64_t> count_exact_gcd_pairs(std::span<const int> values)
+% Preconditions / Invariants:
+%   - All three run in O(M log M) (plus O(n) frequency tally) via harmonic multiple loops.
+%   - divisor_tables: computes tau(m) and sigma(m) for all 1 <= m <= max_val (0 for m = 0).
+%   - max_gcd_pair: returns largest gcd(a_i, a_j) over all pairs i < j among positive entries,
+%     or 0 if fewer than 2 positive entries exist.
+%   - count_exact_gcd_pairs: returns exact[g] = number of index pairs (i < j) with
+%     gcd(a_i, a_j) == g for 1 <= g <= max(values) via reverse inclusion-exclusion:
+%     exact[g] = C(multiples(g), 2) - sum_{k >= 2} exact[k * g].
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Harmonic Divisor Sieve ($O(M \log M)$): Batch $\tau/\sigma$, Max-GCD Pair, and Exact-GCD Pair Counts}]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+struct DivisorTables {
+    std::vector<int> count;        // tau(n): number of positive divisors
+    std::vector<std::int64_t> sum; // sigma(n): sum of positive divisors
+};
+
+[[nodiscard]] DivisorTables divisor_tables(int max_val) {
+    if (max_val < 0) return {};
+    const auto limit = static_cast<std::size_t>(max_val);
+
+    DivisorTables tbl;
+    tbl.count.assign(limit + 1, 0);
+    tbl.sum.assign(limit + 1, 0);
+
+    for (std::size_t d = 1; d <= limit; ++d) {
+        for (std::size_t m = d; m <= limit; m += d) {
+            ++tbl.count[m];
+            tbl.sum[m] += static_cast<std::int64_t>(d);
+        }
+    }
+    return tbl;
+}
+
+[[nodiscard]] int max_gcd_pair(std::span<const int> values) {
+    int max_val = 0;
+    for (int v : values) {
+        if (v > max_val) max_val = v;
+    }
+    if (max_val <= 0) return 0;
+
+    const auto limit = static_cast<std::size_t>(max_val);
+    std::vector<int> freq(limit + 1, 0);
+    for (int v : values) {
+        if (v > 0) ++freq[static_cast<std::size_t>(v)];
+    }
+
+    for (std::size_t g = limit; g >= 1; --g) {
+        int multiples = 0;
+        for (std::size_t m = g; m <= limit; m += g) {
+            multiples += freq[m];
+            if (multiples >= 2) {
+                return static_cast<int>(g);
+            }
+        }
+    }
+    return 0;
+}
+
+[[nodiscard]] std::vector<std::int64_t> count_exact_gcd_pairs(
+    std::span<const int> values) {
+    int max_val = 0;
+    for (int v : values) {
+        if (v > max_val) max_val = v;
+    }
+    if (max_val <= 0) return {};
+
+    const auto limit = static_cast<std::size_t>(max_val);
+    std::vector<int> freq(limit + 1, 0);
+    for (int v : values) {
+        if (v > 0) ++freq[static_cast<std::size_t>(v)];
+    }
+
+    std::vector<std::int64_t> exact(limit + 1, 0);
+    for (std::size_t g = limit; g >= 1; --g) {
+        std::int64_t multiples = 0;
+        for (std::size_t m = g; m <= limit; m += g) {
+            multiples += freq[m];
+        }
+        std::int64_t pairs = multiples * (multiples - 1) / 2;
+        for (std::size_t m = 2 * g; m <= limit; m += g) {
+            pairs -= exact[m];
+        }
+        exact[g] = pairs;
+    }
+    return exact;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.9: Euler's Totient: Single Query & Batch Sieve
+% Signatures:
+%   std::int64_t compute_totient(std::int64_t n) noexcept
+%   std::vector<int> totient_sieve(int max_n)
+% Preconditions / Invariants:
+%   - compute_totient: O(sqrt(n)); returns 0 for n <= 0, 1 for n == 1.
+%     Strips factor 2 first, then steps odd p += 2 while p <= n / p (zero overflow).
+%   - totient_sieve: O(N log log N) time, O(N) ints; returns empty vector for max_n < 0.
+%     Initializes phi[i] = i; `phi[p] == p` detects primes because every composite m
+%     has already been reduced by its prime factors < m.
+%     Outer loop runs p = 2..max_n (not sqrt(N)) and inner loop starts at m = p
+%     (intentionally setting phi[p] = p - 1). Uses std::size_t indices (zero signed overflow).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Single-Query $O(\sqrt{n})$ Totient and $O(N \log\log N)$ Batch Totient Sieve}]
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <vector>
+
+[[nodiscard]] constexpr std::int64_t compute_totient(std::int64_t n) noexcept {
+    if (n <= 0) return 0;
+    std::int64_t result = n;
+
+    if (n % 2 == 0) {
+        while (n % 2 == 0) n /= 2;
+        result -= result / 2;
+    }
+
+    for (std::int64_t p = 3; p <= n / p; p += 2) {
+        if (n % p == 0) {
+            while (n % p == 0) n /= p;
+            result -= result / p;
+        }
+    }
+
+    if (n > 1) {
+        result -= result / n;
+    }
+    return result;
+}
+
+[[nodiscard]] std::vector<int> totient_sieve(int max_n) {
+    if (max_n < 0) return {};
+    const auto limit = static_cast<std::size_t>(max_n);
+    std::vector<int> phi(limit + 1);
+    std::iota(phi.begin(), phi.end(), 0);
+
+    for (std::size_t p = 2; p <= limit; ++p) {
+        if (phi[p] == static_cast<int>(p)) { // p is prime
+            const auto p_int = static_cast<int>(p);
+            for (std::size_t m = p; m <= limit; m += p) {
+                phi[m] -= phi[m] / p_int;
+            }
+        }
+    }
+    return phi;
+}
+\end{lstlisting}
