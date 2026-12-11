@@ -9,5 +9,5 @@
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-11)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2026-12-11)`
 - **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2026-12-11)`
-- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 4 for E2.1 (m01)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `REVISE_R1`
+- **Next Prompt to Resume:** `Run Stage 4-Revise (Round 2) for E2.1 (m01)`
