@@ -7,7 +7,7 @@
 \renewcommand{\familydefault}{\sfdefault}
 \renewcommand{\ttdefault}{txtt}
 \usepackage{upquote}
-\usepackage[margin=0.85in, headheight=15pt]{geometry}
+\usepackage[margin=0.85in, headheight=22pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[helvet]{sfmath}
 \usepackage{microtype}
@@ -23,12 +23,14 @@
 \usepackage[explicit]{titlesec}
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage{listings}
-\usepackage{hyperref}
 \usepackage{graphicx}
 
 % --- Diagram Packages ---
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% --- Hyperref (loaded after TikZ libraries for canonical parity) ---
+\usepackage{hyperref}
 
 % --- Unified Print-Safe Color Palette ---
 \definecolor{primaryblue}{RGB}{24, 75, 140}
@@ -47,7 +49,7 @@
 
 % --- Global Typography & Spacing ---
 \linespread{1.08}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \setlength{\tabcolsep}{7pt}
 \setlist[itemize]{itemsep=3pt, topsep=4pt, leftmargin=1.5em}
 \setlist[enumerate]{itemsep=4pt, topsep=4pt, leftmargin=1.6em}
@@ -297,7 +299,7 @@
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-{\small Number theory studies how whole numbers divide, factor, and share structure. Built around prime numbers---the indivisible ``atoms'' of multiplication---this guide takes you from basic divisibility to the $\sqrt{n}$ pairing shortcut, divisor counting and summing ($\tau, \sigma$), the Euclidean Algorithm for GCD and LCM, Euler's Totient $\phi(n)$, and high-speed sieves (Eratosthenes, Smallest Prime Factor, and Segmented Sieve). Every formula is derived from a small concrete example first and paired with overflow-safe C++23 code and pen-and-paper drills.}
+{\small Ask a naive loop whether $999{,}999{,}999{,}989$ is prime, or ask it to find every prime up to ten million, and your program will grind for hours. Yet a 2,200-year-old wax-tablet trick, a simple rectangle-tiling observation, and the indivisible ``atoms'' of multiplication collapse those billion-step walls into milliseconds. In this chapter you will build number theory from the ground up---deriving divisor symmetry, unique prime factorization, Legendre's formula, Euclidean GCD and LCM patterns, Euler's Totient, a full family of high-speed sieves, and deterministic 64-bit Miller--Rabin primality testing---all backed by overflow-safe C++23 code and disguised cold-start drills.}
 \end{overviewbox}
 
 \vspace{-6pt}
@@ -314,7 +316,7 @@ You do \textbf{not} need to remember university number theory or memorized ident
 
 \begin{enumerate}[itemsep=3pt, topsep=3pt]
     \item \textbf{Exponents and the Zero-th Power ($p^0 = 1$):}
-    An exponent $p^a$ multiplies $a$ copies of $p$ together (e.g., $2^3 = 2 \times 2 \times 2 = 8$, $2^1 = 2$). What about $p^0$? Multiplying \emph{zero} copies of $p$ leaves the neutral multiplication identity $1$, so \textbf{$p^0 = 1$} for every prime $p$! Also remember that multiplying powers of the same base adds exponents: $2^2 \cdot 2^3 = 2^{2 + 3} = 2^5 = 32$.
+    An exponent $p^a$ multiplies $a$ copies of $p$ together (e.g., $2^3 = 2 \times 2 \times 2 = 8$, $2^1 = 2$). What about $p^0$? Multiplying \emph{zero} copies of $p$ leaves the neutral multiplication identity $1$, so \textbf{$p^0 = 1$} for every prime $p$. Also remember that multiplying powers of the same base adds exponents: $2^2 \cdot 2^3 = 2^{2 + 3} = 2^5 = 32$.
 
     \item \textbf{Product Notation ($\prod$) and Summation ($\sum$) Are \texttt{for} Loops:}
     Math uses $\sum$ for adding a loop of terms and $\prod$ (capital Greek Pi) for multiplying a loop of terms:
@@ -326,21 +328,21 @@ You do \textbf{not} need to remember university number theory or memorized ident
     \item \textbf{Square Roots, Floors, and Ceilings ($\sqrt{n},\; \lfloor x \rfloor,\; \lceil x \rceil$):}
     \begin{itemize}[itemsep=1pt, topsep=2pt]
         \item $\lfloor x \rfloor$ (\textbf{floor}) rounds down to the nearest integer: $\lfloor \sqrt{35} \rfloor = 5$ because $5^2 = 25 \le 35 < 36 = 6^2$.
-        \item $\lceil x \rceil$ (\textbf{ceiling}) rounds up to the nearest integer: $\lceil 20 / 3 \rceil = 7$. For positive integers $a, b$ in C++, compute $\lceil a / b \rceil$ with zero floating-point error as \texttt{(a + b - 1) / b} (or \texttt{a / b + (a \% b != 0)} to avoid overflow on \texttt{a + b}).
+        \item $\lceil x \rceil$ (\textbf{ceiling}) rounds up to the nearest integer: $\lceil 20 / 3 \rceil = 7$. For positive integers $a, b$ in C++, compute $\lceil a / b \rceil$ without floating-point rounding as \texttt{a / b + (a \% b != 0)} (safer than \texttt{(a + b - 1) / b} when \texttt{a + b} could overflow).
     \end{itemize}
 
-    \item \textbf{Logarithms ($\log_2 N$ and $\log\log N$ in Plain English):}
-    Think of $\log_2 N$ as ``how many times can you cut $N$ in half before reaching $1$?'' For $N = 10^9$, $\log_2 N \approx 30$ (only $30$ halvings!). Taking the logarithm \emph{twice} ($\log\log N$) shrinks it to $\log_2(30) \approx 5$---practically a tiny constant!
+    \item \textbf{Logarithms ($\log_2 N$, $\ln N$, and $\log\log N$ in Plain English):}
+    Think of $\log_2 N$ as ``how many times can you cut $N$ in half before reaching $1$?'' For $N = 10^9$, $\log_2 N \approx 30$. Taking the logarithm \emph{twice} shrinks that to $\log_2(\log_2 10^9) \approx 5$---practically a tiny constant! Later in Section~3, sieve analysis uses $\ln N$, the \textbf{natural logarithm} (base $e \approx 2.718$). Natural logs behave identically to $\log_2$ up to a constant factor ($\ln N \approx 0.693 \log_2 N$), so $\ln(\ln 10^9) \approx 3.03$ tells the exact same story: almost flat.
 
     \item \textbf{Distributive Law (Expanding Parentheses):}
-    Remember how multiplying two sums pairs every term on the left with every term on the right:
+    Multiplying two sums pairs every term on the left with every term on the right:
     \[
         (1 + 2)(1 + 3) = 1 \cdot 1 + 1 \cdot 3 + 2 \cdot 1 + 2 \cdot 3 = 1 + 3 + 2 + 6 = 12.
     \]
-    This single rule is the entire secret behind the divisor-sum formula $\sigma(n)$ in Section~2.4!
+    This single rule is the entire secret behind the divisor-sum formula $\sigma(n)$ in Section~2.
 
     \item \textbf{Helpful Cross-Module Links:}
-    Divisor counting $\tau(n)$ uses the Rule of Product from \modlink{m01}{Module~01}, and Euler's Totient $\phi(n)$ pairs directly with Euler's Theorem and modular exponentiation in \modlink{m02}{Module~02}.
+    Divisor counting $\tau(n)$ uses the Rule of Product from \modlink{m01}{Module~01}. Extended Euclid, modular exponentiation, and Euler's Theorem pair directly with \modlink{m02}{Module~02}.
 \end{enumerate}
 \end{prereqbox}
 
@@ -351,75 +353,96 @@ You do \textbf{not} need to remember university number theory or memorized ident
 \section{Foundations: Divisibility, Primes, and Integers}
 % ============================================================================
 
-All of number theory begins with integer division: what happens when you split one whole number into equal groups, and whether anything is left over.
+Whole numbers feel deceptively simple when you add them---every integer is just $1 + 1 + \dots + 1$. The moment you switch to \emph{multiplication} and \emph{division}, however, a rich hidden architecture snaps into focus. Some numbers shatter cleanly into equal groups; others stubbornly refuse to split at all.
 
 \begin{notationbox}[Symbols Used in Section 1]
     $b \mid a$ & ``$b$ divides $a$'' with zero remainder & $4 \mid 12$ (true) \\
     $b \nmid a$ & ``$b$ does not divide $a$'' evenly & $5 \nmid 12$ (remainder $2$) \\
     $q, r$ & Quotient and remainder from dividing $a$ by $b$ & $12 = 2 \cdot 5 + 2$ \\
+    $a \bmod b$ & Remainder $r$ after dividing $a$ by $b$ & $12 \bmod 5 = 2$ \\
     $p$ & A prime number (strictly $> 1$, divisors only $1$ and $p$) & $p \in \{2, 3, 5, 7, 11, \dots\}$ \\
 \end{notationbox}
 
-\subsection{Divisibility and Remainders}
+\subsection{Divisibility: Packing Whole Numbers Without Leftovers}
 
-When you divide any integer $a$ by a positive integer $b$, there is always a unique quotient $q$ and non-negative remainder $r$:
+Picture $a = 12$ apples and crates that hold $b = 4$ apples each. You fill $3$ crates completely with zero apples left on the table. Now swap to crates of size $b = 5$: you fill $2$ full crates, and $2$ apples roll around loose.
+
+That packing test is the entire foundation of number theory. Whenever you divide any integer $a$ by a positive crate size $b$, there is always one unique count of full crates $q$ (the \textbf{quotient}) and one unique leftover $r$ (the \textbf{remainder}) strictly smaller than $b$:
 
 \begin{formulabox}[Division Algorithm in Plain English]
 \[
     a = q \cdot b + r, \qquad 0 \le r < b.
 \]
-\textbf{Read this as:} ``Pack as many full copies of $b$ into $a$ as fit ($q$ copies). Whatever is left over is $r$, strictly smaller than $b$. If $r = 0$, we write $b \mid a$ ($b$ divides $a$, or $a$ is a multiple of $b$).'' Note that $b \mid a$ is a \textbf{true/false test} (\texttt{a \% b == 0} in C++), \emph{not} the fraction $b / a$!
+\textbf{Read this as:} ``Pack as many full copies of $b$ into $a$ as fit ($q$ copies). Whatever is left over is $r = a \bmod b$, strictly smaller than $b$. If $r = 0$, we write $b \mid a$ ($b$ divides $a$, or $a$ is a multiple of $b$).'' Remember that $b \mid a$ is a \textbf{true/false predicate} (\texttt{a \% b == 0} in C++), \emph{not} the fraction $b / a$!
 \end{formulabox}
 
-\noindent
-\examplebeat Check $b = 4$ and $b = 5$ against $a = 12$:
+More generally, even when $b$ is zero or negative, mathematicians define $b \mid a$ to mean ``there exists an integer $q$ such that $a = q \cdot b$.'' That one-line rule settles weird edge cases immediately: $5 \mid 0$ is \textbf{true} because $0 = 0 \cdot 5$, whereas $0 \mid 5$ is \textbf{false} because no integer $q$ can ever make $q \cdot 0$ equal $5$.
+
+Notice also how divisibility behaves under addition and subtraction. If $d$ packs cleanly into $a$ ($a = du$) and cleanly into $b$ ($b = dv$), then $d$ automatically packs cleanly into $a + b = d(u + v)$ and $a - b = d(u - v)$. Keep that tiny observation in your pocket---it is the exact lever behind the Euclidean Algorithm in Section~2.
+
+\subsection{Primes: The Indivisible Atoms of Multiplication}
+\idxterm{Prime Number}
+
+Try arranging $12$ square tiles into a neat rectangle taller than $1$ row. You have plenty of choices: $2 \times 6$ or $3 \times 4$. Now try the same game with $13$ tiles. No matter how you shove them around, you are stuck with a single skinny $1 \times 13$ strip---nothing else fits cleanly.
+
+That rectangle test splits every integer greater than $1$ into two completely different species:
 \begin{itemize}
-    \item $12 = 3 \times 4 + 0 \implies r = 0$, so $4 \mid 12$ ($4$ is a divisor of $12$).
-    \item $12 = 2 \times 5 + 2 \implies r = 2$, so $5 \nmid 12$.
+    \item \textbf{Composite numbers ($n > 1$):} Numbers like $12 = 3 \times 4$ or $51 = 3 \times 17$ that can be built as $n = a \times b$ with $1 < a, b < n$. They are ``molecules'' made of smaller pieces.
+    \item \textbf{Prime numbers ($p > 1$):} Numbers like $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, \dots$ whose only positive divisors are $1$ and $p$ itself. They are the indivisible ``atoms'' of multiplication.
 \end{itemize}
 
-\subsection{Prime and Composite Numbers}
+Notice that \textbf{$2$ is the only even prime}---every even integer \emph{greater than $2$} is divisible by $2$ and therefore composite. Every other prime must be odd, yet being odd is no guarantee of primality ($9 = 3^2$, $15 = 3 \times 5$, $51 = 3 \times 17$).
 
-Every integer greater than $1$ falls into exactly one of two buckets:
+\begin{watchoutbox}[Watch Out --- Why Neither $0$ nor $1$ Is Prime]
+It is tempting to lump $1$ in with the primes because ``nothing smaller divides it.'' Mathematicians deliberately exclude both $0$ and $1$:
 \begin{itemize}
-    \item \textbf{Prime ($p > 1$):} Its only positive divisors are $1$ and $p$. It cannot be broken into smaller integer factors.
-    \item \textbf{Composite ($n > 1$):} It can be written as $n = a \times b$ with $1 < a, b < n$.
-\end{itemize}
-
-The smallest primes are $2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, \dots$. Notice that \textbf{$2$ is the only even prime}---every other even integer is divisible by $2$ and therefore composite.
-
-\begin{watchoutbox}[Watch Out --- What About $0$ and $1$?]
-Neither $0$ nor $1$ is prime or composite!
-\begin{itemize}
-    \item \textbf{$1$ is a unit:} If $1$ were called prime, you could write $6 = 2 \times 3 = 1 \times 2 \times 3 = 1^5 \times 2 \times 3$, destroying the uniqueness of prime factorizations.
-    \item \textbf{$0$ has infinitely many divisors:} For every $b > 0$, $0 = 0 \cdot b + 0$, so $b \mid 0$ is always true---yet $0 \mid a$ is false for every nonzero $a$ (you cannot divide by zero).
+    \item \textbf{$1$ is a unit (multiplicative identity):} If $1$ counted as prime, you could factor $6$ as $2 \times 3$, or $1 \times 2 \times 3$, or $1^9 \times 2 \times 3$. Every number would have infinitely many prime factorizations, wrecking the Fundamental Theorem of Arithmetic!
+    \item \textbf{$0$ has infinitely many divisors:} Every nonzero integer $b$ satisfies $0 = 0 \cdot b$, so $b \mid 0$ is always true, yet $0$ cannot be built as a finite product of primes.
 \end{itemize}
 \end{watchoutbox}
 
+Wait---here is a natural question that fascinated ancient Greek thinkers: as numbers get astronomically large, there are more and more smaller primes available to divide them. Do primes eventually run out, leaving a single ``largest prime''?
+
+Around 300 BCE, Euclid settled the question with one of the cleanest five-line proofs in all of mathematics. Suppose for a moment that only finitely many primes existed, and list every single one of them: $p_1, p_2, \dots, p_k$. Now multiply them all together and add $1$:
+\[
+    P = p_1 \cdot p_2 \cdots p_k + 1.
+\]
+Try dividing $P$ by any prime $p_i$ on your supposedly complete list: the product $p_1 \cdots p_k$ is divisible by $p_i$, so adding $1$ leaves remainder $1 \neq 0$! That means \emph{none} of $p_1, \dots, p_k$ divides $P$. Yet $P > 1$ must have at least one prime factor (either $P$ itself is prime, or its smallest divisor $> 1$ is prime). Either way, you just discovered a brand-new prime missing from your list---contradiction!
+
+Sanity-check Euclid's trick on tiny lists: for $\{2, 3, 5\}$, $P = 2 \cdot 3 \cdot 5 + 1 = 31$ happens to be prime itself. For $\{2, 3, 5, 7, 11, 13\}$, $P = 30{,}031 = 59 \times 509$ is composite---and sure enough, both $59$ and $509$ are brand-new primes outside the list! So primes never run out, yet predicting exactly where the next one lands remains one of math's deepest mysteries.
+
 \begin{tryitbox}{Edge Cases}{Divisibility \& Primality Boundaries}{ex1}
-Classify each of $0, 1, 2, 51$ as \emph{prime}, \emph{composite}, or \emph{neither}. Then determine whether $0 \mid 5$ and $5 \mid 0$ are true or false using $a = q \cdot b + r$.
+Classify each of $0, 1, 2, 51$ as \emph{prime}, \emph{composite}, or \emph{neither}. Then determine whether $0 \mid 5$ and $5 \mid 0$ are true or false using the definition $a = q \cdot b$ (with $r = 0$).
 \end{tryitbox}
 
 % ============================================================================
-\section{Divisors, Factorization, and Multiplicative Functions}
+\section{Core Number Theory: Divisors, Factorization, GCD/LCM, and Totient}
 % ============================================================================
 
-Once you know what a divisor is, the next question is speed: how do you find all divisors, factorize a number, or count its divisors without testing every integer up to $n$?
+Now that we have the basic atoms in hand, let us build the four pillars that power almost every number-theory algorithm: divisor symmetry, unique prime factorization, GCD/LCM structure, and Euler's Totient function.
 
 \begin{notationbox}[Symbols Used in Section 2]
     $\sqrt{n},\; \lfloor \sqrt{n} \rfloor$ & Exact square root and its floor (largest integer $\le \sqrt{n}$) & $\lfloor \sqrt{35} \rfloor = 5$ \\
-    $\prod_{i=1}^k p_i^{a_i}$ & Unique prime-power factorization of $n$ & $360 = 2^3 \cdot 3^2 \cdot 5^1$ \\
-    $\tau(n)$ & Total count of positive divisors of $n$ & $\tau(36) = 9$ \\
-    $\sigma(n)$ & Sum of all positive divisors of $n$ & $\sigma(28) = 56$ \\
+    $\prod_{i=1}^k p_i^{a_i}$ & Unique prime-power factorization of $n \ge 2$ & $360 = 2^3 \cdot 3^2 \cdot 5^1$ \\
+    $\tau(n),\; \sigma(n)$ & Total count / sum of all positive divisors of $n$ & $\tau(36)=9,\; \sigma(12)=28$ \\
+    $v_p(n!)$ & Exact exponent of prime $p$ in $n!$ (Legendre's formula) & $v_5(100!) = 24$ \\
+    $\gcd(a, b)$ & Largest positive divisor of both $a, b$ (not both $0$; $\gcd(0,0)=0$) & $\gcd(24, 36) = 12$ \\
+    $\operatorname{lcm}(a, b)$ & Smallest positive common multiple ($a,b\neq 0$; $\operatorname{lcm}(a,0)=0$) & $\operatorname{lcm}(24, 36) = 72$ \\
+    $\phi(n)$ & Count of integers in $[1, n]$ coprime to $n$ & $\phi(9) = 6$ \\
 \end{notationbox}
 
-\subsection{Divisor Symmetry: The \texorpdfstring{$\sqrt{n}$}{sqrt(n)} Breakthrough}
+\subsection{Divisor Symmetry, the \texorpdfstring{$6k \pm 1$}{6k +/- 1} Wheel, and \texorpdfstring{$O(\sqrt{n})$}{O(sqrt(n))} Listing}
+\idxterm{Trial Division}
 
-\painbeat Checking every $d \in [1, n]$ to test primality or list divisors takes $O(n)$ steps. For $n = 10^{12}$, a loop running $10^{12}$ times takes several hours and fails immediately.
+Grab $n = 36$ square tiles and lay out every possible rectangle, starting with width $1$:
+\[
+    1 \times 36, \quad 2 \times 18, \quad 3 \times 12, \quad 4 \times 9, \quad 6 \times 6, \quad 9 \times 4, \quad 12 \times 3, \quad 18 \times 2, \quad 36 \times 1.
+\]
+Pause and stare at the middle of that list. The instant you cross the square $6 \times 6$, you stop discovering new rectangles---you are just seeing earlier ones tipped sideways! Finding width $4$ already handed you height $9 = 36 / 4$ for free.
 
-\ahabeat Divisors always come in \textbf{mirror pairs} $(d,\; n / d)$. If both factors were strictly larger than $\sqrt{n}$, their product would satisfy $d \cdot (n / d) > \sqrt{n} \cdot \sqrt{n} = n$, which is impossible! Thus every pair has at least one member $\le \sqrt{n}$.
+That simple geometry solves a huge computational crisis. If someone hands you $n = 10^{12}$ and asks whether $n$ is prime or what all its divisors are, a naive loop from $1$ to $n$ executes $10^{12}$ iterations and stalls for hours. Because divisors always arrive in \textbf{mirror pairs} $(d,\; n / d)$ straddling $\sqrt{n}$, at least one partner in every pair must be $\le \lfloor\sqrt{n}\rfloor$. (If both were strictly larger than $\sqrt{n}$, their product would exceed $\sqrt{n} \cdot \sqrt{n} = n$---impossible!)
 
-\examplebeat Arrange $n = 36$ tiles into rectangles: $1 \times 36$, $2 \times 18$, $3 \times 12$, $4 \times 9$, and the square $6 \times 6$. Past $\sqrt{36} = 6$, rectangles simply repeat rotated ($9 \times 4$, $12 \times 3$, \dots). Checking just $1 \dots 6$ discovers all $9$ divisors!
+Figure~\ref{fig:m03_divisor_symmetry} lays out this mirror symmetry for $N = 36$ and shows why checking just $1 \dots 6$ (or $1 \dots 10^6$ for $N = 10^{12}$) captures every single divisor in roughly two milliseconds.
 
 \begin{figure}[htbp]
 \centering
@@ -430,7 +453,7 @@ Once you know what a divisor is, the next question is speed: how do you find all
     card/.style={draw=codeframe, fill=codebg!60, rounded corners=4pt, thick}
 ]
     % Outer container (natural width 15.6cm, zero scaling)
-    \draw[card] (0.0, -4.15) rectangle (15.6, 5.45);
+    \draw[card] (0.0, -4.35) rectangle (15.6, 5.45);
     \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.35, 5.20)
         {Divisor Pair Symmetry for $N = 36$ Across the $\sqrt{N} = 6$ Axis};
 
@@ -453,7 +476,7 @@ Once you know what a divisor is, the next question is speed: how do you find all
     \node[mirrorNode] (D18) at (12.75, 1.45) {18};
     \node[mirrorNode] (D36) at (14.40, 1.45) {36};
 
-    % Smooth complementary arcs with exact midpoint labels (uniform 0.56cm vertical separation)
+    % Smooth complementary arcs with exact midpoint labels (uniform vertical separation)
     \draw[<->, line width=1.0pt, primaryblue] (D4.north) .. controls (6.45, 2.35) and (9.15, 2.35) .. (D9.north)
         node[midway, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=primaryblue] {$4 \times 9 = 36$};
 
@@ -467,69 +490,111 @@ Once you know what a divisor is, the next question is speed: how do you find all
         node[midway, fill=white, inner sep=1.5pt, font=\scriptsize\bfseries, text=primaryblue] {$1 \times 36 = 36$};
 
     % Bottom-left card: Inspected vs Mirror Range
-    \draw[draw=primaryblue!40, fill=white, rounded corners=3pt, thick] (0.35, -3.82) rectangle (7.60, -0.05);
+    \draw[draw=primaryblue!40, fill=white, rounded corners=3pt, thick] (0.35, -4.02) rectangle (7.60, -0.05);
     \node[anchor=north west, font=\footnotesize\bfseries, text=primaryblue] at (0.55, -0.22)
         {Inspected vs.\ Mirror Range};
-    \node[anchor=north west, font=\scriptsize, align=left, text width=6.85cm] at (0.55, -0.68) {
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (0.55, -0.68) {
         \textbf{Left ($d \le \sqrt{N}$):} Loop tests only $d = 1, 2, 3, 4, 5, 6$.\\[4pt]
         \textbf{Right ($d' = N / d$):} Every match yields its partner for free!\\[4pt]
         \textbf{Perfect square guard:} When $d = N / d$ (here $6 = 36 / 6$), record $6$ \emph{once} so it is not double-counted.\\[5pt]
         \textcolor{codegreen}{\textbf{Speedup:}} $N = 10^{12} \longrightarrow \sqrt{N} = 10^6$ steps ($\approx 2$ ms).
     };
 
-    % Bottom-right card: Product Contradiction Proof
-    \draw[draw=accentteal!45, fill=white, rounded corners=3pt, thick] (7.95, -3.82) rectangle (15.25, -0.05);
+    % Bottom-right card: Product Contradiction Proof (explicit N >= 2 precondition)
+    \draw[draw=accentteal!45, fill=white, rounded corners=3pt, thick] (7.95, -4.02) rectangle (15.25, -0.05);
     \node[anchor=north west, font=\footnotesize\bfseries, text=accentteal] at (8.15, -0.22)
-        {Why Stopping at $\lfloor\sqrt{N}\rfloor$ Is Exact};
-    \node[anchor=north west, font=\scriptsize, align=left, text width=6.85cm] at (8.15, -0.68) {
-        Suppose $N$ is composite, so $N = a \cdot b$ with $1 < a \le b < N$.\\[4pt]
+        {Why Stopping at $\lfloor\sqrt{N}\rfloor$ Is Exact ($N \ge 2$)};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.15, -0.68) {
+        For $N \ge 2$, suppose $N$ is composite: $N = a \cdot b$ with $1 < a \le b < N$.\\[4pt]
         Assume for contradiction that \emph{both} $a > \sqrt{N}$ and $b > \sqrt{N}$.\\[4pt]
         Multiplying gives $N = a \cdot b > \sqrt{N} \cdot \sqrt{N} = N$ --- impossible!\\[5pt]
-        Therefore \textbf{every composite $N$ has a factor $a \le \lfloor\sqrt{N}\rfloor$}. If none divides $N$, then $N$ is guaranteed prime.
+        Therefore \textbf{every composite $N \ge 2$ has a factor $2 \le a \le \lfloor\sqrt{N}\rfloor$}. If no integer $2 \le a \le \lfloor\sqrt{N}\rfloor$ divides $N$, then $N$ is guaranteed prime.
     };
 \end{tikzpicture}
 \caption{Divisor complementary symmetry around $\sqrt{N}$ for $N = 36$. Every divisor $d \le \sqrt{N}$ uniquely pairs with $N/d \ge \sqrt{N}$, cutting trial division and divisor listing from $O(N)$ to $O(\sqrt{N})$.}
-\label{fig:divisor-symmetry}
+\label{fig:m03_divisor_symmetry}
 \end{figure}
+
+Notice one neat bonus when you collect all divisors in sorted order. As $i$ walks upward from $1$ to $\lfloor\sqrt{n}\rfloor$, the small divisors arrive in \emph{ascending} order ($1, 2, 3, 4, 6$), while their partners $n / i$ arrive in \emph{descending} order ($36, 18, 12, 9$). Store them in two separate vectors, \texttt{small} and \texttt{large}, then append \texttt{large} in reverse. You get a strictly sorted divisor list in pure $O(\sqrt{n})$ time with zero sorting overhead!
+
+Can we push trial-division primality testing even faster? Think about remainder cases (\textbf{residue classes}) when you divide any integer $n \ge 5$ by $6$:
+
+\begin{center}
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.8cm} >{\centering\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash\bfseries}p{2.5cm}}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{$n \bmod 6$}} & \textcolor{primaryblue}{\textbf{Form}} & \textcolor{primaryblue}{\textbf{Why It Splits (for $n \ge 5$)}} & \textcolor{primaryblue}{\textbf{Can Be Prime?}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$0$ & $6k$ & Divisible by $6$ (both $2$ and $3$) & No \\
+$1$ & $6k + 1$ & Not divisible by $2$ or $3$ (e.g., $7, 13, 19$) & \textcolor{codegreen}{Yes} \\
+$2$ & $6k + 2 = 2(3k+1)$ & Even and $> 2$, so divisible by $2$ & No \\
+$3$ & $6k + 3 = 3(2k+1)$ & Multiple of $3$ and $> 3$ & No \\
+$4$ & $6k + 4 = 2(3k+2)$ & Even and $> 2$, so divisible by $2$ & No \\
+$5$ & $6k + 5 = 6(k+1)-1$ & Not divisible by $2$ or $3$ (e.g., $5, 11, 17$) & \textcolor{codegreen}{Yes} \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+\end{center}
+
+Four out of every six integers are knocked out automatically by $2$ or $3$! After checking $n \le 3$ and \texttt{n \% 2 == 0 || n \% 3 == 0}, every remaining prime candidate sits at $6k - 1$ or $6k + 1$ ($5, 7, 11, 13, 17, 19, \dots$). Stepping a loop by $6$ and testing \texttt{i} and \texttt{i + 2} cuts trial division by $3\times$---the exact \texttt{is\_prime} loop coded in Section~5.1.
 
 \begin{watchoutbox}[Watch Out --- Overflow and Perfect Squares]
 Two classic bugs lurk in $\sqrt{n}$ loops:
 \begin{enumerate}
-    \item \textbf{Loop condition overflow:} Never write \texttt{i * i <= n} when $n$ can be close to $2^{63} - 1$; \texttt{i * i} overflows signed 64-bit integers! Always write \texttt{i <= n / i}.
-    \item \textbf{Double-counting the square root:} For perfect squares ($36 = 6 \times 6$), guard \texttt{if (i != n / i)} before pushing \texttt{n / i}.
+    \item \textbf{Loop condition overflow:} Never write \texttt{i * i <= n} when $n$ can be close to $2^{63} - 1$; \texttt{i * i} overflows signed 64-bit integers (undefined behavior). Always write \texttt{i <= n / i}.
+    \item \textbf{Double-counting the square root:} For perfect squares ($36 = 6 \times 6$), guard \texttt{if (i != n / i)} before pushing \texttt{n / i} into \texttt{large}.
 \end{enumerate}
 \end{watchoutbox}
 
-\subsection{The Fundamental Theorem of Arithmetic}
+\subsection{The Fundamental Theorem of Arithmetic and Trial-Division Factorization}
+\idxterm{Fundamental Theorem of Arithmetic}
 \idxterm{Prime Factorization}
 
-Primes are the indivisible ``atoms'' of multiplication. Every integer $n \ge 2$ breaks down into prime powers in \textbf{exactly one way} (up to ordering):
+Take any positive integer---say $360$---and break it apart into factors however you like. Maybe you start with $360 = 10 \times 36 = (2 \times 5) \times (6 \times 6) = 2 \times 5 \times 2 \times 3 \times 2 \times 3$. Your friend starts with $360 = 4 \times 90 = (2 \times 2) \times (9 \times 10) = 2 \times 2 \times 3 \times 3 \times 2 \times 5$. No matter what path you take, when every piece stops breaking, you both hold the exact same \textbf{multiset} (a collection where duplicate items count) of primes: three $2$s, two $3$s, and one $5$.
 
-\begin{formulabox}[Fundamental Theorem of Arithmetic]
+\begin{formulabox}[Fundamental Theorem of Arithmetic (FTA)]
 \[
     n = p_1^{a_1} \cdot p_2^{a_2} \cdots p_k^{a_k}, \qquad p_1 < p_2 < \dots < p_k \text{ primes},\quad a_i \ge 1.
 \]
-\textbf{Read this as:} ``Every integer $\ge 2$ has a unique prime-power fingerprint. For example, $360 = 2^3 \cdot 3^2 \cdot 5^1$---no other multiset of primes multiplies to $360$.''
+\textbf{Read this as:} ``Every integer $n \ge 2$ has one unique prime-power fingerprint. For $n = 1$, we use the \textbf{empty-product convention} ($k = 0$ primes, product $= 1$, every prime exponent equals $0$), which keeps every formula below working uniformly at $n = 1$.''
 \end{formulabox}
 
-Notice why this makes prime factorization so powerful: multiplication simply \emph{adds} exponents, divisibility ($d = \prod p_i^{b_i} \mid n$) simply checks $0 \le b_i \le a_i$ on every prime, $\gcd$ takes the \emph{minimum} exponent per prime, and $\operatorname{lcm}$ takes the \emph{maximum} exponent per prime!
+Wait---why on earth is this factorization \emph{unique}? The engine guaranteeing uniqueness is \textbf{Euclid's Lemma}: if a prime $p$ divides a product $a \cdot b$, then $p$ must divide $a$ or $p$ must divide $b$ (or both). Notice how primality is non-negotiable here: composite $6$ divides $4 \times 9 = 36$, yet $6$ divides neither $4$ nor $9$ because $6$'s factors ($2$ and $3$) split across the two sides. A prime $p$ cannot split, so it must live completely inside one factor---meaning two factorizations of the same $n$ can never disagree on which primes appear!
 
-\examplebeat Compare $12 = 2^2 \cdot 3^1$ and $18 = 2^1 \cdot 3^2$:
-\begin{itemize}[itemsep=1pt]
-    \item $\gcd(12, 18) = 2^{\min(2, 1)} \cdot 3^{\min(1, 2)} = 2^1 \cdot 3^1 = \mathbf{6}$ (shared prime copies).
-    \item $\operatorname{lcm}(12, 18) = 2^{\max(2, 1)} \cdot 3^{\max(1, 2)} = 2^2 \cdot 3^2 = \mathbf{36}$ (enough prime copies to cover both).
+The best mental model for FTA is an \textbf{infinite shelf of prime bins}, one bin labeled for each prime $2, 3, 5, 7, 11, \dots$, where a positive integer $n$ simply stores a non-negative exponent $a_p \ge 0$ in bin $p$ (taking the union of all primes appearing in the numbers we compare, with $0$ for absent primes). For example, $12 = (2, 1, 0, \dots)$ and $18 = (1, 2, 0, \dots)$ in bins $(2, 3, 5, \dots)$. Suddenly four major operations turn into trivial bin-by-bin arithmetic:
+\begin{itemize}
+    \item \textbf{Multiplication} \emph{adds} exponents bin by bin: $12 \times 18 = 2^{2+1} \cdot 3^{1+2} = 2^3 \cdot 3^3 = 216$.
+    \item \textbf{Divisibility ($d \mid n$)} checks $0 \le b_p \le a_p$ in every prime bin $p$.
+    \item \textbf{Greatest Common Divisor ($\gcd$,} largest shared factor, explored fully in Section~2.6) takes the \emph{minimum} exponent per bin: $\gcd(12, 18) = 2^{\min(2,1)} \cdot 3^{\min(1,2)} = 2^1 \cdot 3^1 = \mathbf{6}$.
+    \item \textbf{Least Common Multiple ($\operatorname{lcm}$,} smallest shared multiple, Section~2.7) takes the \emph{maximum} exponent per bin: $\operatorname{lcm}(12, 18) = 2^{\max(2,1)} \cdot 3^{\max(1,2)} = 2^2 \cdot 3^2 = \mathbf{36}$.
 \end{itemize}
 
-\subsection{Counting Divisors: The \texorpdfstring{$\tau(n)$}{tau(n)} Function}
+How do we actually compute a number's prime bins in code? Let us trace \textbf{$O(\sqrt{n})$ trial-division factorization} on $n = 156$ at the whiteboard:
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Strip all copies of $2$:} $156 \to 78 \to 39$ (two divisions). Record $(2, 2)$; remaining $n = 39$ is now guaranteed odd.
+    \item \textbf{Try odd candidates $d = 3, 5, 7, \dots$ while $d \le n / d$:}
+    \begin{itemize}[itemsep=1pt]
+        \item $d = 3$: $3 \le 39 / 3 = 13$ and $39 \bmod 3 = 0$. Divide $39 \to 13$. Record $(3, 1)$; remaining $n = 13$.
+        \item $d = 5$: check $5 \le 13 / 5 = 2$ --- false! The loop stops immediately.
+    \end{itemize}
+    \item \textbf{Handle the leftover:} Because $n = 13 > 1$ survived every candidate up to $\sqrt{13}$, could $13$ still be composite? No! Any composite leftover would have a prime factor $\le \sqrt{n}$ that our loop would have already stripped out. Therefore any leftover $n > 1$ is \emph{guaranteed} to be a single prime with exponent $1$: record $(13, 1)$!
+\end{enumerate}
 
-\painbeat Suppose a problem asks for the number of divisors of $n = 2^{10} \cdot 3^5 \cdot 5^4$. Listing every divisor one by one is slow and unnecessary when you only need the count.
+Result: $156 = 2^2 \cdot 3^1 \cdot 13^1$. That exact three-step trace---strip $2$, loop odd $d$ while \texttt{d <= n / d}, emit leftover \texttt{if (n > 1)}---is the \texttt{prime\_factorize} function in Section~5.3.
 
-\examplebeat Factor $n = 12 = 2^2 \cdot 3^1$. To build \emph{any} divisor of $12$, you make two independent menu choices:
+\subsection{Counting and Summing Divisors: \texorpdfstring{$\tau(n)$}{tau(n)}, \texorpdfstring{$\sigma(n)$}{sigma(n)}, and Practical Bounds}
+\idxterm{Divisor Count}
+\idxterm{Divisor Sum}
+\idxterm{Multiplicative Function}
+
+Suppose a puzzle asks: ``How many distinct rectangles (counting $2 \times 6$ and $6 \times 2$ separately) can you build from $n = 2^{10} \cdot 3^5 \cdot 5^4$ unit tiles?'' Each rectangle is fixed by its width $d \mid n$, so the problem is secretly asking for the divisor count $\tau(n)$---and listing divisors one by one is out of the question.
+
+Shrink the puzzle down to $n = 12 = 2^2 \cdot 3^1$. Using our prime-bin mental model, building \emph{any} divisor $d \mid 12$ is just a two-item menu choice:
 \begin{itemize}[itemsep=1pt]
-    \item How many copies of $2$ to include: $0$, $1$, or $2$ copies ($2^0 = 1,\; 2^1 = 2,\; 2^2 = 4$) $\to$ \textbf{$2 + 1 = 3$ choices}.
-    \item How many copies of $3$ to include: $0$ or $1$ copy ($3^0 = 1,\; 3^1 = 3$) $\to$ \textbf{$1 + 1 = 2$ choices}.
+    \item How many copies of $2$ to take: $0$, $1$, or $2$ copies ($2^0 = 1,\; 2^1 = 2,\; 2^2 = 4$) $\to$ \textbf{$2 + 1 = 3$ choices}.
+    \item How many copies of $3$ to take: $0$ or $1$ copy ($3^0 = 1,\; 3^1 = 3$) $\to$ \textbf{$1 + 1 = 2$ choices}.
 \end{itemize}
-Lay those choices out in a $3 \times 2$ multiplication grid:
+Lay those independent choices out in a $3 \times 2$ multiplication grid:
 \[
 \begin{array}{c|ccc}
     \times & 2^0 = 1 & 2^1 = 2 & 2^2 = 4 \\ \hline
@@ -537,26 +602,22 @@ Lay those choices out in a $3 \times 2$ multiplication grid:
     3^1 = 3 & \mathbf{3} & \mathbf{6} & \mathbf{12}
 \end{array}
 \]
-Every cell is a unique divisor of $12$, and no divisor is missing! By the Rule of Product (\modlink{m01}{Module~01}), the total number of cells is $(2 + 1) \times (1 + 1) = 3 \times 2 = \mathbf{6}$ divisors.
-
-\ahabeat In general, for $n = p_1^{a_1} \cdots p_k^{a_k}$, each prime $p_i$ offers $(a_i + 1)$ independent exponent choices ($0, 1, \dots, a_i$---the ``$+1$'' accounts for taking \emph{zero} copies, $p_i^0 = 1$). Multiplying all choice counts gives every divisor exactly once!
+Every single cell is a unique divisor of $12$, and no divisor is missing. By the Rule of Product (\modlink{m01}{Module~01}), the total number of cells is $(2 + 1)(1 + 1) = 3 \times 2 = \mathbf{6}$. For our giant $n = 2^{10} \cdot 3^5 \cdot 5^4$, the answer pops out in one line: $(10+1)(5+1)(4+1) = 11 \times 6 \times 5 = 330$ rectangles!
 
 \begin{formulabox}[Divisor Count Formula $\tau(n)$]
 \[
     \tau(n) = (a_1 + 1)(a_2 + 1) \cdots (a_k + 1) = \prod_{i=1}^k (a_i + 1).
 \]
-\textbf{Read this as:} ``Add $1$ to each prime exponent (to allow taking zero copies of that prime) and multiply the results together.''
+\textbf{Read this as:} ``Add $1$ to each prime exponent (to allow taking zero copies, $p_i^0 = 1$) and multiply the results together.'' Under the empty-product convention, $\tau(1) = 1$.
 \end{formulabox}
 
-\subsection{Sum of Divisors: The \texorpdfstring{$\sigma(n)$}{sigma(n)} Function}
+Look closely at what happens when two numbers $a$ and $b$ share \emph{no} prime factors ($\gcd(a, b) = 1$): their prime bins never overlap, so multiplying $(a_i + 1)$ across $a \cdot b$ is identical to multiplying $\tau(a)$ by $\tau(b)$! Any arithmetic function $f$ that obeys $f(ab) = f(a)f(b)$ whenever $\gcd(a, b) = 1$ is called a \textbf{multiplicative function}. Check it on $12 = 4 \times 3$: $\tau(4) \cdot \tau(3) = 3 \times 2 = 6 = \tau(12)$. (Both $\sigma(n)$ below and Euler's $\phi(n)$ in Section~2.8 share this exact superpower!)
 
-\painbeat Adding all divisors of a large number directly can require iterating through hundreds or thousands of factors.
-
-\ahabeat Look back at the $3 \times 2$ grid for $12 = 2^2 \cdot 3^1$! If you expand $(1 + 2 + 4)(1 + 3)$ by the distributive law, you multiply every column choice by every row choice---summing \textbf{every single cell of the grid exactly once}:
+Now stare back at that $3 \times 2$ grid for $12$ and ask a second question: what is the \emph{sum} of all six cells, $\sigma(12)$? You could add $1 + 2 + 4 + 3 + 6 + 12$ by hand---or watch the distributive law do the entire grid in one swoop:
 \[
     (1 + 2 + 4)(1 + 3) = \underbrace{1(1 + 2 + 4)}_{\text{row 1: } 1 + 2 + 4} + \underbrace{3(1 + 2 + 4)}_{\text{row 2: } 3 + 6 + 12} = 7 \times 4 = \mathbf{28}.
 \]
-What if a prime exponent $a$ is large? Each parenthesis $S = 1 + p + p^2 + \dots + p^a$ is a \textbf{geometric series}. Derive its shortcut in three lines of algebra by multiplying $S$ by $p$ and subtracting:
+What if a prime exponent $a$ is large, like $2^{20}$? Each parenthesis $S = 1 + p + p^2 + \dots + p^a$ is a \textbf{geometric series}. Multiply $S$ by $p$ and subtract the original $S$ so every middle term cancels cleanly:
 \[
 \begin{array}{r@{\;}l}
     p \cdot S &= \phantom{1 +{}} p + p^2 + \dots + p^a + p^{a + 1} \\
@@ -564,70 +625,95 @@ What if a prime exponent $a$ is large? Each parenthesis $S = 1 + p + p^2 + \dots
     (p - 1)S &= p^{a + 1} - 1 \quad \Longrightarrow \quad S = \dfrac{p^{a + 1} - 1}{p - 1}.
 \end{array}
 \]
-Sanity-check on $12 = 2^2 \cdot 3^1$: for $p = 2, a = 2$, $\frac{2^3 - 1}{2 - 1} = \frac{7}{1} = 7 = 1 + 2 + 4$; for $p = 3, a = 1$, $\frac{3^2 - 1}{3 - 1} = \frac{8}{2} = 4 = 1 + 3$; product $= 7 \times 4 = 28$!
+Sanity-check on $12 = 2^2 \cdot 3^1$: for $p = 2, a = 2$, $\frac{2^3 - 1}{2 - 1} = 7$; for $p = 3, a = 1$, $\frac{3^2 - 1}{3 - 1} = 4$; product $= 7 \times 4 = 28$.
 
 \begin{formulabox}[Sum of Divisors Formula $\sigma(n)$]
 \[
     \sigma(n) = \prod_{i=1}^k \left(1 + p_i + p_i^2 + \dots + p_i^{a_i}\right) = \prod_{i=1}^k \frac{p_i^{a_i + 1} - 1}{p_i - 1}.
 \]
-\textbf{Read this as:} ``For each prime power $p_i^{a_i}$, sum $1 + p_i + \dots + p_i^{a_i}$ (or use the closed geometric formula), then multiply those sums across all distinct primes.''
+\textbf{Read this as:} ``For each prime power $p_i^{a_i}$, sum its powers $1 + p_i + \dots + p_i^{a_i}$, then multiply those sums across all distinct primes.'' In code, avoid computing $p^{a+1} - 1$ directly (it can overflow 64-bit integers even when $\sigma(n)$ fits); accumulate \texttt{term *= p; sum += term;} in a tiny loop instead.
 \end{formulabox}
+
+When you face a cold problem and wonder ``is it fast enough to loop over every divisor of $n$, or to run a bitmask over all distinct prime factors of $n$?'', keep these concrete bounds in your head:
+
+\begin{calloutbox}{Practical Bounds for Cold Problem Solving}
+Divisors and distinct prime factors are shockingly scarce compared to $n$:
+\begin{itemize}[itemsep=1.5pt, topsep=2pt]
+    \item \textbf{Maximum divisor count $\tau(n)$:} at most \textbf{$128$} for $n \le 10^5$; \textbf{$240$} for $n \le 10^6$; \textbf{$1{,}344$} for $n \le 10^9$; and \textbf{$6{,}720$} for $n \le 10^{12}$. Always $\tau(n) \le 2\sqrt{n}$ (and asymptotically $\tau(n) = o(n^\varepsilon)$ for every $\varepsilon > 0$, growing far slower than any positive power of $n$).
+    \item \textbf{Maximum distinct prime factors $\omega(n)$:} at most \textbf{$9$} for $n \le 10^9$ (since $2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 \cdot 17 \cdot 19 \cdot 23 \cdot 29 > 6.4 \times 10^9$) and at most \textbf{$15$} for $n \le 10^{18}$. That means $2^{\omega(n)}$ inclusion-exclusion over distinct primes of $n \le 10^9$ takes at most $2^9 = 512$ states!
+\end{itemize}
+\end{calloutbox}
+
+Before moving on, watch out for one notorious cold-problem trap that catches even seasoned programmers off guard.
+
+\begin{watchoutbox}[Watch Out --- Divisors Are Not Monotonic (Binary Search Fails!)]
+Suppose a problem asks for the smallest period $k$ that divides a string of length $n = 12$ into identical blocks, or the largest group size $k$ that splits $n = 12$ items evenly. Test the predicate ``does $k$ work?'' across $k = 1, 2, 3, 4, 5, 6, \dots$:
+\[
+    k = 4 \text{ (\textbf{True})} \longrightarrow k = 5 \text{ (\textbf{False})} \longrightarrow k = 6 \text{ (\textbf{True})}.
+\]
+Because the answer flips \texttt{True -> False -> True}, \textbf{Binary Search on Answer} (\modlink{m08}{Module~08}) will jump straight past the optimum! Whenever a predicate requires $k \mid n$, enumerate all divisors of $n$ in $O(\sqrt{n})$ (at most $1{,}344$ candidates up to $10^9$) and test them directly.
+\end{watchoutbox}
 
 \begin{tryitbox}{Trace}{Factorizing $360$ to Compute $\tau(360)$ and $\sigma(360)$}{ex2}
 Find the unique prime-power factorization of $n = 360$, then compute both $\tau(360)$ (total divisor count) and $\sigma(360)$ (sum of all divisors) without listing the divisors.
 \end{tryitbox}
 
-\subsection{Perfect Numbers: When \texorpdfstring{$\sigma(n) = 2n$}{sigma(n) = 2n}}
+\subsection{Perfect Numbers: A 2,300-Year Mystery}
 
-A \textbf{perfect number} is a positive integer equal to the sum of its \textbf{proper divisors} (all divisors strictly less than $n$). Because $\sigma(n)$ includes $n$ itself, $n$ is perfect if and only if $\sigma(n) = 2n$.
+Long before computers existed, ancient Greek mathematicians noticed something eerie about the number $6$: its \textbf{proper divisors} (every positive divisor strictly smaller than $6$) are $1, 2, 3$, and $1 + 2 + 3 = 6$. The same magic happened at $28 = 1 + 2 + 4 + 7 + 14$, and then not again until $496$ and $8{,}128$. They called these rare integers \textbf{perfect numbers}. Since $\sigma(n)$ adds $n$ itself on top of the proper divisors, $n$ is perfect if and only if $\sigma(n) = 2n$. (Note that $1$ is \emph{not} perfect because its proper divisor sum is $0 \neq 1$.)
 
-\examplebeat Test $n = 28 = 2^2 \cdot 7^1$:
-\begin{enumerate}
-    \item Proper divisors: $\{1, 2, 4, 7, 14\}$, whose sum is $1 + 2 + 4 + 7 + 14 = 28$.
-    \item Check via $\sigma$: $\sigma(28) = (1 + 2 + 4)(1 + 7) = 7 \times 8 = 56 = 2 \times 28$. Confirmed!
-\end{enumerate}
+Around 300 BCE, Euclid discovered a recipe that manufactures even perfect numbers on demand: whenever $q = 2^p - 1$ happens to be prime (today called a \textbf{Mersenne prime}, such as $3, 7, 31, 127$), the number $n = 2^{p-1}(2^p - 1)$ is guaranteed to be perfect! Watch how our $\sigma$-product formula proves Euclid's theorem in two effortless lines. Because $2^{p-1}$ is a power of $2$ and $q = 2^p - 1$ is an odd prime, they share no prime factors ($\gcd = 1$), so multiplicativity applies:
+\[
+    \sigma\!\left(2^{p-1} \cdot q\right)
+    = \sigma(2^{p-1}) \cdot \sigma(q)
+    = \left(\frac{2^p - 1}{2 - 1}\right) \cdot (1 + q)
+    = (2^p - 1) \cdot 2^p
+    = 2 \cdot \left[2^{p-1}(2^p - 1)\right]
+    = 2n!
+\]
+Check $p = 3$: $2^3 - 1 = 7$ is prime, so $n = 2^2 \cdot 7 = 28$ gives $\sigma(28) = 7 \times 8 = 56 = 2 \times 28$. Two thousand years later, Leonhard Euler proved the converse: \emph{every} even perfect number has Euclid's exact form. Yet the twin question---does \emph{any} odd perfect number exist?---remains unsolved to this day, despite computer searches past $10^{1500}$!
 
-The first four perfect numbers are $6, 28, 496, 8128$. Every even perfect number has the form $2^{p-1}(2^p - 1)$ whenever $2^p - 1$ is a \textbf{Mersenne prime} (a prime of the form $2^p - 1$: e.g., $p = 2 \to 2^1(3) = 6$, and $p = 3 \to 2^2(7) = 28$). Note that $1$ is \emph{not} perfect because its proper divisor sum is $0 \neq 1$.
-
-\begin{tryitbox}{Derive}{Which Numbers Have an Odd Number of Divisors?}{ex3}
-Compute $\tau(n)$ by hand for $n = 1, 2, 3, 4, 5, 6, 7, 8, 9$. Which values of $n$ have an \textbf{odd} divisor count? Explain why using both $\sqrt{n}$ pairing and the formula $\tau(n) = \prod(a_i + 1)$.
+\begin{tryitbox}{Derive}{The 100-Lockers Puzzle}{ex3}
+A hallway has $100$ closed lockers numbered $1$ to $100$. Student $1$ toggles (flips) every locker; student $2$ toggles every $2$nd locker; student $3$ toggles every $3$rd locker; and so on up to student $100$. Since locker $n$ is toggled once per divisor $d \mid n$, it finishes \textbf{open} if and only if $\tau(n)$ is odd. Compute $\tau(n)$ by hand for $n = 1 \dots 9$, identify which lockers stay open, and explain why using both $\sqrt{n}$ pairing and $\tau(n) = \prod(a_i + 1)$.
 \end{tryitbox}
 
-% ============================================================================
-\section{Greatest Common Divisor (GCD) and Least Common Multiple (LCM)}
-% ============================================================================
+\subsection{Legendre's Formula: Counting Prime Powers Inside \texorpdfstring{$n!$}{n!}}
+\idxterm{Legendre's Formula}
 
-GCD and LCM are the workhorses of fraction reduction, cycle synchronization, and lattice-grid problems.
+Here is a classic puzzle that breaks brute force immediately: \emph{how many trailing zeros sit at the end of $100!$?} You cannot compute $100! \approx 9.33 \times 10^{157}$ in 64-bit integers. Yet each trailing zero comes from a factor of $10 = 2 \times 5$, and factors of $2$ are far more abundant than factors of $5$---so the question is really asking: \emph{what is the exact exponent of $p = 5$ in the prime factorization of $100!$?}
 
-\begin{notationbox}[Symbols Used in Section 3]
-    $\gcd(a, b)$ & Largest positive integer dividing both $a$ and $b$ & $\gcd(24, 36) = 12$ \\
-    $\operatorname{lcm}(a, b)$ & Smallest positive integer divisible by both $a$ and $b$ & $\operatorname{lcm}(24, 36) = 72$ \\
-    Coprime & Two integers sharing no factor $> 1$, i.e., $\gcd(a, b) = 1$ & $\gcd(8, 15) = 1$ \\
-\end{notationbox}
-
-\subsection{Greatest Common Divisor and Coprimality}
-
-The \textbf{Greatest Common Divisor} $\gcd(a, b)$ is the largest positive integer dividing both $a$ and $b$ cleanly. For example, the divisors of $24$ are $\{1,2,3,4,6,8,12,24\}$ and those of $36$ are $\{1,2,3,4,6,9,12,18,36\}$; their largest shared divisor is $\gcd(24, 36) = 12$.
-
-Two integers are \textbf{coprime} (relatively prime) when $\gcd(a, b) = 1$. Neither number needs to be prime: $8 = 2^3$ and $15 = 3 \times 5$ are both composite, yet they share no prime factor, so $\gcd(8, 15) = 1$.
-
-\begin{calloutbox}{Real-World Intuition: GCD as Simplification}
-To simplify a fraction like $\frac{12}{18}$, divide numerator and denominator by $\gcd(12, 18) = 6$ to get $\frac{2}{3}$. Whenever code normalizes a slope $(dx, dy)$ or ratio so distinct fractions map to a canonical key, divide both components by their GCD.
-\end{calloutbox}
-
-\subsection{The Euclidean Algorithm}
-\idxterm{Euclidean Algorithm (GCD/LCM)}
-
-\painbeat Finding $\gcd(a, b)$ by factorizing both numbers takes $O(\sqrt{a} + \sqrt{b})$ time---way too slow for $10^{18}$-scale inputs or tight inner loops.
-
-\ahabeat Any common divisor $d$ of $a$ and $b$ also divides $a - q \cdot b$, which is the remainder $a \bmod b$. Therefore replacing $(a, b)$ with $(b, a \bmod b)$ shrinks the numbers exponentially without changing a single common divisor!
-
-\examplebeat Geometrically, finding $\gcd(252, 105)$ is equivalent to tiling a $252 \times 105$ rectangle with the largest possible square tiles (Figure~\ref{fig:euclid-tiling}):
-\begin{enumerate}
-    \item Fit two $105 \times 105$ squares $\implies$ leaves a $42 \times 105$ strip ($252 \bmod 105 = 42$).
-    \item Fit two $42 \times 42$ squares $\implies$ leaves a $42 \times 21$ strip ($105 \bmod 42 = 21$).
-    \item Fit two $21 \times 21$ squares perfectly ($42 \bmod 21 = 0$). Final tile side $= \mathbf{21} = \gcd(252, 105)$!
+Write $v_p(n!)$ for that exact exponent of a prime $p$ inside $n! = 1 \times 2 \times \dots \times n$. Instead of factoring each of the $n$ terms individually, count the factors of $p$ in \textbf{horizontal layers}:
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Layer 1 (multiples of $p$):} Every multiple of $p$ in $\{1, \dots, n\}$ contributes at least one factor of $p$. There are $\lfloor n / p \rfloor$ of them.
+    \item \textbf{Layer 2 (multiples of $p^2$):} Numbers divisible by $p^2$ (like $25, 50, 75, 100$) actually carry a \emph{second} factor of $p$ that Layer 1 hasn't counted yet. There are $\lfloor n / p^2 \rfloor$ of them.
+    \item \textbf{Layer 3 (multiples of $p^3$):} Numbers divisible by $p^3$ contribute a third factor ($\lfloor n / p^3 \rfloor$), and so on until $p^k > n$.
 \end{enumerate}
+
+\begin{formulabox}[Legendre's Formula]
+\[
+    v_p(n!) = \sum_{k \ge 1} \left\lfloor \frac{n}{p^k} \right\rfloor
+    = \left\lfloor \frac{n}{p} \right\rfloor + \left\lfloor \frac{n}{p^2} \right\rfloor + \left\lfloor \frac{n}{p^3} \right\rfloor + \dots
+\]
+\textbf{Read this as:} ``Count how many numbers $\le n$ are divisible by $p$, plus how many are divisible by $p^2$, plus $p^3$, and so on until the quotient hits $0$.''
+\end{formulabox}
+
+Test it on $n = 100, p = 5$: $\lfloor 100/5 \rfloor = 20$ multiples of $5$, plus $\lfloor 100/25 \rfloor = 4$ multiples of $25$, plus $\lfloor 100/125 \rfloor = 0$. Total: $v_5(100!) = 20 + 4 = \mathbf{24}$ trailing zeros! (Just to be sure $2$ is not the bottleneck: $v_2(100!) = 50 + 25 + 12 + 6 + 3 + 1 = 97 \ge 24$.)
+
+In C++, never compute $p^k$ by multiplying \texttt{pk *= p}---that can overflow 64-bit integers when $n$ is near \texttt{INT64\_MAX}! Instead, use the identity $\lfloor \lfloor n/p \rfloor / p \rfloor = \lfloor n / p^2 \rfloor$: repeatedly set \texttt{n /= p; exponent += n;} while \texttt{n >= p}. That runs in $O(\log_p n)$ time with zero overflow (coded as \texttt{legendre\_vp} in Section~5.3), and immediately gives the prime exponent of any binomial coefficient (\modlink{m01}{Module~01}) via $v_p\!\left(\binom{n}{k}\right) = v_p(n!) - v_p(k!) - v_p((n-k)!)$.
+
+\subsection{GCD, Coprimality, the Euclidean Algorithm, and Linear Diophantine Equations}
+\idxterm{Euclidean Algorithm}
+\idxterm{Linear Diophantine Equation}
+
+Picture a $12$-hour clock where a robot starts at $12$ and jumps forward by $k$ hours at every tick. If $k = 4$, it traps itself in a tiny $3$-stop loop: $4 \to 8 \to 12 \to 4$, never touching the other nine hours. If $k = 5$, it visits $5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7, 12$---every single hour on the dial!
+
+What separates $k = 4$ from $k = 5$? The \textbf{Greatest Common Divisor} $\gcd(a, b)$---the largest positive integer dividing both $a$ and $b$. Because $\gcd(4, 12) = 4$, every jump stays trapped on multiples of $4$, visiting only $12 / 4 = 3$ stops. Because $\gcd(5, 12) = 1$, $5$ and $12$ share no factor $> 1$---they are \textbf{coprime} (relatively prime)---so the robot visits all $12$ hours! (Two composite numbers can still be coprime: $8 = 2^3$ and $15 = 3 \times 5$ share no prime factor, so $\gcd(8, 15) = 1$.)
+
+Mathematically, $\gcd(a, b)$ is defined whenever $a$ and $b$ are not both zero, with $\gcd(a, 0) = |a|$. In C++ (\texttt{std::gcd}) and our code, we also adopt the clean convention $\gcd(0, 0) = 0$. Beyond clocks, GCD is the workhorse of simplifying fractions ($\frac{12}{18} \to \frac{2}{3}$ by dividing by $\gcd(12, 18) = 6$), normalizing direction vectors on an integer coordinate grid (\textbf{lattice grid}), and checking meshing gear teeth.
+
+Now suppose you need $\gcd(252, 105)$---or $\gcd(a, b)$ for $18$-digit numbers where $O(\sqrt{a})$ prime factorization is way too slow. Turn the question into a floor-tiling puzzle: \emph{what is the largest square tile that perfectly covers a $252 \times 105$ rectangular room without cutting a single tile?}
+
+Look at Figure~\ref{fig:m03_euclid_tiling}. A square tile of side $d$ covers the whole $252 \times 105$ room if and only if $d \mid 252$ and $d \mid 105$. Lay down two huge $105 \times 105$ squares on the left side of the room; that leaves an untiled $42 \times 105$ strip ($252 \bmod 105 = 42$). Wait---why didn't chopping off those two $105 \times 105$ squares change the largest possible tile size? Because any tile that divides $105$ automatically tiles a $105 \times 105$ square with zero leftovers, so it tiles the whole $252 \times 105$ room if and only if it tiles the leftover $42 \times 105$ strip! Repeating the same chop twice more shrinks $105 \bmod 42 = 21$ and $42 \bmod 21 = 0$, revealing the final tile side $\mathbf{21}$.
 
 \begin{figure}[htbp]
 \centering
@@ -674,82 +760,98 @@ To simplify a fraction like $\frac{12}{18}$, divide numerator and denominator by
     };
 \end{tikzpicture}
 \caption{Geometric rectangle tiling for $\gcd(252, 105)$. Repeatedly cutting off maximal squares mirrors modulo reduction $(a, b) \to (b, a \bmod b)$ until the remaining area tiles cleanly with $21 \times 21$ squares.}
-\label{fig:euclid-tiling}
+\label{fig:m03_euclid_tiling}
 \end{figure}
+
+That tiling insight gives us the \textbf{Euclidean Algorithm}:
 
 \begin{formulabox}[Euclidean Algorithm Recurrence]
 \[
     \gcd(a, b) = \gcd(b,\; a \bmod b), \qquad \text{base case: } \gcd(a, 0) = |a|.
 \]
-\textbf{Read this as:} ``Keep replacing the larger number with its remainder modulo the smaller one until the remainder hits $0$; the last nonzero number is the GCD.''
+\textbf{Read this as:} ``Keep replacing the pair $(a, b)$ with $(b, a \bmod b)$ until the second number hits $0$; the last nonzero number is the GCD.'' What if $a < b$ initially? No need to sort them! Because $105 \bmod 252 = 105$, the very first step $\gcd(105, 252) \to \gcd(252, 105)$ swaps them automatically.
 \end{formulabox}
 
-\noindent\textbf{Why Is This Proof 100\% Exact (and Why Only $O(\log \min(a, b))$ Steps)?}
-Write $a = q \cdot b + r$, where $r = a \bmod b$ (so $r = a - q \cdot b$). Check both directions for any divisor $d$:
-\begin{itemize}[itemsep=1pt]
-    \item \textbf{Forward:} If $d$ divides both $a$ and $b$ ($a = du,\; b = dv$), then $r = a - qb = d(u - qv)$, so $d$ divides $r$ too!
-    \item \textbf{Backward:} Conversely, if $d$ divides both $b$ and $r$ ($b = dv,\; r = dw$), then $a = qb + r = d(qv + w)$, so $d$ divides $a$ too!
-\end{itemize}
-Because $(a, b)$ and $(b, r)$ share the \emph{exact same set of common divisors}, their largest common divisor must be identical! And why is it so fast? Whenever $a \ge b > 0$, the remainder $r = a \bmod b$ is \emph{strictly less than $a / 2$}: if $b \le a/2$ then $r < b \le a/2$, and if $b > a/2$ then $b$ fits once so $r = a - b < a/2$. Thus every two iterations cut the inputs at least in half, guaranteeing $O(\log \min(a, b))$ steps!
+Let us verify the algebra in two short steps. Write $a = q \cdot b + r$ with $r = a \bmod b$, so $r = a - q \cdot b$. If any integer $d$ divides both $a$ and $b$ ($a = du, b = dv$), then $r = d(u - qv)$, so $d$ divides $r$ too. Conversely, if $d$ divides both $b$ and $r$ ($b = dv, r = dw$), then $a = d(qv + w)$, so $d$ divides $a$ too. Because $(a, b)$ and $(b, r)$ share the \emph{exact same set} of common divisors, their greatest common divisor must be identical!
 
-\invariantbeat{Euclidean Loop} Before and after every step \texttt{(a, b) = (b, a \% b)}, the value $\gcd(a, b)$ stays identical to the original $\gcd(a_0, b_0)$, while $|b|$ strictly decreases toward $0$.
+And why does this loop finish in $O(\log \min(a, b))$ steps---under $90$ iterations even for $10^{18}$? Watch two consecutive steps starting from $a \ge b > 0$:
+\[
+    (a, b) \longrightarrow (b, r) \longrightarrow (r,\; b \bmod r), \qquad \text{where } r = a \bmod b.
+\]
+Claim: $r$ is strictly smaller than $a / 2$. Check both cases! If $b \le a / 2$, then $r < b \le a / 2$ immediately. If $b > a / 2$, then $b$ fits into $a$ exactly once ($q = 1$), so $r = a - b < a - a/2 = a/2$. Either way, after two steps the first argument drops from $a$ to $r < a / 2$---at least cutting in half every two iterations!
 
-\subsection{Least Common Multiple (LCM) and Overflow Prevention}
+\invariantbeat{Euclidean Loop} Before and after every step \texttt{(a, b) = (b, a \% b)}, $\gcd(a, b)$ stays identical to $\gcd(a_0, b_0)$, while $|b|$ strictly decreases toward $0$.
 
-\painbeat Scanning multiples $a, 2a, 3a, \dots$ until one is divisible by $b$ takes $O(b)$ time---hopeless when $a, b \sim 10^9$.
+Fun curiosity: what inputs force Euclid to work the hardest? Consecutive \textbf{Fibonacci numbers} like $(21, 13)$! At every step, $21 = 1(13) + 8$, $13 = 1(8) + 5$, $8 = 1(5) + 3$, $5 = 1(3) + 2$, $3 = 1(2) + 1$, forcing quotient $q = 1$ every time and slicing off the smallest possible square. Even that worst case still shrinks by the golden ratio $\approx 1.618$ per step!
 
-\ahabeat For every prime $p$ with exponents $\alpha$ in $a$ and $\beta$ in $b$, notice that $\min(\alpha, \beta) + \max(\alpha, \beta) = \alpha + \beta$. Multiplying across all primes immediately connects GCD and LCM!
+\medskip
+\noindent\textbf{Linear Diophantine Equations ($ax + by = c$):} Suppose you have two measuring jugs of capacities $a$ and $b$ (or can take steps of $+a$ and $-b$ along a number line). Which integer targets $c$ can you hit as $ax + by = c$ for integers $x, y$? Because $g = \gcd(a, b)$ divides both $a$ and $b$, it must divide every combination $ax + by$---so $g \mid c$ is necessary. Remarkably, \textbf{B\'ezout's Identity} guarantees it is also sufficient: the \textbf{Extended Euclidean Algorithm} tracks coefficients $(x_0, y_0)$ with $ax_0 + by_0 = g$ in $O(\log \min(a, b))$ time (see \modlink{m02}{Module~02} for the full derivation and C++ implementation).
+
+Once you have $ax_0 + by_0 = g$ and verify $g \mid c$, multiply both sides by $c / g$ to get one valid solution $(x^*, y^*) = (x_0 \cdot c/g,\; y_0 \cdot c/g)$. Every other integer solution is generated by shifting $x$ and $y$ in opposite directions so the changes cancel:
+\[
+    x = x^* + k \cdot \frac{b}{g}, \qquad y = y^* - k \cdot \frac{a}{g} \qquad (k \in \mathbb{Z}).
+\]
+Quick check on $6x + 9y = 15$: here $g = \gcd(6, 9) = 3$ divides $15$. Since $6(-1) + 9(1) = 3$, multiply by $15/3 = 5$ to get $(x^*, y^*) = (-5, 5)$. Shifting by $k = 2$ gives $x = -5 + 2(3) = 1$ and $y = 5 - 2(2) = 1$, and indeed $6(1) + 9(1) = 15$!
+
+\subsection{Least Common Multiple, Multi-Element GCD, and Capped Iterated LCM}
+\idxterm{Least Common Multiple}
+
+Imagine two lighthouse beacons flashing together at midnight: Beacon A flashes every $12$ seconds, and Beacon B flashes every $18$ seconds. When will they flash simultaneously again? You want the \textbf{Least Common Multiple} $\operatorname{lcm}(12, 18)$---the smallest positive integer divisible by both $12$ and $18$.
+
+Scanning multiples $a, 2a, 3a, \dots$ until one is divisible by $b$ takes $O(b)$ steps and dies completely when $a, b \sim 10^9$. Instead, look back at the prime bins of $12 = 2^2 \cdot 3^1$ and $18 = 2^1 \cdot 3^2$:
+\[
+    \gcd(12, 18) = 2^{\min(2,1)} \cdot 3^{\min(1,2)} = 2^1 \cdot 3^1 = 6, \qquad
+    \operatorname{lcm}(12, 18) = 2^{\max(2,1)} \cdot 3^{\max(1,2)} = 2^2 \cdot 3^2 = 36.
+\]
+Notice that for any two exponents $\alpha$ and $\beta$, $\min(\alpha, \beta) + \max(\alpha, \beta) = \alpha + \beta$ (one of them is the smaller, the other is the larger!). Multiplying across every prime bin immediately ties $\gcd$ and $\operatorname{lcm}$ together:
 
 \begin{formulabox}[The GCD $\times$ LCM Identity]
 \[
     \gcd(a, b) \times \operatorname{lcm}(a, b) = |a \times b|
     \quad \Longrightarrow \quad
     \operatorname{lcm}(a, b) = \frac{|a|}{\gcd(a, b)} \times |b|
-    \qquad \big((a, b) \neq (0, 0);\; \operatorname{lcm}(0, 0) = 0\big).
+    \qquad (a, b \neq 0;\; \operatorname{lcm}(a, 0) = \operatorname{lcm}(0, b) = 0).
 \]
-\textbf{Read this as:} ``Divide out the shared factors \emph{first}, then multiply by the other number.'' Knowing any two of GCD, LCM, or the product immediately determines the third.
+\textbf{Read this as:} ``Divide out the shared factors \emph{first}, then multiply by the other number.'' On $a = 252, b = 105$ ($\gcd = 21$): divide first ($252 / 21 = 12$), then multiply ($12 \times 105 = \mathbf{1{,}260}$).
 \end{formulabox}
 
-\examplebeat For $a = 252, b = 105$: we found $\gcd(252, 105) = 21$. Divide first: $252 / 21 = 12$. Multiply: $12 \times 105 = \mathbf{1{,}260}$.
+Wait---why make such a fuss about dividing \emph{before} multiplying?
 
 \begin{watchoutbox}[Watch Out --- Integer Overflow in LCM]
-Never compute \texttt{(a * b) / gcd(a, b)}! Even when the true LCM fits easily inside 64 bits, the intermediate product $a \times b$ can overflow first (undefined behavior on signed integers). Always compute \texttt{(a / gcd(a, b)) * b} using 64-bit types (or \texttt{std::lcm} in \texttt{<numeric>}).
+Never write \texttt{(a * b) / gcd(a, b)}! Even when the true LCM fits comfortably inside 64 bits, the intermediate product \texttt{a * b} can overflow first (signed overflow is undefined behavior). Always compute \texttt{(a / gcd(a, b)) * b}---and remember that even divide-first can overflow if the \emph{true} LCM exceeds $2^{64} - 1$ (for example, two large coprime integers near $10^{10}$).
 \end{watchoutbox}
+
+In real problems, you rarely stop at two numbers. Here are four multi-element GCD and LCM patterns that show up constantly in disguise:
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{Prefix \& Suffix GCD Arrays (Delete-One Queries):} Because $\gcd(0, x) = |x|$, zero is the neutral identity for GCD (just like $0$ for addition). Precomputing \texttt{pre[i] = gcd(a[0..i])} and \texttt{suf[i] = gcd(a[i..n-1])} lets you query the GCD of the entire array \emph{except} element $i$ in $O(1)$ as $\gcd(\texttt{pre[i-1]},\; \texttt{suf[i+1]})$.
+    \item \textbf{At Most $O(\log A_{\max})$ Distinct Prefix/Subarray GCDs:} Fix a starting index $l$ and extend right: $g(l, l),\; g(l, l+1),\; g(l, l+2), \dots$. Every time the running GCD strictly decreases, it must drop by at least a factor of $2$ (a new proper divisor is at most half the old value). Therefore a starting index can produce at most $\lfloor \log_2 A_{\max} \rfloor + 1$ distinct GCD values---at most $31$ distinct values for $A_{\max} \le 10^9$!
+    \item \textbf{Difference Invariance ($\gcd$ Under Uniform Shifts):} Suppose a problem gives an array $[a_1, \dots, a_n]$ and asks for $\gcd(a_1 + x, a_2 + x, \dots, a_n + x)$ across $10^5$ different query shifts $x$. By the exact same subtraction rule behind Euclid, subtracting $a_1 + x$ from every later entry cancels $x$ completely:
+    \[
+        \gcd(a_1 + x, a_2 + x, \dots, a_n + x) = \gcd\!\big(a_1 + x,\; |a_2 - a_1|,\; \dots,\; |a_n - a_1|\big).
+    \]
+    Precompute $D = \gcd(|a_2 - a_1|, \dots, |a_n - a_1|)$ \emph{once}, then answer every query $x$ in $O(\log A_{\max})$ as $\gcd(a_1 + x, D)$! Check on $[10, 16, 28]$: $D = \gcd(6, 18) = 6$. At $x = 2$, $\gcd(12, 18, 30) = 6 = \gcd(12, 6)$; at $x = 1$, $\gcd(11, 17, 29) = 1 = \gcd(11, 6)$!
+    \item \textbf{Overflow-Capped Iterated LCM:} Taking the LCM of $20$ small primes already exceeds $2^{64}$! When you only care whether $\operatorname{lcm}(a_1, \dots, a_k) \le \text{limit}$, test \texttt{if (cur / g > limit / x)} \emph{before} multiplying \texttt{(cur / g) * x}. Because that test uses only division, it catches overflow with 100\% safety (coded as \texttt{capped\_lcm} in Section~5.4).
+\end{enumerate}
 
 \begin{tryitbox}{Debug}{Overflow Trap in Naive LCM}{ex4}
 A teammate writes \texttt{int64\_t lcm(int64\_t a, int64\_t b) \{ return (a * b) / gcd(a, b); \}} and calls it with $a = 4 \times 10^9$ and $b = 6 \times 10^9$. Explain why this triggers signed 64-bit overflow even though the answer fits easily, and compute the exact LCM using the safe order.
 \end{tryitbox}
 
-% ============================================================================
-\section{Euler's Totient Function \texorpdfstring{$\phi(n)$}{phi(n)}}
-% ============================================================================
-
-Euler's Totient Function bridges divisibility and modular arithmetic (powering Euler's Theorem $a^{\phi(n)} \equiv 1 \pmod n$ and RSA cryptography).
-
-\begin{notationbox}[Symbols Used in Section 4]
-    $\phi(n)$ & Count of integers in $[1, n]$ coprime to $n$ & $\phi(9) = 6$ \\
-    $p \mid n$ & Iterating over each \emph{distinct} prime dividing $n$ & For $72 = 2^3 \cdot 3^2$: $p \in \{2, 3\}$ \\
-    $p^k$ & A prime power ($p$ prime, $k \ge 1$) & $\phi(3^2) = 9 - 3 = 6$ \\
-\end{notationbox}
-
-\subsection{What Does the Totient Function Count?}
+\subsection{Euler's Totient Function \texorpdfstring{$\phi(n)$}{phi(n)} and Its Identities}
 \idxterm{Euler's Totient Function@Euler's Totient Function ($\phi(n)$)}
 
-For any positive integer $n$, \textbf{Euler's Totient Function} $\phi(n)$ counts how many integers $k \in \{1, 2, \dots, n\}$ satisfy $\gcd(k, n) = 1$.
+Go back to our $n$-hour clock from Section~2.6: how many different jump sizes $k \in \{1, 2, \dots, n\}$ visit every single hour on the dial? Equivalently, how many fractions in $\frac{1}{n}, \frac{2}{n}, \dots, \frac{n}{n}$ are already in lowest terms? Both questions ask for the exact same count: \textbf{Euler's Totient Function} $\phi(n)$, the number of integers in $\{1, 2, \dots, n\}$ satisfying $\gcd(k, n) = 1$.
 
-\examplebeat For $n = 9$, the range is $\{1, 2, 3, 4, 5, 6, 7, 8, 9\}$. Removing multiples of $3$ ($\{3, 6, 9\}$) leaves $\{1, 2, 4, 5, 7, 8\}$, so $\phi(9) = \mathbf{6}$.
+Beyond clocks and fractions, $\phi(n)$ is the bridge to modular exponentiation and RSA cryptography through \textbf{Euler's Theorem}: $a^{\phi(n)} \equiv 1 \pmod n$ whenever $\gcd(a, n) = 1$ (for $n \ge 1$; see \modlink{m02}{Module~02}).
 
-\subsection{Euler's Product Formula}
-
-\painbeat Checking $\gcd(k, n) = 1$ for every $k$ from $1$ to $n$ takes $O(n \log n)$ time---far too slow when $n = 10^{12}$.
-
-\examplebeat Before touching any formula, watch how crossing out prime multiples works by hand on $n = 12 = 2^2 \cdot 3^1$:
+Checking $\gcd(k, n) = 1$ for every $k = 1 \dots n$ takes $O(n \log n)$ time---hopeless at $n = 10^{12}$. Watch what happens instead when we cross out non-coprimes on $n = 12 = 2^2 \cdot 3^1$ by hand:
 \begin{enumerate}[itemsep=1pt]
     \item \textbf{Start with all $12$ integers:} $\{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12\}$.
     \item \textbf{Cross out multiples of $2$ (half of them):} removing $\{2, 4, 6, 8, 10, 12\}$ leaves $12 \times \left(1 - \frac{1}{2}\right) = 6$ odd survivors: $\{1, 3, 5, 7, 9, 11\}$.
-    \item \textbf{Cross out multiples of $3$ from those $6$ survivors:} look closely at $\{1, \mathbf{3}, 5, 7, \mathbf{9}, 11\}$---exactly $2$ out of $6$ (still \emph{exact} fraction $\frac{1}{3}$!) are multiples of $3$, because multiples of $6$ were already gone! Keeping the remaining $\frac{2}{3}$ leaves $6 \times \left(1 - \frac{1}{3}\right) = \mathbf{4}$ survivors: $\{1, 5, 7, 11\}$!
+    \item \textbf{Cross out multiples of $3$ from those $6$ survivors:} look at $\{1, \mathbf{3}, 5, 7, \mathbf{9}, 11\}$---exactly $2$ out of $6$ (still the \emph{exact} fraction $\frac{1}{3}$!) are multiples of $3$, because multiples of $6$ were already gone! Keeping the remaining $\frac{2}{3}$ leaves $6 \times \left(1 - \frac{1}{3}\right) = \mathbf{4}$ survivors: $\{1, 5, 7, 11\}$.
 \end{enumerate}
-You can verify why multiplying survivor fractions never double-removes multiples of $6$ by factoring the Inclusion-Exclusion count (\modlink{m01}{Module~01}):
+
+Why did multiplying survivor fractions never double-remove multiples of $6$? Factor the Inclusion-Exclusion count (\modlink{m01}{Module~01})---and notice that for any subset $S$ of distinct prime factors of $n$, their product $P_S$ divides $n$, so $n / P_S$ is always an exact integer:
 \[
     12 - \frac{12}{2} - \frac{12}{3} + \frac{12}{6}
     = 12\left(1 - \frac{1}{2} - \frac{1}{3} + \frac{1}{6}\right)
@@ -757,29 +859,44 @@ You can verify why multiplying survivor fractions never double-removes multiples
     = 12 \cdot \frac{1}{2} \cdot \frac{2}{3} = \mathbf{4}.
 \]
 
-\ahabeat Because divisibility by distinct primes $p_1, p_2, \dots, p_k$ dividing $n$ splits $[1, n]$ into perfectly even proportions, multiplying the survivor fraction $(1 - 1/p)$ once per \emph{distinct} prime factor removes every non-coprime number cleanly (notice exponents like $2^2$ do not add extra factors---a number shares a factor with $2^2$ if and only if it is divisible by $2$!).
-On $n = 72 = 2^3 \cdot 3^2$, the distinct primes are still just $2$ and $3$:
-$72 \times (1 - \tfrac{1}{2})(1 - \tfrac{1}{3}) = 72 \times \tfrac{1}{2} \times \tfrac{2}{3} = \mathbf{24}$.
+Wait---hold on! Why didn't the exponent $2^2$ in $12 = 2^2 \cdot 3^1$ cross out a larger fraction than $2^1$ in $6 = 2^1 \cdot 3^1$? Think about the condition $\gcd(k, 2^2) > 1$: an integer shares a factor with $4$ (or $8$, or $2^{10}$) if and only if it is divisible by $2$! Higher exponents scale the starting size $n$ itself, but the \emph{fraction} of survivors depends only on the \emph{distinct} primes dividing $n$. Compare $6$ and $12$: $\phi(6) = 6 \cdot \frac{1}{2} \cdot \frac{2}{3} = 2$ ($\{1, 5\}$) and $\phi(12) = 12 \cdot \frac{1}{2} \cdot \frac{2}{3} = 4$ ($\{1, 5, 7, 11\}$)---both keep exactly $\frac{1}{3}$ of their range.
 
 \begin{formulabox}[Euler's Totient Product Formula]
 \[
     \phi(n) = n \cdot \prod_{\substack{p \mid n \\ p \text{ prime}}} \left(1 - \frac{1}{p}\right).
 \]
-\textbf{Read this as:} ``Start with $R = n$. For each \emph{distinct} prime $p$ dividing $n$, update $R \leftarrow R - R / p$.'' Why? Algebraically $R \cdot (1 - \frac{1}{p}) = R - \frac{R}{p}$, and because each prime $p$ divides $n$ (and earlier updates only removed factors of \emph{other} primes), $R$ is guaranteed divisible by $p$---so integer division \texttt{result -= result / p} is 100\% exact with zero floating-point error!
+\textbf{Read this as:} ``Start with $R = n$. For each \emph{distinct} prime $p$ dividing $n$, update $R \leftarrow R - R / p$.'' Because $p$ divides $n$ and earlier updates only removed factors of \emph{other} primes, $R$ stays guaranteed divisible by $p$, so integer division \texttt{result -= result / p} is 100\% exact with zero floating-point error!
 \end{formulabox}
 
-\subsection{Special Cases and Multiplicative Rules}
+Four structural identities fall right out of this formula and save massive work both on paper and in code:
 
-Four identities save massive work on paper and in code:
-\begin{enumerate}
-    \item \textbf{Prime $p$:} Every integer in $[1, p - 1]$ is coprime to $p$, so $\phi(p) = p - 1$.
-    \item \textbf{Prime power $p^k$:} Among $\{1, 2, \dots, p^k\}$, the only numbers sharing a factor with $p^k$ are the multiples of $p$ ($1p, 2p, \dots, p^{k-1} \cdot p$)---there are $p^k / p = p^{k-1}$ of them, leaving $\phi(p^k) = p^k - p^{k-1}$ (e.g., $\phi(2^3) = 8 - 4 = 4$).
-    \item \textbf{Multiplicative property:} Whenever $\gcd(a, b) = 1$, $\phi(a \cdot b) = \phi(a) \cdot \phi(b)$.
-    \item \textbf{Divisor sum identity (Gauss):} Summing $\phi(d)$ over all positive divisors of $n$ recovers $n$: $\sum_{d \mid n} \phi(d) = n$. Check on $n = 6$ (divisors $\{1, 2, 3, 6\}$): $\phi(1) + \phi(2) + \phi(3) + \phi(6) = 1 + 1 + 2 + 2 = 6$!
-\end{enumerate}
+\noindent\textbf{1.\ Primes and Prime Powers ($\phi(p)$ and $\phi(p^k)$):} For any prime $p$, every integer in $\{1, \dots, p - 1\}$ is coprime to $p$, so $\phi(p) = p - 1$. What about a prime power $p^k$? Among $\{1, 2, \dots, p^k\}$, the only numbers sharing a factor with $p^k$ are the multiples of $p$: $1p, 2p, \dots, p^{k-1} \cdot p$. There are $p^{k-1}$ of them, leaving:
+\[
+    \phi(p^k) = p^k - p^{k-1} = p^{k-1}(p - 1) \qquad (\text{e.g., } \phi(2^3) = 8 - 4 = 4).
+\]
+
+\noindent\textbf{2.\ Multiplicativity ($\phi(ab) = \phi(a)\phi(b)$ when $\gcd(a, b) = 1$):} Why does $\phi$ split cleanly across coprime factors? Look at Euler's Product Formula when $a$ and $b$ share zero prime factors: the distinct primes dividing $a \cdot b$ are simply the disjoint union of the primes dividing $a$ and the primes dividing $b$, so the product splits right down the middle:
+\[
+    \phi(ab) = (a \cdot b) \prod_{p \mid a}\left(1 - \frac{1}{p}\right) \prod_{q \mid b}\left(1 - \frac{1}{q}\right) = \phi(a) \cdot \phi(b).
+\]
+
+\noindent\textbf{3.\ Gauss's Divisor Sum Identity ($\sum_{d \mid n} \phi(d) = n$):} This looks mysterious until you write out all $n$ fractions with denominator $n$ and reduce each one to lowest terms! Try $n = 6$:
+\[
+    \frac{1}{6},\; \frac{2}{6},\; \frac{3}{6},\; \frac{4}{6},\; \frac{5}{6},\; \frac{6}{6}
+    \quad \xrightarrow{\text{reduce}} \quad
+    \frac{1}{6},\; \frac{1}{3},\; \frac{1}{2},\; \frac{2}{3},\; \frac{5}{6},\; \frac{1}{1}.
+\]
+Group those six reduced fractions by their new denominator $d$ (which must divide $6$):
+\begin{itemize}[itemsep=1pt]
+    \item Denominator $1$: $\{\tfrac{1}{1}\} \to 1 = \phi(1)$ fraction.
+    \item Denominator $2$: $\{\tfrac{1}{2}\} \to 1 = \phi(2)$ fraction.
+    \item Denominator $3$: $\{\tfrac{1}{3}, \tfrac{2}{3}\} \to 2 = \phi(3)$ fractions.
+    \item Denominator $6$: $\{\tfrac{1}{6}, \tfrac{5}{6}\} \to 2 = \phi(6)$ fractions.
+\end{itemize}
+Every reduced fraction with denominator $d \mid n$ appears \emph{exactly once}, and there are $\phi(d)$ of them---so summing $\phi(d)$ over all $d \mid n$ counts all $n$ original fractions: $\phi(1) + \phi(2) + \phi(3) + \phi(6) = 1 + 1 + 2 + 2 = 6$!
 
 \begin{watchoutbox}[Watch Out --- Multiplicativity Requires $\gcd(a, b) = 1$]
-Do \emph{not} split $\phi(12)$ as $\phi(2) \cdot \phi(6) = 1 \times 2 = 2$! Because $\gcd(2, 6) = 2 \neq 1$, that fails badly. Split only into \textbf{coprime} parts: $\phi(12) = \phi(4) \cdot \phi(3) = 2 \times 2 = 4$ (coprimes: $\{1, 5, 7, 11\}$).
+Do \emph{not} split $\phi(12)$ as $\phi(2) \cdot \phi(6) = 1 \times 2 = 2$! Because $\gcd(2, 6) = 2 \neq 1$, both sides share the prime $2$ and the $(1 - 1/2)$ factor gets applied twice. Split only into \textbf{coprime} parts: $\phi(12) = \phi(4) \cdot \phi(3) = 2 \times 2 = 4$.
 \end{watchoutbox}
 
 \begin{tryitbox}{Trace}{Computing $\phi(36)$ Two Ways}{ex5}
@@ -787,34 +904,22 @@ Compute $\phi(36)$ using Euler's product formula, then verify your answer by exp
 \end{tryitbox}
 
 % ============================================================================
-\section{Key Algorithmic Patterns and Sieve Techniques}
+\section{Key Algorithmic Patterns: Sieves, Batch Queries, and Large Primes}
 % ============================================================================
 
-Single-number queries up to $10^{12}$ are easy with $O(\sqrt{n})$ trial division. The real algorithmic challenge arrives when you need \emph{millions} of primes, \emph{hundreds of thousands} of factorizations, or primes in a high window $[L, R]$ where $R \le 10^{12}$.
+Your $O(\sqrt{n})$ toolbox from Section~2 handles a single number up to $10^{12}$ in a couple of milliseconds. Now watch what happens when the problem changes shape: instead of one number, you are hit with $Q = 10^5$ factorization queries up to $10^7$, or asked for every prime between $10^{12} - 10^6$ and $10^{12}$, or asked whether $n = 10^{18} + 3$ is prime. Running $O(\sqrt{n})$ per query hits \textbf{TLE} (Time Limit Exceeded), while allocating a $10^{12}$-element array hits \textbf{MLE} (Memory Limit Exceeded).
 
-\subsection{Why Naive Loops Fail: Before vs.\ After}
+Every pattern in this section breaks through one of those scaling walls by flipping the question upside down.
 
-\begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.8cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash\bfseries}X}
-\arrayrulecolor{primaryblue}\toprule[1.2pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Task}} & \textcolor{primaryblue}{\textbf{Naive Approach}} & \textcolor{primaryblue}{\textbf{Number Theory Shortcut}} & \textcolor{primaryblue}{\textbf{Speedup}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-Single primality ($n = 10^{12}$) & Loop $2 \dots n-1$: $10^{12}$ ops (TLE) & Trial division to $\sqrt{n}$ ($6k \pm 1$) & $10^6\times$ faster \\
-All primes $\le 10^7$ & Test each in $O(\sqrt{n})$: $O(N\sqrt{N})$ & Sieve of Eratosthenes: $O(N\log\log N)$ & $\sim 1{,}000\times$ faster \\
-$10^5$ factorizations ($n \le 10^7$) & Trial division per query: $\sim 3 \times 10^8$ ops & Precompute SPF array, $O(\log n)$/query & $\sim 100\times$/query ($\sim 10\times$ total) \\
-Primes in $[10^{12} - 10^6, 10^{12}]$ & Full $10^{12}$ sieve (1 TB RAM $\to$ MLE) & Segmented Sieve ($\sqrt{R} = 10^6$ base) & Fits in $< 2$ MB \\
-\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
-\end{tabularx}\endgroup
+\subsection{Pattern 1: The Sieve of Eratosthenes and Euler's Linear Sieve}
+\idxterm{Sieve!Eratosthenes}
+\idxterm{Sieve!Linear (Euler)}
 
-\subsection{Pattern 1: The Sieve of Eratosthenes}
-\idxterm{Sieve!of Eratosthenes}
+Around 240 BCE, Eratosthenes---chief librarian of Alexandria---wanted a fast table of primes. Rather than testing each number one by one with tedious divisions, he wrote the integers onto a wax tablet and used a stylus to punch holes through every multiple of $2$, then every multiple of $3$, then $5$, and so on. Anything left unpunched at the end was guaranteed prime.
 
-\painbeat Testing each integer from $2$ to $N = 10^7$ individually with $O(\sqrt{n})$ trial division performs $\approx 2 \times 10^{10}$ divisions---minutes of CPU time.
+Flipping from \emph{``does anything divide $x$?''} to \emph{``cross out multiples of each prime $p$''} is a massive win, and one small tweak makes it even sharper. Watch a naive loop that starts crossing out multiples of $p$ at $2p$: when $p = 5$ arrives, it crosses out $10$ (already hit by $2$), $15$ (already hit by $3$), and $20$ (already hit by $2$) before finally finding its first fresh victim at $25 = 5^2$! In general, any multiple $k \cdot p$ with $k < p$ already has a prime factor $\le k < p$ and was eliminated earlier. Starting every inner loop at \textbf{$p^2$} (and stopping the outer loop once $p > \lfloor\sqrt{N}\rfloor$) eliminates all that wasted work!
 
-\ahabeat Flip the question from \emph{``does anything divide $x$?''} to \emph{``mark every multiple of each prime $p$ as composite!''} Better yet, start crossing out multiples of $p$ at $p^2$ (not $2p$), because every smaller multiple $k \cdot p$ with $k < p$ already has a prime factor $\le k < p$ and was crossed out earlier!
-
-\examplebeat For $N = 30$, $\lfloor\sqrt{30}\rfloor = 5$. We only need to cross out multiples of primes $2$, $3$, and $5$ starting at $4$, $9$, and $25$ (Figure~\ref{fig:sieve-matrix}). Once $p = 7 > \sqrt{30}$, every remaining uncrossed cell is guaranteed prime!
+Figure~\ref{fig:m03_sieve_matrix} traces the full elimination on $N = 30$: only $p = 2, 3, 5$ ever run, starting at $4, 9, 25$, and all $10$ primes up to $30$ survive cleanly.
 
 \begin{figure}[htbp]
 \centering
@@ -883,20 +988,26 @@ Primes in $[10^{12} - 10^6, 10^{12}]$ & Full $10^{12}$ sieve (1 TB RAM $\to$ MLE
     };
 \end{tikzpicture}
 \caption{Sieve of Eratosthenes elimination matrix for $N = 30$. Highlighted blue cells survive as primes; slashed cells are composites eliminated by primes $p \le \lfloor\sqrt{30}\rfloor = 5$.}
-\label{fig:sieve-matrix}
+\label{fig:m03_sieve_matrix}
 \end{figure}
 
+How huge is the real-world gap at $N = 10^7$? Running $O(\sqrt{n})$ trial division without early exit takes $\approx 2 \times 10^{10}$ divisions; even with early exit on composites, trial division still costs $\Theta(N^{3/2} / \ln N) \approx 1.3 \times 10^9$ divisions ($\approx 4.3 \times 10^8$ with the $6k \pm 1$ wheel). By contrast, the Sieve of Eratosthenes performs exactly $2.29 \times 10^7$ array marks---running in a few dozen milliseconds!
+
 \begin{calloutbox}{Why Is $O(N \log\log N)$ Virtually Linear?}
-Count how many cells the inner loop crosses out across all primes $p \le \sqrt{N}$: prime $2$ marks $\approx N/2$ cells, prime $3$ marks $\approx N/3$, prime $5$ marks $\approx N/5$, prime $7$ marks $\approx N/7$, and so on. Factoring out $N$ gives:
+Count how many cells the inner loop marks across all primes $p \le \sqrt{N}$: prime $2$ marks $\le N/2$ cells, prime $3$ marks $\le N/3$, prime $5$ marks $\le N/5$, and so on up to $\sqrt{N}$. Factoring out $N$ gives:
 \[
-    \text{Total marks} \le N \cdot \left(\frac{1}{2} + \frac{1}{3} + \frac{1}{5} + \frac{1}{7} + \frac{1}{11} + \dots \right).
+    \text{Total marks} \le N \cdot \sum_{\substack{p \le \sqrt{N} \\ p \text{ prime}}} \frac{1}{p}.
 \]
-Summing reciprocals of \emph{all} integers ($1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{N}$, called the \textbf{harmonic sum}) already grows slowly like $\ln N$. Because primes become sparser and sparser as $N$ grows, summing $1/p$ over \emph{only primes} grows doubly logarithmically like $\ln(\ln N)$ (proven by Mertens' theorem). Look at the real numbers:
-\begin{itemize}[itemsep=1pt, topsep=2pt]
-    \item $N = 10^3 \implies \ln\ln N \approx 1.93$; \quad $N = 10^6 \implies \ln\ln N \approx 2.63$; \quad $N = 10^9 \implies \ln\ln N \approx 3.03$.
-\end{itemize}
-Even at one billion, each array slot is touched only about $3$ times on average---practically $O(N)$!
+Summing reciprocals of \emph{all} integers ($1 + \frac{1}{2} + \dots + \frac{1}{N}$, the \textbf{harmonic sum}) grows like $\ln N$ (where $\ln$ is the natural logarithm, base $e \approx 2.718$). Because primes thin out steadily, Mertens' theorem proves the prime-only sum grows doubly logarithmically:
+\[
+    \sum_{\substack{p \le \sqrt{N} \\ p \text{ prime}}} \frac{1}{p} = \ln\ln\sqrt{N} + M + O(1/\ln N) = \ln\ln N + O(1).
+\]
+Check the real numbers: at $N = 10^3$, $\ln\ln N \approx 1.93$; at $N = 10^6$, $\ln\ln N \approx 2.63$; at $N = 10^9$, $\ln\ln N \approx 3.03$. Even at one billion, each slot is touched roughly $3$ times on average!
 \end{calloutbox}
+
+Wait---notice in Figure~\ref{fig:m03_sieve_matrix} that Eratosthenes still marks $30$ three times (by $2$, $3$, and $5$). Can we mark every composite \textbf{exactly once} in strict $O(N)$ time? Yes---\textbf{Euler's Linear Sieve} does exactly that! Walk $i = 2 \dots N$ in order, keeping a list of discovered primes and an array \texttt{spf[x]} storing the smallest prime factor of $x$. For each $i$, multiply $i$ by each discovered prime $p$ and set \texttt{spf[i * p] = p}---but \textbf{break immediately once $p > \text{spf}[i]$} (equivalently right after $p \mid i$). Why? If $p \mid i$, then any larger prime $q > p$ has $\text{spf}[i \cdot q] = \text{spf}[i] \le p < q$, so $i \cdot q$ will be stamped later by its true smallest prime factor instead of $q$! Every composite $x = p \cdot (x / p)$ is thus touched \emph{once and only once}, giving true $O(N)$ time (coded alongside Eratosthenes in Section~5.5).
+
+As a practical memory tip, if you ever need primes up to $N = 10^8$, skipping even numbers and bit-packing 1 bit per odd integer shrinks Eratosthenes $16\times$ down to roughly $6$ MB of RAM!
 
 \begin{tryitbox}{Debug}{Sieve Inner-Loop Overflow and Start Index}{ex6}
 Suppose someone writes a Sieve with 32-bit \texttt{int} variables: \texttt{for (int p = 2; p * p <= max\_n; ++p)} and \texttt{for (int m = p * p; m <= max\_n; m += p)}.
@@ -906,104 +1017,383 @@ Suppose someone writes a Sieve with 32-bit \texttt{int} variables: \texttt{for (
 \end{enumerate}
 \end{tryitbox}
 
-\subsection{Pattern 2: Smallest Prime Factor (SPF) Sieve}
+\subsection{Pattern 2: Smallest Prime Factor (SPF) Sieve (``The Breadcrumb Trail'')}
 \idxterm{Sieve!Smallest Prime Factor (SPF)}
 
-\painbeat Answering $Q = 10^5$ prime-factorization queries on numbers $x \le 10^7$ via $O(\sqrt{x})$ trial division takes $\sim 3 \times 10^8$ operations and risks Time Limit Exceeded.
+Suppose you must factorize $Q = 10^5$ integers, each up to $N = 10^7$. Running $O(\sqrt{x})$ trial division $10^5$ times takes $\sim 3 \times 10^8$ operations and flirts with TLE. Yet Eratosthenes already \emph{visited} every composite up to $10^7$---it just threw away which prime crossed it out!
 
-\ahabeat Modify the Sieve of Eratosthenes to store \emph{which} smallest prime crossed out each number: \texttt{spf[x]} = smallest prime dividing $x$. Then factoring any $x$ simply divides repeatedly by \texttt{spf[x]} until $x = 1$. Because every division divides $x$ by a prime $p \ge 2$ (cutting $x$ at least in half!), the loop runs in at most $\lfloor \log_2 x \rfloor \le 24$ steps for $x \le 10^7$!
+Change one detail: instead of storing a boolean \texttt{is\_prime[j] = 0}, store a \textbf{breadcrumb} \texttt{spf[j]} = the \textbf{Smallest Prime Factor (SPF)} dividing $j$. Let us trace building \texttt{spf[0..12]} at the whiteboard:
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Initialize with \texttt{std::iota}:} Every number starts claiming itself: \texttt{spf = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}.
+    \item \textbf{$i = 2$ (\texttt{spf[2] == 2}, prime):} Walk $j = 4, 6, 8, 10, 12$. Each has \texttt{spf[j] == j}, so set all five to $2$: \texttt{[0, 1, 2, 3, 2, 5, 2, 7, 2, 9, 2, 11, 2]}.
+    \item \textbf{$i = 3$ (\texttt{spf[3] == 3}, prime):} Walk $j = 9, 12$. At $j = 9$, \texttt{spf[9] == 9} $\implies$ set \texttt{spf[9] = 3}. At $j = 12$, \texttt{spf[12] == 2 != 12}---the guard \texttt{if (spf[j] == j)} \emph{refuses} to overwrite $2$ with $3$, keeping the \emph{smallest} prime!
+    \item \textbf{Stop at $\lfloor\sqrt{12}\rfloor = 3$:} Every prime $> \sqrt{12}$ ($5, 7, 11$) was never touched, so it automatically keeps \texttt{spf[p] == p}! That also gives an instant $O(1)$ \texttt{is\_prime(x)} test: \texttt{spf[x] == x} for $x \ge 2$.
+\end{enumerate}
 
-\examplebeat With \texttt{spf[60] = 2}, \texttt{spf[30] = 2}, \texttt{spf[15] = 3}, \texttt{spf[5] = 5}:
-\[
-    60 \xrightarrow{\div 2} 30 \xrightarrow{\div 2} 15 \xrightarrow{\div 3} 5 \xrightarrow{\div 5} 1
-    \quad \Longrightarrow \quad
-    60 = 2^2 \cdot 3^1 \cdot 5^1
-\]
-in just $4$ array lookups! Precomputation runs in $O(N \log\log N)$ time (a true $O(N)$ Euler linear sieve also exists, though the Eratosthenes-style SPF sieve is shorter, cache-friendly, and practically identical in speed up to $N = 10^7$).
+Now watch how fast factoring $x = 60$ becomes: simply follow the breadcrumb trail \texttt{x /= spf[x]} until $x = 1$ (Figure~\ref{fig:m03_spf_chain}). Because every hop divides $x$ by $\text{spf}[x] \ge 2$, $x$ shrinks by at least half per hop---so any $x \le 10^7$ finishes in at most $\lfloor \log_2(10^7) \rfloor = \mathbf{23}$ hops ($2^{23} = 8{,}388{,}608 \le 10^7 < 16{,}777{,}216 = 2^{24}$)!
 
-\subsection{Pattern 3: The Segmented Sieve (Primes in High Range \texorpdfstring{$[L, R]$}{[L, R]})}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    stateBox/.style={lmactive, minimum width=1.80cm, minimum height=0.78cm, align=center},
+    primeState/.style={draw=accentteal, fill=accentteal!12, thick, rounded corners=2pt, inner sep=4pt, minimum width=1.80cm, minimum height=0.78cm, font=\small\bfseries, text=accentteal, align=center},
+    doneBox/.style={lmaccepted, minimum width=1.80cm, minimum height=0.78cm, align=center},
+    spfCell/.style={lmbox, minimum width=2.05cm, minimum height=0.58cm, font=\scriptsize, align=center, text=codeink},
+    spfPrimeCell/.style={draw=accentteal, fill=accentteal!8, thick, rounded corners=2pt, inner sep=4pt, minimum width=2.05cm, minimum height=0.58cm, font=\scriptsize, align=center, text=accentteal},
+    card/.style={draw=codeframe, fill=codebg!60, rounded corners=4pt, thick}
+]
+    % Outer container (natural width 15.6cm, zero scaling)
+    \draw[card] (0.0, -2.75) rectangle (15.6, 4.35);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.35, 4.10)
+        {Smallest Prime Factor (\texttt{spf[]}) Jump Chain for $x = 60$};
+
+    % Top white panel for state chain & spf[] lookup cells
+    \draw[draw=codeframe, fill=white, rounded corners=3pt, thick] (0.35, 0.25) rectangle (15.25, 3.55);
+
+    % 5 state nodes evenly spaced along y = 2.50 (step = 3.05cm, clear 1.25cm arrow span)
+    \node[stateBox]   (S0) at (1.70, 2.50) {$x = 60$};
+    \node[stateBox]   (S1) at (4.75, 2.50) {$x = 30$};
+    \node[stateBox]   (S2) at (7.80, 2.50) {$x = 15$};
+    \node[primeState] (S3) at (10.85, 2.50) {$x = 5$};
+    \node[doneBox]    (S4) at (13.90, 2.50) {$x = 1$};
+
+    % Division arrows with peeled-off prime factors
+    \draw[lmarrow] (S0.east) -- (S1.west)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=primaryblue] {$\div 2$}
+        node[midway, below=2pt, font=\tiny, text=codegray] {emit $2$};
+    \draw[lmarrow] (S1.east) -- (S2.west)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=primaryblue] {$\div 2$}
+        node[midway, below=2pt, font=\tiny, text=codegray] {emit $2$};
+    \draw[lmarrow] (S2.east) -- (S3.west)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=primaryblue] {$\div 3$}
+        node[midway, below=2pt, font=\tiny, text=codegray] {emit $3$};
+    \draw[-{Stealth[length=5pt]}, thick, accentteal] (S3.east) -- (S4.west)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=accentteal] {$\div 5$}
+        node[midway, below=2pt, font=\tiny, text=accentteal] {emit $5$};
+
+    % spf[] lookup cells aligned directly beneath each state along y = 0.92
+    \node[spfCell]      (P0) at (1.70, 0.92) {\texttt{spf[60] = 2}};
+    \node[spfCell]      (P1) at (4.75, 0.92) {\texttt{spf[30] = 2}};
+    \node[spfCell]      (P2) at (7.80, 0.92) {\texttt{spf[15] = 3}};
+    \node[spfPrimeCell] (P3) at (10.85, 0.92) {\texttt{spf[5] = 5}};
+    \node[draw=codegreen!50, fill=codegreen!6, thick, rounded corners=2pt, inner sep=4pt, minimum width=1.80cm, minimum height=0.58cm, font=\scriptsize\bfseries, text=codegreen] (P4) at (13.90, 0.92) {Stop ($x = 1$)};
+
+    % Lookup connectors between states and spf[] cells
+    \draw[lmmuted, dashed] (S0.south) -- (P0.north)
+        node[midway, right=2pt, font=\tiny, text=codegray] {$O(1)$};
+    \draw[lmmuted, dashed] (S1.south) -- (P1.north)
+        node[midway, right=2pt, font=\tiny, text=codegray] {$O(1)$};
+    \draw[lmmuted, dashed] (S2.south) -- (P2.north)
+        node[midway, right=2pt, font=\tiny, text=codegray] {$O(1)$};
+    \draw[-{Stealth[length=5pt]}, thick, dashed, accentteal] (S3.south) -- (P3.north)
+        node[midway, right=2pt, font=\tiny, text=accentteal] {prime};
+    \draw[-{Stealth[length=5pt]}, thick, dashed, codegreen] (S4.south) -- (P4.north);
+
+    % Bottom-left card: Collected Factors
+    \draw[draw=primaryblue!40, fill=white, rounded corners=3pt, thick] (0.35, -2.45) rectangle (7.60, -0.05);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=primaryblue] at (0.55, -0.22)
+        {Collected Factors (Naturally Sorted)};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (0.55, -0.66) {
+        Peeling off the \emph{smallest} prime factor at every hop emits $2, 2, 3, 5$ in non-decreasing order with zero sorting.\\[4pt]
+        \textbf{Grouped output:} $60 = 2^2 \cdot 3^1 \cdot 5^1$, giving prime-power pairs $(2, 2),\; (3, 1),\; (5, 1)$.
+    };
+
+    % Bottom-right card: O(log x) Complexity Guarantee
+    \draw[draw=accentteal!45, fill=white, rounded corners=3pt, thick] (7.95, -2.45) rectangle (15.25, -0.05);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=accentteal] at (8.15, -0.22)
+        {Why Each Query Takes $O(\log x)$ Time};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.15, -0.66) {
+        Every step divides by $\text{spf}[x] \ge 2$, cutting $x$ at least in half ($x_{\text{next}} \le x / 2$).\\[4pt]
+        \textcolor{codegreen}{\textbf{Worst case:}} Powers of $2$ need $\lfloor\log_2 x\rfloor$ hops --- at most \textbf{23 hops} for any $x \le 10^7$ ($2^{23} \le 10^7 < 2^{24}$).
+    };
+\end{tikzpicture}
+\caption{Factorizing $x = 60$ via the precomputed \texttt{spf[]} breadcrumb trail. Each $O(1)$ array lookup supplies the smallest prime factor dividing the current value, shrinking $x$ by at least a factor of $2$ per hop until $x = 1$.}
+\label{fig:m03_spf_chain}
+\end{figure}
+
+Once \texttt{factorize(x)} hands you the prime-power pairs $(p_i, a_i)$ in $O(\log x)$ time, you can compute $\tau(x)$, $\sigma(x)$, or even expand \emph{all} $\tau(x)$ positive divisors of $x$ in $O(\log x + \tau(x))$ time---far faster than $O(\sqrt{x})$! Start with \texttt{divs = \{1\}}. For each prime power $(p, e)$, multiply every divisor currently in \texttt{divs} by $p^1, p^2, \dots, p^e$ and append the new products. On $12 = 2^2 \cdot 3^1$: start with $\{1\}$; multiply by $2^1, 2^2 \to \{1, 2, 4\}$; multiply all three by $3^1 \to \{1, 2, 4, 3, 6, 12\}$. That exact expansion is \texttt{SpfFactorizer::divisors} in Section~5.6.
+
+\subsection{Pattern 3: The Segmented Sieve (Sliding Spotlight on \texorpdfstring{$[L, R]$}{[L, R]})}
 \idxterm{Sieve!Segmented}
 
-\painbeat Suppose you need all primes in $[L, R]$ where $R = 10^{12}$ and $R - L = 10^6$. A standard sieve of size $R$ needs $10^{12}$ bytes ($\sim 1$ TB RAM)---impossible!
+Imagine shining a narrow spotlight onto the number line from $L = 10^{12} - 10^6$ to $R = 10^{12}$. A flat sieve from $0$ to $R$ demands one terabyte of RAM (instant MLE). Yet you already know a decisive fact from Section~2.1: every composite number inside $[L, R]$ must have a prime factor $\le \lfloor\sqrt{R}\rfloor \le 10^6$!
 
-\ahabeat Every composite number in $[L, R]$ must have a prime factor $\le \sqrt{R} \le 10^6$. So you only need two small arrays:
-\begin{enumerate}
-    \item Standard sieve all \textbf{base primes} up to $\lfloor \sqrt{R} \rfloor$ ($\le 10^6$ cells).
-    \item Allocate a shifted window array of length $(R - L + 1)$ representing values $L, L+1, \dots, R$.
-    \item For each base prime $p$, jump straight to its first composite multiple inside $[L, R]$:
-\end{enumerate}
+That means you only need two small arrays: a standard sieve of \textbf{base primes} up to $\lfloor\sqrt{R}\rfloor$ ($\le 10^6$ slots), and a shifted spotlight array \texttt{is\_prime[0..R-L]} where index $k$ represents $L + k$. For each base prime $p$, how do you jump straight to its first multiple inside $[L, R]$? Try $L = 20, p = 3$: $20 \bmod 3 = 2$ means $20$ sits $2$ steps past $18$, so adding $3 - 2 = 1$ lands cleanly on $21$! And just like Eratosthenes, never start below $p^2$---every smaller multiple was already crossed out (and when $L \le p$, starting below $p^2$ would erase the prime $p$ itself!).
 
 \begin{formulabox}[Segmented Sieve First Multiple Formula]
 \[
     \text{start}(p) = \max\!\left(p^2,\; \left\lceil \frac{L}{p} \right\rceil \cdot p\right),
-    \qquad \text{window index} = \text{multiple} - L.
+    \qquad \text{window index} = m - L.
 \]
-\textbf{Read this as:} ``Round $L$ up to the next multiple of $p$, but never start below $p^2$ (otherwise when $L \le p$ you would accidentally cross out the prime $p$ itself!).'' In code, find the first multiple $\ge L$ cleanly via remainder: if \texttt{L \% p == 0}, start at \texttt{L}; otherwise add \texttt{p - (L \% p)} (e.g., for $L = 20, p = 3$: $20 \bmod 3 = 2$, so add $3 - 2 = 1$ to jump straight to $21$!).
+\textbf{Read this as:} ``Round $L$ up to the first multiple of $p$ (via \texttt{rem = L \% p}; if \texttt{rem != 0}, add \texttt{p - rem}), then clamp up to $p^2$ so you never strike redundant smaller multiples or $p$ itself.''
 \end{formulabox}
 
-\begin{watchoutbox}[Watch Out --- Clamping $L < 2$]
-If a query asks for primes in $[0, 10]$ or $[1, 20]$, neither $0$ nor $1$ is a multiple of any prime $p \ge 2$, so they would survive uncrossed as fake primes! Always clamp \texttt{L = std::max<std::int64\_t>(L, 2)} before building the window.
+Figure~\ref{fig:m03_segmented_sieve} shows the spotlight sliding over $[30, 50]$. Look especially at $p = 7$: the first multiple $\ge 30$ is $35$, yet $7^2 = 49 > 35$, so the $\max(p^2, \dots)$ guard jumps right past $35$ and $42$ (already struck by $5$ and $2$) to land directly on $49$!
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    card/.style={draw=codeframe, fill=codebg!60, rounded corners=4pt, thick},
+    primeCard/.style={draw=primaryblue!55, fill=white, thick, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4pt, minimum width=3.45cm, minimum height=1.18cm},
+    guardCard/.style={draw=accentamber, fill=accentamber!8, line width=1.2pt, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4pt, minimum width=3.45cm, minimum height=1.18cm}
+]
+    % Outer container (natural width 15.6cm, zero scaling)
+    \draw[card] (0.0, -3.55) rectangle (15.6, 5.95);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.35, 5.70)
+        {Segmented Sieve: Mapping Base Primes $p \le \lfloor\sqrt{50}\rfloor = 7$ onto Window $[30, 50]$};
+
+    % Top Band: 4 base-prime start-index cards (centers at 2.10, 5.90, 9.70, 13.50; y in [3.76, 4.94])
+    \node[primeCard] (B2) at (2.10, 4.35) {
+        {\bfseries\color{primaryblue}Base Prime $p = 2$}\\[2pt]
+        $\text{start} = \max(4, 30) = \mathbf{30}$\\[-1pt]
+        {\tiny\color{codegray}\texttt{idx = 30 - 30 = 0}}
+    };
+    \node[primeCard] (B3) at (5.90, 4.35) {
+        {\bfseries\color{primaryblue}Base Prime $p = 3$}\\[2pt]
+        $\text{start} = \max(9, 30) = \mathbf{30}$\\[-1pt]
+        {\tiny\color{codegray}\texttt{idx = 30 - 30 = 0}}
+    };
+    \node[primeCard] (B5) at (9.70, 4.35) {
+        {\bfseries\color{primaryblue}Base Prime $p = 5$}\\[2pt]
+        $\text{start} = \max(25, 30) = \mathbf{30}$\\[-1pt]
+        {\tiny\color{codegray}\texttt{idx = 30 - 30 = 0}}
+    };
+    \node[guardCard] (B7) at (13.50, 4.35) {
+        {\bfseries\color{accentamber}Base Prime $p = 7$ ($p^2$ Guard!)}\\[2pt]
+        $\text{start} = \max(\mathbf{49}, 35) = \mathbf{49}$\\[-1pt]
+        {\tiny\color{accentamber}\texttt{idx = 49 - 30 = 19}}
+    };
+
+    % Middle Band: White panel holding the 21-cell shifted window array [30..50]
+    \draw[draw=codeframe, fill=white, rounded corners=3pt, thick] (0.35, 0.05) rectangle (15.25, 3.22);
+    % Centered header between x = 1.10 (blue arrow) and x = 13.83 (amber arrow) -> zero collision
+    \node[anchor=north, font=\scriptsize\bfseries, text=codegray] at (7.46, 3.12)
+        {Shifted window array \texttt{is\_prime[idx]} for $m \in [30, 50]$ (\texttt{idx = m - 30})};
+
+    % 21 cells: width 0.67cm each (total 14.07cm), starting at x0 = 0.765cm
+    % Cell i (0..20) spans [0.765 + i*0.67, 0.765 + (i+1)*0.67], y in [1.45, 2.17]
+    \foreach \i in {0,1,...,20} {
+        \pgfmathtruncatemacro{\val}{30 + \i}
+        \pgfmathsetmacro{\x}{0.765 + \i * 0.67}
+
+        % Shifted index label above cell
+        \node[font=\tiny, text=codegray] at (\x + 0.335, 2.38) {\i};
+
+        % Cell fill & border by classification
+        \ifnum\val=31
+            \draw[line width=1.2pt, draw=primaryblue, fill=primaryblue!10] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize\bfseries, text=primaryblue] at (\x+0.335, 1.81) {\val};
+        \else\ifnum\val=37
+            \draw[line width=1.2pt, draw=primaryblue, fill=primaryblue!10] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize\bfseries, text=primaryblue] at (\x+0.335, 1.81) {\val};
+        \else\ifnum\val=41
+            \draw[line width=1.2pt, draw=primaryblue, fill=primaryblue!10] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize\bfseries, text=primaryblue] at (\x+0.335, 1.81) {\val};
+        \else\ifnum\val=43
+            \draw[line width=1.2pt, draw=primaryblue, fill=primaryblue!10] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize\bfseries, text=primaryblue] at (\x+0.335, 1.81) {\val};
+        \else\ifnum\val=47
+            \draw[line width=1.2pt, draw=primaryblue, fill=primaryblue!10] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize\bfseries, text=primaryblue] at (\x+0.335, 1.81) {\val};
+        \else\ifnum\val=49
+            \draw[line width=1.2pt, draw=accentamber, fill=accentamber!12] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize\bfseries, text=accentamber] at (\x+0.335, 1.81) {\val};
+            \draw[thick, accentamber!80] (\x+0.09, 1.54) -- (\x+0.58, 2.08);
+        \else
+            \draw[thick, draw=codeframe, fill=white] (\x, 1.45) rectangle (\x+0.67, 2.17);
+            \node[font=\scriptsize, text=codegray] at (\x+0.335, 1.81) {\val};
+            \draw[thick, codegray!65] (\x+0.09, 1.54) -- (\x+0.58, 2.08);
+        \fi\fi\fi\fi\fi\fi
+    }
+
+    % Routing bus from p = 2, 3, 5 cards down to idx = 0 (center x = 1.10)
+    \draw[thick, primaryblue!75] (2.10, 3.76) -- (2.10, 3.48);
+    \draw[thick, primaryblue!75] (5.90, 3.76) -- (5.90, 3.48);
+    \draw[thick, primaryblue!75] (9.70, 3.76) -- (9.70, 3.48);
+    \draw[lmarrow] (9.70, 3.48) -- (1.10, 3.48) -- (1.10, 2.55);
+
+    % Direct amber arrow from p = 7 card down to idx = 19 (center x = 13.83)
+    \draw[-{Stealth[length=5pt]}, line width=1.2pt, accentamber] (13.83, 3.76) -- (13.83, 2.55);
+
+    % Below-array skip arc illustrating why p = 7 jumps past 35 and 42 to land on 49 = 7^2
+    % Cell centers: idx 5 (35) = 4.45cm, idx 12 (42) = 9.14cm, idx 19 (49) = 13.83cm
+    \fill[accentamber] (4.45, 1.32) circle (1.8pt);
+    \fill[accentamber] (9.14, 1.32) circle (1.8pt);
+    \node[anchor=east, font=\tiny, text=codegray] at (4.22, 1.18) {$\lceil 30/7 \rceil \cdot 7 = 35$};
+    \node[font=\tiny, text=codegray] at (9.14, 1.12) {$42 = 2 \cdot 3 \cdot 7$};
+    \draw[-{Stealth[length=5pt]}, thick, dashed, accentamber] (4.45, 1.32) .. controls (5.80, 0.25) and (12.40, 0.25) .. (13.83, 1.40)
+        node[midway, fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=accentamber]
+            {$p = 7$ skips $35, 42$ (already struck) $\longrightarrow$ starts at $7^2 = 49$};
+
+    % Bottom Band: Concise takeaway & surviving primes card
+    \draw[draw=primaryblue!40, fill=white, rounded corners=3pt, thick] (0.35, -3.25) rectangle (15.25, -0.22);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=14.40cm] at (0.55, -0.36) {
+        \textbf{\color{primaryblue}1.\ Index Shift ($O(R - L + 1)$ RAM):} Storing \texttt{is\_prime[m - 30]} allocates only $21$ slots for $[30, 50]$ instead of $51$ (and for $[10^{12}, 10^{12} + 10^6]$, only $10^6 + 1$ slots instead of $10^{12}$).\\[4pt]
+        \textbf{\color{accentamber}2.\ Why $\max(p^2, \lceil L/p \rceil p)$ Matters:} For $p = 7$, the first multiple in $[30, 50]$ is $35 < 49 = p^2$. Every multiple $< p^2$ already has a smaller prime factor ($35$ by $5$, $42$ by $2$), so clamping to $p^2$ skips redundant marks---and when $L \le p$, prevents erasing prime $p$ itself.\\[4pt]
+        \textbf{\color{codegreen}3.\ Surviving Primes in $[30, 50]$ ($5$ total):} $31, 37, 41, 43, 47$ (blue cells); $49$ (amber cell) is the sole composite newly struck by $p = 7$.
+    };
+\end{tikzpicture}
+\caption{Segmented sieve over $[30, 50]$ using base primes $p \in \{2, 3, 5, 7\} \le \lfloor\sqrt{50}\rfloor$. Each base prime maps to $\text{start}(p) = \max(p^2, \lceil L/p \rceil p)$ and marks shifted index $m - L$; for $p = 7$, clamping to $7^2 = 49$ skips already-struck multiples $35$ and $42$.}
+\label{fig:m03_segmented_sieve}
+\end{figure}
+
+What is the exact running time? Finding all base primes up to $\sqrt{R}$ costs $O(\sqrt{R}\log\log R)$. Then each base prime $p \le \sqrt{R}$ performs at most $\lceil (R - L + 1) / p \rceil \le (R - L + 1)/p + 1$ marks across the window; summing over all $p \le \sqrt{R}$ via Mertens' bound yields $O\big((R - L + 1)\log\log R + \sqrt{R}\log\log R\big)$ time and only $O\big((R - L + 1) + \sqrt{R}\big)$ bytes of RAM.
+
+\begin{watchoutbox}[Watch Out --- Clamping $L < 2$ and Overflow Near \texttt{INT64\_MAX}]
+If a query asks for primes in $[0, 10]$ or $[1, 20]$, neither $0$ nor $1$ is a multiple of any prime $p \ge 2$, so they would survive uncrossed as fake primes! Always clamp \texttt{L = std::max<std::int64\_t>(L, 2)}. Also guard \texttt{if (rem != 0 \&\& p - rem > R - L) continue;} before computing \texttt{L + (p - rem)} so windows near \texttt{INT64\_MAX} never trigger signed overflow.
 \end{watchoutbox}
 
 \begin{tryitbox}{Trace}{Segmented Sieve on $[20, 35]$}{ex7}
 Find all primes in $[L, R] = [20, 35]$ by hand using the Segmented Sieve: list the base primes up to $\lfloor\sqrt{35}\rfloor$, compute $\text{start}(p) = \max(p^2, \lceil L/p \rceil p)$ for each base prime, cross out multiples in $[20, 35]$, and list the surviving primes.
 \end{tryitbox}
 
+\subsection{Pattern 4: The Harmonic Divisor Sieve (\texorpdfstring{$O(M \log M)$}{O(M log M)} Multiple Iteration)}
+\idxterm{Harmonic Divisor Sieve}
+
+Suppose you are given an array of $n = 10^5$ integers, all at most $M = 10^6$, and asked: \emph{what is the largest $\gcd(a_i, a_j)$ over all pairs $i < j$?} Checking every pair takes $\binom{n}{2} \approx 5 \times 10^9$ steps---instant TLE.
+
+Once again, flip your perspective from \emph{elements} to \emph{divisors}! Instead of asking what divides each element, loop over every possible divisor $d = 1 \dots M$ and jump through its multiples $m = d, 2d, 3d, \dots \le M$. That nested loop looks quadratic at first glance, yet its total inner iterations equal the harmonic sum:
+\[
+    \sum_{d=1}^{M} \left\lfloor \frac{M}{d} \right\rfloor \approx M \left(1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{M}\right) \approx M \ln M = O(M \log M).
+\]
+At $M = 10^6$, $M \ln M \approx 1.4 \times 10^7$ simple additions---under $20$ milliseconds! This single loop unlocks three classic cold-problem patterns (all coded in Section~5.8):
+\begin{enumerate}[itemsep=3pt]
+    \item \textbf{Batch $\tau(m)$ and $\sigma(m)$ Tables:} For each $d = 1 \dots M$ and each multiple $m = d, 2d, \dots \le M$, increment \texttt{count[m]} by $1$ and add $d$ to \texttt{sum[m]}. Zero factorization needed!
+    \item \textbf{Maximum GCD Pair in an Array:} Tally \texttt{freq[v]} for each input element. Then scan candidate $g$ \emph{downward} from $M$ to $1$, summing \texttt{freq[m]} over multiples $m = g, 2g, \dots \le M$. The very first $g$ with total multiples $\ge 2$ is guaranteed to be the maximum possible GCD of any pair!
+    \item \textbf{Exact-GCD Pair Counting (Reverse Inclusion-Exclusion):} What if you need the exact number of pairs $(i < j)$ with $\gcd(a_i, a_j) = g$ for \emph{every} $g \in [1, M]$? Let $c_g = \sum_{k \ge 1} \texttt{freq}[kg]$ be the count of array elements divisible by $g$. Then $\binom{c_g}{2} = c_g(c_g - 1)/2$ counts all pairs whose GCD is \emph{some multiple} of $g$ ($g, 2g, 3g, \dots$). Walking $g$ \textbf{downward} from $M$ to $1$, every larger multiple \texttt{exact[2g]}, \texttt{exact[3g]}, \dots is already finalized---so simply subtract them:
+    \[
+        \texttt{exact}[g] = \binom{c_g}{2} - \sum_{k \ge 2} \texttt{exact}[k \cdot g].
+    \]
+\end{enumerate}
+
+Trace exact-GCD counting on $[2, 4, 6, 8]$ ($M = 8$): at $g = 4$, two multiples ($\{4, 8\}$) give $\binom{2}{2} = 1$ pair, so \texttt{exact[4] = 1}. At $g = 2$, four multiples ($\{2, 4, 6, 8\}$) give $\binom{4}{2} = 6$ pairs; subtracting \texttt{exact[4] = 1} leaves \texttt{exact[2] = 5}. At $g = 1$, $\binom{4}{2} - (5 + 1) = 0$. Total $= 1 + 5 = 6 = \binom{4}{2}$!
+
+\subsection{Pattern 5: The Batch Totient Sieve}
+
+What if a problem needs $\phi(1), \phi(2), \dots, \phi(N)$ for every integer up to $N = 10^6$? Running single-query $O(\sqrt{n})$ totient a million times is far too slow. Instead, apply Euler's product update \texttt{phi[m] -= phi[m] / p} in sieve order!
+
+Start with \texttt{phi[i] = i} via \texttt{std::iota}. Walk $p$ from $2$ all the way to $N$. Whenever \texttt{phi[p] == p}, $p$ has never been shrunk by any smaller prime---meaning $p$ is \textbf{prime}! Now visit every multiple $m = p, 2p, 3p, \dots \le N$ and multiply \texttt{phi[m]} by $(1 - 1/p)$ via \texttt{phi[m] -= phi[m] / p}. Watch it unfold on $N = 6$:
+\begin{itemize}[itemsep=1.5pt]
+    \item \textbf{Initial:} \texttt{phi[1..6] = [1, 2, 3, 4, 5, 6]}.
+    \item \textbf{$p = 2$ (\texttt{phi[2] == 2}, prime):} shrink $m = 2, 4, 6$ by $\tfrac{1}{2} \implies \texttt{[1, 1, 3, 2, 5, 3]}$.
+    \item \textbf{$p = 3$ (\texttt{phi[3] == 3}, prime):} shrink $m = 3, 6$ by $\tfrac{1}{3} \implies \texttt{[1, 1, 2, 2, 5, 2]}$.
+    \item \textbf{$p = 4$ (\texttt{phi[4] == 2 != 4}):} already reduced by $2$, so composite---skip!
+    \item \textbf{$p = 5$ (\texttt{phi[5] == 5}, prime):} shrink $m = 5$ by $\tfrac{1}{5} \implies \texttt{[1, 1, 2, 2, 4, 2]}$.
+    \item \textbf{$p = 6$ (\texttt{phi[6] == 2 != 6}):} composite---skip! Final answer: $\phi(1 \dots 6) = [1, 1, 2, 2, 4, 2]$.
+\end{itemize}
+
+Pause and compare this loop with Exercise~6's bug in the Sieve of Eratosthenes so the two never collide in your head:
+\begin{itemize}[itemsep=1.5pt]
+    \item \textbf{Why does the outer loop run up to $N$ (not $\sqrt{N}$)?} Because a prime $p > \sqrt{N}$ (like $p = 5$ above) still needs its own slot updated from $p$ to $p - 1$.
+    \item \textbf{Why does the inner loop start at \texttt{m = p} (not $p^2$)?} In Eratosthenes, starting at \texttt{m = p} would falsely erase the prime $p$. In the Totient Sieve, starting at \texttt{m = p} is \emph{intentional}---it computes $p - p/p = p - 1 = \phi(p)$!
+    \item \textbf{Complexity:} The inner loop runs $\lfloor N/p \rfloor$ times for each prime $p \le N$, summing to $\sum_{p \le N} \lfloor N/p \rfloor = O(N \log\log N)$ (coded in Section~5.9).
+\end{itemize}
+
+\subsection{Pattern 6: Beyond \texorpdfstring{$\sqrt{n}$}{sqrt(n)} --- Deterministic 64-Bit Miller--Rabin Primality}
+\idxterm{Miller--Rabin Primality Test}
+
+Everything so far stops around $n \le 10^{14}$. What if a problem hands you $10^4$ numbers up to $n = 10^{18}$ and asks which ones are prime? Even $6k \pm 1$ trial division needs $\sim 3 \times 10^8$ divisions per number! For 64-bit primality, we switch to the \textbf{Miller--Rabin Primality Test} (and for 64-bit factorization, its randomized cousin \textbf{Pollard's Rho}, which splits $10^{18}$-scale composites in $O(n^{1/4})$ time).
+
+Miller--Rabin starts from Fermat's Little Theorem (\modlink{m02}{Module~02}): if $n$ is an odd prime and $a$ is not a multiple of $n$, then $a^{n-1} \equiv 1 \pmod n$. Write the even number $n - 1$ by pulling out all powers of $2$:
+\[
+    n - 1 = 2^s \cdot d \qquad (d \text{ odd},\; s \ge 1).
+\]
+Now inspect the squaring chain $a^d,\; a^{2d},\; a^{4d},\; \dots,\; a^{2^s d} \pmod n$. When $n$ is prime, the \emph{only} square roots of $1 \pmod n$ are $+1$ and $-1$ (because $x^2 - 1 = (x - 1)(x + 1) \equiv 0 \pmod n$, and by Euclid's Lemma prime $n$ must divide $x - 1$ or $x + 1$). Therefore, if $n$ is truly prime, \textbf{at least one of two things must happen}:
+\begin{enumerate}[itemsep=1pt]
+    \item Either the chain starts at $a^d \equiv 1 \pmod n$, \textbf{or}
+    \item Some term $a^{2^r d}$ ($0 \le r < s$) hits $n - 1 \equiv -1 \pmod n$ before squaring to $1$.
+\end{enumerate}
+If neither happens, $a$ is a \textbf{witness} proving with 100\% certainty that $n$ is composite!
+
+Watch Miller--Rabin catch the famous impostor $n = 561 = 3 \times 11 \times 17$ (a Carmichael number that fools Fermat's test because $2^{560} \equiv 1 \pmod{561}$): write $560 = 2^4 \cdot 35$ ($s = 4, d = 35$) and test base $a = 2$:
+\[
+    2^{35} \equiv 263 \xrightarrow{\text{sq}} 166 \xrightarrow{\text{sq}} 67 \xrightarrow{\text{sq}} \mathbf{1} \pmod{561}.
+\]
+Look at that last jump: $67^2 \equiv 1 \pmod{561}$ even though $67 \not\equiv \pm 1 \pmod{561}$! We never hit $560 = -1$, so $a = 2$ catches $561$ red-handed as composite.
+
+Even better: while Miller--Rabin is probabilistic for huge cryptographic integers, mathematicians have proven that testing just the \textbf{12 prime bases} $\{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37\}$ is \textbf{100\% deterministic} for every 64-bit unsigned integer $n < 2^{64}$! Using 128-bit intermediate multiplication (\texttt{\_\_uint128\_t}) so \texttt{(a * b) \% n} never overflows 64 bits, each primality test finishes in $O(k \log n)$ operations---microseconds even at $10^{18}$ (coded as \texttt{is\_prime\_u64} in Section~5.1).
+
+\subsection{Scaling Recap: Before vs.\ After}
+
+Now that every tool in our scaling toolbox has been earned, compare the naive wall against the number-theory shortcut side by side:
+
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.8cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash\bfseries}X}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Task}} & \textcolor{primaryblue}{\textbf{Naive Approach}} & \textcolor{primaryblue}{\textbf{Number Theory Shortcut}} & \textcolor{primaryblue}{\textbf{Speedup}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+Single primality ($n \le 10^{12}$) & Loop $2 \dots n-1$: $10^{12}$ ops (TLE) & Trial division to $\sqrt{n}$ ($6k \pm 1$) & $10^6\times$ faster \\
+Single primality ($n \le 10^{18}$) & Trial division: $10^9$ ops (TLE) & 12-base Miller--Rabin & Microseconds \\
+All primes $\le 10^7$ & Trial division: $\sim 1.3 \times 10^9$ ops & Eratosthenes / Linear Sieve & $\sim 60\times$ faster \\
+$10^5$ factorizations ($n \le 10^7$) & Trial division/query: $\sim 3 \times 10^8$ ops & SPF array, $O(\log n)$/query & $\sim 100\times$/query \\
+Primes in $[10^{12} - 10^6, 10^{12}]$ & Full $10^{12}$ sieve (1 TB RAM $\to$ MLE) & Segmented Sieve ($\sqrt{R} = 10^6$ base) & Fits in $< 2$ MB \\
+Max / exact GCD pairs ($M \le 10^6$) & All pairs $O(n^2) \approx 5 \times 10^9$ (TLE) & Harmonic Divisor Sieve $O(M \log M)$ & $\sim 350\times$ faster \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}\endgroup
+
 % ============================================================================
 \section{Worked Examples}
 % ============================================================================
 
-Each example uses fresh numbers distinct from the conceptual traces above and can be reproduced step-by-step on paper.
+In real problems, nobody stamps ``Use Legendre's Formula'' at the top of the prompt. Each example below starts from a cold, often disguised statement and walks through the solver's exact thought process on fresh numbers.
 
-\begin{example}[All Divisors of a Perfect Square: $n = 100$]
-Find all positive divisors of $100$ using the $\sqrt{n}$ pairing method.
+\begin{example}[Disguised Divisors \& $\tau/\sigma$: Warehouse Pallet Layouts ($n = 180$)]
+A warehouse packs $n = 180$ identical crates into a full rectangular grid of $r$ rows by $c$ columns (so $r \cdot c = 180$, treating $3 \times 60$ and $60 \times 3$ as distinct). How many valid layouts exist, what is the sum of all valid row counts $r$, and how do you list the sorted row counts without sorting?
 \begin{enumerate}
-    \item Compute search bound: $\lfloor \sqrt{100} \rfloor = 10$.
-    \item Test $i = 1 \dots 10$:
-    \begin{itemize}
-        \item $i = 1$: $100 \bmod 1 = 0 \implies$ add $(1, 100)$.
-        \item $i = 2$: $100 \bmod 2 = 0 \implies$ add $(2, 50)$.
-        \item $i = 3$: $100 \bmod 3 = 1$ (skip).
-        \item $i = 4$: $100 \bmod 4 = 0 \implies$ add $(4, 25)$.
-        \item $i = 5$: $100 \bmod 5 = 0 \implies$ add $(5, 20)$.
-        \item $i = 6, 7, 8, 9$: nonzero remainders (skip).
-        \item $i = 10$: $100 \bmod 10 = 0$ and $10 = 100 / 10 \implies$ add $\mathbf{10}$ \emph{once}.
-    \end{itemize}
-    \item Sorted divisors: $[1, 2, 4, 5, 10, 20, 25, 50, 100]$ --- $9$ divisors (odd count because $100 = 10^2$ is a perfect square).
-\end{enumerate}
-\end{example}
-
-\begin{example}[Prime Factorization, $\tau(180)$, and $\sigma(180)$]
-Factorize $n = 180$ into prime powers, then compute its divisor count and divisor sum.
-\begin{enumerate}
-    \item Divide out $2$: $180 \to 90 \to 45$ (exponent $2$).
-    \item Divide out $3$: $45 \to 15 \to 5$ (exponent $2$).
-    \item Remaining $5 > 1$ has no factor $\le \sqrt{5}$, so $5$ is prime (exponent $1$).
-    \item Prime factorization: $180 = 2^2 \cdot 3^2 \cdot 5^1$.
-    \item Divisor count: $\tau(180) = (2 + 1)(2 + 1)(1 + 1) = 3 \times 3 \times 2 = \mathbf{18}$.
-    \item Divisor sum: $\sigma(180) = (1 + 2 + 4)(1 + 3 + 9)(1 + 5) = 7 \times 13 \times 6 = \mathbf{546}$.
-\end{enumerate}
-\end{example}
-
-\begin{example}[Euclidean GCD and Overflow-Safe LCM: $a = 198, b = 84$]
-Compute $\gcd(198, 84)$ and $\operatorname{lcm}(198, 84)$ step-by-step.
-\begin{enumerate}
-    \item $198 = 2 \times 84 + 30 \implies \gcd(198, 84) = \gcd(84, 30)$.
-    \item $84 = 2 \times 30 + 24 \implies \gcd(84, 30) = \gcd(30, 24)$.
-    \item $30 = 1 \times 24 + 6 \implies \gcd(30, 24) = \gcd(24, 6)$.
-    \item $24 = 4 \times 6 + 0 \implies \gcd(24, 6) = \gcd(6, 0) = \mathbf{6}$.
-    \item Overflow-safe LCM (divide first, then multiply):
+    \item \textbf{Inner monologue:} ``Full rectangle with nothing left over'' means $r$ must divide $180$. So the number of layouts is $\tau(180)$ and the sum of valid row counts is $\sigma(180)$!
+    \item \textbf{Trial-division factorization:} Strip $2$s: $180 \to 90 \to 45$ ($2^2$). Strip $3$s: $45 \to 15 \to 5$ ($3^2$). Leftover $5 > 1$ is prime ($5^1$). Thus $180 = 2^2 \cdot 3^2 \cdot 5^1$.
+    \item \textbf{Count and sum:}
     \[
-        \operatorname{lcm}(198, 84) = \left(\frac{198}{6}\right) \times 84 = 33 \times 84 = \mathbf{2{,}772}.
+        \tau(180) = (2 + 1)(2 + 1)(1 + 1) = 3 \times 3 \times 2 = \mathbf{18}, \qquad
+        \sigma(180) = (1 + 2 + 4)(1 + 3 + 9)(1 + 5) = 7 \times 13 \times 6 = \mathbf{546}.
     \]
-    Check: $6 \times 2{,}772 = 16{,}632 = 198 \times 84$.
+    \item \textbf{Sorted listing in $O(\sqrt{n})$ via two vectors ($\lfloor\sqrt{180}\rfloor = 13$):}
+    Testing $i = 1 \dots 13$ fills \texttt{small = [1, 2, 3, 4, 5, 6, 9, 10, 12]} and \texttt{large = [180, 90, 60, 45, 36, 30, 20, 18, 15]}. Appending \texttt{large} in reverse yields all $18$ row counts in strictly ascending order without calling \texttt{sort}.
 \end{enumerate}
 \end{example}
 
-\begin{example}[Euler's Totient $\phi(60)$ via Two Methods]
-Count how many integers in $[1, 60]$ are coprime to $60$.
+\begin{example}[Disguised Legendre's Formula: Trailing Zeros of $130!$]
+How many zeros appear at the right end of $130!$ when written in base $10$?
 \begin{enumerate}
-    \item Prime factorization: $60 = 2^2 \cdot 3^1 \cdot 5^1$.
+    \item \textbf{Inner monologue:} Every trailing zero equals one factor of $10 = 2 \times 5$. Because factors of $2$ outnumber factors of $5$ in $130!$, the exact count of trailing zeros is $\min(v_2(130!), v_5(130!)) = v_5(130!)$.
+    \item \textbf{Apply overflow-free Legendre division ($p = 5$):}
+    \begin{itemize}[itemsep=1pt]
+        \item $130 / 5 = 26 \implies \text{exponent} = 26$.
+        \item $26 / 5 = 5 \implies \text{exponent} = 26 + 5 = 31$.
+        \item $5 / 5 = 1 \implies \text{exponent} = 31 + 1 = 32$.
+        \item $1 < 5 \implies$ stop!
+    \end{itemize}
+    \item \textbf{Verify bottleneck:} $v_2(130!) = 65 + 32 + 16 + 8 + 4 + 2 + 1 = 128 \ge 32$. Thus $130!$ ends in exactly $\mathbf{32}$ zeros.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Disguised Shift-Invariant GCD \& Capped Iterated LCM]
+Solve two scheduling sub-problems: \textbf{(a)} Three sensors ping at offsets $[14, 26, 44]$; for shifts $x = 2$ and $x = 4$, find $\gcd(14 + x,\; 26 + x,\; 44 + x)$ without recomputing the full array GCD. \textbf{(b)} Three beacons flash every $[12, 18, 25]$ seconds; determine whether they align within \texttt{limit = 1000} seconds using overflow-safe \texttt{capped\_lcm}.
+\begin{enumerate}
+    \item \textbf{Part (a) --- Difference invariance:} Precompute the shift-invariant difference GCD once:
+    \[
+        D = \gcd(|26 - 14|,\; |44 - 14|) = \gcd(12, 30) = \mathbf{6}.
+    \]
+    \begin{itemize}[itemsep=1pt]
+        \item Query $x = 2$: $\gcd(14 + 2,\; 6) = \gcd(16, 6) = \mathbf{2}$ (check: $\gcd(16, 28, 46) = 2$).
+        \item Query $x = 4$: $\gcd(14 + 4,\; 6) = \gcd(18, 6) = \mathbf{6}$ (check: $\gcd(18, 30, 48) = 6$).
+    \end{itemize}
+    \item \textbf{Part (b) --- Capped iterated LCM (\texttt{limit = 1000}):} Start at \texttt{cur = 1}.
+    \begin{itemize}[itemsep=1pt]
+        \item $x = 12$: $g = \gcd(1, 12) = 1$; $1/1 = 1 \le 1000/12 = 83 \implies \texttt{cur} = 12$.
+        \item $x = 18$: $g = \gcd(12, 18) = 6$; $12/6 = 2 \le 1000/18 = 55 \implies \texttt{cur} = 2 \times 18 = 36$.
+        \item $x = 25$: $g = \gcd(36, 25) = 1$; $36/1 = 36 \le 1000/25 = 40 \implies \texttt{cur} = 36 \times 25 = \mathbf{900}$.
+    \end{itemize}
+    All three beacons align at $t = \mathbf{900} \le 1000$ seconds!
+\end{enumerate}
+\end{example}
+
+\begin{example}[Disguised Euler's Totient: Ring-Track Patrol Jumps ($n = 60$)]
+A circular patrol track has $60$ stations labeled $0 \dots 59$. A guard starts at $0$ and steps forward by $k$ stations ($1 \le k \le 60$) every minute. How many choices of $k$ visit all $60$ stations?
+\begin{enumerate}
+    \item \textbf{Inner monologue:} From our clock model in Section~2.6, stepping by $k$ visits every station if and only if $\gcd(k, 60) = 1$. So the problem is asking for $\phi(60)$!
+    \item \textbf{Factorize:} $60 = 2^2 \cdot 3^1 \cdot 5^1$.
     \item \textbf{Method A (Product formula):}
     \[
         \phi(60) = 60 \cdot \left(1 - \frac{1}{2}\right)\left(1 - \frac{1}{3}\right)\left(1 - \frac{1}{5}\right)
@@ -1011,32 +1401,51 @@ Count how many integers in $[1, 60]$ are coprime to $60$.
     \]
     \item \textbf{Method B (Multiplicativity on coprime prime powers):}
     \[
-        \phi(60) = \phi(2^2) \cdot \phi(3) \cdot \phi(5) = (4 - 2) \times 2 \times 4 = 2 \times 2 \times 4 = \mathbf{16}.
+        \phi(60) = \phi(2^2) \cdot \phi(3) \cdot \phi(5) = (4 - 2) \times 2 \times 4 = \mathbf{16}.
     \]
-    \item Verification: The $16$ coprimes are $1, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 49, 53, 59$.
+    (The $16$ valid step sizes are $1, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 49, 53, 59$.)
 \end{enumerate}
 \end{example}
 
-\begin{example}[Segmented Sieve on a Fresh Window: {$[50, 70]$}]
-Find all primes in $[L, R] = [50, 70]$.
+\begin{example}[Segmented Sieve Triggering the $p^2$ Guard: Window {$[30, 50]$}]
+Find all primes in $[L, R] = [30, 50]$ (matching Figure~\ref{fig:m03_segmented_sieve}).
 \begin{enumerate}
-    \item Compute base bound $\lfloor \sqrt{70} \rfloor = 8 \implies$ base primes $\{2, 3, 5, 7\}$.
-    \item Create a window of length $70 - 50 + 1 = 21$ (offset $k$ represents $50 + k$).
-    \item $p = 2$: $\text{start} = \max(4, 50) = 50 \implies$ strike $50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70$.
-    \item $p = 3$: $\text{start} = \max(9, 51) = 51 \implies$ strike $51, 54, 57, 60, 63, 66, 69$.
-    \item $p = 5$: $\text{start} = \max(25, 50) = 50 \implies$ strike $50, 55, 60, 65, 70$.
-    \item $p = 7$: $\text{start} = \max(49, 56) = 56 \implies$ strike $56, 63, 70$.
-    \item Uncrossed survivors in $[50, 70]$: $\mathbf{53, 59, 61, 67}$.
+    \item Compute base bound $\lfloor \sqrt{50} \rfloor = 7 \implies$ base primes $\{2, 3, 5, 7\}$.
+    \item Allocate a shifted window of length $50 - 30 + 1 = 21$ (index $k$ represents $30 + k$).
+    \item $p = 2$: $\text{start} = \max(4, 30) = 30 \implies$ strike $30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50$.
+    \item $p = 3$: $\text{start} = \max(9, 30) = 30 \implies$ strike $30, 33, 36, 39, 42, 45, 48$.
+    \item $p = 5$: $\text{start} = \max(25, 30) = 30 \implies$ strike $30, 35, 40, 45, 50$.
+    \item $p = 7$: First multiple $\ge 30$ is $35$, but $7^2 = 49 > 35$, so $\text{start} = \max(\mathbf{49}, 35) = 49$! Strike only $49$ (skipping $35$ and $42$, which $5$ and $2$ already eliminated).
+    \item Uncrossed survivors in $[30, 50]$: $\mathbf{31, 37, 41, 43, 47}$ ($5$ primes).
 \end{enumerate}
 \end{example}
 
-\begin{example}[Fast $O(\log x)$ Factorization of $x = 90$ Using an SPF Array]
-Assume \texttt{spf[1..100]} is precomputed with \texttt{spf[90]=2}, \texttt{spf[45]=3}, \texttt{spf[15]=3}, \texttt{spf[5]=5}.
+\begin{example}[Disguised Harmonic Divisor Sieve: Exact-GCD Pairs in {$[6, 10, 12, 15, 18]$}]
+Given $A = [6, 10, 12, 15, 18]$, count how many index pairs $(i < j)$ have $\gcd(A_i, A_j) = g$ for each $g \in [1, 18]$ without enumerating pairs.
 \begin{enumerate}
-    \item $x = 90$: \texttt{p = spf[90] = 2}. Divide once $\to x = 45$; emit $(2, 1)$.
-    \item $x = 45$: \texttt{p = spf[45] = 3}. Divide twice ($45 \to 15 \to 5$) $\to x = 5$; emit $(3, 2)$.
-    \item $x = 5$: \texttt{p = spf[5] = 5}. Divide once $\to x = 1$; emit $(5, 1)$.
-    \item Stop at $x = 1$. Output: $90 = 2^1 \cdot 3^2 \cdot 5^1$ in $4$ constant-time divisions.
+    \item \textbf{Inner monologue:} With $n$ up to $10^5$, looping over all pairs is $O(n^2)$ TLE. Flip to the Harmonic Divisor Sieve ($M = 18$), walking $g$ downward from $18$ to $1$:
+    \item Every $g \in [7, 18]$ has at most $1$ multiple in $A$, so $\texttt{exact}[g] = 0$ for all $g \ge 7$.
+    \item $g = 6$: multiples $\{6, 12, 18\}$ ($c_6 = 3$) $\implies \binom{3}{2} - 0 = \mathbf{3}$ pairs.
+    \item $g = 5$: multiples $\{10, 15\}$ ($c_5 = 2$) $\implies \binom{2}{2} - 0 = \mathbf{1}$ pair.
+    \item $g = 4$: single multiple $\{12\}$ ($c_4 = 1$) $\implies 0$.
+    \item $g = 3$: multiples $\{6, 12, 15, 18\}$ ($c_3 = 4$) $\implies \binom{4}{2} - \texttt{exact}[6] = 6 - 3 = \mathbf{3}$ pairs.
+    \item $g = 2$: multiples $\{6, 10, 12, 18\}$ ($c_2 = 4$) $\implies \binom{4}{2} - \texttt{exact}[6] = 6 - 3 = \mathbf{3}$ pairs.
+    \item $g = 1$: all $5$ elements ($c_1 = 5$) $\implies \binom{5}{2} - (3 + 3 + 1 + 3) = 10 - 10 = \mathbf{0}$ coprime pairs.
+    \item Sanity check: $3 + 1 + 3 + 3 = 10 = \binom{5}{2}$ total pairs accounted for!
+\end{enumerate}
+\end{example}
+
+\begin{example}[SPF Breadcrumb Trail \& Fast Divisor Expansion on $x = 84$]
+Assume \texttt{spf[1..100]} is precomputed. Factorize $x = 84$ in $O(\log x)$ and expand its prime-power pairs into all $\tau(84)$ divisors via \texttt{SpfFactorizer::divisors}.
+\begin{enumerate}
+    \item \textbf{SPF jump chain:} \texttt{spf[84] = 2} ($84 \to 42 \to 21$, emit $(2, 2)$); \texttt{spf[21] = 3} ($21 \to 7$, emit $(3, 1)$); \texttt{spf[7] = 7} ($7 \to 1$, emit $(7, 1)$). Output: $84 = 2^2 \cdot 3^1 \cdot 7^1$.
+    \item \textbf{Iterative divisor expansion:} Start with \texttt{divs = [1]}.
+    \begin{itemize}[itemsep=1pt]
+        \item Pair $(2, 2)$: append $1 \cdot 2$ and $1 \cdot 4 \implies \texttt{[1, 2, 4]}$.
+        \item Pair $(3, 1)$: multiply those $3$ entries by $3 \implies \texttt{[1, 2, 4, 3, 6, 12]}$.
+        \item Pair $(7, 1)$: multiply those $6$ entries by $7 \implies \texttt{[1, 2, 4, 3, 6, 12, 7, 14, 28, 21, 42, 84]}$.
+    \end{itemize}
+    \item Result: all $\tau(84) = (2+1)(1+1)(1+1) = \mathbf{12}$ divisors generated in $O(\log x + \tau(x))$ time!
 \end{enumerate}
 \end{example}
 
@@ -1044,13 +1453,15 @@ Assume \texttt{spf[1..100]} is precomputed with \texttt{spf[90]=2}, \texttt{spf[
 \section{C++23 Implementations}
 % ============================================================================
 
-Every listing below is standalone modern \textbf{C++23}, qualifies \texttt{std::int64\_t} / \texttt{std::uint64\_t}, avoids \texttt{i * i <= n} signed overflow by writing \texttt{i <= n / i}, and compiles cleanly under \texttt{-std=c++23 -Wall -Wextra}.
+Every listing below is standalone modern \textbf{C++23}, qualifies \texttt{std::int64\_t} / \texttt{std::uint64\_t}, avoids signed overflow by writing \texttt{i <= n / i}, and compiles cleanly under \texttt{-std=c++23 -Wall -Wextra -Werror}.
 
-\subsection{Primality Testing via \texorpdfstring{$6k \pm 1$}{6k +/- 1} Trial Division}
+\subsection{Primality Testing (\texorpdfstring{$6k \pm 1$}{6k +/- 1}) and Deterministic 64-Bit Miller--Rabin}
 
-After filtering out $n \le 3$ and multiples of $2$ and $3$, every remaining prime has the form $6k - 1$ or $6k + 1$ ($5, 7, 11, 13, \dots$). Stepping by $6$ skips two-thirds of all candidates while \texttt{i <= n / i} guarantees zero multiplication overflow even near \texttt{INT64\_MAX}.
+Use \texttt{is\_prime} for quick $O(\sqrt{n})$ checks up to $n \le 10^{12}$, and \texttt{is\_prime\_u64} whenever $n$ reaches $10^{18}$ (up to $2^{64} - 1$). Inside \texttt{mul\_mod\_u64}, casting to \texttt{\_\_uint128\_t} prevents 64-by-64-bit multiplication overflow before the modulo runs, while \texttt{std::countr\_zero} pulls out the exact power of $2$ in $n - 1 = 2^s d$ in a single CPU instruction.
 
-\begin{lstlisting}[caption={$O(\sqrt{n})$ Overflow-Safe Primality Testing ($6k \pm 1$)}]
+\begin{lstlisting}[caption={$O(\sqrt{n})$ Trial Division ($6k \pm 1$) and Deterministic 64-Bit Miller--Rabin}]
+#include <array>
+#include <bit>
 #include <cstdint>
 
 [[nodiscard]] constexpr bool is_prime(std::int64_t n) noexcept {
@@ -1065,40 +1476,99 @@ After filtering out $n \le 3$ and multiples of $2$ and $3$, every remaining prim
     }
     return true;
 }
+
+// Requires mod > 0; uses 128-bit intermediate product (GCC/Clang on 64-bit targets).
+[[nodiscard]] constexpr std::uint64_t mul_mod_u64(
+    std::uint64_t a, std::uint64_t b, std::uint64_t mod) noexcept {
+    return static_cast<std::uint64_t>(
+        (static_cast<__uint128_t>(a) * b) % mod);
+}
+
+[[nodiscard]] constexpr std::uint64_t pow_mod_u64(
+    std::uint64_t base, std::uint64_t exp, std::uint64_t mod) noexcept {
+    std::uint64_t result = 1 % mod;
+    base %= mod;
+    while (exp > 0) {
+        if (exp & 1ULL) {
+            result = mul_mod_u64(result, base, mod);
+        }
+        base = mul_mod_u64(base, base, mod);
+        exp >>= 1;
+    }
+    return result;
+}
+
+[[nodiscard]] constexpr bool is_prime_u64(std::uint64_t n) noexcept {
+    if (n < 2) return false;
+
+    // Deterministic base set for all 64-bit unsigned integers (0 <= n < 2^64)
+    constexpr std::array<std::uint64_t, 12> bases = {
+        2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37
+    };
+    for (std::uint64_t p : bases) {
+        if (n == p) return true;
+        if (n % p == 0) return false;
+    }
+
+    // Factor n - 1 = d * 2^s with d odd
+    std::uint64_t d = n - 1;
+    const int s = std::countr_zero(d);
+    d >>= s;
+
+    for (std::uint64_t a : bases) {
+        std::uint64_t x = pow_mod_u64(a, d, n);
+        if (x == 1 || x == n - 1) continue;
+
+        bool composite = true;
+        for (int r = 1; r < s; ++r) {
+            x = mul_mod_u64(x, x, n);
+            if (x == n - 1) {
+                composite = false;
+                break;
+            }
+        }
+        if (composite) return false;
+    }
+    return true;
+}
 \end{lstlisting}
 
-\subsection{Extracting All Divisors in Sorted Order}
+\subsection{Extracting All Divisors in Sorted \texorpdfstring{$O(\sqrt{n})$}{O(sqrt(n))} Order}
 
-Iterating $i$ from $1$ up to $\lfloor\sqrt{n}\rfloor$ discovers every pair $(i, n / i)$ simultaneously. Guarding \texttt{i != n / i} prevents duplicating $\sqrt{n}$ for perfect squares, and \texttt{std::ranges::sort} returns the result in ascending order.
+Splitting matches into \texttt{small} ($i \le \sqrt{n}$, ascending) and \texttt{large} ($n / i > \sqrt{n}$, descending) and appending \texttt{large | std::views::reverse} delivers strictly ascending divisors in pure $O(\sqrt{n})$ time with zero sorting.
 
-\begin{lstlisting}[caption={Extracting All Positive Divisors in $O(\sqrt{n})$ Time}]
-#include <algorithm>
+\begin{lstlisting}[caption={Extracting All Positive Divisors in Sorted $O(\sqrt{n})$ Time Without Sorting}]
 #include <cstdint>
+#include <ranges>
 #include <vector>
 
 [[nodiscard]] std::vector<std::int64_t> get_divisors(std::int64_t n) {
-    std::vector<std::int64_t> divisors;
-    if (n <= 0) return divisors;
+    std::vector<std::int64_t> small;
+    std::vector<std::int64_t> large;
+    if (n <= 0) return small;
 
     for (std::int64_t i = 1; i <= n / i; ++i) {
         if (n % i == 0) {
-            divisors.push_back(i);
+            small.push_back(i);
             if (i != n / i) {
-                divisors.push_back(n / i);
+                large.push_back(n / i);
             }
         }
     }
 
-    std::ranges::sort(divisors);
-    return divisors;
+    small.reserve(small.size() + large.size());
+    for (std::int64_t d : large | std::views::reverse) {
+        small.push_back(d);
+    }
+    return small;
 }
 \end{lstlisting}
 
-\subsection{Prime Factorization in \texorpdfstring{$O(\sqrt{n})$}{O(sqrt(n))} Time}
+\subsection{Prime Factorization in \texorpdfstring{$O(\sqrt{n})$}{O(sqrt(n))} and Legendre's Formula}
 
-Guard \texttt{n <= 1} first so \texttt{prime\_factorize(0)} never enters an infinite loop on \texttt{0 \% 2 == 0}. Strip all factors of $2$, then test odd candidates $d = 3, 5, 7, \dots$ while \texttt{d <= n / d}. Any leftover $n > 1$ at the end is necessarily a prime factor with exponent $1$.
+Guard \texttt{n <= 1} first so \texttt{prime\_factorize(0)} never loops forever on \texttt{0 \% 2 == 0}. Below it sits \texttt{legendre\_vp}, which divides \texttt{n /= p} repeatedly instead of multiplying powers of $p$, avoiding overflow even at $n = \texttt{INT64\_MAX}$.
 
-\begin{lstlisting}[caption={Overflow-Safe Prime Factorization in $O(\sqrt{n})$ Time}]
+\begin{lstlisting}[caption={Overflow-Safe Prime Factorization in $O(\sqrt{n})$ and Legendre's Formula $v_p(n!)$}]
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -1132,81 +1602,148 @@ Guard \texttt{n <= 1} first so \texttt{prime\_factorize(0)} never enters an infi
     }
     return factors;
 }
+
+// Legendre's formula: exact exponent of prime p in n! in O(log_p n) time.
+// Precondition: p is prime (returns 0 safely if n < 0 or p <= 1).
+[[nodiscard]] constexpr std::int64_t legendre_vp(std::int64_t n, std::int64_t p) noexcept {
+    if (n < 0 || p <= 1) return 0;
+    std::int64_t exponent = 0;
+    while (n >= p) {
+        n /= p;
+        exponent += n;
+    }
+    return exponent;
+}
 \end{lstlisting}
 
-\subsection{Euclidean Algorithm for GCD and Overflow-Safe LCM}
+\subsection{Euclidean GCD, Overflow-Safe LCM, and Capped Iterated LCM}
 
-In production C++17+, prefer \texttt{std::gcd} and \texttt{std::lcm} from \texttt{<numeric>}. Below is the internal Euclidean logic written with unsigned magnitudes so even \texttt{INT64\_MIN} never triggers signed negation or \texttt{INT64\_MIN \% -1} undefined behavior.
+In production C++17+, prefer \texttt{std::gcd} and \texttt{std::lcm} from \texttt{<numeric>}. Notice why \texttt{abs\_u64} writes \texttt{0ULL - static\_cast<std::uint64\_t>(x)} for negative inputs: negating \texttt{INT64\_MIN} ($-2^{63}$) as a signed integer overflows ($+2^{63}$ does not fit in \texttt{int64\_t}), whereas unsigned subtraction wraps cleanly to the exact magnitude $2^{63}$ with zero undefined behavior. Below it, \texttt{capped\_lcm} checks \texttt{cur / g > ulimit / x} before multiplying so iterated LCM never overflows.
 
-\begin{lstlisting}[caption={UB-Free Euclidean GCD and Divide-First LCM}]
+\begin{lstlisting}[caption={UB-Free Euclidean GCD, Divide-First LCM, and Overflow-Capped Iterated LCM}]
+#include <algorithm>
 #include <cstdint>
+#include <optional>
+#include <span>
 
 [[nodiscard]] constexpr std::uint64_t abs_u64(std::int64_t x) noexcept {
     return x < 0 ? 0ULL - static_cast<std::uint64_t>(x)
                  : static_cast<std::uint64_t>(x);
 }
 
-[[nodiscard]] constexpr std::uint64_t gcd(std::int64_t a, std::int64_t b) noexcept {
-    std::uint64_t ua = abs_u64(a);
-    std::uint64_t ub = abs_u64(b);
-    while (ub != 0) {
-        std::uint64_t rem = ua % ub;
-        ua = ub;
-        ub = rem;
+[[nodiscard]] constexpr std::uint64_t gcd_raw_u64(
+    std::uint64_t a, std::uint64_t b) noexcept {
+    while (b != 0) {
+        std::uint64_t rem = a % b;
+        a = b;
+        b = rem;
     }
-    return ua;
+    return a;
 }
 
-[[nodiscard]] constexpr std::uint64_t lcm(std::int64_t a, std::int64_t b) noexcept {
+[[nodiscard]] constexpr std::uint64_t gcd_u64(std::int64_t a, std::int64_t b) noexcept {
+    return gcd_raw_u64(abs_u64(a), abs_u64(b));
+}
+
+// Precondition: true lcm(|a|, |b|) fits in std::uint64_t.
+[[nodiscard]] constexpr std::uint64_t lcm_u64(std::int64_t a, std::int64_t b) noexcept {
     std::uint64_t ua = abs_u64(a);
     std::uint64_t ub = abs_u64(b);
     if (ua == 0 || ub == 0) return 0;
-    // Divide before multiplying to minimize intermediate value
-    return (ua / gcd(a, b)) * ub;
+    return (ua / gcd_raw_u64(ua, ub)) * ub;
+}
+
+// Returns lcm(|values[0]|, ..., |values[k-1]|) if <= limit, or std::nullopt if it exceeds limit.
+[[nodiscard]] constexpr std::optional<std::int64_t> capped_lcm(
+    std::span<const std::int64_t> values, std::int64_t limit) noexcept {
+    if (limit < 0) return std::nullopt;
+    if (std::ranges::contains(values, std::int64_t{0})) return 0;
+    if (limit == 0) return std::nullopt;
+
+    const auto ulimit = static_cast<std::uint64_t>(limit);
+    std::uint64_t cur = 1;
+    for (std::int64_t v : values) {
+        const std::uint64_t x = abs_u64(v);
+        const std::uint64_t g = gcd_raw_u64(cur, x);
+        if (cur / g > ulimit / x) {
+            return std::nullopt;
+        }
+        cur = (cur / g) * x;
+    }
+    return static_cast<std::int64_t>(cur);
 }
 \end{lstlisting}
 
-\subsection{Sieve of Eratosthenes}
+\subsection{Sieve of Eratosthenes and Euler's Linear Sieve}
 
-Using \texttt{std::vector<char>} (1 byte per entry) avoids the bit-packing overhead of \texttt{std::vector<bool>} while fitting $N = 10^7$ in $\approx 10$ MB. The outer loop stops at \texttt{p <= max\_n / p} and marks multiples from $p^2$ upward.
+Using \texttt{std::vector<char>} (1 byte per entry) avoids the bit-packing overhead of \texttt{std::vector<bool>} while fitting $N = 10^7$ in $\approx 10$ MB, and \texttt{std::size\_t} indices eliminate signed loop overflow. Below it, \texttt{linear\_sieve} builds both the prime list and \texttt{spf[]} in strict $O(N)$ time by stopping once \texttt{p > res.spf[i]}.
 
-\begin{lstlisting}[caption={Sieve of Eratosthenes Generating All Primes up to $N$}]
+\begin{lstlisting}[caption={Sieve of Eratosthenes ($O(N \log\log N)$) and Euler's Linear Sieve ($O(N)$)}]
 #include <cstddef>
-#include <cstdint>
 #include <vector>
 
 [[nodiscard]] std::vector<int> sieve_primes(int max_n) {
     if (max_n < 2) return {};
+    const auto limit = static_cast<std::size_t>(max_n);
 
-    std::vector<char> is_prime(static_cast<std::size_t>(max_n) + 1, 1);
+    std::vector<char> is_prime(limit + 1, 1);
     is_prime[0] = 0;
     is_prime[1] = 0;
 
-    for (int p = 2; p <= max_n / p; ++p) {
-        if (is_prime[static_cast<std::size_t>(p)]) {
-            for (std::int64_t m = static_cast<std::int64_t>(p) * p; m <= max_n; m += p) {
-                is_prime[static_cast<std::size_t>(m)] = 0;
+    for (std::size_t p = 2; p <= limit / p; ++p) {
+        if (is_prime[p]) {
+            for (std::size_t m = p * p; m <= limit; m += p) {
+                is_prime[m] = 0;
             }
         }
     }
 
     std::vector<int> primes;
-    for (int i = 2; i <= max_n; ++i) {
-        if (is_prime[static_cast<std::size_t>(i)]) {
-            primes.push_back(i);
+    for (std::size_t i = 2; i <= limit; ++i) {
+        if (is_prime[i]) {
+            primes.push_back(static_cast<int>(i));
         }
     }
     return primes;
 }
+
+struct LinearSieveResult {
+    std::vector<int> primes;
+    std::vector<int> spf;
+};
+
+[[nodiscard]] LinearSieveResult linear_sieve(int max_n) {
+    if (max_n < 0) return {};
+    const auto limit = static_cast<std::size_t>(max_n);
+
+    LinearSieveResult res;
+    res.spf.assign(limit + 1, 0);
+    if (limit >= 1) res.spf[1] = 1;
+
+    for (std::size_t i = 2; i <= limit; ++i) {
+        if (res.spf[i] == 0) {
+            res.spf[i] = static_cast<int>(i);
+            res.primes.push_back(static_cast<int>(i));
+        }
+        for (int p : res.primes) {
+            const auto up = static_cast<std::size_t>(p);
+            // Stop once p > spf[i] (equivalently, after p divides i)
+            if (p > res.spf[i] || up > limit / i) {
+                break;
+            }
+            res.spf[i * up] = p;
+        }
+    }
+    return res;
+}
 \end{lstlisting}
 
-\subsection{Smallest Prime Factor (SPF) Sieve for Fast Queries}
+\subsection{Smallest Prime Factor (SPF) Sieve for Fast Batch Queries}
 
-This Eratosthenes-style SPF sieve runs in $O(N \log\log N)$ preprocessing time and answers every factorization query $x \le N$ in $O(\log x)$ time by repeatedly dividing by \texttt{spf[x]}. Note that \texttt{if (spf[j] == j)} ensures only the \emph{smallest} prime claims \texttt{j}.
+\texttt{SpfFactorizer} precomputes \texttt{spf[]} in $O(N \log\log N)$ time (using \texttt{if (spf[j] == j)} so only the smallest prime claims \texttt{j}), then answers $O(1)$ primality tests, $O(\log x)$ factorizations, and $O(\log x + \tau(x))$ divisor expansions.
 
-\begin{lstlisting}[caption={Smallest Prime Factor (SPF) Sieve for $O(\log x)$ Factorization Queries}]
+\begin{lstlisting}[caption={Smallest Prime Factor (SPF) Sieve with $O(1)$ Primality, $O(\log x)$ Factorization, and $O(\log x + \tau(x))$ Divisor Expansion}]
 #include <cstddef>
-#include <cstdint>
 #include <numeric>
 #include <utility>
 #include <vector>
@@ -1219,17 +1756,22 @@ public:
     explicit SpfFactorizer(int max_n)
         : spf(max_n > 0 ? static_cast<std::size_t>(max_n) + 1 : 1, 0) {
         std::iota(spf.begin(), spf.end(), 0);
+        const std::size_t limit = spf.size() - 1;
 
-        for (int i = 2; i <= max_n / i; ++i) {
-            if (spf[static_cast<std::size_t>(i)] == i) {
-                for (std::int64_t j = static_cast<std::int64_t>(i) * i; j <= max_n; j += i) {
-                    auto idx = static_cast<std::size_t>(j);
-                    if (spf[idx] == static_cast<int>(j)) {
-                        spf[idx] = i;
+        for (std::size_t i = 2; i <= limit / i; ++i) {
+            if (spf[i] == static_cast<int>(i)) {
+                for (std::size_t j = i * i; j <= limit; j += i) {
+                    if (spf[j] == static_cast<int>(j)) {
+                        spf[j] = static_cast<int>(i);
                     }
                 }
             }
         }
+    }
+
+    [[nodiscard]] bool is_prime(int x) const noexcept {
+        if (x < 2 || static_cast<std::size_t>(x) >= spf.size()) return false;
+        return spf[static_cast<std::size_t>(x)] == x;
     }
 
     [[nodiscard]] std::vector<std::pair<int, int>> factorize(int x) const {
@@ -1247,14 +1789,31 @@ public:
         }
         return factors;
     }
+
+    // Expands prime-power pairs into all tau(x) positive divisors (unsorted).
+    [[nodiscard]] std::vector<int> divisors(int x) const {
+        if (x <= 0 || static_cast<std::size_t>(x) >= spf.size()) return {};
+        std::vector<int> divs = {1};
+        for (auto [p, exp] : factorize(x)) {
+            const std::size_t base_count = divs.size();
+            int p_pow = 1;
+            for (int e = 1; e <= exp; ++e) {
+                p_pow *= p;
+                for (std::size_t i = 0; i < base_count; ++i) {
+                    divs.push_back(divs[i] * p_pow);
+                }
+            }
+        }
+        return divs;
+    }
 };
 \end{lstlisting}
 
 \subsection{Segmented Sieve for High Ranges \texorpdfstring{$[L, R]$}{[L, R]}}
 
-First compute an exact integer square root $\lfloor \sqrt{R} \rfloor$ (correcting any floating-point rounding), sieve all base primes up to that limit, and then mark multiples across a shifted boolean window of size $R - L + 1$.
+Notice the two tiny \texttt{while} loops inside \texttt{isqrt}: floating-point \texttt{std::sqrt} can be off by $\pm 1$ on huge 64-bit integers around $10^{12}$--$10^{18}$, so those two loops nudge \texttt{r} to the exact integer floor $\lfloor\sqrt{n}\rfloor$. Inside \texttt{segmented\_sieve}, keeping \texttt{limit} in \texttt{std::int64\_t} and guarding \texttt{p - rem > R - L} prevents both 32-bit narrowing and signed 64-bit overflow near \texttt{INT64\_MAX}.
 
-\begin{lstlisting}[caption={Segmented Sieve Finding All Primes in Range $L$ to $R$ ($R \le 10^{12}$)}]
+\begin{lstlisting}[caption={Overflow-Free Segmented Sieve Finding All Primes in Range $L$ to $R$}]
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -1269,31 +1828,36 @@ First compute an exact integer square root $\lfloor \sqrt{R} \rfloor$ (correctin
     return r;
 }
 
+// Practical RAM domain: R <= 10^14 and R - L <= 10^7.
 [[nodiscard]] std::vector<std::int64_t> segmented_sieve(std::int64_t L, std::int64_t R) {
     if (L > R || R < 2) return {};
     L = std::max<std::int64_t>(L, 2);
 
-    const int limit = static_cast<int>(isqrt(R));
+    const std::int64_t limit = isqrt(R);
     std::vector<char> small(static_cast<std::size_t>(limit) + 1, 1);
-    std::vector<int> base_primes;
-    for (int p = 2; p <= limit; ++p) {
+    std::vector<std::int64_t> base_primes;
+    for (std::int64_t p = 2; p <= limit; ++p) {
         if (small[static_cast<std::size_t>(p)]) {
             base_primes.push_back(p);
             if (p <= limit / p) {
-                for (std::int64_t m = static_cast<std::int64_t>(p) * p; m <= limit; m += p) {
+                for (std::int64_t m = p * p; m <= limit; m += p) {
                     small[static_cast<std::size_t>(m)] = 0;
                 }
             }
         }
     }
 
-    const auto len = static_cast<std::size_t>(R - L + 1);
+    const auto len = static_cast<std::size_t>(R - L) + 1;
     std::vector<char> is_prime(len, 1);
 
-    for (int p : base_primes) {
+    for (std::int64_t p : base_primes) {
         const std::int64_t rem = L % p;
+        // Guard against L + (p - rem) signed overflow near INT64_MAX
+        if (rem != 0 && p - rem > R - L) {
+            continue;
+        }
         const std::int64_t first = (rem == 0) ? L : L + (p - rem);
-        const std::int64_t start = std::max(static_cast<std::int64_t>(p) * p, first);
+        const std::int64_t start = std::max(p * p, first);
 
         for (std::int64_t m = start; m <= R; m += p) {
             is_prime[static_cast<std::size_t>(m - L)] = 0;
@@ -1311,9 +1875,96 @@ First compute an exact integer square root $\lfloor \sqrt{R} \rfloor$ (correctin
 }
 \end{lstlisting}
 
+\subsection{Harmonic Divisor Sieve: Batch \texorpdfstring{$\tau/\sigma$}{tau/sigma} and Pairwise GCD}
+
+All three helpers below run in $O(M \log M)$ time via multiple iteration: \texttt{divisor\_tables} fills $\tau$ and $\sigma$ up to $M$, \texttt{max\_gcd\_pair} finds the largest pairwise GCD in an array, and \texttt{count\_exact\_gcd\_pairs} uses downward inclusion-exclusion to count pairs with exact GCD $g$ for every $g \in [1, M]$.
+
+\begin{lstlisting}[caption={Harmonic Divisor Sieve ($O(M \log M)$): Batch $\tau/\sigma$, Max-GCD Pair, and Exact-GCD Pair Counts}]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+struct DivisorTables {
+    std::vector<int> count;        // tau(n): number of positive divisors
+    std::vector<std::int64_t> sum; // sigma(n): sum of positive divisors
+};
+
+[[nodiscard]] DivisorTables divisor_tables(int max_val) {
+    if (max_val < 0) return {};
+    const auto limit = static_cast<std::size_t>(max_val);
+
+    DivisorTables tbl;
+    tbl.count.assign(limit + 1, 0);
+    tbl.sum.assign(limit + 1, 0);
+
+    for (std::size_t d = 1; d <= limit; ++d) {
+        for (std::size_t m = d; m <= limit; m += d) {
+            ++tbl.count[m];
+            tbl.sum[m] += static_cast<std::int64_t>(d);
+        }
+    }
+    return tbl;
+}
+
+[[nodiscard]] int max_gcd_pair(std::span<const int> values) {
+    int max_val = 0;
+    for (int v : values) {
+        if (v > max_val) max_val = v;
+    }
+    if (max_val <= 0) return 0;
+
+    const auto limit = static_cast<std::size_t>(max_val);
+    std::vector<int> freq(limit + 1, 0);
+    for (int v : values) {
+        if (v > 0) ++freq[static_cast<std::size_t>(v)];
+    }
+
+    for (std::size_t g = limit; g >= 1; --g) {
+        int multiples = 0;
+        for (std::size_t m = g; m <= limit; m += g) {
+            multiples += freq[m];
+            if (multiples >= 2) {
+                return static_cast<int>(g);
+            }
+        }
+    }
+    return 0;
+}
+
+[[nodiscard]] std::vector<std::int64_t> count_exact_gcd_pairs(
+    std::span<const int> values) {
+    int max_val = 0;
+    for (int v : values) {
+        if (v > max_val) max_val = v;
+    }
+    if (max_val <= 0) return {};
+
+    const auto limit = static_cast<std::size_t>(max_val);
+    std::vector<int> freq(limit + 1, 0);
+    for (int v : values) {
+        if (v > 0) ++freq[static_cast<std::size_t>(v)];
+    }
+
+    std::vector<std::int64_t> exact(limit + 1, 0);
+    for (std::size_t g = limit; g >= 1; --g) {
+        std::int64_t multiples = 0;
+        for (std::size_t m = g; m <= limit; m += g) {
+            multiples += freq[m];
+        }
+        std::int64_t pairs = multiples * (multiples - 1) / 2;
+        for (std::size_t m = 2 * g; m <= limit; m += g) {
+            pairs -= exact[m];
+        }
+        exact[g] = pairs;
+    }
+    return exact;
+}
+\end{lstlisting}
+
 \subsection{Euler's Totient: Single Query and Batch Sieve}
 
-For a single $n$, extract each distinct prime factor $p \le \sqrt{n}$ and apply \texttt{result -= result / p}. For all values $\phi(1) \dots \phi(N)$ at once, initialize $\phi[i] = i$ and apply that exact update to every multiple of each prime $p$.
+For a single $n$, \texttt{compute\_totient} strips factor $2$ first and steps odd \texttt{p += 2}, applying \texttt{result -= result / p} once per distinct prime. For all $\phi(1) \dots \phi(N)$ at once, \texttt{totient\_sieve} initializes \texttt{phi[i] = i} and starts each prime's inner loop intentionally at \texttt{m = p} (as traced in Section~3.5).
 
 \begin{lstlisting}[caption={Single-Query $O(\sqrt{n})$ Totient and $O(N \log\log N)$ Batch Totient Sieve}]
 #include <cstddef>
@@ -1324,12 +1975,19 @@ For a single $n$, extract each distinct prime factor $p \le \sqrt{n}$ and apply 
 [[nodiscard]] constexpr std::int64_t compute_totient(std::int64_t n) noexcept {
     if (n <= 0) return 0;
     std::int64_t result = n;
-    for (std::int64_t p = 2; p <= n / p; ++p) {
+
+    if (n % 2 == 0) {
+        while (n % 2 == 0) n /= 2;
+        result -= result / 2;
+    }
+
+    for (std::int64_t p = 3; p <= n / p; p += 2) {
         if (n % p == 0) {
             while (n % p == 0) n /= p;
             result -= result / p;
         }
     }
+
     if (n > 1) {
         result -= result / n;
     }
@@ -1338,15 +1996,15 @@ For a single $n$, extract each distinct prime factor $p \le \sqrt{n}$ and apply 
 
 [[nodiscard]] std::vector<int> totient_sieve(int max_n) {
     if (max_n < 0) return {};
-    std::vector<int> phi(static_cast<std::size_t>(max_n) + 1);
+    const auto limit = static_cast<std::size_t>(max_n);
+    std::vector<int> phi(limit + 1);
     std::iota(phi.begin(), phi.end(), 0);
 
-    for (int p = 2; p <= max_n; ++p) {
-        if (phi[static_cast<std::size_t>(p)] == p) { // p is prime
-            for (int m = p; m <= max_n; m += p) {
-                auto idx = static_cast<std::size_t>(m);
-                phi[idx] -= phi[idx] / p;
-                if (m > max_n - p) break;
+    for (std::size_t p = 2; p <= limit; ++p) {
+        if (phi[p] == static_cast<int>(p)) { // p is prime
+            const auto p_int = static_cast<int>(p);
+            for (std::size_t m = p; m <= limit; m += p) {
+                phi[m] -= phi[m] / p_int;
             }
         }
     }
@@ -1362,49 +2020,61 @@ Adapt \texttt{get\_divisors} into an $O(\sqrt{n})$ function \texttt{is\_perfect(
 \section{Problem Pattern Recognition}
 % ============================================================================
 
-Use this three-step filter whenever a problem involves integers, divisibility, cycles, or prime factors.
+\subsection*{How to Spot Disguised Number Theory}
+
+Real problems rarely announce ``compute $\gcd$'' or ``run a Harmonic Divisor Sieve.'' Listen instead for these physical disguises and translate them immediately on scratch paper:
+\begin{itemize}
+    \item \emph{``Toggling every $k$-th locker / light''} or \emph{``splitting $n$ items into equal rows with nothing left over''} $\implies$ \textbf{divisors of $n$} ($\tau(n)$, $\sigma(n)$, perfect squares for odd counts). Never binary-search a divisor predicate!
+    \item \emph{``Jumping by $k$ around an $n$-station ring''} or \emph{``irreducible fractions with denominator $n$''} $\implies$ \textbf{coprimality} ($\gcd(k, n) = 1$) and \textbf{Euler's Totient $\phi(n)$}.
+    \item \emph{``Repeating events align''} or \emph{``smallest cycle length''} $\implies$ \textbf{LCM} (or \texttt{capped\_lcm} if many periods could overflow).
+    \item \emph{``Add the same shift $x$ to every array element and take the GCD''} $\implies$ \textbf{Difference-Invariant GCD} ($\gcd(a_1 + x, D)$).
+    \item \emph{``Largest or exact GCD over all pairs in an array up to $M \le 10^6$''} $\implies$ \textbf{Harmonic Divisor Sieve} ($O(M \log M)$).
+\end{itemize}
 
 \subsection*{Step 1: What Is the Problem Asking For?}
 \begin{itemize}
-    \item \textbf{Single primality test} $\implies$ $O(\sqrt{n})$ trial division with $6k \pm 1$.
-    \item \textbf{List or count divisors} $\implies$ Pair enumeration up to $\sqrt{n}$, or factorize and use $\tau(n) = \prod(a_i + 1)$.
-    \item \textbf{Reduce fractions / tile a grid / common step size} $\implies$ Euclidean Algorithm (\texttt{std::gcd}).
-    \item \textbf{Synchronize repeating cycles} $\implies$ Least Common Multiple (\texttt{std::lcm}, divide before multiplying).
-    \item \textbf{Count coprimes in $[1, n]$} $\implies$ Euler's Totient $\phi(n)$ (or Totient Sieve for a full range).
-    \item \textbf{Factorize $Q \ge 10^4$ numbers up to $10^7$} $\implies$ Precompute SPF Sieve, then $O(\log x)$ per query.
+    \item \textbf{Single primality test} $\implies$ $6k \pm 1$ trial division ($n \le 10^{12}$) or 12-base Miller--Rabin ($n \le 2^{64} - 1$).
+    \item \textbf{List, count, or sum divisors} $\implies$ Two-vector $O(\sqrt{n})$ loop, or prime factorization $\to \tau(n), \sigma(n)$.
+    \item \textbf{Prime power inside $n!$ or $\binom{n}{k}$} $\implies$ Legendre's Formula $v_p(n!)$ in $O(\log_p n)$.
+    \item \textbf{Reduce fractions / tile a grid / reach $ax + by = c$} $\implies$ Euclidean Algorithm (\texttt{std::gcd}) or Extended Euclid (\modlink{m02}{Module~02}).
+    \item \textbf{Synchronize cycles / count coprimes} $\implies$ Divide-first LCM (or \texttt{capped\_lcm}) / Euler's Totient $\phi(n)$.
+    \item \textbf{Batch primes, factorizations, or pairwise GCDs} $\implies$ Eratosthenes/Linear Sieve, SPF Sieve, Segmented Sieve, or Harmonic Divisor Sieve.
 \end{itemize}
 
 \subsection*{Step 2: What Is the Key Constraint?}
 \begin{itemize}
     \item \textbf{Single query vs.\ batch queries:} One $n \le 10^{12}$ fits $O(\sqrt{n}) \approx 10^6$ ops easily; $10^5$ queries up to $10^7$ require a Sieve or SPF array.
-    \item \textbf{High window $[L, R]$ with $R \le 10^{12}$ and $R - L \le 10^6$:} Use a Segmented Sieve so RAM stays $O((R - L) + \sqrt{R})$.
-    \item \textbf{Very large single $n > 10^{14}$:} Trial division exceeds $10^7$ iterations; switch to deterministic Miller--Rabin (primality) or Pollard's Rho (factorization).
+    \item \textbf{High window $[L, R]$ with $R \le 10^{14}$ and $R - L \le 10^7$:} Use a Segmented Sieve so RAM stays $O((R - L) + \sqrt{R})$.
+    \item \textbf{Very large single $n > 10^{14}$:} Trial division exceeds $10^7$ steps; switch to deterministic 64-bit Miller--Rabin (primality) or Pollard's Rho (factorization).
 \end{itemize}
 
 \subsection*{Step 3: Is the Input Too Large for Direct Computation?}
 \begin{itemize}
-    \item $N \le 10^7$: Standard Sieve or SPF array ($\approx 10$--$40$ MB) runs in $< 0.1$ s.
+    \item $N \le 10^7$: Standard Sieve, SPF array, Totient Sieve, or Harmonic Divisor Sieve ($\approx 10$--$40$ MB) runs in $< 0.1$ s.
     \item $10^7 < N \le 10^{14}$: Too big for a flat array; single-query $O(\sqrt{N})$ trial division takes $\le 10^7$ ops ($\approx 0.02$ s).
-    \item $N > 10^{14}$: Both flat arrays and $O(\sqrt{N})$ fail; use probabilistic/specialized 64-bit factorization tools.
+    \item $N > 10^{14}$: Both flat arrays and $O(\sqrt{N})$ fail; use deterministic 64-bit Miller--Rabin or Pollard's Rho.
 \end{itemize}
 
+\Needspace*{12\baselineskip}
 \subsection*{Quick Reference: Keyword-to-Tool Mapping}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.1cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.3cm}}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``Is $N$ prime?'' (single query) & Check whether any $d \le \sqrt{N}$ divides $N$ & Trial division ($6k \pm 1$) \\
-``Count primes up to $N$'' ($N \le 10^7$) & Find all primes in $[2, N]$ in batch & Sieve of Eratosthenes \\
-``Primes in $[L, R]$'' ($R \le 10^{12}$) & Full sieve exceeds memory limit & Segmented Sieve \\
-``All divisors of $N$'' & Collect $(d, N/d)$ factor pairs & $O(\sqrt{N})$ pair loop \\
-``Number / sum of divisors'' & Avoid listing every divisor individually & Prime factorize $\to \tau(N), \sigma(N)$ \\
-``Reduce fraction / largest tile'' & Largest shared factor between integers & Euclidean Algorithm (\texttt{std::gcd}) \\
-``Events repeat every $A$ and $B$'' & Earliest time both cycles align & LCM: $(A / \gcd(A,B)) \times B$ \\
-``Count numbers $\le N$ coprime to $N$'' & Share no prime factor with $N$ & Euler's Totient $\phi(N)$ \\
-``Factorize $10^5$ numbers $\le 10^7$'' & Per-query $O(\sqrt{N})$ causes TLE & SPF Sieve + $O(\log N)$ query \\
+``Is $N$ prime?'' ($N \le 10^{12}$ / $10^{18}$) & Single primality test & $6k \pm 1$ / Miller--Rabin \\
+``Count primes up to $N$'' ($N \le 10^7$) & Find all primes in $[2, N]$ in batch & Eratosthenes / Linear Sieve \\
+``Primes in $[L, R]$'' ($R \le 10^{14}$) & Full sieve exceeds memory limit & Segmented Sieve \\
+``All divisors / number / sum'' & Factor pairs or prime-power menu & Two-vector $\sqrt{N}$ / $\tau(N), \sigma(N)$ \\
+``Trailing zeros / $p^k \mid n!$'' & Prime exponent inside a factorial & Legendre's Formula $v_p(n!)$ \\
+``Reduce fraction / largest tile / $ax+by=c$'' & Largest shared factor or reachability & Euclidean / Extended Euclid \\
+``Shift array by $x$, find GCD'' & Differences cancel uniform shift $x$ & Difference-Invariant GCD \\
+``Events align'' / ``LCM $\le L$'' & Earliest shared cycle without overflow & Divide-first / \texttt{capped\_lcm} \\
+``Count numbers $\le N$ coprime to $N$'' & Share no prime factor with $N$ & Euler's Totient $\phi(N)$ / Sieve \\
+``Factorize $10^5$ numbers $\le 10^7$'' & Per-query $O(\sqrt{N})$ causes TLE & SPF Sieve ($O(\log x)$ query) \\
+``Max / exact GCD over all pairs'' & All-pairs $O(n^2)$ causes TLE & Harmonic Divisor Sieve \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -1413,21 +2083,26 @@ Use this three-step filter whenever a problem involves integers, divisibility, c
 % ============================================================================
 
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.9cm} >{\centering\arraybackslash}p{3.4cm} >{\centering\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.9cm} >{\centering\arraybackslash}p{3.6cm} >{\centering\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 Primality Test ($6k \pm 1$) & $O(\sqrt{N})$ & $O(1)$ & Single query with $N \le 10^{12}$ \\
-All Divisors & $O(\sqrt{N})$ & $O(\tau(N))$ & Listing all factors of one $N$ \\
+64-Bit Miller--Rabin & $O(k \log N)$ ($k = 12$) & $O(1)$ & Deterministic primality up to $2^{64} - 1$ \\
+All Divisors (Sorted) & $O(\sqrt{N})$ & $O(\tau(N))$ & Two-vector sorted factors of one $N$ \\
 Prime Factorization & $O(\sqrt{N})$ & $O(\log N)$ & Factoring a single $N \le 10^{12}$ \\
+Legendre's Formula $v_p(n!)$ & $O(\log_p N)$ & $O(1)$ & Prime power inside $n!$ or $\binom{n}{k}$ \\
 $\gcd(a, b)$ / $\operatorname{lcm}(a, b)$ & $O(\log \min(a, b))$ & $O(1)$ & Common factors, ratios, cycle sync \\
+Capped Iterated LCM & $O(k \log L)$ & $O(1)$ & Multi-cycle LCM bounded by $L$ \\
 Sieve of Eratosthenes & $O(N \log\log N)$ & $O(N)$ & All primes up to $N \le 10^7$ \\
+Euler's Linear Sieve & $O(N)$ & $O(N)$ & Exact linear primes + SPF up to $10^7$ \\
 SPF Sieve Build & $O(N \log\log N)$ & $O(N)$ & Preprocessing for $Q \ge 10^4$ queries \\
-SPF Factorize Query & $O(\log N)$ & $O(\log N)$ & Factoring each query after SPF build \\
+SPF Factorize / Divisors & $O(\log x)$ / $O(\log x{+}\tau(x))$ & $O(\log x)$ / $O(\tau(x))$ & Fast batch queries after SPF build \\
+Segmented Sieve & $O\big((R{-}L{+}1)\log\log R + \sqrt{R}\log\log R\big)$ & $O(R{-}L{+}\sqrt{R})$ & Primes in $[L, R]$ ($R \le 10^{14}$) \\
+Harmonic Divisor Sieve & $O(M \log M)$ & $O(M)$ & Batch $\tau/\sigma$ or pairwise GCD counts \\
 Euler's Totient $\phi(N)$ & $O(\sqrt{N})$ & $O(1)$ & Single totient query ($N \le 10^{12}$) \\
-Totient Sieve & $O(N \log\log N)$ & $O(N)$ & Batch $\phi(1) \dots \phi(N)$ for $N \le 10^7$ \\
-Segmented Sieve & $O\big((R{-}L{+}1)\log\log R + \sqrt{R}\log\log R\big)$ & $O(R{-}L{+}\sqrt{R})$ & Primes in $[L, R]$ with $R \le 10^{12},\; R{-}L \le 10^6$ \\
+Batch Totient Sieve & $O(N \log\log N)$ & $O(N)$ & All $\phi(1) \dots \phi(N)$ for $N \le 10^7$ \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -1436,19 +2111,29 @@ Segmented Sieve & $O\big((R{-}L{+}1)\log\log R + \sqrt{R}\log\log R\big)$ & $O(R
 % ============================================================================
 
 \subsection*{Core Concepts}
-\begin{itemize}[itemsep=1.5pt, topsep=2pt]
+\begin{itemize}[itemsep=1.2pt, topsep=2pt]
     \item \textbf{Composite Number:} An integer $n > 1$ divisible by at least one integer strictly between $1$ and $n$.
     \item \textbf{Coprime (Relatively Prime):} Two integers sharing no positive common divisor other than $1$ ($\gcd(a, b) = 1$).
-    \item \textbf{Divisor / Factor:} An integer $b > 0$ that divides $a$ with zero remainder ($a = q \cdot b$).
+    \item \textbf{Division Algorithm:} For any integer $a$ and $b > 0$, unique integers $q, r$ exist with $a = qb + r$ and $0 \le r < b$.
+    \item \textbf{Divisor / Factor:} An integer $b$ such that $a = q \cdot b$ for some integer $q$ (zero remainder).
     \item \textbf{Euclidean Algorithm:} Computing $\gcd(a, b)$ in $O(\log \min(a, b))$ steps via $\gcd(a, b) = \gcd(b, a \bmod b)$.
-    \item \textbf{Euler's Totient Function $\phi(n)$:} Number of integers in $[1, n]$ coprime to $n$.
-    \item \textbf{Greatest Common Divisor (GCD):} Largest positive integer dividing both $a$ and $b$.
-    \item \textbf{Least Common Multiple (LCM):} Smallest positive integer divisible by both $a$ and $b$.
+    \item \textbf{Euclid's Lemma:} If a prime $p$ divides $a \cdot b$, then $p \mid a$ or $p \mid b$.
+    \item \textbf{Euler's Linear Sieve:} $O(N)$ sieve marking every composite exactly once via its smallest prime factor.
+    \item \textbf{Euler's Totient Function $\phi(n)$:} Count of integers in $[1, n]$ coprime to $n$.
+    \item \textbf{Fundamental Theorem of Arithmetic:} Every integer $n \ge 2$ has a unique prime-power factorization up to order.
+    \item \textbf{Greatest Common Divisor (GCD):} Largest positive integer dividing both $a$ and $b$ (not both $0$; convention $\gcd(0, 0) = 0$).
+    \item \textbf{Harmonic Divisor Sieve:} $O(M \log M)$ loop iterating $d = 1 \dots M$ and multiples $m = d, 2d, \dots \le M$.
+    \item \textbf{Harmonic Sum:} The series $1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{M} \approx \ln M$.
+    \item \textbf{Least Common Multiple (LCM):} Smallest positive integer divisible by both $a, b \neq 0$ (convention $\operatorname{lcm}(a, 0) = 0$).
+    \item \textbf{Legendre's Formula:} Exact exponent of prime $p$ in $n!$: $v_p(n!) = \sum_{k \ge 1} \lfloor n / p^k \rfloor$.
+    \item \textbf{Linear Diophantine Equation:} Integer equation $ax + by = c$, solvable if and only if $\gcd(a, b) \mid c$.
     \item \textbf{Mersenne Prime:} A prime of the form $2^p - 1$ (e.g., $3, 7, 31, 127$).
+    \item \textbf{Miller--Rabin Primality Test:} Witness-based primality test; deterministic for all 64-bit unsigned integers using 12 prime bases.
     \item \textbf{Multiplicative Function:} A function satisfying $f(ab) = f(a)f(b)$ whenever $\gcd(a, b) = 1$ (including $\tau, \sigma, \phi$).
     \item \textbf{Perfect Number:} A positive integer equal to the sum of its proper divisors ($\sigma(n) = 2n$).
-    \item \textbf{Prime Factorization:} Unique representation $n = \prod p_i^{a_i}$ guaranteed by the Fundamental Theorem of Arithmetic.
+    \item \textbf{Prime Factorization:} Unique representation $n = \prod p_i^{a_i}$ (empty product $1$ for $n = 1$).
     \item \textbf{Prime Number:} An integer $p > 1$ whose only positive divisors are $1$ and $p$.
+    \item \textbf{Proper Divisor:} Any positive divisor of $n$ strictly less than $n$.
     \item \textbf{Segmented Sieve:} Windowed sieve over $[L, R]$ using base primes up to $\sqrt{R}$ to avoid $O(R)$ memory.
     \item \textbf{Sieve of Eratosthenes:} Batch prime finder crossing out multiples of each prime $p$ starting from $p^2$.
     \item \textbf{Smallest Prime Factor (SPF):} Array storing the smallest prime dividing each $x \le N$ for $O(\log x)$ factorization.
@@ -1457,15 +2142,16 @@ Segmented Sieve & $O\big((R{-}L{+}1)\log\log R + \sqrt{R}\log\log R\big)$ & $O(R
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
-\begin{itemize}[itemsep=1.5pt, topsep=2pt]
+\begin{itemize}[itemsep=1.2pt, topsep=2pt]
     \item $b \mid a$ / $b \nmid a$: ``$b$ divides $a$ evenly'' / ``$b$ does not divide $a$''.
+    \item $q, r$ / $a \bmod b$: Quotient and remainder ($a = qb + r$, $0 \le r < b$); $a \bmod b$ denotes $r$.
     \item $\gcd(a, b)$ / $\operatorname{lcm}(a, b)$: Greatest common divisor / Least common multiple.
-    \item $\tau(n)$ (also $d(n)$): Total count of positive divisors of $n$.
-    \item $\sigma(n)$: Sum of all positive divisors of $n$.
+    \item $\tau(n)$ (also $d(n)$) / $\sigma(n)$: Total count / Sum of all positive divisors of $n$.
     \item $\phi(n)$: Euler's Totient Function (coprime count in $[1, n]$).
-    \item $\prod$: Product notation (multiply all indexed terms together, analog of $\sum$).
-    \item $\lfloor x \rfloor$ / $\lceil x \rceil$: Floor (round down) / Ceiling (round up) to the nearest integer.
-    \item $\sqrt{n}$: Principal square root of $n$.
+    \item $v_p(n!)$ / $\omega(n)$: Exact exponent of prime $p$ in $n!$ / Count of distinct prime factors of $n$.
+    \item $\sum$ / $\prod$: Summation (add indexed terms) / Product (multiply indexed terms).
+    \item $\lfloor x \rfloor$ / $\lceil x \rceil$ / $\sqrt{n}$: Floor (round down) / Ceiling (round up) / Principal square root.
+    \item $\log_2 x$ / $\ln x$: Base-$2$ logarithm / Natural logarithm (base $e \approx 2.718$).
 \end{itemize}
 
 % ============================================================================
@@ -1474,8 +2160,8 @@ Segmented Sieve & $O\big((R{-}L{+}1)\log\log R + \sqrt{R}\log\log R\big)$ & $O(R
 
 \subsection*{Free Online Resources (Start Here)}
 \begin{itemize}
-    \item \textbf{CP-Algorithms: Number Theory} (\url{https://cp-algorithms.com}) --- Clean derivations and C++ implementations for Sieve of Eratosthenes, Linear Sieve, Segmented Sieve, GCD, and Euler's Totient.
-    \item \textbf{Art of Problem Solving (AoPS) Wiki} (\url{https://artofproblemsolving.com/wiki}) --- Intuitive introductions to divisibility, prime factorization, and multiplicative functions.
+    \item \textbf{CP-Algorithms: Number Theory} (\url{https://cp-algorithms.com}) --- Clean derivations and C++ implementations for Sieve of Eratosthenes, Linear Sieve, Segmented Sieve, GCD, Miller--Rabin, and Euler's Totient.
+    \item \textbf{Art of Problem Solving (AoPS) Wiki} (\url{https://artofproblemsolving.com/wiki}) --- Intuitive introductions to divisibility, prime factorization, Legendre's formula, and multiplicative functions.
     \item \textbf{Brilliant.org: Number Theory} (\url{https://brilliant.org}) --- Visual, interactive puzzles covering primes, divisors, and factorization.
     \item \textbf{Project Euler} (\url{https://projecteuler.net}) --- Ideal practice problems mapped directly to this module:
     \begin{itemize}
@@ -1507,8 +2193,8 @@ Work through these six mixed cold-start drills on scratch paper \emph{without} f
 Pick the exact algorithm and time complexity for each disguised scenario:
 \begin{enumerate}
     \item \textbf{Festival Sync:} Three lanterns flash every $18$, $24$, and $30$ seconds; all flash at $t = 0$. Find the next time all three flash together.
-    \item \textbf{Half-Million Factorizations:} Answer $Q = 5 \times 10^5$ queries asking for the divisor count $\tau(x)$ of integers $x \le 10^7$.
-    \item \textbf{High-Altitude Primes:} Count every prime in $[L, R] = [10^{12} - 10^5,\; 10^{12}]$.
+    \item \textbf{Warehouse Pallet Batch:} Answer $Q = 5 \times 10^5$ orders, each specifying $x \le 10^7$ crates, reporting how many distinct full rectangular pallet layouts hold $x$ crates.
+    \item \textbf{Indivisible Channel IDs:} Among broadcast channel IDs in $[10^{12} - 10^5,\; 10^{12}]$, count how many cannot be factored into two smaller integers $> 1$.
 \end{enumerate}
 \end{tryitbox}
 
@@ -1516,16 +2202,28 @@ Pick the exact algorithm and time complexity for each disguised scenario:
 Reduce the fraction $\frac{273}{117}$ to lowest terms by tracing the Euclidean Algorithm on $(273, 117)$ step-by-step, and compute $\operatorname{lcm}(273, 117)$ using the overflow-safe formula.
 \end{tryitbox}
 
-\begin{tryitbox}{Debug}{Infinite Loop on Zero Input}{ex11}
-Suppose \texttt{prime\_factorize(std::int64\_t n)} begins immediately with \texttt{while (n \% 2 == 0) \{ ++count; n /= 2; \}} without an early guard.
+\begin{tryitbox}{Debug}{Spot the Hidden Factorizer Crash}{ex11}
+A teammate writes this $O(\sqrt{n})$ factorizer (missing one early line):
+\begin{verbatim}
+if (n % 2 == 0) {
+    int count = 0;
+    while (n % 2 == 0) { ++count; n /= 2; }
+    factors.emplace_back(2, count);
+}
+\end{verbatim}
+followed by the standard odd loop \texttt{for (d = 3; d <= n / d; d += 2)} and \texttt{if (n > 1) factors.emplace\_back(n, 1);}.
 \begin{enumerate}
-    \item Trace what happens when called with \texttt{n = 0}, and what happens with \texttt{n = -12}.
-    \item Write the exact one-line guard that eliminates both bugs.
+    \item Find \textbf{two} distinct integer inputs that break this function in completely different ways, and trace what happens on each.
+    \item Write the exact one-line guard at the top of the function that eliminates both bugs.
 \end{enumerate}
 \end{tryitbox}
 
-\begin{tryitbox}{Twist}{Totient of 1000 via Multiplicativity}{ex12}
-Compute $\phi(1{,}000)$ in two lines using $\phi(a \cdot b) = \phi(a)\phi(b)$ (for $\gcd(a, b) = 1$) and $\phi(p^k) = p^k - p^{k-1}$. Then state how many integers in $[1, 1{,}000]$ share a factor $> 1$ with $1{,}000$.
+\begin{tryitbox}{Twist}{SPF Divisor Expansion \& Capped Iterated LCM}{ex12}
+Solve both twists without writing trial-division loops:
+\begin{enumerate}
+    \item Given \texttt{SpfFactorizer::factorize(60)} returning $[(2, 2),\; (3, 1),\; (5, 1)]$, trace \texttt{divisors(60)} step-by-step from \texttt{\{1\}} to list all $12$ positive divisors.
+    \item Trace \texttt{capped\_lcm([12, 15, 14], 100)} using the overflow-free check \texttt{cur / g > limit / x} and determine its exact return value.
+\end{enumerate}
 \end{tryitbox}
 
 \begin{tryitbox}{Edge Cases}{Boundary Stress Test}{ex13}
@@ -1537,11 +2235,11 @@ Evaluate each boundary case carefully without guessing:
 \end{enumerate}
 \end{tryitbox}
 
-\begin{tryitbox}{Derive}{Why $6k \pm 1$ Skips Two-Thirds of Candidates}{ex14}
-Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., $6k + r$).
+\begin{tryitbox}{Derive}{Why $6k \pm 1$ Still Needs Trial Division}{ex14}
+In Section~2.1 we saw that every prime $p \ge 5$ has the form $6k - 1$ or $6k + 1$.
 \begin{enumerate}
-    \item Prove why four of those six residue classes can \emph{never} be prime for $n \ge 5$.
-    \item Explain why a $6k \pm 1$ primality test still must check \texttt{n \% 2 == 0 || n \% 3 == 0} before entering its loop.
+    \item Show that being of the form $6k \pm 1$ is \emph{necessary} but \emph{not sufficient} for primality by finding the smallest composite integer $\ge 5$ of the form $6k + 1$ and the smallest composite integer $\ge 5$ of the form $6k - 1$.
+    \item Explain why the $6k \pm 1$ primality loop (starting at \texttt{i = 5}) still must check \texttt{n \% 2 == 0 || n \% 3 == 0} beforehand.
 \end{enumerate}
 \end{tryitbox}
 
@@ -1554,8 +2252,8 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
 \begin{enumerate}
     \item \label{sol:ex1}\textbf{Exercise 1 (Edge Cases) --- Divisibility \& Primality Boundaries:}
     $0$: \textbf{neither}; $1$: \textbf{neither} (unit); $2$: \textbf{prime} (only even prime); $51 = 3 \times 17$: \textbf{composite}.
-    $5 \mid 0$ is \textbf{true} ($0 = 0 \cdot 5 + 0$), whereas $0 \mid 5$ is \textbf{false} (no integer $q$ satisfies $5 = q \cdot 0$).
-    \trapnote{Treating $1$ as prime (breaks unique factorization), swapping $5 \mid 0$ with $0 \mid 5$, or missing $3 \mid 51$ because $51$ looks odd.}
+    $5 \mid 0$ is \textbf{true} ($0 = 0 \cdot 5$), whereas $0 \mid 5$ is \textbf{false} (no integer $q$ satisfies $5 = q \cdot 0$).
+    \trapnote{Treating $1$ as prime (breaks unique factorization), swapping $5 \mid 0$ with $0 \mid 5$, or missing $3 \mid 51$ because $51$ is odd.}
 
     \item \label{sol:ex2}\textbf{Exercise 2 (Trace) --- Factorizing $360$ for $\tau$ and $\sigma$:}
     $360 = 2^3 \cdot 3^2 \cdot 5^1$.
@@ -1563,9 +2261,9 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
     $\sigma(360) = (1 + 2 + 4 + 8)(1 + 3 + 9)(1 + 5) = 15 \times 13 \times 6 = \mathbf{1{,}170}$.
     \trapnote{Multiplying raw exponents ($3 \times 2 \times 1 = 6$) instead of adding $1$ to each exponent for the $p_i^0 = 1$ choice.}
 
-    \item \label{sol:ex3}\textbf{Exercise 3 (Derive) --- Odd Divisor Counts:}
-    $\tau(1 \dots 9) = 1, 2, 2, 3, 2, 4, 2, 4, 3$. Odd counts occur exactly at \textbf{perfect squares} ($1, 4, 9$).
-    By pairing, every $d \neq \sqrt{n}$ pairs with $n/d \neq d$ ($+2$), while $d = \sqrt{n}$ pairs with itself ($+1$). By formula, $\prod(a_i + 1)$ is odd if and only if every $a_i$ is even, which happens if and only if $n$ is a perfect square.
+    \item \label{sol:ex3}\textbf{Exercise 3 (Derive) --- The 100-Lockers Puzzle:}
+    $\tau(1 \dots 9) = 1, 2, 2, 3, 2, 4, 2, 4, 3$. Lockers staying open are exactly the \textbf{perfect squares} ($1, 4, 9, \dots, 100$ --- $10$ lockers).
+    By pairing, every $d \neq \sqrt{n}$ pairs with $n/d \neq d$ ($+2$), while $d = \sqrt{n}$ pairs with itself ($+1$). By formula, $\prod(a_i + 1)$ is odd if and only if every $a_i$ is even, i.e., $n$ is a perfect square.
     \trapnote{Forgetting the \texttt{i != n / i} guard in a divisor loop, which double-counts $\sqrt{n}$ and makes perfect squares appear to have an even divisor count.}
 
     \item \label{sol:ex4}\textbf{Exercise 4 (Debug) --- Overflow Trap in Naive LCM:}
@@ -1579,9 +2277,9 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
     \trapnote{Repeating a prime factor according to its exponent, e.g., multiplying by $(1 - \tfrac{1}{2})^2$ instead of using each \emph{distinct} prime once.}
 
     \item \label{sol:ex6}\textbf{Exercise 6 (Debug) --- Sieve Overflow and Start Index:}
-    \textbf{(1)} In the outer loop, \texttt{p * p} overflows at integer $p = 46{,}341$ (composite: $3^2 \cdot 19 \cdot 271$), since $46{,}341^2 = 2{,}147{,}488{,}281 > 2^{31} - 1$; the smallest \emph{prime} with $p^2 > 2^{31} - 1$ is $p = 46{,}349$ ($46{,}349^2 = 2{,}148{,}229{,}801$). Fix: use \texttt{p <= max\_n / p} and 64-bit \texttt{m} (\texttt{std::int64\_t}).
+    \textbf{(1)} In the outer loop, \texttt{p * p} overflows at integer $p = 46{,}341$ (composite: $3^2 \cdot 19 \cdot 271$), since $46{,}341^2 = 2{,}147{,}488{,}281 > 2^{31} - 1$; the smallest \emph{prime} with $p^2 > 2^{31} - 1$ is $p = 46{,}349$ ($46{,}349^2 = 2{,}148{,}229{,}801$). Fix: use \texttt{p <= limit / p} with \texttt{std::size\_t} (or 64-bit \texttt{m}).
     \textbf{(2)} Starting at \texttt{m = p} marks each base prime $p \le \lfloor\sqrt{\text{max\_n}}\rfloor$ itself as composite, erasing every prime up to $\lfloor\sqrt{\text{max\_n}}\rfloor$ (while larger primes $q > \sqrt{\text{max\_n}}$ survive).
-    \trapnote{Using \texttt{int} for \texttt{p * p} on large $N$ or accidentally crossing out \texttt{is\_prime[p]} itself inside the marking loop.}
+    \trapnote{Using \texttt{int} for \texttt{p * p} on large $N$, or confusing Eratosthenes' \texttt{m = p * p} start with the Totient Sieve's intentional \texttt{m = p} start.}
 
     \item \label{sol:ex7}\textbf{Exercise 7 (Trace) --- Segmented Sieve on $[20, 35]$:}
     Base primes $\le \lfloor\sqrt{35}\rfloor = 5$: $\{2, 3, 5\}$.
@@ -1589,16 +2287,16 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
     $p = 3$: $\text{start} = \max(9, 21) = 21 \to$ strike $21, 24, 27, 30, 33$.
     $p = 5$: $\text{start} = \max(25, 20) = 25 \to$ strike $25, 30, 35$.
     Survivors: $\mathbf{23, 29, 31}$.
-    \trapnote{Omitting \texttt{max(p * p, first\_multiple)} when $L \le p$, which would strike the prime $p$ itself as composite.}
+    \trapnote{Omitting \texttt{max(p * p, first)} when $L \le p$, which would strike the prime $p$ itself as composite.}
 
     \item \label{sol:ex8}\textbf{Exercise 8 (Twist) --- Perfect Number Check in $O(1)$ Space:}
-    If $n \le 1$, return \texttt{false}. Initialize \texttt{std::int64\_t sum = 1;} (accounts for divisor $1$ while excluding $n$). Loop \texttt{for (std::int64\_t i = 2; i <= n / i; ++i)}: if \texttt{n \% i == 0}, add \texttt{i} and (if \texttt{i != n / i}) add \texttt{n / i}. Return \texttt{sum == n}.
+    If $n \le 1$, return \texttt{false}. Initialize \texttt{std::int64\_t sum = 1;} (counts divisor $1$ while excluding $n$). Loop \texttt{for (std::int64\_t i = 2; i <= n / i; ++i)}: if \texttt{n \% i == 0}, add \texttt{i} and (if \texttt{i != n / i}) add \texttt{n / i}. Return \texttt{sum == n}.
     \trapnote{Starting the loop at \texttt{i = 1} and adding \texttt{n / 1 = n} into \texttt{sum}, which computes $\sigma(n)$ instead of the proper-divisor sum $\sigma(n) - n$.}
 
     \item \label{sol:ex9}\textbf{Exercise 9 (Triage) --- Number Theory Diagnosis:}
-    \textbf{(1)} Iterated \textbf{LCM}: $\operatorname{lcm}(\operatorname{lcm}(18, 24), 30) = \operatorname{lcm}(72, 30) = \mathbf{360}$ s in $O(k \log M)$.
-    \textbf{(2)} \textbf{SPF Sieve} build in $O(N \log\log N)$ + $O(\log x)$ factorization per query to evaluate $\prod(a_i + 1)$.
-    \textbf{(3)} \textbf{Segmented Sieve} with base primes $\le 10^6$ in $O((R-L+1)\log\log R + \sqrt{R}\log\log R)$ time and $O(R-L+\sqrt{R})$ space.
+    \textbf{(1)} Iterated \textbf{LCM} of $k = 3$ periods (max period $M = 30$): $\operatorname{lcm}(\operatorname{lcm}(18, 24), 30) = \operatorname{lcm}(72, 30) = \mathbf{360}$ s in $O(k \log M)$.
+    \textbf{(2)} Full rectangular layouts $= \tau(x)$, so build an \textbf{SPF Sieve} in $O(N \log\log N)$ and answer each query in $O(\log x)$ via $\prod(a_i + 1)$.
+    \textbf{(3)} ``Cannot be factored into two integers $> 1$'' means prime, so use a \textbf{Segmented Sieve} with base primes $\le 10^6$ in $O((R-L+1)\log\log R + \sqrt{R}\log\log R)$ time and $O(R-L+\sqrt{R})$ space.
     \trapnote{Running $O(\sqrt{x})$ trial division per query in (2) ($\approx 1.6 \times 10^9$ ops $\to$ TLE) or allocating a $10^{12}$ array in (3) (MLE).}
 
     \item \label{sol:ex10}\textbf{Exercise 10 (Trace) --- Euclidean Reduction of $273 / 117$:}
@@ -1607,26 +2305,26 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
     $\operatorname{lcm}(273, 117) = (273 / 39) \times 117 = 7 \times 117 = \mathbf{819}$.
     \trapnote{Stopping before the remainder reaches $0$ and returning the wrong divisor, or multiplying $273 \times 117$ before dividing.}
 
-    \item \label{sol:ex11}\textbf{Exercise 11 (Debug) --- Infinite Loop in \texttt{prime\_factorize}:}
-    \textbf{(1)} For \texttt{n = 0}, \texttt{0 \% 2 == 0} stays true forever because \texttt{0 / 2 == 0} (infinite loop!). For \texttt{n = -12}, stripping $2$s leaves \texttt{n = -3}, which both the odd loop and \texttt{if (n > 1)} skip, silently dropping $-3$.
+    \item \label{sol:ex11}\textbf{Exercise 11 (Debug) --- Hidden Factorizer Crash:}
+    \textbf{(1)} On \texttt{n = 0}, \texttt{0 \% 2 == 0} stays true forever because \texttt{0 / 2 == 0} (infinite loop!). On \texttt{n = -12}, stripping $2$s leaves \texttt{n = -3}, which both the odd loop (\texttt{3 <= -1} is false) and \texttt{if (n > 1)} skip, silently dropping $-3$.
     \textbf{(2)} Guard: \texttt{if (n <= 1) return factors;}.
     \trapnote{Assuming \texttt{n /= 2} always shrinks \texttt{n} strictly toward $1$---at $n = 0$ it is a fixed point that loops forever.}
 
-    \item \label{sol:ex12}\textbf{Exercise 12 (Twist) --- Computing $\phi(1{,}000)$ via Multiplicativity:}
-    $1{,}000 = 2^3 \cdot 5^3$ with $\gcd(8, 125) = 1$, so $\phi(1{,}000) = \phi(2^3)\phi(5^3) = (8 - 4)(125 - 25) = 4 \times 100 = \mathbf{400}$.
-    Integers in $[1, 1{,}000]$ sharing a factor $> 1$: $1{,}000 - 400 = \mathbf{600}$.
-    \trapnote{Splitting into non-coprime factors like $\phi(10) \cdot \phi(100) = 4 \times 40 = 160 \neq 400$ ($\gcd(10, 100) = 10 \neq 1$).}
+    \item \label{sol:ex12}\textbf{Exercise 12 (Twist) --- SPF Divisor Expansion \& Capped LCM:}
+    \textbf{(1)} Start \texttt{\{1\}} $\xrightarrow{(2,2)}$ \texttt{\{1, 2, 4\}} $\xrightarrow{(3,1)}$ \texttt{\{1, 2, 4, 3, 6, 12\}} $\xrightarrow{(5,1)}$ \texttt{\{1, 2, 4, 3, 6, 12, 5, 10, 20, 15, 30, 60\}} ($12$ divisors).
+    \textbf{(2)} \texttt{cur = 1} $\xrightarrow{12}$ \texttt{cur = 12} $\xrightarrow{15}$ $g = 3$, $12/3 = 4 \le 100/15 = 6 \implies \texttt{cur} = 60$ $\xrightarrow{14}$ $g = 2$, $60/2 = 30 > 100/14 = 7 \implies$ returns \texttt{std::nullopt} (true LCM is $420 > 100$).
+    \trapnote{Mutating \texttt{divs.size()} inside the inner loop of \texttt{divisors(x)} instead of caching \texttt{base\_count = divs.size()} beforehand.}
 
     \item \label{sol:ex13}\textbf{Exercise 13 (Edge Cases) --- Boundary Stress Test:}
     \textbf{(1)} $\gcd(0, 17) = \mathbf{17}$;\; $\gcd(0, 0) = \mathbf{0}$;\; $\operatorname{lcm}(0, 17) = \mathbf{0}$.
-    \textbf{(2)} $\phi(1) = \mathbf{1}$ ($\gcd(1, 1) = 1$);\; $\tau(1) = \mathbf{1}$.
+    \textbf{(2)} $\phi(1) = \mathbf{1}$ ($\gcd(1, 1) = 1$);\; $\tau(1) = \mathbf{1}$ (empty-product convention).
     \textbf{(3)} Clamping $L = \max(1, 2) = 2$ returns $\mathbf{2, 3, 5}$; without clamping, $1$ is never crossed out by any prime $p \ge 2$ and falsely survives!
     \trapnote{Forgetting \texttt{L = std::max<std::int64\_t>(L, 2)} in a segmented sieve, causing $0$ or $1$ to be emitted as prime.}
 
-    \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Why $6k \pm 1$ Skips Two-Thirds:}
-    \textbf{(1)} For $n \ge 5$, $6k,\; 6k + 2 = 2(3k + 1),\; 6k + 4 = 2(3k + 2)$ are even composites, and $6k + 3 = 3(2k + 1)$ is divisible by $3$. Only $6k + 1$ and $6k + 5 = 6(k + 1) - 1$ can be prime ($4/6 = 2/3$ eliminated).
-    \textbf{(2)} Because the loop starts at $i = 5$, omitting \texttt{n \% 2 == 0 || n \% 3 == 0} misses factors $2$ and $3$ and misclassifies numbers like $4, 6, 9, 15$ as prime.
-    \trapnote{Thinking every $6k \pm 1$ integer is prime---it is necessary, not sufficient (e.g., $25 = 6(4) + 1 = 5^2$ is composite).}
+    \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Why $6k \pm 1$ Still Needs Trial Division:}
+    \textbf{(1)} Smallest composite $\ge 5$ of form $6k + 1$ is $\mathbf{25} = 6(4) + 1 = 5^2$; smallest of form $6k - 1$ is $\mathbf{35} = 6(6) - 1 = 5 \times 7$. Both avoid factors $2$ and $3$ yet still factor into larger primes, so trial division is mandatory.
+    \textbf{(2)} Because the loop starts at \texttt{i = 5}, omitting \texttt{n \% 2 == 0 || n \% 3 == 0} never tests $2$ or $3$ and misclassifies numbers like $4, 6, 9, 15$ as prime.
+    \trapnote{Assuming every $6k \pm 1$ integer is prime---it filters out multiples of $2$ and $3$, not products of larger primes like $5 \times 5$ or $5 \times 7$.}
 \end{enumerate}
 
 % ============================================================================
@@ -1651,8 +2349,8 @@ Every integer $n \ge 5$ has remainder $0, 1, 2, 3, 4,$ or $5$ modulo $6$ (i.e., 
 2026-11-26 & Disabled T1 monospace ligatures, tightened cover/TOC and Glossary spacing to eliminate a 1-item widow page, and fixed overfull solution lines. \\
 2026-11-29 & Math audit (Phase 6A): distinguished composite $46{,}341$ vs.\ prime $46{,}349$ and surviving primes $> \sqrt{\text{max\_n}}$ in Ex~6, added $(a, b) \neq (0, 0)$ guard on $\operatorname{lcm}$, fixed SPF op-count table, and defined $b_i$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
-2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Zero-Assumed-Math mentoring overhaul (Phase 3.1): added \texttt{prereqbox} onboarding, $3 \times 2$ divisor grid for $\tau(12)$ and $\sigma(12)$ with shift-and-subtract geometric sum derivation, two-way Euclidean GCD proof + $O(\log)$ halving proof, $n=12$ hand cross-out + PIE factoring for $\phi(n)$, and step-by-step Sieve $O(N \log\log N)$ intuition. \\
+2026-12-11 & Editorial overhaul (Phase E2.2): consolidated into canonical Sections 1--9, aligned preamble, executed clean-slate rewrites with Euclid's infinitude of primes, $6k \pm 1$ wheel, Legendre's formula, Euclid's Lemma/Diophantine reachability, multi-element GCD/capped LCM, Euler's Linear Sieve, Harmonic Divisor Sieve, Batch Totient Sieve trace, deterministic 64-bit Miller--Rabin, two new TikZ diagrams, 9 verified C++23 listings, disguised cold-problem examples/drills, and 18 \texttt{\textbackslash idxterm} entries. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

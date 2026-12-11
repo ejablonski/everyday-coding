@@ -600,6 +600,11 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"choose k non-adjacent elements from n"` $\to$ Gap / Spacer Method $\binom{n-k+1}{k}$ (`\modlink{m01}{Mod.~01}`).
   - `"non-negative sum <= n"` $\to$ Slack-Variable Stars & Bars $\binom{n+k}{k}$ (`\modlink{m01}{Mod.~01}`).
   - `"C(n, k) mod p with n <= 10^12, small k"` $\to$ $O(k)$ modular product / Lucas's Theorem (`\modlink{m01}{Mod.~01}`).
+- *(From E2.2 `03.number_theory.tex`):* Add symptom rows routing to `\modlink{m03}{Mod.~03}`:
+  - `"max GCD pair"` / `"count pairs with GCD = g"` / `"batch divisor tables over values <= 10^6"` $\to$ Harmonic Divisor Sieve $O(M \log M)$ (`\modlink{m03}{Mod.~03}`).
+  - `"GCD after adding shift x to all elements"` / `"GCD after deleting one element"` $\to$ Difference-Invariant GCD ($\gcd(a_1 + x, D)$) / Prefix-Suffix GCD (`\modlink{m03}{Mod.~03}`).
+  - `"trailing zeros of n!"` / `"highest power of prime p dividing n! or C(n, k)"` $\to$ Legendre's Formula $O(\log_p n)$ (`\modlink{m03}{Mod.~03}`).
+  - `"single primality test for 10^{14} < N < 2^{64}"` $\to$ 12-Base Deterministic Miller--Rabin (`\modlink{m03}{Mod.~03}`).
 
 ---
 
