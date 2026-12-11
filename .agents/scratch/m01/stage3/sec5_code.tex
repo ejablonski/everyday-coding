@@ -1,0 +1,525 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for m01 (Section 5: C++23 Implementations)
+% Generated and runtime-tested by cpp-engineer.
+% Strictly ASCII, zero `using namespace std`, explicit `#include` headers.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Sec 5.1: Generating All Unique Permutations In-Place
+% Signature:
+%   template <typename T>
+%   [[nodiscard]] std::vector<std::vector<T>>
+%   generateAllUniquePermutations(std::vector<T> items)
+% Conventions & Invariants:
+%   - Accepts items by value, sorts ascending so enumeration starts at the
+%     lexicographically smallest permutation, and iterates with
+%     std::ranges::next_permutation (which automatically skips duplicate swaps).
+%   - Edge cases: empty vector {} returns {{}} (0! = 1); singleton {x} returns
+%     {{x}} (1! = 1); duplicates produce n! / (n1! n2! ...) unique orderings.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Generating All Unique Permutations with C++23 Ranges}]
+#include <algorithm>
+#include <vector>
+
+template <typename T>
+[[nodiscard]] std::vector<std::vector<T>>
+generateAllUniquePermutations(std::vector<T> items) {
+    // 1. Sort first so we start at the smallest lexicographical order
+    std::ranges::sort(items);
+
+    std::vector<std::vector<T>> result;
+    // 2. Step through every unique permutation in-place (skips duplicates)
+    do {
+        result.push_back(items);
+    } while (std::ranges::next_permutation(items).found);
+
+    return result;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.2: Calculating Combinations via Pascal's Triangle (O(N^2))
+% Signature:
+%   [[nodiscard]] constexpr std::vector<std::vector<std::int64_t>>
+%   buildPascalTriangle(int max_n, std::int64_t mod = 1'000'000'007LL)
+% Conventions & Preconditions:
+%   - Works for ANY positive modulus (prime or composite) up to
+%     mod <= 4'000'000'000'000'000'000 (<= INT64_MAX / 2) without addition
+%     overflow, using subtraction wrap-around (if (sum >= mod) sum -= mod).
+%   - Returns empty vector if max_n < 0 or mod <= 0.
+%   - Handles max_n == 0 -> {{1 % mod}} and mod == 1 -> all zeros.
+%   - C[n][k] holds C(n, k) % mod for 0 <= k <= n <= max_n.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Division-Free Pascal's Triangle Table (O(N^2) Build, Any Modulus)}]
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+// Precondition: max_n >= 0 and 1 <= mod <= 4'000'000'000'000'000'000LL
+[[nodiscard]] constexpr std::vector<std::vector<std::int64_t>>
+buildPascalTriangle(int max_n, std::int64_t mod = 1'000'000'007LL) {
+    if (max_n < 0 || mod <= 0) return {};
+
+    const auto size = static_cast<std::size_t>(max_n) + 1;
+    std::vector<std::vector<std::int64_t>> C(
+        size, std::vector<std::int64_t>(size, 0));
+
+    for (std::size_t i = 0; i < size; ++i) {
+        C[i][0] = 1 % mod; // C(i, 0) = 1
+        for (std::size_t j = 1; j <= i; ++j) {
+            std::int64_t sum = C[i - 1][j - 1] + C[i - 1][j];
+            if (sum >= mod) sum -= mod;
+            C[i][j] = sum;
+        }
+    }
+    return C; // C[n][k] holds C(n, k) % mod
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.3: O(1) Combination, Permutation, and Catalan Queries for Huge N
+% Class: Combinatorics
+% Signatures:
+%   explicit Combinatorics(int max_n, std::int64_t mod = 1'000'000'007LL)
+%   [[nodiscard]] std::int64_t fact(int n) const noexcept
+%   [[nodiscard]] std::int64_t invFact(int n) const noexcept
+%   [[nodiscard]] std::int64_t nCk(int n, int k) const noexcept
+%   [[nodiscard]] std::int64_t nPk(int n, int k) const noexcept
+%   [[nodiscard]] std::int64_t catalan(int n) const noexcept
+% Conventions & Preconditions:
+%   - Requires prime mod with 2 <= mod <= 3'037'000'499 (so (a * b) % mod
+%     never overflows int64_t) and 0 <= max_n < mod (so mod does not divide
+%     max_n!, keeping inv_fact_ non-zero). Throws std::invalid_argument if
+%     violated.
+%   - Backward sweep: ((i + 1)!)^{-1} * (i + 1) === (i!)^{-1} (mod M).
+%   - catalan(n) checks n < 0 || n > max_n_ / 2 (no 2 * n signed overflow UB)
+%     and uses (valid % mod_ + mod_) % mod_ for negative wrap-around.
+%   - fact(n) and invFact(n) return 0 if n < 0 or n > max_n_, enabling direct
+%     modular multiset / multinomial coefficient calculations.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={O(1) Combinatorial Queries via Precomputed Factorials and Inverses}]
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
+class Combinatorics {
+private:
+    static constexpr std::int64_t kMaxSafeMod = 3'037'000'499LL;
+
+    int max_n_;
+    std::int64_t mod_;
+    std::vector<std::int64_t> fact_;
+    std::vector<std::int64_t> inv_fact_;
+
+    // Binary exponentiation in O(log mod)
+    [[nodiscard]] constexpr std::int64_t
+    power(std::int64_t base, std::int64_t exp) const noexcept {
+        std::int64_t res = 1;
+        base %= mod_;
+        if (base < 0) base += mod_;
+        while (exp > 0) {
+            if (exp & 1) res = (res * base) % mod_;
+            base = (base * base) % mod_;
+            exp >>= 1;
+        }
+        return res;
+    }
+
+public:
+    // Precondition: prime mod with 2 <= mod <= 3'037'000'499 and 0 <= max_n < mod
+    explicit Combinatorics(int max_n, std::int64_t mod = 1'000'000'007LL)
+        : max_n_(max_n), mod_(mod) {
+        if (max_n < 0 || mod < 2 || max_n >= mod || mod > kMaxSafeMod) {
+            throw std::invalid_argument(
+                "Requires 0 <= max_n < mod and prime 2 <= mod <= 3037000499");
+        }
+        const auto size = static_cast<std::size_t>(max_n_) + 1;
+        fact_.assign(size, 1);
+        inv_fact_.assign(size, 1);
+
+        for (int i = 1; i <= max_n_; ++i) {
+            fact_[static_cast<std::size_t>(i)] =
+                (fact_[static_cast<std::size_t>(i - 1)] * i) % mod_;
+        }
+        // Invert max_n! once via Fermat's Little Theorem (requires prime mod_)
+        inv_fact_[static_cast<std::size_t>(max_n_)] =
+            power(fact_[static_cast<std::size_t>(max_n_)], mod_ - 2);
+        // Propagate inverse factorials backward in O(N) total time
+        for (int i = max_n_ - 1; i >= 0; --i) {
+            inv_fact_[static_cast<std::size_t>(i)] =
+                (inv_fact_[static_cast<std::size_t>(i + 1)] * (i + 1)) % mod_;
+        }
+    }
+
+    [[nodiscard]] std::int64_t fact(int n) const noexcept {
+        if (n < 0 || n > max_n_) return 0;
+        return fact_[static_cast<std::size_t>(n)];
+    }
+
+    [[nodiscard]] std::int64_t invFact(int n) const noexcept {
+        if (n < 0 || n > max_n_) return 0;
+        return inv_fact_[static_cast<std::size_t>(n)];
+    }
+
+    [[nodiscard]] std::int64_t nCk(int n, int k) const noexcept {
+        if (n < 0 || n > max_n_ || k < 0 || k > n) return 0;
+        const std::int64_t denom =
+            (inv_fact_[static_cast<std::size_t>(k)] *
+             inv_fact_[static_cast<std::size_t>(n - k)]) % mod_;
+        return (fact_[static_cast<std::size_t>(n)] * denom) % mod_;
+    }
+
+    [[nodiscard]] std::int64_t nPk(int n, int k) const noexcept {
+        if (n < 0 || n > max_n_ || k < 0 || k > n) return 0;
+        return (fact_[static_cast<std::size_t>(n)] *
+                inv_fact_[static_cast<std::size_t>(n - k)]) % mod_;
+    }
+
+    [[nodiscard]] std::int64_t catalan(int n) const noexcept {
+        if (n < 0 || n > max_n_ / 2) return 0;
+        // C_n = C(2n, n) - C(2n, n - 1); add mod_ before % for wrap-around
+        const std::int64_t valid =
+            nCk(2 * n, n) - (n > 0 ? nCk(2 * n, n - 1) : 0);
+        return (valid % mod_ + mod_) % mod_;
+    }
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.4: Generating All k-Combinations via Backtracking
+% Class: CombinationGenerator
+% Signature:
+%   [[nodiscard]] std::vector<std::vector<int>> combine(int n, int k) const
+% Conventions & Invariants:
+%   - Generates all k-element subsets of {1, 2, ..., n} in lexicographical order.
+%   - Uses std::ssize(current) consistently; loop upper bound i <= n - need + 1
+%     prunes branches when fewer than 'need' candidates remain in [i, n].
+%   - Edge cases: n < 0 || k < 0 || k > n -> {}; k == 0 -> {{}} (C(n, 0) = 1).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Backtracking All k-Combinations of 1..n with Remaining-Count Pruning}]
+#include <cstddef>
+#include <iterator>
+#include <vector>
+
+class CombinationGenerator {
+public:
+    [[nodiscard]] std::vector<std::vector<int>> combine(int n, int k) const {
+        if (n < 0 || k < 0 || k > n) return {};
+        std::vector<std::vector<int>> result;
+        std::vector<int> current;
+        current.reserve(static_cast<std::size_t>(k));
+        backtrack(result, current, 1, n, k);
+        return result;
+    }
+
+private:
+    void backtrack(std::vector<std::vector<int>>& result,
+                   std::vector<int>& current,
+                   int start, int n, int k) const {
+        if (std::ssize(current) == k) {
+            result.push_back(current);
+            return;
+        }
+        const int need = k - static_cast<int>(std::ssize(current));
+        // Stop early if fewer than 'need' numbers remain in [i, n]
+        for (int i = start; i <= n - need + 1; ++i) {
+            current.push_back(i);
+            backtrack(result, current, i + 1, n, k);
+            current.pop_back(); // Undo choice before trying next candidate
+        }
+    }
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.5: Factoradic Unranking (k-th Permutation) and Ranking (O(N^2))
+% Signatures:
+%   [[nodiscard]] std::vector<int> kthPermutation(int n, std::int64_t k)
+%   [[nodiscard]] std::int64_t permutationRank(std::span<const int> perm)
+% Conventions & Invariants:
+%   - Supports 1 <= n <= 20 (since 20! = 2,432,902,008,176,640,000 <= INT64_MAX).
+%   - kthPermutation uses 1-INDEXED k in [1, n!], converting via --k to the
+%     0-based factoradic value in [0, n! - 1]. Returns {} if out of domain.
+%     Example: kthPermutation(4, 14) -> {3, 1, 4, 2} (0-based index 13).
+%   - permutationRank accepts a permutation of 1..n and returns its 0-INDEXED
+%     lexicographical rank in [0, n! - 1], or -1 if invalid / n not in [1, 20].
+%     Example: permutationRank({3, 1, 4, 2}) -> 13.
+%   - Round-trip identities:
+%       permutationRank(kthPermutation(n, k)) == k - 1
+%       kthPermutation(n, permutationRank(p) + 1) == p
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Factoradic Unranking (1-Based k) and Ranking (0-Based) for 1 <= n <= 20}]
+#include <cstddef>
+#include <cstdint>
+#include <iterator>
+#include <numeric>
+#include <ranges>
+#include <span>
+#include <vector>
+
+// Returns the k-th (1-indexed, 1 <= k <= n!) permutation of {1, ..., n}.
+[[nodiscard]] std::vector<int> kthPermutation(int n, std::int64_t k) {
+    if (n < 1 || n > 20) return {};
+
+    // Precompute 0!, 1!, ..., (n - 1)! safely in 64-bit integers
+    std::vector<std::int64_t> fact(static_cast<std::size_t>(n), 1);
+    for (int i = 1; i < n; ++i) {
+        fact[static_cast<std::size_t>(i)] =
+            fact[static_cast<std::size_t>(i - 1)] * i;
+    }
+
+    const std::int64_t total_perms =
+        fact[static_cast<std::size_t>(n - 1)] * n;
+    if (k < 1 || k > total_perms) return {};
+
+    std::vector<int> available(static_cast<std::size_t>(n));
+    std::iota(available.begin(), available.end(), 1);
+
+    --k; // Convert 1-based rank to 0-based factoradic value
+    std::vector<int> result;
+    result.reserve(static_cast<std::size_t>(n));
+
+    for (std::int64_t block_size : fact | std::views::reverse) {
+        const auto idx = static_cast<std::ptrdiff_t>(k / block_size);
+        result.push_back(available[static_cast<std::size_t>(idx)]);
+        available.erase(available.begin() + idx); // O(N) shift => O(N^2) total
+        k %= block_size;
+    }
+    return result;
+}
+
+// Returns the 0-indexed rank in [0, n! - 1] of a permutation of {1, ..., n},
+// or -1 if perm is not a valid permutation with 1 <= n <= 20.
+[[nodiscard]] std::int64_t permutationRank(std::span<const int> perm) {
+    const auto n = static_cast<int>(std::ssize(perm));
+    if (n < 1 || n > 20) return -1;
+
+    std::vector<bool> seen(static_cast<std::size_t>(n) + 1, false);
+    for (int x : perm) {
+        if (x < 1 || x > n || seen[static_cast<std::size_t>(x)]) return -1;
+        seen[static_cast<std::size_t>(x)] = true;
+    }
+
+    std::vector<std::int64_t> fact(static_cast<std::size_t>(n), 1);
+    for (int i = 1; i < n; ++i) {
+        fact[static_cast<std::size_t>(i)] =
+            fact[static_cast<std::size_t>(i - 1)] * i;
+    }
+
+    std::int64_t rank = 0;
+    for (int i = 0; i < n; ++i) {
+        int smaller_right = 0;
+        for (int j = i + 1; j < n; ++j) {
+            if (perm[static_cast<std::size_t>(j)] <
+                perm[static_cast<std::size_t>(i)]) {
+                ++smaller_right;
+            }
+        }
+        rank += smaller_right * fact[static_cast<std::size_t>(n - 1 - i)];
+    }
+    return rank;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.6: Computing Derangements in O(N) Time and O(1) Space
+% Signature:
+%   [[nodiscard]] constexpr std::int64_t
+%   countDerangements(int n, std::int64_t mod = 1'000'000'007LL) noexcept
+% Conventions & Preconditions:
+%   - Works for any modulus 1 <= mod <= 3'037'000'499 (no intermediate
+%     multiplication overflow). Returns 0 if n < 0 or mod <= 0.
+%   - Base cases: D(0) = 1 % mod, D(1) = 0.
+%   - Recurrence: D(i) = (i - 1) * (D(i - 1) + D(i - 2)) (mod M).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={O(N) Time, O(1) Space Modular Derangements}]
+#include <cstddef>
+#include <cstdint>
+
+// Precondition: n >= 0 and 1 <= mod <= 3'037'000'499LL
+[[nodiscard]] constexpr std::int64_t
+countDerangements(int n, std::int64_t mod = 1'000'000'007LL) noexcept {
+    if (n < 0 || mod <= 0) return 0;
+    if (n == 0) return 1 % mod;
+    if (n == 1) return 0;
+
+    std::int64_t prev2 = 1 % mod; // D(0)
+    std::int64_t prev1 = 0;       // D(1)
+
+    for (std::int64_t i = 2; i <= n; ++i) {
+        std::int64_t sum = prev1 + prev2;
+        if (sum >= mod) sum -= mod;
+        const std::int64_t factor = (i - 1) % mod;
+        const std::int64_t curr = (factor * sum) % mod;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.7: Single-Query Exact and Huge-N Modular Binomial Coefficients
+% Signatures:
+%   [[nodiscard]] constexpr std::int64_t nCkExact(int n, int k) noexcept
+%   [[nodiscard]] constexpr std::int64_t
+%   nCkLargeNModPrime(std::int64_t n, int k, std::int64_t mod = 1'000'000'007LL)
+% Conventions & Preconditions:
+%   - nCkExact: O(min(k, n - k)) time, O(1) space. Cancels gcd(num, den) before
+%     dividing res by the remaining den, then multiplies by num. Exact with
+%     zero intermediate overflow whenever C(n, k) fits in int64_t (e.g., all
+%     n <= 60). Returns 0 if n < 0 || k < 0 || k > n.
+%   - nCkLargeNModPrime: O(k + log mod) time, O(1) space, for huge n (e.g.,
+%     n <= 10^12) and small k under prime 2 <= mod <= 3'037'000'499 with k < mod
+%     (after symmetry k = min(k, n - k)). Throws std::invalid_argument if mod
+%     is out of range or k >= mod.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Single-Query Exact C(n, k) and Huge-N Modular C(n, k) mod Prime}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <stdexcept>
+
+// Exact C(n, k) in O(min(k, n - k)) time, O(1) space.
+// Precondition: final value C(n, k) fits in int64_t (guaranteed for n <= 60).
+[[nodiscard]] constexpr std::int64_t nCkExact(int n, int k) noexcept {
+    if (n < 0 || k < 0 || k > n) return 0;
+    const int r = std::min(k, n - k);
+    std::int64_t res = 1;
+    for (int i = 1; i <= r; ++i) {
+        std::int64_t num = static_cast<std::int64_t>(n) - r + i;
+        std::int64_t den = i;
+        const std::int64_t g = std::gcd(num, den);
+        num /= g;
+        den /= g;
+        // Since C(n, i) is an integer and gcd(num, den) == 1, den divides res
+        res /= den;
+        res *= num;
+    }
+    return res;
+}
+
+// Computes C(n, k) % mod in O(k + log mod) time for huge n (e.g., n <= 10^12).
+// Precondition: prime mod with 2 <= mod <= 3'037'000'499 and min(k, n - k) < mod.
+[[nodiscard]] constexpr std::int64_t
+nCkLargeNModPrime(std::int64_t n, int k, std::int64_t mod = 1'000'000'007LL) {
+    constexpr std::int64_t kMaxSafeMod = 3'037'000'499LL;
+    if (mod < 2 || mod > kMaxSafeMod) {
+        throw std::invalid_argument("Requires prime 2 <= mod <= 3037000499");
+    }
+    if (n < 0 || k < 0 || k > n) return 0;
+    if (n - k < k) k = static_cast<int>(n - k);
+    if (k >= mod) {
+        throw std::invalid_argument("Requires k < mod (use Lucas's Theorem)");
+    }
+
+    std::int64_t num = 1;
+    std::int64_t den = 1;
+    for (int i = 0; i < k; ++i) {
+        num = (num * ((n - i) % mod)) % mod;
+        den = (den * (i + 1)) % mod;
+    }
+
+    // Invert k! once via Fermat's Little Theorem: den^(mod - 2) % mod
+    std::int64_t den_inv = 1;
+    std::int64_t base = den;
+    std::int64_t exp = mod - 2;
+    while (exp > 0) {
+        if (exp & 1) den_inv = (den_inv * base) % mod;
+        base = (base * base) % mod;
+        exp >>= 1;
+    }
+    return (num * den_inv) % mod;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Sec 5.8: Overflow-Safe Bitmask PIE for Divisibility
+% Signature:
+%   [[nodiscard]] std::int64_t
+%   countDivisiblePIE(std::int64_t limit,
+%                     const std::vector<std::int64_t>& divisors)
+% Conventions & Preconditions:
+%   - Counts integers in [1, limit] divisible by at least one positive d in
+%     divisors. Handles non-coprime divisors, duplicates, d <= 0 (ignored),
+%     and d > limit (ignored).
+%   - Drops redundant multiples (a | b => b is subsumed by a) before running
+%     the 2^m - 1 bitmask loop; throws std::invalid_argument if > 20 reduced
+%     divisors remain.
+%   - Uses std::popcount for PIE sign (+/-), std::gcd for LCM, and the
+%     overflow-safe guard `if (lcm > limit / step) { overflow = true; break; }`
+%     so lcm * step never overflows int64_t even when limit = 10^18 and
+%     divisors contains huge primes.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Overflow-Safe Bitmask Inclusion-Exclusion for Divisibility (m <= 20)}]
+#include <algorithm>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <stdexcept>
+#include <vector>
+
+// Counts integers in [1, limit] divisible by at least one positive divisor.
+// Precondition: at most 20 non-redundant positive divisors <= limit.
+[[nodiscard]] std::int64_t
+countDivisiblePIE(std::int64_t limit,
+                  const std::vector<std::int64_t>& divisors) {
+    if (limit <= 0 || divisors.empty()) return 0;
+
+    // Filter to positive divisors <= limit and drop redundant multiples
+    std::vector<std::int64_t> active;
+    for (std::int64_t d : divisors) {
+        if (d > 0 && d <= limit) active.push_back(d);
+    }
+    std::ranges::sort(active);
+
+    std::vector<std::int64_t> reduced;
+    for (std::int64_t d : active) {
+        bool redundant = false;
+        for (std::int64_t prev : reduced) {
+            if (d % prev == 0) {
+                redundant = true;
+                break;
+            }
+        }
+        if (!redundant) reduced.push_back(d);
+    }
+
+    const auto m = reduced.size();
+    if (m > 20) {
+        throw std::invalid_argument("At most 20 non-redundant divisors supported");
+    }
+
+    const std::uint32_t total_masks = 1U << m;
+    std::int64_t total = 0;
+
+    for (std::uint32_t mask = 1; mask < total_masks; ++mask) {
+        std::int64_t lcm = 1;
+        bool overflow = false;
+
+        for (std::size_t i = 0; i < m; ++i) {
+            if ((mask & (1U << i)) == 0) continue;
+            const std::int64_t d = reduced[i];
+            const std::int64_t g = std::gcd(lcm, d);
+            const std::int64_t step = d / g;
+            if (lcm > limit / step) {
+                overflow = true;
+                break;
+            }
+            lcm *= step;
+        }
+        if (overflow) continue;
+
+        const std::int64_t count = limit / lcm;
+        if (std::popcount(mask) % 2 == 1) {
+            total += count;
+        } else {
+            total -= count;
+        }
+    }
+    return total;
+}
+\end{lstlisting}
