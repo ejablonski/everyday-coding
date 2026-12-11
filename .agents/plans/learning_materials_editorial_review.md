@@ -550,7 +550,7 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
   - User reviewed the re-elevated `02.modular_arithmetic.pdf` (50 pages) and approved Module 02 in its current state as the gold-standard style for Phase E2+.
 
 ### Phase E2: High-Density Math & Core Algorithmic Foundations (Stage-Gated: 1 Stage / User Prompt)
-- [ ] **E2.1** `learning_materials/01.combinatorics_permutations.tex`
+- [x] **E2.1** `learning_materials/01.combinatorics_permutations.tex` *(Completed 2026-12-11 — 39 → 57 pages, 0 errors, 0 warnings, `cpp_checked=8`, 37/37 Python math suites, 2 new TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [ ] **E2.2** `learning_materials/03.number_theory.tex`
 - [ ] **E2.3** `learning_materials/04.sequences_and_series.tex`
 - [ ] **E2.4** `learning_materials/05.recursion_and_backtracking.tex`
@@ -615,8 +615,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E1.2 (Gate 1):** User Pilot Review & Rubric Calibration *(uncapped depth + Human veto)* | N/A | `DONE (2026-12-07)` | `DONE (2026-12-07)` | `DONE (2026-12-07)` |
 | **E1.3 (Pilot 2):** Deep Re-Elevation of `02.modular_arithmetic.tex` *(calibrated rubric)* | `DONE (2026-12-08)` | `DONE (2026-12-08)` | `DONE (2026-12-08)` | `DONE (2026-12-08)` |
 | **E1.4 (Gate 2):** User Pilot Sign-Off Before Phase E2 | N/A | N/A | `DONE (2026-12-08)` | `DONE (2026-12-08)` |
-| **E2.1 (NEXT):** `01.combinatorics_permutations.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E2.2:** `03.number_theory.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E2.1:** `01.combinatorics_permutations.tex` | `DONE (2026-12-11)` | `DONE (2026-12-11)` | `DONE (2026-12-11)` | `DONE (2026-12-11)` |
+| **E2.2 (NEXT):** `03.number_theory.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.3:** `04.sequences_and_series.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.4:** `05.recursion_and_backtracking.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E2.5:** `06.dynamic_programming.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

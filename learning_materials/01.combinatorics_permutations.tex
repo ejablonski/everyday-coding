@@ -1421,21 +1421,71 @@ Almost every counting DP you will meet in the wild is a variation of one of the 
 
 \subsection{Include or Exclude (Subsets / Pascal's Identity)}
 
-Focus on the newest item $n$ when choosing a $k$-element subset. Either you \textbf{include} item $n$ (leaving $k - 1$ picks from the first $n - 1$ items) or you \textbf{exclude} it (still needing $k$ picks from the first $n - 1$ items):
+At first glance, turning Pascal's Identity into a 2D DP table might feel redundant---after all, we already have the closed form $\binom{n}{k} = \frac{n!}{k!(n - k)!}$. Yet the DP formulation earns its keep twice over: under a composite modulus $M$ (where $k!$ has no modular inverse), addition-only DP never divides, and the moment a problem adds an extra constraint on \emph{which} items may be picked together, the closed form shatters while the DP bends cleanly.
+
+Focus on the newest item $n$ when choosing a $k$-element subset. Either you \textbf{include} item $n$ (needing $k - 1$ picks from the first $n - 1$ items) or you \textbf{exclude} it (still needing $k$ picks from the first $n - 1$ items):
 \[
     dp[n][k] = dp[n - 1][k - 1] + dp[n - 1][k],
     \qquad dp[n][0] = 1,\; dp[0][k] = 0 \text{ for } k > 0.
 \]
-\invariantbeat{Include/Exclude} $dp[n][k]$ stores the exact count of $k$-element subsets taken from the first $n$ items. Because it uses only additions, this exact pattern generalizes directly to subset-sum and knapsack counting DP (see \modlink{m06}{Module~06}).
+Watch row $n = 4$ fill from row $n = 3 = [1, 3, 3, 1, 0]$: $dp[4][0] = 1$, $dp[4][1] = 1 + 3 = 4$, $dp[4][2] = 3 + 3 = 6$, $dp[4][3] = 3 + 1 = 4$, and $dp[4][4] = 1 + 0 = 1$. Every cell is just the sum of two neighbors one row above.
+
+\examplebeat \textbf{When the Closed Form Breaks (Subset-Sum Counting):} Suppose you are given distinct weights $a = [2, 3, 5]$ and asked how many subsets sum to \emph{exact target} $s = 5$. Suddenly $\binom{n}{k}$ is useless because items are no longer interchangeable: picking $2$ changes your remaining budget differently than picking $5$.
+
+Yet the exact same Include/Exclude fork still works---just swap ``how many items $k$'' for ``running sum $s$'' in the state:
+\[
+    dp[i][s] = \underbrace{dp[i - 1][s]}_{\text{exclude } a_i} + \underbrace{dp[i - 1][s - a_i]}_{\text{include } a_i \text{ (if } s \ge a_i\text{)}},
+    \qquad dp[0][0] = 1,\; dp[0][s] = 0 \text{ for } s > 0.
+\]
+Tracing $a = [2, 3, 5]$ up to $s = 5$ builds the tiny table below, landing cleanly on $dp[3][5] = \mathbf{2}$ (corresponding to $\{2, 3\}$ and $\{5\}$):
+
+\begin{center}
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabular}{>{\bfseries}l c c c c c c}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Items Considered}} & \textcolor{primaryblue}{\textbf{$s=0$}} & \textcolor{primaryblue}{\textbf{$s=1$}} & \textcolor{primaryblue}{\textbf{$s=2$}} & \textcolor{primaryblue}{\textbf{$s=3$}} & \textcolor{primaryblue}{\textbf{$s=4$}} & \textcolor{primaryblue}{\textbf{$s=5$}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$i = 0$ (none) & $1$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+$i = 1$ ($a_1 = 2$) & $1$ & $0$ & $1$ & $0$ & $0$ & $0$ \\
+$i = 2$ ($a_2 = 3$) & $1$ & $0$ & $1$ & $1$ & $0$ & $1$ \\
+$i = 3$ ($a_3 = 5$) & $1$ & $0$ & $1$ & $1$ & $0$ & $\mathbf{2}$ \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabular}
+\endgroup
+\end{center}
+
+\invariantbeat{Include/Exclude} $dp[i][s]$ stores the exact count of valid subsets chosen from the first $i$ items that reach state $s$ (count, sum, or remainder). Because it relies purely on additions, this exact two-branch pattern scales straight into subset-sum and knapsack counting DP (see \modlink{m06}{Module~06}).
 
 \subsection{New Group vs.\ Join Existing (Set Partitions / Stirling 2nd Kind)}
 
-Now suppose the problem partitions $n$ distinct items into $k$ non-empty unlabeled groups. Adding item $n$ last decouples the subproblem because any non-empty groups already formed by items $1 \dots n - 1$ are now distinguishable by who sits inside them:
+Now suppose a problem partitions $n$ distinct items into $k$ non-empty, unlabeled groups. When we add item $n$ last, any non-empty groups already formed by items $1 \dots n - 1$ are distinguishable by \emph{who sits inside them}, so item $n$ faces two disjoint choices---open a brand-new singleton group, or join one of the $k$ existing groups:
 \[
-    S(n, k) = S(n - 1, k - 1) + k \cdot S(n - 1, k),
-    \qquad S(0, 0) = 1.
+    dp[n][k] = dp[n - 1][k - 1] + k \cdot dp[n - 1][k].
 \]
-\invariantbeat{Group Partition} Item $n$ either opens a brand-new singleton group ($S(n - 1, k - 1)$) or picks one of the $k$ already-populated groups ($k \cdot S(n - 1, k)$).
+Write down all four base cases before coding so zero-boundary bugs never sneak into the table: $dp[0][0] = 1$ (one empty partition of zero items into zero groups), $dp[n][0] = 0$ for $n > 0$ (positive items need at least one group), $dp[0][k] = 0$ for $k > 0$ (empty input cannot form non-empty groups), and $dp[n][k] = 0$ for $k > n$ (you cannot have more non-empty groups than items).
+
+\examplebeat Filling the table up to $n = 3$ shows the multiplier $k$ at work. At $n = 3, k = 2$, we compute $dp[3][2] = dp[2][1] + 2 \cdot dp[2][2] = 1 + 2(1) = \mathbf{3}$: item $C$ either opens a singleton beside $\{A, B\}$ ($1$ way: $\{A,B\} \mid \{C\}$), or joins either group of $\{A\} \mid \{B\}$ ($2$ ways: $\{A,C\} \mid \{B\}$ or $\{A\} \mid \{B,C\}$).
+
+\begin{center}
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabular}{>{\bfseries}c c c c c}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{$n \backslash k$}} & \textcolor{primaryblue}{\textbf{$k=0$}} & \textcolor{primaryblue}{\textbf{$k=1$}} & \textcolor{primaryblue}{\textbf{$k=2$}} & \textcolor{primaryblue}{\textbf{$k=3$}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$n = 0$ & $1$ & $0$ & $0$ & $0$ \\
+$n = 1$ & $0$ & $1$ & $0$ & $0$ \\
+$n = 2$ & $0$ & $1$ & $1$ & $0$ \\
+$n = 3$ & $0$ & $1$ & $\mathbf{3}$ & $1$ \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabular}
+\endgroup
+\end{center}
+
+\textbf{When the Closed Form Breaks (Capped Group Sizes):} Section~2.12 gave an $O(k \log n)$ PIE closed form for $S(n, k)$, but it assumes every group may grow arbitrarily large. Suppose instead every team is \textbf{capped at size $\le 2$} (singletons or pairs only). Now item $n$ either stands alone ($dp[n - 1][k - 1]$) or pairs with one of the $n - 1$ earlier items to form a size-$2$ group ($(n - 1) \cdot dp[n - 2][k - 1]$). Check $n = 4, k = 2$: $dp[4][2] = dp[3][1] + 3 \cdot dp[2][1] = 0 + 3(1) = \mathbf{3}$ (the three pair-splits $\{A,B\}|\{C,D\}$, $\{A,C\}|\{B,D\}$, $\{A,D\}|\{B,C\}$), cleanly excluding the four $3 + 1$ splits inside $S(4, 2) = 7$.
+
+\invariantbeat{Group Partition} Item $n$ either creates a fresh group or joins an eligible existing group, letting you adapt the transition immediately when group capacities or labeled-bin rules break the PIE closed form.
 
 \subsection{Extremal Element Insertion (Visible Sticks / Unsigned Stirling 1st Kind)}
 \idxterm{Stirling Number!First Kind}
@@ -1567,11 +1617,32 @@ Every cycle leader is strictly larger than everything to its left, so the $k$ cy
 
 \subsection{Divide by Pivot (Catalan Convolution DP)}
 
-When a structure of size $n$ chooses a single pivot (such as the root of a tree or the matching bracket of the first \texttt{(}) that splits the remaining $n - 1$ elements into independent left ($i$) and right ($n - 1 - i$) subproblems, the DP transition sums over every pivot split:
+When a recursive structure of size $n$---such as a Binary Search Tree on $n$ keys, a polygon triangulation, or a balanced bracket string of $n$ pairs---picks a single canonical \textbf{pivot}, that pivot splits the remaining $n - 1$ elements into two completely independent subproblems: a left piece of size $i$ and a right piece of size $n - 1 - i$.
+
+Because every left layout pairs freely with every right layout (Rule of Product), and different pivot positions $i$ are mutually exclusive (Rule of Sum), the DP transition convolves all split sizes:
 \[
     dp[n] = \sum_{i=0}^{n-1} dp[i] \cdot dp[n - 1 - i], \qquad dp[0] = 1.
 \]
-Computing $dp[0 \dots N]$ via this nested loop runs in \textbf{$O(N^2)$ time and $O(N)$ space}---useful whenever extra constraints (like tree height bounds or forbidden splits) prevent using the $O(1)$ Catalan closed form.
+\examplebeat Tracing from $dp[0] = 1$ (one empty tree) up to $n = 3$ mirrors every root choice on keys $\{1, 2, 3\}$:
+\begin{itemize}[itemsep=1pt]
+    \item $dp[1] = dp[0]\,dp[0] = 1(1) = 1$,\qquad $dp[2] = dp[0]\,dp[1] + dp[1]\,dp[0] = 1(1) + 1(1) = 2$.
+    \item $dp[3] = dp[0]\,dp[2] + dp[1]\,dp[1] + dp[2]\,dp[0] = 1(2) + 1(1) + 2(1) = 2 + 1 + 2 = \mathbf{5}$.
+\end{itemize}
+Filling $dp[0 \dots N]$ with this nested loop takes \textbf{$O(N^2)$ time and $O(N)$ space}.
+
+\textbf{When the Closed Form Breaks (Bounded-Height BSTs):} If Section~2.11 already gave the $O(1)$ closed form $C_n = \frac{1}{n + 1}\binom{2n}{n}$, why ever pay $O(N^2)$ for a DP table? Watch what happens the moment an engineering constraint arrives: \emph{how many distinct BSTs on $n$ keys have \textbf{height at most $h$}} (where an empty tree has height $0$ and a single node has height $1$)?
+
+The closed form $\frac{1}{n + 1}\binom{2n}{n}$ is helpless---it cannot filter out skinny chains of height $n$. Yet the exact same pivot-split DP handles it by adding one dimension $h$, letting $dp[n][h]$ count BSTs on $n$ keys of height $\le h$:
+\[
+    dp[n][h] = \sum_{i=0}^{n-1} dp[i][h - 1] \cdot dp[n - 1 - i][h - 1] \quad (n \ge 1,\; h \ge 1),
+\]
+with base cases $dp[0][h] = 1$ for all $h \ge 0$ and $dp[n][0] = 0$ for all $n > 0$. Test $n = 3, h = 2$: at height $h = 1$, only $dp[0][1] = 1$ and $dp[1][1] = 1$ are nonzero ($dp[2][1] = 0$), so
+\[
+    dp[3][2] = dp[0][1]\,dp[2][1] + dp[1][1]\,dp[1][1] + dp[2][1]\,dp[0][1] = 1(0) + 1(1) + 0(1) = \mathbf{1}.
+\]
+Sanity-check on the whiteboard: of the $C_3 = 5$ BSTs on $\{1, 2, 3\}$, four are height-$3$ chains and only \textbf{one}---root $2$ with leaves $1$ and $3$---fits within height $2$! The same pivot-split loop also handles forbidden root keys (skip those $i$ values) and generalizes directly to Interval DP on arbitrary subarrays $[l, r]$ (see \modlink{m06}{Module~06}).
+
+\invariantbeat{Pivot Split} Fixing one canonical pivot decouples a size-$n$ structure into independent left and right subproblems whose counts multiply, and extra constraints (height caps, forbidden roots) simply add a dimension or filter the sum.
 
 \begin{tryitbox}{Debug}{Spot the Broken Stirling DP Table}{ex7}
 A programmer writes this DP to compute $S(n, k)$ (partitions of $n$ items into $k$ non-empty groups):
@@ -1609,20 +1680,20 @@ A product org has $8$ engineers and $5$ designers. How many $5$-person launch co
 \end{example}
 
 \Needspace*{7\baselineskip}
-\begin{example}[Secret Santa with One Self-Match (Derangements \& Partial Derangements)]
-Five coworkers draw names from a hat for a gift exchange.
-(a) Among $4$ coworkers, how many draws leave \emph{nobody} with their own name ($D_4$)?
-(b) Among all $5$ coworkers, how many draws leave \emph{exactly one} coworker drawing their own name?
+\begin{example}[Misrouted Server Configs (Derangements \& Partial Derangements)]
+A deployment script shuffles configuration files across a cluster of distinct hosts.
+(a) Across a $4$-host staging cluster, how many assignments leave \emph{no} host running its own config file ($D_4$)?
+(b) Across a $6$-host production cluster, how many assignments leave \emph{exactly $2$} hosts running their own config files while the other $4$ hosts each receive someone else's config?
 \begin{enumerate}
-    \item \textbf{Naive first instinct:} For (a), try multiplying $3 \times 3 \times 2 \times 1$ by picking ``not yourself'' slot by slot---but that breaks immediately because slot~2's choices depend on whether slot~1 stole slot~2's name!
-    \item \textbf{Structural diagnosis:} ``Nobody gets their own name'' is a pure derangement $D_n$. For (b), ``exactly $1$ fixed point'' is a partial derangement: choose who stays fixed ($\binom{5}{1}$), then derange the other $4$ ($D_4$).
+    \item \textbf{Naive first instinct:} For (a), try multiplying $3 \times 3 \times 2 \times 1$ by picking ``not your own config'' host by host---but that breaks immediately because host~2's remaining choices depend on whether host~1 took host~2's config!
+    \item \textbf{Structural diagnosis:} ``No host gets its own config'' is a pure derangement $D_n$. For (b), ``exactly $2$ fixed points'' is a partial derangement: choose which $2$ of the $6$ hosts keep their own config ($\binom{6}{2}$), then derange the remaining $6 - 2 = 4$ hosts ($D_4$).
     \item \textbf{Part (a) --- Compute $D_4$ via PIE (Section~2.10):}
     \[
         D_4 = 4!\left(1 - \frac{1}{1!} + \frac{1}{2!} - \frac{1}{3!} + \frac{1}{4!}\right)
             = 24 - 24 + 12 - 4 + 1 = \mathbf{9}.
     \]
     \item \textbf{Cross-check via recurrence:} $D_0 = 1$, $D_1 = 0$, $D_2 = 1(0 + 1) = 1$, $D_3 = 2(1 + 0) = 2$, $D_4 = 3(2 + 1) = 9$.
-    \item \textbf{Part (b) --- Exactly $1$ self-match among $5$ coworkers:} Pick which $1$ of $5$ coworkers draws their own name ($\binom{5}{1} = 5$ ways) and derange the other $4$ ($D_4 = 9$ ways): $5 \times 9 = \mathbf{45}$ draws (out of $5! = 120$).
+    \item \textbf{Part (b) --- Exactly $2$ fixed hosts among $6$:} Pick which $2$ of the $6$ hosts keep their own config ($\binom{6}{2} = \frac{6 \times 5}{2} = 15$ ways) and derange the other $4$ ($D_4 = 9$ ways): $15 \times 9 = \mathbf{135}$ assignments (out of $6! = 720$).
 \end{enumerate}
 \end{example}
 
