@@ -481,7 +481,7 @@ All inter-stage text handoffs live in `.agents/scratch/<module_id>/` (strictly *
        ```
        Confirm **0 hits** outside Further Reading external-site descriptions and immutable historical Version History rows.
   2. **Full Independent Python Math Audit:** Run a temporary Python script in `<external_temp_dir>` independently verifying **every** numerical example, trace, formula sanity check, and exercise solution in the revised chapter (both existing and newly added). Write the concise verification log to `.agents/scratch/<module_id>/stage4/python_audit_summary.md` and delete the temp script.
-  3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E1.3, E2.5, E3.6, E4.5, E5.3**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
+  3. **Phase-Boundary `--book` Gate:** Run `python3 learning_materials/verify_learning_materials.py --book --strict-dir` at the end of every Phase (**E1.1, E1.3, E2.5, E3.6, E4.5, E5.3, E6.2**) AND immediately whenever any preamble package/TikZ library or `00.*` file was modified.
   4. **3-Agent Post-Write Review & Sign-Off (Hard Cap: Max 2 Rounds):**
      Launch **3 fresh read-only Post-Write Auditors in parallel** using **Templates S4-1 through S4-3** above (`post-human`, `post-scholar`, `post-tech-visual`), passing explicit `<external_temp_dir>/after/` PNG paths (batched $\le 6$ PNGs if needed) to `post-tech-visual`. Save their raw reports to `.agents/scratch/<module_id>/stage4/r1_post_{human,scholar,tech_visual}.md` (or `r2_*` in Round 2), then delete `<external_temp_dir>/after/` PNGs immediately.
      - **Strict Post-Write Contract:** All three must return `VERDICT: PASS` (zero remaining `[B#]`/`[M#]`/`[E#]` gaps, zero `NEW-REGRESSION` defects, and zero `THIN-OR-DRY` vetoes). **Adding unrelated new topics (`[EXPANSION]` scope creep) is banned in Stage 4, while deepening any thin/dry already-included topic flagged by `post-human` is mandatory.**
@@ -497,9 +497,9 @@ All inter-stage text handoffs live in `.agents/scratch/<module_id>/` (strictly *
 
 ---
 
-## Special Module Adaptation Rules (Phase E5)
+## Special Module Adaptation Rules (Phases E5 & E6)
 
-The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `01.`–`17.` 9-section topic skeleton—adapt both Stage-1 and Stage-4 templates explicitly:
+The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not** follow the `01.`–`17.` 9-section topic skeleton, and `00.data_structures.tex` (`00C`) is a **greenfield** topic monograph—adapt Stage-1–4 templates explicitly:
 
 - **`00.cpp_reference.tex` (E5.1):**
   - Exempt from the 9-section topic skeleton, 6-mode/11–14 drill quota, Practice Sheet, Glossary, and Further Reading (`00B` uses an 8-section reference layout, `\whybeat`, and inline drills + Solutions).
@@ -513,6 +513,14 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
   - Recount total verified C++23 listings (`verify_learning_materials.py --all --cpp`) and update the hardcoded count on `L379`; update `17 Self-Contained Algorithmic Monographs` (`L378`) $\to$ `17 Connected Algorithmic Monographs`.
   - Verify all 3 interactivity lines (`L383, L396, L611`, including `"collapsible PDF sidebar bookmarks"` / `"clickable"`) are 100% print-native.
   - Render only targeted sample pages (`--pages 1,2,3,4,...` covering Cover, Study Roadmap, Master TOC, spot-checked openers, and Alphabetical Concept Index) — never render all 350+ pages!
+- **`00.data_structures.tex` (`00C` / `m00c`, Phase E6.1 — Greenfield Topic Monograph):**
+  - **Full topic monograph structure:** Despite carrying the `00.` foundational prefix (`m00c`), `00.data_structures.tex` follows the **full Front Matter + 9 Numbered Core Sections + 3 Unnumbered Back-Matter Sections** skeleton starting verbatim from `.agents/skills/learning-materials/references/canonical_preamble.tex`, with `m00c_`-prefixed non-`sol:` labels (`\label{fig:m00c_...}`, `\label{sec:m00c_...}`), full 6-mode `tryitbox` + Practice Sheet suite, and `YYYY-MM-DD | Document created.` as its initial Version History row.
+  - **Greenfield Stage-Gated Mapping (still strictly 1 Stage / User Prompt, persisted in `.agents/scratch/m00c/`):**
+    - *Stage 1 (Architecture & Scope Blueprint — replaces Blind Review of legacy `.tex`):* Draft `.agents/scratch/m00c/blueprint.md` defining the section outline, Home vs. Consumer boundaries (never duplicating derivations owned by `00B`, `07`, `09`, `11`, `13`, `14`–`16`), TikZ diagram list, Section 5 C++23 listing list, worked examples, 6-mode drill lineup, and `\idxterm` taxonomy; run a lightweight read-only design sanity check (Human + Programmer + Scholar) on the blueprint to catch gaps early before authoring.
+    - *Stage 2 (Blueprint Lock-In, Python Trace Prototyping & Authoring Brief):* Prototype every worked example, pointer rewiring trace, amortized-analysis calculation, and exercise answer in Python, then lock `.agents/scratch/m00c/revision_brief.md` with `C++ Work Needed: YES` and `Diagram Work Needed: YES`.
+    - *Stage 3A (`cpp-engineer` + `diagram-artist`):* Author and compile-verify (plus unit-test with ASan/UBSan on edge cases like empty lists, 1-node lists, cycles, hash collisions, capacity-1 LRU cache) all Section 5 C++23 listings (`stage3/sec5_code.tex`) and all TikZ memory/pointer/bucket diagrams (`stage3/diagrams.tex`).
+    - *Stage 3B (`prose-writer`):* Author `learning_materials/00.data_structures.tex` fresh from `canonical_preamble.tex` under the calibrated "Human-to-Human" rubric, embedding `stage3/sec5_code.tex` and `stage3/diagrams.tex` verbatim for 100% Prose-to-Code Parity.
+    - *Stage 4 (Hard Verification, Full Python Audit, 3-Agent Post-Write Sign-Off & Cleanup):* Identical to standard Stage 4 (`verify_learning_materials.py`, interactivity grep, full Python audit, 3-Agent Post-Write Review with `post-human` veto gate, max 2 rounds, cleanup).
 
 ---
 
@@ -574,10 +582,28 @@ The two `00.` meta guides and `complete_study_guide.tex` do **not** follow the `
 ### Phase E5: Meta Guides & Full Compendium Finalization
 - [ ] **E5.1** `learning_materials/00.cpp_reference.tex` *(apply Special Module Adaptation Rules above)*.
 - [ ] **E5.2** `learning_materials/00.problem_solving_guide.tex` *(Full 5-Persona Editorial Review & Post-Phase-4 Rule Alignment — apply Special Module Adaptation Rules, scrub all 8 reader-facing interactivity lines, and drain the Pending Sync Queue below)*.
-- [ ] **E5.3 Full Compendium Rebuild & Final Audit:**
+- [ ] **E5.3 Full Compendium Rebuild & Existing-19 Audit:**
   - Update `complete_study_guide.tex` L378–379 (`17 Connected Algorithmic Monographs` + exact recounted verified C++23 listings) and verify zero interactivity wording remains across the entire book.
   - Run `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings, 0 unresolved `??`).
-  - Visually inspect targeted sample pages (`--pages`) of `complete_study_guide.pdf` (Cover, Study Roadmap, Master TOC, spot-checked module openers, and Alphabetical Concept Index).
+  - Visually inspect targeted sample pages (`--pages`) of `complete_study_guide.pdf` (Cover, Study Roadmap, Master TOC, spot-checked module openers, and Alphabetical Concept Index) before advancing to **Phase E6**.
+
+### Phase E6: New Foundational Module — `00.data_structures.tex` (`00C`) & Compendium Integration
+- [ ] **E6.1 Author New Monograph `learning_materials/00.data_structures.tex` (`00C` / `m00c`)** *(Stage-Gated: 1 Stage / User Prompt — apply Greenfield Adaptation Rules above)*:
+  - **Target Scope (Strict Home vs. Consumer Boundary — no duplicating derivations from `00B`, `07`, `09`, `11`, `13`, `14`–`16`):**
+    1. *Memory Models & Contiguous Arrays:* Stack vs. heap, cache locality, dynamic array amortized $O(1)$ doubling (accounting / potential intuition), in-place shifts/rotations, and circular ring buffers.
+    2. *Linked Lists (Singly & Doubly Linked — Deep Core Focus):* Node layout & pointer-rewiring discipline (draw arrows before editing pointers), **Dummy / Sentinel Head** trick, **In-Place Reversal** (`prev`/`curr`/`next` iterative, recursive, sub-list `[L, R]`, and $k$-group reversal), **Fast & Slow Pointers on Lists** (exact odd/even middle, merge-sort split, $k$-th from end, palindrome check; cross-referencing `\modlink{m13}{Module~13}` for Floyd's cycle-entry proof), **Merging, Partitioning, Splicing & Deep-Copy with Random Pointers**, **Doubly Linked Lists** (circular sentinel head/tail, $O(1)$ detach/splice/move-to-front), and **C++23 Ownership & Memory Safety** (raw `ListNode*` for standard problem interfaces vs. `std::unique_ptr`, arena/index-pool lists, and `std::list`/`std::forward_list` cross-referenced to `\modlink{m00b}{Module~00B}`).
+    3. *Foundational Stacks, Queues & Deques:* LIFO/FIFO invariants, array vs. linked vs. circular-buffer backing, balanced-brackets/parsing stacks, Min-Stack, Queue-via-Two-Stacks (cross-referencing `\modlink{m11}{Module~11}` for monotonic variants).
+    4. *Hash Tables (Hash Maps & Hash Sets):* Buckets, separate chaining vs. open addressing, load factor & amortized $O(1)$ rehashing, worst-case $O(N)$ collision traps & custom/randomized hashing, and core problem-modeling patterns (complement lookup, frequency/grouping maps, first-seen index maps).
+    5. *Composite Structures:* **LRU Cache** (Hash Map + Doubly Linked List for $O(1)$ `get`/`put`) and **$O(1)$ Insert / Delete / GetRandom** (Hash Map + Dynamic Array swap-with-last).
+    6. *Gateway Map to Specialized Structures:* Concise routing table handing off to `\modlink{m07}{Module~07}` (DSU), `\modlink{m09}{Module~09}` (Trie), `\modlink{m11}{Module~11}` (Monotonic Stacks/Queues), `\modlink{m14}{Module~14}` (Heaps), `\modlink{m15}{Module~15}` (Trees/BSTs), and `\modlink{m16}{Module~16}` (Fenwick/Segment Trees).
+  - **Deliverables:** `learning_materials/00.data_structures.tex` and `learning_materials/00.data_structures.pdf` passing `verify_learning_materials.py --strict-dir --cpp --pdf`, full Python trace/complexity audit, PNG visual inspection, and unanimous 3-Agent Post-Write Sign-Off (`post-human` veto gate).
+- [ ] **E6.2 Compendium, Triage Guide & Skill Integration (Final Sync & `--book` Audit):**
+  - Update `learning_materials/00.problem_solving_guide.tex`: register `00C. Data Structures` (`\modlink{m00c}{...}`) in the Module Registry, add Linked List / Stack-Queue / Hash Table / LRU Cache / Randomized Set symptom & complexity rows, append one `YYYY-MM-DD` Version History row, compile, and visually verify updated pages.
+  - Update `learning_materials/00.cpp_reference.tex`: add `\modlink{m00c}{Module~00C}` cross-references in Section 1 (Containers and Memory Growth), append one `YYYY-MM-DD` Version History row, and recompile cleanly.
+  - Update `learning_materials/complete_study_guide.tex`: expand Track 0 of the Visual Study Roadmap DAG from 2 cards (`00A`, `00B`) to 3 cards (`00A`, `00B`, `00C`), add `\includemodule{m00c}{00C. Data Structures}{Module 00C: Data Structures}{00.data_structures.tex}`, and update cover counts (`20 Modules` + exact recounted verified C++23 listings).
+  - Update `.agents/skills/learning-materials/SKILL.md`: add `00.data_structures.tex`/`.pdf` and canonical target ID `m00c` to the File Naming & `\modlink` registries.
+  - Run `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings, 0 unresolved `??`).
+  - Visually inspect targeted sample pages (`--pages`) of `complete_study_guide.pdf` (Cover, 3-card Track 0 Study Roadmap, Master TOC, `00C` opener & diagram pages, and Alphabetical Concept Index).
   - Mark this plan complete and hand off cleanly to **Phase 5: Catch2 v3 Blank-Skeleton Katas** in `.agents/plans/learning_materials_v2_upgrades.md`.
 
 ---
@@ -638,4 +664,6 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E4.5:** `17.computational_geometry.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E5.1:** `00.cpp_reference.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E5.2:** `00.problem_solving_guide.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E5.3:** `complete_study_guide.pdf` Final Rebuild & Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
+| **E5.3:** `complete_study_guide.pdf` Existing-19 Rebuild & Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
+| **E6.1:** New Module `00.data_structures.tex` (`00C` / `m00c`) | `[ ]` *(Blueprint)* | `[ ]` | `[ ]` | `[ ]` |
+| **E6.2:** `00C` Compendium, `00A`/`00B`, `SKILL.md` Sync & Final `--book` Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
