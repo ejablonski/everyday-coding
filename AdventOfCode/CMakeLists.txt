@@ -1,4 +1,15 @@
 add_executable(AdventOfCodeSolutions
+    2024/day01/day01_tests.cpp
+    2024/day02/day02_tests.cpp
+    2024/day03/day03_tests.cpp
+    2024/day04/day04_tests.cpp
+    2024/day05/day05_tests.cpp
+    2024/day06/day06_tests.cpp
+    2024/day07/day07_tests.cpp
+    2024/day08/day08_tests.cpp
+    2024/day09/day09_tests.cpp
+    2024/day11/day11_tests.cpp
+    2024/day12/day12_tests.cpp
     2026/day01/day01_tests.cpp
     2026/day02/day02_tests.cpp
     2026/day03/day03_tests.cpp
