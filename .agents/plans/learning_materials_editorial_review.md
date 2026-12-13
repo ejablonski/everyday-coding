@@ -631,6 +631,12 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"GCD after adding shift x to all elements"` / `"GCD after deleting one element"` $\to$ Difference-Invariant GCD ($\gcd(a_1 + x, D)$) / Prefix-Suffix GCD (`\modlink{m03}{Mod.~03}`).
   - `"trailing zeros of n!"` / `"highest power of prime p dividing n! or C(n, k)"` $\to$ Legendre's Formula $O(\log_p n)$ (`\modlink{m03}{Mod.~03}`).
   - `"single primality test for 10^{14} < N < 2^{64}"` $\to$ 12-Base Deterministic Miller--Rabin (`\modlink{m03}{Mod.~03}`).
+- *(From E2.3 `04.sequences_and_series.tex`):* Add symptom rows & notes routing to `\modlink{m04}{Mod.~04}`:
+  - `"count subarrays with sum divisible by k (with negatives)"` / `"longest subarray with equal 0s and 1s"` $\to$ Prefix Sum + Hash Map (`((pref % k) + k) % k` / `0 -> -1` + earliest-index map, `\modlink{m04}{Mod.~04}`).
+  - `"max concurrent intervals / peak load over huge coordinates up to 10^{18}"` $\to$ Sparse Event-Sweep Difference Array $O(Q \log Q)$ (`\modlink{m04}{Mod.~04}`).
+  - `"batch add v to submatrices on a static 2D grid"` $\to$ 2D Difference Array ($O(1)$ 4-corner update + $O(RC)$ sweep, `\modlink{m04}{Mod.~04}`).
+  - `"static range XOR queries"` / `"product or aggregate of all elements except A[i] without division"` $\to$ Prefix XOR / Prefix-Suffix Split (`\modlink{m04}{Mod.~04}`).
+  - Constraint Sieve note: nested divisor/multiple loops $\sum_{d=1}^{N} \lfloor N/d \rfloor = N \cdot H_N$ run in $O(N \log N)$ via Harmonic Series (`\modlink{m04}{Mod.~04}`).
 
 ---
 
