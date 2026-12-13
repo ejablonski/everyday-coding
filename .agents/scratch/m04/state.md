@@ -3,11 +3,12 @@
 - **Target File:** `learning_materials/04.sequences_and_series.tex`
 - **Module ID:** `m04`
 - **Baseline Pages:** 34
-- **Diagram Work Needed:** `YES`
-- **C++ Work Needed:** `YES`
+- **Current Pages (Stage 4 R1):** 52
+- **Diagram Work Needed:** `YES` *(DONE in Stage 3A; 0 R1 defects)*
+- **C++ Work Needed:** `YES` *(DONE in Stage 3A; 0 R1 defects)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-13)`
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-13)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2026-12-13)`
 - **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2026-12-13)`
-- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 4 for E2.3 (m04)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `REVISE_R1` *(post-scholar PASS, post-tech-visual PASS, post-human REVISE: 4 prose/example items)*
+- **Next Prompt to Resume:** `Run Stage 4-Revise (Round 2) for E2.3 (m04)`
