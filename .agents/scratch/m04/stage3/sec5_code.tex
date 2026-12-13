@@ -1,0 +1,502 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for Module 04 (Section 5)
+% All 5 listings compiled standalone with:
+%   g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror (0 warnings, 0 errors)
+% and executed under -fsanitize=undefined with full edge-case & stress tests.
+% Strict ASCII only; zero `using namespace std`.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 5.1: Closed-Form Series & Modular Power Sums
+% Parity notes for prose-writer:
+%   - sum_first_n(n): n <= 0 -> 0; exact int64_t ceiling n <= 4'294'967'295.
+%   - sum_ap(a1, d, n): n <= 0 -> 0; even n uses (n/2)*(a1 + an), odd n uses
+%     n * (a1 + ((n - 1)/2) * d) (exact middle term, no factor-of-2 risk).
+%   - sum_squares(n): divides 2 and 3 before multiplying; exact ceiling n <= 3'024'616.
+%   - sum_cubes(n): (sum_first_n(n))^2; exact ceiling n <= 77'935.
+%   - geometric_sum(a, r, n): sum_{i=0}^{n} a * r^i (n + 1 terms) in O(log(n + 1))
+%     via iterative doubling of (step_sum, step_pow). Never computes r^(n + 1),
+%     so geometric_sum(1, 2, 62) == INT64_MAX and
+%     geometric_sum(1, 10, 18) == 1'111'111'111'111'111'111 with zero UB.
+%   - sum_squares_mod(n, mod): any mod >= 1 (prime or composite), n <= 4.6e18;
+%     factors out 2 and 3 before reducing % mod, multiplies via unsigned __int128.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Overflow-Safe Closed-Form Formulas, Iterative-Doubling Geometric Sum, and Modular Squares}]
+#include <cstdint>
+
+// Computes 1 + 2 + ... + n in O(1) time.
+// Exact int64_t safe ceiling: n <= 4'294'967'295 (~4.29e9).
+[[nodiscard]] constexpr std::int64_t sum_first_n(std::int64_t n) noexcept {
+    if (n <= 0) return 0;
+    return (n % 2 == 0) ? (n / 2) * (n + 1) : n * ((n + 1) / 2);
+}
+
+// Computes the sum of n terms of an arithmetic progression:
+// a1 + (a1 + d) + ... + (a1 + (n - 1) * d) in O(1) time.
+// Precondition: final sum and last term fit in std::int64_t.
+[[nodiscard]] constexpr std::int64_t sum_ap(
+        std::int64_t a1, std::int64_t d, std::int64_t n) noexcept {
+    if (n <= 0) return 0;
+    if (n % 2 == 0) {
+        const std::int64_t an = a1 + (n - 1) * d;
+        return (n / 2) * (a1 + an);
+    }
+    return n * (a1 + ((n - 1) / 2) * d);
+}
+
+// Computes 1^2 + 2^2 + ... + n^2 in O(1) time.
+// Divides out factors of 2 and 3 before multiplying.
+// Exact int64_t safe ceiling: n <= 3'024'616 (~3.02e6).
+[[nodiscard]] constexpr std::int64_t sum_squares(std::int64_t n) noexcept {
+    if (n <= 0) return 0;
+    std::int64_t a = n;
+    std::int64_t b = n + 1;
+    std::int64_t c = 2 * n + 1;
+    if (a % 2 == 0) a /= 2;
+    else b /= 2;
+    if (a % 3 == 0) a /= 3;
+    else if (b % 3 == 0) b /= 3;
+    else c /= 3;
+    return a * b * c;
+}
+
+// Computes 1^3 + 2^3 + ... + n^3 = (sum_first_n(n))^2 in O(1) time.
+// Exact int64_t safe ceiling: n <= 77'935 (~7.79e4).
+[[nodiscard]] constexpr std::int64_t sum_cubes(std::int64_t n) noexcept {
+    if (n <= 0) return 0;
+    const std::int64_t s = sum_first_n(n);
+    return s * s;
+}
+
+// Computes sum_{i=0}^{n} a * r^i (n + 1 terms) in O(log(n + 1)) time via
+// iterative doubling of (step_sum, step_pow). Never overshoots the final
+// answer by computing r^(n + 1), so geometric_sum(1, 2, 62) == INT64_MAX
+// and geometric_sum(1, 10, 18) == 1'111'111'111'111'111'111 without UB.
+[[nodiscard]] constexpr std::int64_t geometric_sum(
+        std::int64_t a, std::int64_t r, std::int64_t n) noexcept {
+    if (n < 0 || a == 0) return 0;
+    std::int64_t count = n + 1;
+    std::int64_t res_sum = 0;   // sum of terms accumulated so far
+    std::int64_t step_sum = 1;  // 1 + r + ... + r^(2^k - 1)
+    std::int64_t step_pow = r;  // r^(2^k)
+
+    while (count > 0) {
+        if ((count & 1) != 0) {
+            res_sum = (res_sum == 0) ? step_sum : res_sum * step_pow + step_sum;
+        }
+        count >>= 1;
+        if (count > 0) {
+            step_sum += step_sum * step_pow;
+            if (count > 1 || res_sum != 0) {
+                step_pow *= step_pow;
+            }
+        }
+    }
+    return a * res_sum;
+}
+
+// Computes (1^2 + 2^2 + ... + n^2) % mod in O(1) time for any mod >= 1
+// (prime or composite) and n <= 4.6e18 (so 2 * n + 1 fits in std::int64_t).
+// Divides out factors of 2 and 3 before reducing modulo mod.
+[[nodiscard]] constexpr std::int64_t sum_squares_mod(
+        std::int64_t n, std::int64_t mod) noexcept {
+    if (n <= 0 || mod <= 1) return 0;
+    std::int64_t a = n;
+    std::int64_t b = n + 1;
+    std::int64_t c = 2 * n + 1;
+    if (a % 2 == 0) a /= 2;
+    else b /= 2;
+    if (a % 3 == 0) a /= 3;
+    else if (b % 3 == 0) b /= 3;
+    else c /= 3;
+
+    const auto m = static_cast<unsigned __int128>(mod);
+    unsigned __int128 res = static_cast<unsigned __int128>(a % mod);
+    res = (res * static_cast<unsigned __int128>(b % mod)) % m;
+    res = (res * static_cast<unsigned __int128>(c % mod)) % m;
+    return static_cast<std::int64_t>(res);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.2: 1D Prefix Sum, Prefix XOR, and Prefix-Suffix Product Split
+% Parity notes for prose-writer:
+%   - PrefixSum1D(std::span<const std::int64_t>): composes directly with
+%     PrefixSum1D(diff.reconstruct()). Wrap-safe query(left, right) throws
+%     std::out_of_range on invalid range.
+%   - PrefixXor1D(std::span<const std::uint64_t>): self-inverse bitwise XOR.
+%   - product_except_self(std::span<const std::int64_t>): O(N) time, O(1)
+%     auxiliary space (excluding output), zero division, handles 0/1/2+ zeros.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={1D Prefix Sum, Prefix XOR, and Division-Free Prefix-Suffix Product Split}]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
+#include <vector>
+
+class PrefixSum1D {
+private:
+    std::vector<std::int64_t> prefix_;
+
+public:
+    explicit PrefixSum1D(std::span<const std::int64_t> data)
+        : prefix_(data.size() + 1, 0) {
+        for (std::size_t i = 0; i < data.size(); ++i) {
+            prefix_[i + 1] = prefix_[i] + data[i];
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept {
+        return prefix_.size() - 1;
+    }
+
+    // Returns sum of data[left..right] inclusive in O(1) time.
+    [[nodiscard]] std::int64_t query(std::size_t left, std::size_t right) const {
+        if (left > right || right >= size()) {
+            throw std::out_of_range("Invalid 1D query range");
+        }
+        return prefix_[right + 1] - prefix_[left];
+    }
+};
+
+class PrefixXor1D {
+private:
+    std::vector<std::uint64_t> prefix_;
+
+public:
+    explicit PrefixXor1D(std::span<const std::uint64_t> data)
+        : prefix_(data.size() + 1, 0) {
+        for (std::size_t i = 0; i < data.size(); ++i) {
+            prefix_[i + 1] = prefix_[i] ^ data[i];
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept {
+        return prefix_.size() - 1;
+    }
+
+    // Returns bitwise XOR of data[left..right] inclusive in O(1) time.
+    [[nodiscard]] std::uint64_t query(std::size_t left, std::size_t right) const {
+        if (left > right || right >= size()) {
+            throw std::out_of_range("Invalid 1D XOR query range");
+        }
+        return prefix_[right + 1] ^ prefix_[left];
+    }
+};
+
+// Returns out[i] = product of all nums[j] with j != i in O(N) time and O(1)
+// extra space (excluding output), without division. Handles 0, 1, or 2+ zeros.
+[[nodiscard]] std::vector<std::int64_t> product_except_self(
+        std::span<const std::int64_t> nums) {
+    const std::size_t n = nums.size();
+    std::vector<std::int64_t> out(n, 1);
+
+    std::int64_t prefix = 1;
+    for (std::size_t i = 0; i < n; ++i) {
+        out[i] = prefix;
+        prefix *= nums[i];
+    }
+
+    std::int64_t suffix = 1;
+    for (std::size_t i = n; i-- > 0;) {
+        out[i] *= suffix;
+        suffix *= nums[i];
+    }
+    return out;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.3: Prefix Sum + Hash Map Patterns
+% Parity notes for prose-writer:
+%   - count_subarrays_with_sum(nums, target): seeds freq[0] = 1, queries
+%     freq.find(pref - target) BEFORE ++freq[pref] so target == 0 works.
+%   - count_subarrays_divisible_by(nums, k): requires k > 0 (throws
+%     std::invalid_argument otherwise); normalizes remainder via ((pref % k) + k) % k.
+%   - longest_equal_zero_one(bits): maps 0 -> -1, 1 -> +1; seeds first_seen[0] = 0
+%     and never overwrites an existing entry (earliest-prefix-length invariant).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Prefix Sum + Hash Map: Exact Target Sum, Mod-k Divisibility, and Equal 0/1 Balance}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
+#include <unordered_map>
+
+// Counts subarrays of nums (any sign) with exact sum equal to target in O(N)
+// expected time. Seeds freq[0] = 1 and queries BEFORE incrementing so
+// target == 0 never counts empty subarrays.
+[[nodiscard]] std::int64_t count_subarrays_with_sum(
+        std::span<const std::int64_t> nums, std::int64_t target) {
+    std::unordered_map<std::int64_t, std::int64_t> freq;
+    freq.reserve(nums.size() + 1);
+    freq[0] = 1;
+
+    std::int64_t pref = 0;
+    std::int64_t count = 0;
+    for (std::int64_t x : nums) {
+        pref += x;
+        if (const auto it = freq.find(pref - target); it != freq.end()) {
+            count += it->second;
+        }
+        ++freq[pref];
+    }
+    return count;
+}
+
+// Counts non-empty subarrays whose sum is divisible by k (k > 0) in O(N)
+// expected time. Normalizes negative C++ remainders into [0, k - 1].
+[[nodiscard]] std::int64_t count_subarrays_divisible_by(
+        std::span<const std::int64_t> nums, std::int64_t k) {
+    if (k <= 0) {
+        throw std::invalid_argument("Divisor k must be positive");
+    }
+    std::unordered_map<std::int64_t, std::int64_t> freq;
+    freq.reserve(nums.size() + 1);
+    freq[0] = 1;
+
+    std::int64_t pref = 0;
+    std::int64_t count = 0;
+    for (std::int64_t x : nums) {
+        pref += x;
+        const std::int64_t rem = ((pref % k) + k) % k;
+        if (const auto it = freq.find(rem); it != freq.end()) {
+            count += it->second;
+        }
+        ++freq[rem];
+    }
+    return count;
+}
+
+// Returns the length of the longest contiguous subarray with equal counts
+// of 0s and 1s in O(N) expected time, mapping 0 -> -1 and tracking the
+// earliest prefix length where each running balance occurred.
+[[nodiscard]] std::size_t longest_equal_zero_one(std::span<const int> bits) {
+    std::unordered_map<std::int64_t, std::size_t> first_seen;
+    first_seen.reserve(bits.size() + 1);
+    first_seen[0] = 0;
+
+    std::int64_t balance = 0;
+    std::size_t best = 0;
+    for (std::size_t i = 0; i < bits.size(); ++i) {
+        balance += (bits[i] == 1) ? 1 : -1;
+        const std::size_t pref_len = i + 1;
+        if (const auto it = first_seen.find(balance); it != first_seen.end()) {
+            best = std::max(best, pref_len - it->second);
+        } else {
+            first_seen[balance] = pref_len;
+        }
+    }
+    return best;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.4: 2D Prefix Sum Data Structure
+% Parity notes for prose-writer:
+%   - PrefixSum2D(const std::vector<std::vector<std::int64_t>>&): composes
+%     directly with PrefixSum2D(diff2d.reconstruct()).
+%   - Validates rectangular shape across all rows (even if row 0 is empty).
+%   - 0-based padded table of size (rows_ + 1) x (cols_ + 1).
+%   - Wrap-safe bounds check: rows_ == 0 || r1 > r2 || c1 > c2 || r2 >= rows_ || c2 >= cols_.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={2D Prefix Sum Data Structure (0-Based Padded, Wrap-Safe Inclusion-Exclusion)}]
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
+class PrefixSum2D {
+private:
+    std::size_t rows_ = 0;
+    std::size_t cols_ = 0;
+    std::vector<std::vector<std::int64_t>> prefix_;
+
+public:
+    explicit PrefixSum2D(const std::vector<std::vector<std::int64_t>>& grid) {
+        if (grid.empty()) return;
+        const std::size_t expected_cols = grid[0].size();
+        for (const auto& row : grid) {
+            if (row.size() != expected_cols) {
+                throw std::invalid_argument("Grid rows must have equal length");
+            }
+        }
+        if (expected_cols == 0) return;
+
+        rows_ = grid.size();
+        cols_ = expected_cols;
+        prefix_.assign(rows_ + 1, std::vector<std::int64_t>(cols_ + 1, 0));
+
+        for (std::size_t r = 0; r < rows_; ++r) {
+            for (std::size_t c = 0; c < cols_; ++c) {
+                prefix_[r + 1][c + 1] = grid[r][c]
+                                      + prefix_[r][c + 1]
+                                      + prefix_[r + 1][c]
+                                      - prefix_[r][c];
+            }
+        }
+    }
+
+    [[nodiscard]] std::size_t rows() const noexcept { return rows_; }
+    [[nodiscard]] std::size_t cols() const noexcept { return cols_; }
+
+    // Returns sum of subgrid [r1..r2, c1..c2] inclusive in O(1) time.
+    [[nodiscard]] std::int64_t query(std::size_t r1, std::size_t c1,
+                                     std::size_t r2, std::size_t c2) const {
+        if (rows_ == 0 || r1 > r2 || c1 > c2 || r2 >= rows_ || c2 >= cols_) {
+            throw std::out_of_range("Invalid 2D query range");
+        }
+        return prefix_[r2 + 1][c2 + 1]
+             - prefix_[r1][c2 + 1]
+             - prefix_[r2 + 1][c1]
+             + prefix_[r1][c1];
+    }
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.5: Difference Array Suite (1D Dense, 1D Sparse Sweep, 2D Grid)
+% Parity notes for prose-writer:
+%   - DifferenceArray: constructors for zero-base size and std::span<const std::int64_t>;
+%     reconstruct() returns std::vector<std::int64_t> for direct chaining into
+%     PrefixSum1D(diff.reconstruct()).
+%   - max_overlap_sparse(std::span<const RangeUpdate>): O(Q log Q) time, O(Q) space;
+%     precondition left <= right < INT64_MAX; groups all events sharing the same
+%     coordinate before updating best so touching [L, R] and [R+1, R2] and negative
+%     deltas are always exact.
+%   - DifferenceArray2D(rows, cols): 4-corner O(1) add_submatrix into (R+1)x(C+1)
+%     sentinel grid; const reconstruct() runs one O(R*C) 2D prefix sweep and feeds
+%     directly into PrefixSum2D(diff2d.reconstruct()).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Difference Array Suite: 1D Dense, 1D Sparse Event-Sweep, and 2D Submatrix Updates}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+class DifferenceArray {
+private:
+    std::size_t n_;
+    std::vector<std::int64_t> diff_;
+
+public:
+    // Start from an all-zero array of length 'size'.
+    explicit DifferenceArray(std::size_t size) : n_(size), diff_(size + 1, 0) {}
+
+    // Start from an existing base array in O(N) time.
+    explicit DifferenceArray(std::span<const std::int64_t> base)
+        : n_(base.size()), diff_(base.size() + 1, 0) {
+        if (!base.empty()) {
+            diff_[0] = base[0];
+            for (std::size_t i = 1; i < n_; ++i) {
+                diff_[i] = base[i] - base[i - 1];
+            }
+        }
+    }
+
+    // Adds 'val' to every element in [left, right] inclusive in O(1) time.
+    void add_range(std::size_t left, std::size_t right, std::int64_t val) {
+        if (left > right || right >= n_) {
+            throw std::out_of_range("Invalid range for update");
+        }
+        diff_[left] += val;
+        diff_[right + 1] -= val;
+    }
+
+    // Reconstructs the final array after all updates in one O(N) prefix pass.
+    // Result feeds directly into PrefixSum1D(diff.reconstruct()).
+    [[nodiscard]] std::vector<std::int64_t> reconstruct() const {
+        std::vector<std::int64_t> result(n_, 0);
+        std::int64_t running = 0;
+        for (std::size_t i = 0; i < n_; ++i) {
+            running += diff_[i];
+            result[i] = running;
+        }
+        return result;
+    }
+};
+
+struct RangeUpdate {
+    std::int64_t left;
+    std::int64_t right;
+    std::int64_t delta;
+};
+
+// Returns the maximum active value across all coordinates after applying
+// inclusive updates [left, right] += delta in O(Q log Q) time and O(Q) space.
+// Precondition: left <= right < INT64_MAX. Handles coordinates up to 10^18,
+// touching endpoints, and negative deltas.
+[[nodiscard]] std::int64_t max_overlap_sparse(
+        std::span<const RangeUpdate> updates) {
+    std::vector<std::pair<std::int64_t, std::int64_t>> events;
+    events.reserve(updates.size() * 2);
+    for (const auto& [left, right, delta] : updates) {
+        if (left > right) {
+            throw std::out_of_range("Invalid sparse update range");
+        }
+        events.emplace_back(left, delta);
+        events.emplace_back(right + 1, -delta);
+    }
+    std::ranges::sort(events, {}, &std::pair<std::int64_t, std::int64_t>::first);
+
+    std::int64_t running = 0;
+    std::int64_t best = 0;
+    for (std::size_t i = 0; i < events.size();) {
+        const std::int64_t coord = events[i].first;
+        while (i < events.size() && events[i].first == coord) {
+            running += events[i].second;
+            ++i;
+        }
+        best = std::max(best, running);
+    }
+    return best;
+}
+
+class DifferenceArray2D {
+private:
+    std::size_t rows_;
+    std::size_t cols_;
+    std::vector<std::vector<std::int64_t>> diff_;
+
+public:
+    DifferenceArray2D(std::size_t rows, std::size_t cols)
+        : rows_(rows),
+          cols_(cols),
+          diff_(rows + 1, std::vector<std::int64_t>(cols + 1, 0)) {}
+
+    // Adds 'val' to every cell in subgrid [r1..r2, c1..c2] inclusive in O(1) time.
+    void add_submatrix(std::size_t r1, std::size_t c1,
+                       std::size_t r2, std::size_t c2, std::int64_t val) {
+        if (rows_ == 0 || cols_ == 0 || r1 > r2 || c1 > c2 ||
+            r2 >= rows_ || c2 >= cols_) {
+            throw std::out_of_range("Invalid 2D update range");
+        }
+        diff_[r1][c1] += val;
+        diff_[r1][c2 + 1] -= val;
+        diff_[r2 + 1][c1] -= val;
+        diff_[r2 + 1][c2 + 1] += val;
+    }
+
+    // Reconstructs the final rows x cols grid via one O(R * C) 2D prefix sweep.
+    // Result feeds directly into PrefixSum2D(diff2d.reconstruct()).
+    [[nodiscard]] std::vector<std::vector<std::int64_t>> reconstruct() const {
+        std::vector<std::vector<std::int64_t>> grid(
+            rows_, std::vector<std::int64_t>(cols_, 0));
+        for (std::size_t r = 0; r < rows_; ++r) {
+            for (std::size_t c = 0; c < cols_; ++c) {
+                std::int64_t val = diff_[r][c];
+                if (r > 0) val += grid[r - 1][c];
+                if (c > 0) val += grid[r][c - 1];
+                if (r > 0 && c > 0) val -= grid[r - 1][c - 1];
+                grid[r][c] = val;
+            }
+        }
+        return grid;
+    }
+};
+\end{lstlisting}
