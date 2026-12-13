@@ -909,7 +909,17 @@ Watch it work live on $S = \sum_{i=1}^{n} i r^i = 1r + 2r^2 + 3r^3 + \dots + n r
 \end{aligned}
 \]
 
-Replace the geometric sum $r + r^2 + \dots + r^n = r \cdot \frac{1 - r^n}{1 - r}$ and divide by $(1 - r)$:
+Replace the geometric sum $r + r^2 + \dots + r^n = r \cdot \frac{1 - r^n}{1 - r}$, put both terms over the common denominator $(1 - r)$, and collect like powers of $r$:
+\[
+\begin{aligned}
+    (1 - r)S
+    &= r \cdot \frac{1 - r^n}{1 - r} - n r^{n+1}
+     = \frac{r(1 - r^n) - n r^{n+1}(1 - r)}{1 - r} \\
+    &= \frac{r - r^{n+1} - n r^{n+1} + n r^{n+2}}{1 - r}
+     = \frac{r\bigl(1 - (n + 1)r^n + n r^{n+1}\bigr)}{1 - r}.
+\end{aligned}
+\]
+Now divide both sides by $(1 - r)$ (valid since $r \neq 1$):
 \[
     \sum_{i=1}^{n} i r^i = \frac{r\bigl(1 - (n + 1)r^n + n r^{n+1}\bigr)}{(1 - r)^2} \qquad (r \neq 1).
 \]
@@ -960,7 +970,7 @@ Because $k = \log_2(2^k)$, the harmonic sum grows strictly logarithmically: $H_N
 \section{Key Algorithmic Patterns}
 % ============================================================================
 
-Real programming inputs rarely follow clean arithmetic or geometric patterns---they are arbitrary arrays of sensor readings, financial deltas, or pixel brightnesses. The six patterns below turn repeated range queries, subarray searches, and batch updates on arbitrary data into $O(1)$ or $O(N)$ work.
+Real programming inputs rarely follow clean arithmetic or geometric patterns---they are arbitrary arrays of sensor readings, financial deltas, or pixel brightnesses. The eight patterns below turn repeated range queries, subarray searches, and batch updates on arbitrary data into $O(1)$ or $O(N)$ work.
 
 \subsection{1D Prefix Sums (Static Range Queries in $O(1)$)}
 \idxterm{Prefix Sum!1D}
@@ -1217,6 +1227,12 @@ Read that last equation aloud as you sweep $j = r + 1$ from $1$ to $N$: \emph{``
 Once you see this map pattern, two disguised classics fall immediately (both implemented in Listing~5.3):
 \begin{itemize}
     \item \textbf{Subarray sum divisible by $k$ ($k > 0$):} $P[r + 1] - P[l]$ is divisible by $k$ if and only if $P[r + 1]$ and $P[l]$ leave the \emph{same remainder} modulo $k$. In C++, negative numbers produce negative \texttt{\%} remainders (e.g., \texttt{-2 \% 5 == -2}), so always normalize into $[0, k - 1]$ via \texttt{((pref \% k) + k) \% k} (\modlink{m02}{Module~02}).
+
+    \examplebeat Trace \texttt{count\_subarrays\_divisible\_by} on $A = [3, -5, 2, 5]$ with $k = 5$ (seeding \texttt{freq[0] = 1}):
+    $j = 1$ ($x = 3$): \texttt{pref = 3}, \texttt{rem = 3} ($+0$; \texttt{freq[3] = 1}).
+    $j = 2$ ($x = -5$): \texttt{pref = -2}, raw \texttt{-2 \% 5 = -2}, normalized \texttt{((-2 \% 5) + 5) \% 5 = 3}, which matches \texttt{freq[3] = 1} ($+1$: $[-5]$; \texttt{freq[3] = 2})---without normalization, $-2$ and $3$ would sit in different buckets and miss $[-5]$!
+    $j = 3$ ($x = 2$): \texttt{pref = 0}, \texttt{rem = 0} ($+1$: $[3, -5, 2]$; \texttt{freq[0] = 2}).
+    $j = 4$ ($x = 5$): \texttt{pref = 5}, \texttt{rem = 0} ($+2$: $[3, -5, 2, 5]$ and $[5]$; \texttt{freq[0] = 3}). Total $= 0 + 1 + 1 + 2 = \mathbf{4}$ divisible subarrays.
     \item \textbf{Longest subarray with equal $0$s and $1$s:} Replace every $0$ with $-1$ and every $1$ with $+1$. Now ``equal counts'' means ``net sum equals $0$''! Instead of counting frequencies, store the \emph{earliest} prefix length \texttt{first\_seen[balance]} (seeded with \texttt{first\_seen[0] = 0}) and never overwrite an existing key---whenever a balance repeats at \texttt{pref\_len = i + 1}, \texttt{pref\_len - first\_seen[balance]} is the longest zero-sum subarray ending at $i$.
 \end{itemize}
 
@@ -1417,10 +1433,8 @@ Using the identity $\frac{2}{k(k+2)} = \frac{1}{k} - \frac{1}{k+2}$, expand the 
 to find its exact closed form (careful: how many terms survive at each end?), then evaluate it at $n = 10$.
 \end{tryitbox}
 
-\subsection{Difference Arrays: 1D Dense, Sparse Event-Sweep, and 2D Grids}
+\subsection{1D Difference Arrays (Batch Range Updates in $O(1)$)}
 \idxterm{Difference Array}
-\idxterm{Sparse Difference Array}
-\idxterm{Difference Array!2D}
 
 \begin{notationbox}[Symbols Used in Difference Arrays]
 $D[0 \dots N]$ & Difference array of size $N + 1$ recording boundary changes & $D[0] = A_0[0],\; D[i] = A_0[i] - A_0[i-1]$ \\
@@ -1538,20 +1552,57 @@ Always allocate $D$ of size $N + 1$ so an update ending at $R = N - 1$ writes sa
 
 \textbf{Chaining Difference Array + Prefix Sum (Two-Phase Problems):} What if a problem gives $U$ batch range updates \emph{followed by} $Q$ range-sum queries? Run two prefix scans in sequence: first \texttt{diff.reconstruct()} restores the updated array $A$ in $O(N)$, then \texttt{PrefixSum1D(diff.reconstruct())} builds the query table in $O(N)$ so all $Q$ queries answer in $O(1)$ each---total time $O(U + N + Q)$!
 
-\textbf{Sparse / Event-Sweep Difference Array (Coordinates up to $10^{18}$):}
-What if your intervals are Unix timestamps like $[10^9, 10^9 + 500]$? You cannot allocate an array of size $10^9$, yet there are only $2Q$ coordinates where the active value ever changes!
+\subsection{Sparse Event-Sweep Difference Arrays (Coordinates up to $10^{18}$)}
+\idxterm{Sparse Difference Array}
 
-Emit two event pairs per inclusive update $[L, R] \mathrel{+}= v$: \texttt{(L, +v)} and \texttt{(R + 1, -v)}. Sort all $2Q$ events by coordinate in $O(Q \log Q)$ time and sweep left to right. Crucially, \textbf{group and apply every event sharing the exact same coordinate before updating your running maximum}---otherwise touching intervals like $[1, 5]$ and $[6, 10]$ (which both emit events at coordinate $6$: $-1$ and $+1$) could record a fake peak of $2$ if $+1$ were processed before $-1$!
+\painbeat A dense 1D difference array assumes your indices fit inside a contiguous buffer $[0 \dots N - 1]$. What if your intervals are Unix timestamps or 64-bit byte offsets like $[10^9, 10^9 + 500]$? Allocating $D$ of length $10^9$ burns gigabytes of memory just to store zeros---even when only $Q = 10^5$ intervals exist!
 
-\textbf{2D Difference Arrays (Batch Rectangle Updates on a Grid):}
-Just as 1D prefix sums generalized to 2D grids via Inclusion-Exclusion, 1D difference arrays generalize to an $R \times C$ grid! Allocate an $(R + 1) \times (C + 1)$ sentinel grid $D$, and add $+v$ to every cell in $[r_1..r_2] \times [c_1..c_2]$ using just \textbf{four corner impulses} in $O(1)$:
+\ahabeat The active total only ever changes at the $2Q$ boundary endpoints. Instead of storing an entire array, emit two event pairs per inclusive update $[L, R] \mathrel{+}= v$ ($L \le R < \texttt{INT64\_MAX}$): a start event \texttt{(L, +v)} and an end cancellation \texttt{(R + 1, -v)}. Sort all $2Q$ events by coordinate in $O(Q \log Q)$ time and sweep left to right, accumulating \texttt{running}.
+
+Crucially, \textbf{group and apply every event sharing the exact same coordinate before updating \texttt{best}} (matching the inner \texttt{while} loop of \texttt{max\_overlap\_sparse} in Listing~5.5). Otherwise, when one interval ends right as another begins, processing a $+v$ arrival before a $-v$ departure at the same coordinate creates a phantom spike that never occurs!
+
+\examplebeat Trace three intervals with touching endpoints: $[1, 5] \mathrel{+}= 2$, $[6, 10] \mathrel{+}= 3$, and $[3, 8] \mathrel{+}= 4$ (shifting every coordinate by $+10^9$ runs the exact same steps with zero array allocation):
+\begin{enumerate}
+    \item \textbf{Emit $2Q = 6$ boundary events:} $(1, +2),\; (6, -2),\; (6, +3),\; (11, -3),\; (3, +4),\; (9, -4)$.
+    \item \textbf{Sort by coordinate:} $(1, +2),\; (3, +4),\; (6, -2),\; (6, +3),\; (9, -4),\; (11, -3)$.
+    \item \textbf{Sweep while grouping equal coordinates:}
+    \begin{itemize}
+        \item \texttt{coord = 1}: apply $+2 \implies \texttt{running} = 2,\; \texttt{best} = 2$.
+        \item \texttt{coord = 3}: apply $+4 \implies \texttt{running} = 6,\; \texttt{best} = 6$.
+        \item \texttt{coord = 6}: \textbf{group both events} $(-2) + (+3) = +1 \implies \texttt{running} = 6 + 1 = 7,\; \texttt{best} = 7$. (Without grouping, applying $+3$ before $-2$ would spike \texttt{running} to a fake peak of $9$, even though $[1, 5]$ already ended at $5$!)
+        \item \texttt{coord = 9}: apply $-4 \implies \texttt{running} = 3,\; \texttt{best} = 7$.
+        \item \texttt{coord = 11}: apply $-3 \implies \texttt{running} = 0,\; \texttt{best} = 7$.
+    \end{itemize}
+\end{enumerate}
+The sweep finishes in $O(Q \log Q)$ time and $O(Q)$ space, finding the exact peak $\mathbf{7}$ (attained on $[6, 8]$, where $[6, 10]$ and $[3, 8]$ overlap).
+
+\subsection{2D Difference Arrays (Batch Submatrix Updates on a Grid)}
+\idxterm{Difference Array!2D}
+
+\painbeat Now move batch updates onto an $R \times C$ grid: you receive $Q = 10^5$ offline commands adding $+v$ to every cell inside an axis-aligned rectangle $[r_1..r_2] \times [c_1..c_2]$, followed by a single final readout. Looping over every cell in each rectangle takes $O(Q \cdot R \cdot C)$ time and stalls on a $1{,}000 \times 1{,}000$ grid.
+
+\ahabeat Just as 1D prefix sums generalized to 2D grids via Inclusion-Exclusion (Section~3.4), 1D difference arrays generalize to 2D via \textbf{four corner impulses} in an $(R + 1) \times (C + 1)$ sentinel grid $D$. Each rectangle update touches only four cells in $O(1)$ time, and one $O(R \cdot C)$ 2D prefix sweep reconstructs every cell in the final grid (matching \texttt{DifferenceArray2D} in Listing~5.5).
+
+\begin{formulabox}[2D Difference Array 4-Corner Update and Reconstruction Sweep]
 \[
-    D[r_1][c_1] \mathrel{+}= v, \qquad
-    D[r_1][c_2 + 1] \mathrel{-}= v, \qquad
-    D[r_2 + 1][c_1] \mathrel{-}= v, \qquad
-    D[r_2 + 1][c_2 + 1] \mathrel{+}= v.
+\begin{aligned}
+    \text{Update } [r_1..r_2] \times [c_1..c_2] \text{ by } +v:\quad
+        & D[r_1][c_1] \mathrel{+}= v, \quad D[r_1][c_2 + 1] \mathrel{-}= v, \\
+        & D[r_2 + 1][c_1] \mathrel{-}= v, \quad D[r_2 + 1][c_2 + 1] \mathrel{+}= v \\
+    \text{Reconstruct ($0 \le r < R,\; 0 \le c < C$):}\quad
+        & \text{grid}[r][c] = D[r][c] + \text{grid}[r - 1][c] \\
+        & \phantom{\text{grid}[r][c] = {}} + \text{grid}[r][c - 1] - \text{grid}[r - 1][c - 1]
+\end{aligned}
 \]
-Figure~\ref{fig:m04_diff_array_2d} shows why all four corners are needed: the top-left $+v$ floods down and right during a single $O(R \cdot C)$ 2D prefix sweep, the two $-v$ corners shut it off outside the right and bottom edges, and the bottom-right $+v$ cancels the double subtraction in the lower-right quadrant!
+\textbf{Read this as:} Treat out-of-bounds neighbors ($r - 1 < 0$ or $c - 1 < 0$) as $0$. The top-left $+v$ floods down and right during the 2D prefix sweep, the two $-v$ corners shut it off past the right and bottom edges, and the bottom-right $+v$ cancels the double subtraction in the lower-right quadrant.
+\end{formulabox}
+
+\examplebeat Check interior and exterior cells directly on Figure~\ref{fig:m04_diff_array_2d} (rectangle $[1..2] \times [1..3]$ on a $4 \times 5$ grid, with $+v$ at $(1, 1)$ and $(3, 4)$, and $-v$ at $(1, 4)$ and $(3, 1)$):
+\begin{itemize}
+    \item \textbf{Interior cells $(1, 1)$ and $(2, 3)$:} $\text{grid}[1][1] = (+v) + 0 + 0 - 0 = +v$, flooding rightward and downward so every interior cell reaches $+v$ (e.g., $\text{grid}[2][3] = 0 + v + v - v = \mathbf{+v}$).
+    \item \textbf{Right boundary $(1, 4)$ and bottom boundary $(3, 1)$:} $\text{grid}[1][4] = (-v) + 0 + v - 0 = \mathbf{0}$ and $\text{grid}[3][1] = (-v) + v + 0 - 0 = \mathbf{0}$, shutting off the flood cleanly outside the target edges.
+    \item \textbf{Bottom-right corner $(3, 4)$:} Without the fourth $+v$ impulse, the recurrence would compute $0 + \text{grid}[2][4] + \text{grid}[3][3] - \text{grid}[2][3] = 0 + 0 + 0 - v = -v$! Dropping $+v$ at $D[3][4]$ yields $(+v) + 0 + 0 - v = \mathbf{0}$, keeping the entire lower-right quadrant zero.
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
@@ -1797,15 +1848,29 @@ A weather station records daily temperature deltas $A = [2, -2, 3, -1, -2, 2]$. 
 \end{enumerate}
 \end{example}
 
-\begin{example}[Finding the Missing Number in $O(1)$ Extra Space]
-An array of length $n$ holds $n$ distinct integers from $\{0, 1, \dots, n\}$. Find the one missing number in $O(n)$ time and $O(1)$ extra space.
+\begin{example}[Peak Server Bandwidth Across Huge Timestamps (Sparse Event-Sweep)]
+A video router logs $Q = 10^5$ active streams over a day, with Unix timestamps up to $10^9$. Each stream $[s_i, e_i]$ (inclusive) consumes $b_i$ Mbps. Find the minimum link capacity (in Mbps) needed so the router never saturates, using this 4-stream sample (writing $T_0 = 10^9$):
+Stream~A: $[T_0 + 10,\; T_0 + 40]$ at $30$ Mbps;\;
+Stream~B: $[T_0 + 25,\; T_0 + 60]$ at $50$ Mbps;\;
+Stream~C: $[T_0 + 41,\; T_0 + 70]$ at $40$ Mbps;\;
+Stream~D: $[T_0 + 25,\; T_0 + 40]$ at $20$ Mbps.
 
-\textbf{Cold-problem thought:} Sorting takes $O(n \log n)$ and a hash set takes $O(n)$ space. Because every number except one is present, compare the \emph{expected} Gauss checksum against the \emph{actual} sum!
+\textbf{Cold-problem thought:} A dense 1D difference array indexed by timestamp needs $10^9$ slots ($\approx 8$ GB of RAM), and checking every pair of streams for overlap costs $O(Q^2) = 10^{10}$ steps. Because total bandwidth stays flat between start and end seconds, pivot to a \textbf{Sparse Event-Sweep} (Section~3.7) that only tracks the $2Q$ boundary transitions!
 \begin{enumerate}
-    \item Take $A = [3, 0, 1]$ ($n = 3$, expected universe $\{0, 1, 2, 3\}$).
-    \item Expected total via Gauss's sum: $S_{\text{expected}} = \frac{3 \times 4}{2} = 6$.
-    \item Actual total: $S_{\text{actual}} = 3 + 0 + 1 = 4$.
-    \item Subtract to expose the missing value: $6 - 4 = \mathbf{2}$ (zero sorting, zero hash table; and for huge $n$, XORing $0 \dots n$ with $A$ via \modlink{m12}{Module~12} avoids integer overflow completely).
+    \item Emit $(s_i, +b_i)$ and $(e_i + 1, -b_i)$ for each inclusive stream ($8$ events total):
+    \begin{itemize}
+        \item A: $(T_0 + 10, +30),\; (T_0 + 41, -30)$ \qquad B: $(T_0 + 25, +50),\; (T_0 + 61, -50)$
+        \item C: $(T_0 + 41, +40),\; (T_0 + 71, -40)$ \qquad D: $(T_0 + 25, +20),\; (T_0 + 41, -20)$
+    \end{itemize}
+    \item Sort all $8$ events by timestamp and sweep left to right, \textbf{grouping identical timestamps before updating \texttt{best}}:
+    \begin{itemize}
+        \item $T_0 + 10$: apply $+30 \implies \texttt{running} = 30,\; \texttt{best} = 30$.
+        \item $T_0 + 25$: group $+50 + 20 = +70 \implies \texttt{running} = 100,\; \texttt{best} = \mathbf{100}$ (A, B, and D all active).
+        \item $T_0 + 41$: group $(-30) + (+40) + (-20) = -10 \implies \texttt{running} = 90,\; \texttt{best} = 100$. (Grouping is non-negotiable here: applying $+40$ before the two departures would falsely spike \texttt{running} to $140$!)
+        \item $T_0 + 61$: apply $-50 \implies \texttt{running} = 40,\; \texttt{best} = 100$.
+        \item $T_0 + 71$: apply $-40 \implies \texttt{running} = 0,\; \texttt{best} = 100$.
+    \end{itemize}
+    \item Minimum required capacity is $\mathbf{100}$ Mbps (attained on $[T_0 + 25,\; T_0 + 40]$), computed in $O(Q \log Q)$ time and $O(Q)$ space via \texttt{max\_overlap\_sparse} (Listing~5.5).
 \end{enumerate}
 \end{example}
 
