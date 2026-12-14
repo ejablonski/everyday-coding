@@ -637,6 +637,10 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"batch add v to submatrices on a static 2D grid"` $\to$ 2D Difference Array ($O(1)$ 4-corner update + $O(RC)$ sweep, `\modlink{m04}{Mod.~04}`).
   - `"static range XOR queries"` / `"product or aggregate of all elements except A[i] without division"` $\to$ Prefix XOR / Prefix-Suffix Split (`\modlink{m04}{Mod.~04}`).
   - Constraint Sieve note: nested divisor/multiple loops $\sum_{d=1}^{N} \lfloor N/d \rfloor = N \cdot H_N$ run in $O(N \log N)$ via Harmonic Series (`\modlink{m04}{Mod.~04}`).
+- *(From E2.4 `05.recursion_and_backtracking.tex`):* Add symptom rows routing to `\modlink{m05}{Mod.~05}`:
+  - `"split a short string into all valid palindromes, IPv4 octets, or dictionary segments (N <= 16)"` $\to$ Prefix-Slice Backtracking with zero-copy `std::string_view` (`\modlink{m05}{Mod.~05}`).
+  - `"find whether a path/word exists in a 2D grid without reusing cells"` / `"Sudoku / board CSP"` $\to$ In-Place Mark-and-Restore + `bool` Early-Exit Backtracking + MRV ordering (`\modlink{m05}{Mod.~05}`).
+  - `"all positive combinations summing to target T (with reuse)"` / `"partition N <= 16 positive weights into K equal-sum groups"` $\to$ Combination Sum (sorted early `break`) / $K$-Buckets (descending fail-fast + `if (buckets[j] == 0) break;`, `\modlink{m05}{Mod.~05}`).
 
 ---
 

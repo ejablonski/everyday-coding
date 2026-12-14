@@ -7,7 +7,7 @@
 \renewcommand{\familydefault}{\sfdefault}
 \renewcommand{\ttdefault}{txtt}
 \usepackage{upquote}
-\usepackage[margin=0.85in, headheight=15pt]{geometry}
+\usepackage[margin=0.85in, headheight=22pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[helvet]{sfmath}
 \usepackage{microtype}
@@ -23,13 +23,15 @@
 \usepackage[explicit]{titlesec}
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage{listings}
-\usepackage{hyperref}
 \usepackage{graphicx}
 
 % --- Diagram Packages ---
 \usepackage{forest}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+% Load hyperref last (after graphicx and diagram packages)
+\usepackage{hyperref}
 
 % --- Unified Print-Safe Color Palette ---
 \definecolor{primaryblue}{RGB}{24, 75, 140}
@@ -46,9 +48,9 @@
 \definecolor{codestr}{RGB}{194, 65, 12}
 \definecolor{codegray}{RGB}{105, 115, 125}
 
-% --- Global Typography & Spacing ---
+% --- Global Typography & Spacing (Synced with complete_study_guide.tex) ---
 \linespread{1.08}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \setlength{\tabcolsep}{7pt}
 \setlist[itemize]{itemsep=3pt, topsep=4pt, leftmargin=1.5em}
 \setlist[enumerate]{itemsep=4pt, topsep=4pt, leftmargin=1.6em}
@@ -70,7 +72,7 @@
 
 % --- Section & Subsection Styling (High-Contrast + Per-Section Page Breaks) ---
 \newcommand{\sectionbreak}{}
-\newcommand{\subsectionbreak}{\Needspace*{8\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace*{11\baselineskip}}
 
 \titleformat{\section}[block]
   {\Large\bfseries\color{primaryblue}}
@@ -133,14 +135,16 @@
 \theoremstyle{definition}
 \newtheorem{example}{Example}[section]
 
-% --- Semantic Narrative Beat Labels & Solution Trap Diagnostic ---
+% --- Semantic Narrative Beat Labels, Trap Diagnostic & Compendium Hooks ---
 \newcommand{\painbeat}{\textbf{\color{accentamber}The Problem:} }
 \newcommand{\ahabeat}{\textbf{\color{accentteal}The ``Aha!'' Insight:} }
 \newcommand{\examplebeat}{\textbf{\color{primaryblue}Mini-Example First:} }
 \newcommand{\breaksbeat}{\textbf{\color{accentred}When It Breaks:} }
+\newcommand{\whybeat}{\textbf{\color{accentteal}Why This Exists:} }
 \newcommand{\invariantbeat}[1]{\par\noindent\textbf{\color{accentteal}Loop Invariant (#1):} }
 \newcommand{\trapnote}[1]{\par\smallskip\noindent{\footnotesize\textbf{\color{accentamber}Common trap:} #1}}
 \providecommand{\idxterm}[1]{}
+\providecommand{\modlink}[2]{#2}
 
 % --- Modern Overview Card ---
 \newtcolorbox{overviewbox}[1][What You'll Learn]{
@@ -148,7 +152,7 @@
     colback=accentteal!5, colframe=accentteal!25,
     borderline west={3.5pt}{0pt}{accentteal},
     arc=3pt, boxrule=0.5pt,
-    left=10pt, right=10pt, top=7pt, bottom=7pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
     fonttitle=\bfseries\color{accentteal},
     title={#1},
     attach title to upper={\par\vspace{3pt}}
@@ -209,6 +213,7 @@
 
 % --- Local Symbol Mini-Table Environment ---
 \newenvironment{notationbox}[1][Symbols Used Here]{
+    \Needspace*{7\baselineskip}
     \par\vspace{0.15cm}
     \noindent\textbf{\small\color{primaryblue}#1}\par\vspace{0.1cm}
     \begingroup
@@ -242,14 +247,14 @@
     title={Exercise \theexercise\hspace{0.5em}{\colorbox{codegreen!85!black}{\color{white}\scriptsize\bfseries\;#1\;}}\hspace{0.5em}#2 \hfill {\normalfont\footnotesize\color{codegray}Answer: p.~\pageref*{sol:#3}}}
 }
 
-% --- Modern C++23 Code Listing Setup ---
+% --- Modern C++23 Code Listing Setup (Synced with canonical_preamble.tex) ---
 \lstset{
     language=C++,
     basicstyle=\small\ttfamily\color{codeink},
     keywordstyle=\color{codekw}\bfseries,
-    morekeywords={constexpr,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
+    morekeywords={constexpr,consteval,constinit,noexcept,nullptr,static_assert,auto,override,final,decltype,concept,requires},
     keywordstyle=[2]\color{codetype}\bfseries,
-    morekeywords=[2]{std,vector,span,deque,string,string_view,size_t,int64_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,priority_queue,unordered_map,unordered_set,map,set,ranges,views,nodiscard},
+    morekeywords=[2]{std,vector,span,deque,stack,queue,string,string_view,size_t,ptrdiff_t,int32_t,int64_t,uint8_t,uint32_t,uint64_t,optional,nullopt,pair,tuple,array,bitset,priority_queue,unordered_map,unordered_set,map,set,multiset,unique_ptr,make_unique,greater,less,plus,multiplies,numeric_limits,hash,ranges,views,nodiscard,ostream,popcount,has_single_bit,countr_zero,bit_width,bit_floor,bit_ceil,ssize,erase,erase_if,integral,unsigned_integral,invocable,predicate,abs,min,max,sort,unique,reverse},
     moredelim=[l][\color{codeblue}\bfseries]{\#},
     deletestring=[b]',
     commentstyle=\color{codegreen}\itshape,
@@ -286,52 +291,53 @@
     colback=primaryblue!6, colframe=primaryblue!20,
     borderline west={5pt}{0pt}{primaryblue},
     arc=4pt, boxrule=0.6pt,
-    left=14pt, right=14pt, top=7pt, bottom=7pt,
-    before skip=0pt, after skip=5pt
+    left=14pt, right=14pt, top=12pt, bottom=12pt,
+    before skip=0pt, after skip=10pt
 ]
-    {\footnotesize\bfseries\color{accentteal}MODULE 05 \quad|\quad ALGORITHMS \& DATA STRUCTURES STUDY GUIDE}\\[3pt]
-    {\Huge\bfseries\color{primaryblue}Recursion and Backtracking}\\[3pt]
-    {\large\color{codegray}Call Stacks, Decision Trees, Early Pruning, Duplicate Elimination, and C++23 Templates}\\[4pt]
+    {\footnotesize\bfseries\color{accentteal}MODULE 05 \quad|\quad ALGORITHMS \& DATA STRUCTURES STUDY GUIDE}\\[5pt]
+    {\Huge\bfseries\color{primaryblue}Recursion and Backtracking}\\[5pt]
+    {\large\color{codegray}Call Stacks, Decision Trees, Early Pruning, Duplicate Elimination, and C++23 Templates}\\[6pt]
     {\footnotesize\color{codegray}Updated \today}
 \end{tcolorbox}
 
 \begin{overviewbox}[What You'll Learn]
-Recursion solves a big problem by delegating a smaller copy of itself to the computer's implicit call stack; backtracking turns that mechanism into a systematic depth-first search over choices, undoing each step as soon as a branch hits a dead end. This guide starts from stack frames and recursion trees, builds the universal \emph{Choose $\to$ Explore $\to$ Undo} template, visualizes early pruning and duplicate elimination across Subsets, Permutations, Combinations, and N-Queens, and equips you with bounds-safe modern C++23 code and pen-and-paper drills.
+Recursion feels like magic---and occasionally like a headache---until you see how the CPU's call stack pauses one problem while delegating a smaller copy of it. Once that mental model snaps into place, \textbf{backtracking} turns intimidating combinatorial explosions (subsets, permutations, partitioning, board puzzles, and grid mazes) into tidy depth-first walks that erase bad choices the instant they fail. By the end of this chapter, you will be able to look at an unfamiliar search problem on a blank sheet, sketch its decision tree, prune hopeless branches early, and write clean, bug-free C++23 code for it.
 \end{overviewbox}
 
-\vspace{-5pt}
-{\setlength{\parskip}{0pt}\footnotesize\tableofcontents}
+\vspace{2pt}
+{\setlength{\parskip}{1pt}\small\tableofcontents}
 
 \begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
-Backtracking is essentially a controlled search over combinatorial choices. You do \emph{not} need formal discrete math memorized beforehand---here is every counting formula, symbol, and C++ detail this chapter relies on, built from tiny $n = 3$ examples.
+Backtracking is controlled exploration over combinatorial choices. You do \emph{not} need discrete mathematics memorized beforehand---here is every counting formula, tree term, and C++ mechanic this chapter relies on, grounded in tiny $n = 3$ examples.
 
 \textbf{1. Sets vs.\ Sequences ($\{1, 2\}$ vs.\ $[1, 2]$) and Set Difference ($U \setminus S$):}
 \begin{itemize}
-    \item \textbf{Curly braces $\{1, 2\}$} denote an \emph{unordered set}: $\{1, 2\} = \{2, 1\}$ (order does not matter, no duplicate elements).
+    \item \textbf{Curly braces $\{1, 2\}$} denote an \emph{unordered set}: $\{1, 2\} = \{2, 1\}$ (order does not matter, and elements are distinct).
     \item \textbf{Square brackets $[1, 2]$} denote an \emph{ordered sequence} (like a \texttt{std::vector}): $[1, 2] \neq [2, 1]$.
-    \item \textbf{Set difference $U \setminus S$} means ``every element of $U$ that is \emph{not} in $S$'' (the complement of $S$). For example, if $U = \{1, 2, 3\}$ and $S = \{2\}$, then $U \setminus S = \{1, 3\}$.
+    \item \textbf{Set difference $U \setminus S$} means ``every element of $U$ that is \emph{not} in $S$'' (the complement of $S$ inside $U$). For example, if $U = \{1, 2, 3\}$ and $S = \{2\}$, then $U \setminus S = \{1, 3\}$.
 \end{itemize}
 
-\textbf{2. The Three Combinatorial Sizes You Will See Constantly:}
+\textbf{2. The Four Combinatorial Sizes You Will Meet Constantly:}
 \begin{itemize}
-    \item \textbf{Subsets ($2^n$):} For each of $n$ items, make one yes/no choice ($2$ options). Multiplying gives $2 \times 2 \times \dots \times 2 = 2^n$. On $\{1, 2, 3\}$, there are $2^3 = 8$ subsets: $\emptyset, \{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}, \{1,2,3\}$. Note $2^0 = 1$ (an empty set still has $1$ subset: the empty subset $\emptyset$!).
-    \item \textbf{Permutations ($n!$):} To order $n$ distinct items in a line, pick from $n$ items for slot $1$, then $n - 1$ for slot $2$, down to $1$ for the last slot: $n! = n \times (n - 1) \times \dots \times 1$ (with $0! = 1$ by convention). On $[1, 2, 3]$, there are $3! = 3 \times 2 \times 1 = 6$ orderings. Notice how fast $n!$ explodes: at $n = 10$, $2^{10} = 1{,}024$ while $10! = 3{,}628{,}800$!
-    \item \textbf{Combinations ($\binom{n}{k}$, read ``$n$ choose $k$''):} Ways to pick $k$ items from $n$ when order does \emph{not} matter:
+    \item \textbf{Subsets ($2^n$):} For each of $n$ distinct items, make one yes/no choice ($2$ options). Multiplying gives $2 \times 2 \times \dots \times 2 = 2^n$. On $\{1, 2, 3\}$, there are $2^3 = 8$ subsets: $\emptyset, \{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}, \{1,2,3\}$. Note that $2^0 = 1$: an empty set still has $1$ subset, namely the empty subset $\emptyset$ itself.
+    \item \textbf{Permutations ($n!$):} To arrange $n$ distinct items in a line, pick from $n$ items for slot $1$, then $n - 1$ for slot $2$, down to $1$ for the last slot: $n! = n \times (n - 1) \times \dots \times 1$ (with $0! = 1$ by convention). On $[1, 2, 3]$, there are $3! = 6$ orderings. Notice how fast $n!$ explodes: at $n = 10$, $2^{10} = 1{,}024$ while $10! = 3{,}628{,}800$.
+    \item \textbf{Combinations ($\binom{n}{k}$, read ``$n$ choose $k$''):} For integers $0 \le k \le n$, the number of ways to pick $k$ items from $n$ when order does \emph{not} matter is:
     \[
-        \binom{n}{k} = \frac{n!}{k!\,(n - k)!}.
+        \binom{n}{k} = \frac{n!}{k!\,(n - k)!} \qquad (0 \le k \le n;\quad \binom{n}{k} = 0 \text{ if } k > n).
     \]
-    Why divide by $k!$? Picking $k$ items in order gives $n(n - 1)\dots(n - k + 1) = \frac{n!}{(n - k)!}$, which counts every group of $k$ items in all $k!$ possible orders; dividing by $k!$ collapses those repeats. Check $\binom{4}{2} = \frac{4 \times 3}{2 \times 1} = 6$ pairs from $\{1, 2, 3, 4\}$: $\{1,2\}, \{1,3\}, \{1,4\}, \{2,3\}, \{2,4\}, \{3,4\}$.
-    \item \textbf{Catalan Numbers ($C_n$):} Counts valid balanced strings of $n$ bracket pairs: $C_1 = 1$ (\texttt{()}), $C_2 = 2$ (\texttt{(())}, \texttt{()()}), $C_3 = 5$. Formula $C_n = \frac{1}{n+1}\binom{2n}{n}$ is derived step by step in \textbf{Module 01 (Combinatorics)}.
+    Why divide by $k!$? Picking $k$ items in order gives $n(n - 1)\dots(n - k + 1) = \frac{n!}{(n - k)!}$, which counts every group of $k$ items in all $k!$ orders; dividing by $k!$ collapses those repeats. Check $\binom{4}{2} = \frac{4 \times 3}{2 \times 1} = 6$ pairs from $\{1, 2, 3, 4\}$: $\{1,2\}, \{1,3\}, \{1,4\}, \{2,3\}, \{2,4\}, \{3,4\}$.
+    \item \textbf{Catalan Numbers ($C_n$):} Counts valid balanced strings of $n$ bracket pairs: $C_0 = 1$ (\texttt{""}), $C_1 = 1$ (\texttt{()}), $C_2 = 2$ (\texttt{(())}, \texttt{()()}), $C_3 = 5$. The formula $C_n = \frac{1}{n+1}\binom{2n}{n}$ is derived step by step in \modlink{m01}{Module~01 (Combinatorics)}.
 \end{itemize}
 
-\textbf{3. Tree Vocabulary \& C++ Mechanics Used Throughout:}
+\textbf{3. Tree Vocabulary, Depth vs.\ Frames, and C++ Mechanics:}
 \begin{itemize}
-    \item \textbf{Tree terms:} \emph{Root} = initial function call; \emph{parent/child} = caller/recursive subcall; \emph{siblings} = two choices made inside the same \texttt{for} loop at the same depth; \emph{leaf} = base-case call with no further recursion; \emph{depth $d$} = number of steps from root to leaf; \emph{branching factor $b$} = children spawned per node.
-    \item \textbf{Shared references (\texttt{std::vector<int>\&}):} Passing \texttt{current} by reference lets every recursive call mutate \emph{one} shared buffer in memory---which is fast, but requires undoing every \texttt{push\_back} with a matching \texttt{pop\_back} right after the subcall returns.
-    \item \textbf{Unsigned wrap-around:} C++ container sizes use unsigned \texttt{std::size\_t}. Evaluating \texttt{2 * n - 1} when \texttt{n == 0} yields $-1$, which wraps to $2^{64} - 1$ if passed to a vector constructor! Always guard $n \le 0$.
+    \item \textbf{Tree terms:} \emph{Root} = initial function call; \emph{parent/child} = caller/recursive subcall; \emph{siblings} = choices made inside the same \texttt{for} loop at the same level; \emph{leaf} = base-case call with no further recursion; \emph{branching factor $b$} = children spawned per node.
+    \item \textbf{Edge depth $d$ vs.\ peak live frames ($d + 1$):} The root sits at edge depth $0$. If a chain of calls takes $d$ recursive steps to reach a leaf, there are $d$ edges along that path and \textbf{$d + 1$ live stack frames} simultaneously on the call stack (the root frame plus $d$ nested subcalls). For example, \texttt{fac(4)} $\to$ \texttt{fac(3)} $\to$ \texttt{fac(2)} $\to$ \texttt{fac(1)} has $d = 3$ edges and $d + 1 = 4$ live frames.
+    \item \textbf{Shared mutable references (\texttt{std::vector<int>\&}):} Passing \texttt{current} by reference lets every call edit \emph{one} shared buffer in memory---fast, but every \texttt{push\_back} must be paired with a matching \texttt{pop\_back} right after the recursive call returns.
+    \item \textbf{Unsigned wrap-around:} C++ container sizes use unsigned \texttt{std::size\_t}. Evaluating \texttt{2 * sz - 1} when \texttt{sz == 0} underflows to \texttt{SIZE\_MAX} ($2^{64} - 1$ on 64-bit systems) and crashes any vector allocation. Always guard $n \le 0$ before subtracting.
 \end{itemize}
 
-\textbf{Helpful Prior Modules:} \textbf{Module 01 (Combinatorics)} for full derivations of $\binom{n}{k}$ and $C_n$; \textbf{Module 04 (Sequences \& Series)} for the geometric sum $1 + 2 + 4 + \dots + 2^d = 2^{d+1} - 1$ behind recursion-tree sizes.
+\textbf{Helpful Prior Modules:} See \modlink{m01}{Module~01 (Combinatorics)} for full derivations of $\binom{n}{k}$ and $C_n$, and \modlink{m04}{Module~04 (Sequences \& Series)} for the geometric series $1 + 2 + 4 + \dots + 2^d = 2^{d+1} - 1$ behind recursion-tree sizes.
 \end{prereqbox}
 
 % Every major section starts cleanly on a new page
@@ -341,23 +347,33 @@ Backtracking is essentially a controlled search over combinatorial choices. You 
 \section{Foundations: The Call Stack and Recursion}
 % ============================================================================
 
-Before writing a single recursive function, you need a crisp mental model of \emph{where} paused function calls live in memory and \emph{why} they resume in reverse order.
+Imagine sitting in a pitch-black movie theater with no row numbers printed on the seats. You want to know which row you are in, and you cannot see the front wall---you can only nudge the person directly in front of you and ask, ``What row are you in?''
+
+They do not know either, so they nudge the person ahead of them, who nudges the person ahead of them, all the way down to the front row. The person in Row~1 looks at the empty floor ahead, whispers back ``1!'', Row~2 adds one and whispers ``2!'', Row~3 whispers ``3!'', and finally you hear ``4!''
+
+That quiet chain of paused questions waiting for an answer from the front is \textbf{recursion}. Before writing a single recursive function, we need to see exactly how your computer keeps track of all those paused questions without losing its place.
 
 \begin{notationbox}[Symbols Used in Section 1]
     $n$ & Problem size passed to the current recursive call & \texttt{fac(4)} has $n = 4$ \\
-    $d$ & Peak recursion depth (maximum live frames on the stack) & $d = n$ for linear recursion \\
-    $f$ & Memory size of one stack frame (locals + return address) & Typically $32$--$128$ bytes \\
-    $O(b^d)$ & Tree size for branching factor $b \ge 2$ and depth $d$ & $O(2^n)$ for naive \texttt{fib(n)} \\
+    $d$ & Edge depth (recursive steps from root to leaf); peak live frames $= d + 1$ & $d = 3$ ($4$ frames) for \texttt{fac(4)} \\
+    $f$ & Memory footprint of one stack frame (locals + return address) & Typically $32$--$128$ bytes \\
+    $\Theta(\cdot)$ & Tight asymptotic growth (bounded both above and below) & Naive \texttt{fib} is $\Theta(\phi^n)$ \\
+    $\phi$ & Golden ratio $\frac{1 + \sqrt{5}}{2} \approx 1.618$ & Base of Fibonacci growth \\
+    $O(b^d)$ & Tree size upper bound for branching factor $b \ge 2$ and depth $d$ & $O(2^n)$ for binary branching \\
 \end{notationbox}
 
-\subsection{The Call Stack: Recursion Is Literally an Implicit Stack}
+\subsection{The Call Stack: How Paused Functions Wait Their Turn}
 \idxterm{Call Stack}
 
-\painbeat When function $A$ calls function $B$ and $B$ calls $C$, the CPU must remember each paused function's local variables and exact line number so it can resume seamlessly once the inner call returns.
+In the theater, every person you nudged had to pause mid-thought and remember one tiny promise: \emph{``As soon as the person ahead answers me, I will add $1$ and tell the person behind me.''} A computer CPU faces the exact same bookkeeping problem whenever function $A$ calls function $B$ and $B$ calls $C$.
 
-\ahabeat Your program maintains a hardware-managed \textbf{call stack} of \textbf{stack frames} (think of sticky notes stacked vertically). Calling a function \emph{pushes} a fresh sticky note on top; returning \emph{pops} the top note and resumes the note immediately underneath---strict \textbf{Last-In, First-Out (LIFO)} order.
+To keep paused functions from trampling each other's local variables, the CPU maintains a dedicated region of memory called the \textbf{call stack}. Every time a function is invoked, the runtime creates a fresh \textbf{stack frame}---a small scratchpad holding that call's parameters, local variables, and the exact instruction to resume when it wakes up---and pushes it onto the top of the stack.
 
-\examplebeat Tracing \texttt{fac(4)} (where $n! = n \times (n - 1)!$ and $1! = 1$): the CPU pushes four sticky notes downward (\texttt{fac(4)} $\to$ \texttt{fac(3)} $\to$ \texttt{fac(2)} $\to$ \texttt{fac(1)}), hits the base case $1$, and unwinds upward, multiplying $1 \to 2 \to 6 \to 24$ (Figure~\ref{fig:call-stack}).
+Because each new call lands on top, the most recently paused function is always the first one to finish and get popped off. That strict \textbf{Last-In, First-Out (LIFO)} discipline means you do not have to build a stack data structure yourself: every recursive function borrows the CPU's call stack automatically.
+
+\examplebeat Watch \texttt{fac(4)} compute $4! = 4 \times 3 \times 2 \times 1$ in Figure~\ref{fig:m05_call_stack}. During descent, the CPU pushes four frames \emph{upward} onto the stack: \texttt{fac(4)} sits at the base waiting on \texttt{fac(3)}, which waits on \texttt{fac(2)}, which waits on \texttt{fac(1)} at the top ($d = 3$ recursive edges, $d + 1 = 4$ live frames).
+
+The instant \texttt{fac(1)} hits the base case and returns $1$, the stack unwinds \emph{downward}: \texttt{fac(2)} wakes up and computes $2 \times 1 = 2$, \texttt{fac(3)} wakes up and computes $3 \times 2 = 6$, and finally \texttt{fac(4)} returns $4 \times 6 = \mathbf{24}$.
 
 \begin{figure}[htbp]
 \centering
@@ -396,7 +412,7 @@ Before writing a single recursive function, you need a crisp mental model of \em
     \draw[->, thick, codegreen, -{Stealth[length=5pt]}] (9.15, 4.05) -- (9.15, 0.55)
         node[midway, right=2pt, font=\scriptsize\bfseries, text=codegreen] {Returns};
 
-    % Col 3: Evaluation Cascade & Space Invariant Card (x in 10.65 to 15.25 -> 0.5cm clear of Returns!)
+    % Col 3: Evaluation Cascade & Space Invariant Card
     \node[anchor=west, draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=left, font=\scriptsize, inner sep=7pt, text width=4.25cm] at (10.65, 2.30) {
         {\footnotesize\bfseries\color{primaryblue}Return Cascade}\\[4pt]
         \texttt{fac(1)} $= 1$\\
@@ -404,61 +420,83 @@ Before writing a single recursive function, you need a crisp mental model of \em
         \texttt{fac(3)} $= 3 \times 2 = 6$\\
         \texttt{fac(4)} $= 4 \times 6 = \mathbf{24}$\\[6pt]
         {\footnotesize\bfseries\color{accentteal}Stack Space Invariant}\\[2pt]
-        Peak stack depth $= O(n)$ live frames. Frames are popped in exact LIFO order as calls return.
+        Edge depth $d = 3$; peak live frames $= d + 1 = 4 = O(n)$. Frames pop in exact LIFO order.
     };
 \end{tikzpicture}
-\caption{Call stack activation-frame lifecycle for recursive \texttt{fac(4)}. Descent allocates $n$ live frames; reaching the base case triggers LIFO unwinding and return multiplication.}
-\label{fig:call-stack}
+\caption{Call stack activation-frame lifecycle for recursive \texttt{fac(4)}. Descent pushes $4$ live frames upward onto the stack; hitting the base case triggers LIFO unwinding downward with return multiplications.}
+\label{fig:m05_call_stack}
 \end{figure}
 
+The call stack is fast, but it is not infinite. Operating systems reserve a fixed ceiling per thread---typically $1$ to $8$~MB---which means a linear recursion that dives too deep can run out of room before it ever reaches a base case.
+
 \begin{watchoutbox}[Watch Out --- Stack Overflow on Deep Recursion]
-Default OS stack limits are typically $1$--$8$ MB. If each frame takes $f \approx 100$ bytes, depth $d = 10{,}000$ consumes $\approx 1$ MB---already near the crash limit! For linear recursion deeper than $\sim 10^4$, rewrite using an iterative loop or an explicit heap-allocated \texttt{std::vector} stack.
+If each stack frame consumes $f \approx 100$ bytes on a $1$~MB stack, a chain of $10{,}000$ nested calls already burns $\approx 1$~MB and risks crashing with a \textbf{stack overflow}. Whenever linear recursion depth can exceed $\sim 10^4$, rewrite the algorithm with an explicit loop or a heap-allocated \texttt{std::vector} acting as your own stack.
 \end{watchoutbox}
 
-\subsection{Recursion and the Three Laws}
+\subsection{The Recursive Leap of Faith, the Three Laws, and Pre- vs.\ Post-Order Work}
+\idxterm{Recursion}
 
-\textbf{Recursion} is simply a function calling itself on a strictly smaller subproblem. Every valid recursive function must satisfy three non-negotiable laws:
+The single biggest reason programmers struggle to write recursion from a blank page is that they try to simulate all ten stack frames in their head at the same time. That mental juggling act collapses around depth $4$.
+
+\ahabeat Stop trying to trace the whole stack while you are \emph{writing} the function. Instead, take the \textbf{Recursive Leap of Faith}: pretend a completely reliable assistant has already written the function for every strictly smaller input, and your only job is to solve the current layer using their answer.
+
+When sitting down with a blank editor, walk through a quick three-question inner monologue:
 \begin{enumerate}
-    \item \textbf{Base case:} A direct stopping condition that returns without recursing.
-    \item \textbf{Strict progress:} Every recursive call moves the state strictly closer to a base case.
-    \item \textbf{Self-delegation:} Combine the smaller subproblem's return value into the answer for the current call.
+    \item \emph{``What is the smallest input so trivial I can answer it on the spot?''} That becomes your \textbf{base case}.
+    \item \emph{``If my assistant already solved size $n - 1$ (or a smaller suffix/subtree), how do I turn their answer into my answer?''} That single line is your \textbf{recursive step}.
+    \item \emph{``Am I guaranteed to shrink a non-negative measure toward my base case on every call?''} That guarantees \textbf{termination}.
 \end{enumerate}
-Break Law~1 (omit the base case) or Law~2 (call \texttt{fac(n)} instead of \texttt{fac(n - 1)}, or pass a negative number when only checking \texttt{n == 0}), and the CPU pushes frames forever until it crashes with a stack overflow.
+
+Formally, every sound recursive function obeys \textbf{Three Laws}:
+\begin{enumerate}
+    \item \textbf{Covered base set:} One or more direct stopping cases that return immediately without recursing.
+    \item \textbf{Strict progress on a non-negative measure:} Every recursive call strictly decreases a non-negative integer ranking measure (such as $n$, $\texttt{hi} - \texttt{lo}$, or remaining items) that is guaranteed to hit the covered base set in finitely many steps.
+    \item \textbf{Valid self-delegation:} Combine the subcall's returned value---or apply and roll back updates on a shared mutable state---to produce the correct result for the current call.
+\end{enumerate}
+
+Break Law~1 (forget the base case) or Law~2 (call \texttt{fac(n)} again, or pass a negative integer when only checking \texttt{n == 0}), and the CPU pushes frames forever until it crashes.
+
+One small placement choice also unlocks a classic recursion ``aha!'' moment: \textbf{pre-order vs.\ post-order work}. Suppose you write a tiny function \texttt{countdown(n)} that stops at \texttt{n == 0} and calls \texttt{countdown(n - 1)}.
+
+If you print \texttt{n} \emph{before} the recursive call (pre-order, on the way down), \texttt{countdown(4)} prints \texttt{4, 3, 2, 1}. Move that exact print statement \emph{after} the recursive call (post-order, on the way back up as frames unwind), and the output flips to \texttt{1, 2, 3, 4}! In backtracking, you will use both sides on every call: \emph{choose} before recursing, and \emph{undo} after returning.
 
 \begin{tryitbox}{Trace}{Unwinding the Call Stack for power(2, 4)}{ex1}
-Trace \texttt{power(b, e)} defined by \texttt{power(b, 0) = 1} and \texttt{power(b, e) = b * power(b, e - 1)} for \texttt{power(2, 4)}. List every frame pushed during descent, state the peak stack depth, and list the return values as each frame pops.
+Trace \texttt{power(b, e)} defined by \texttt{power(b, 0) = 1} and \texttt{power(b, e) = b * power(b, e - 1)} for \texttt{power(2, 4)}. List every frame pushed during descent, state both the edge depth $d$ and peak live stack frames $d + 1$, and list the return values as each frame pops.
 \end{tryitbox}
 
-\subsection{Recursion Trees, Branching Math \texorpdfstring{($2^n$ vs.\ $n!$)}{(Exponential vs. Factorial)}, and Redundant Work}
+\subsection{Tail Recursion and the Induction--Recursion Duality}
+\idxterm{Tail Recursion}
 
-\painbeat When a function makes \emph{two or more} recursive calls per invocation (branching factor $b \ge 2$), the call trace fans out into an exponential \textbf{recursion tree}. Programmers often guess ``exponential'' loosely without knowing whether their tree has $2^n$, $n!$, or $n^n$ leaves---a difference between $1$ millisecond and a million years!
+Look back at \texttt{fac(4)} in Figure~\ref{fig:m05_call_stack}. Why did the CPU have to keep \texttt{fac(4)}, \texttt{fac(3)}, and \texttt{fac(2)} sitting in memory all the way until \texttt{fac(1)} finished? Because each frame still had unfinished business waiting after the subcall returned: multiplying by \texttt{n}.
 
-\ahabeat Count nodes level by level on $n = 3$ to see how the branching factor changes as you descend:
+Now compare two ways of writing factorial:
 \begin{itemize}
-    \item \textbf{Constant binary branching ($b = 2$ at every level --- Subsets):} Level $0$ has $1$ root, level $1$ has $2$ nodes, level $2$ has $4$, level $3$ has $8$. Summing the geometric series (Module 04) gives $1 + 2 + 4 + \dots + 2^n = 2^{n+1} - 1 = O(2^n)$ total calls (check $n = 3$: $1 + 2 + 4 + 8 = 15 = 2^4 - 1$).
-    \item \textbf{Shrinking branching ($n \to n - 1 \to \dots \to 1$ --- Permutations):} The root picks from $n$ unused items, each child picks from $n - 1$, and so on. Leaf count $= n \times (n - 1) \times \dots \times 1 = n!$ (check $n = 3$: $1$ root $\to 3$ children $\to 6$ grandchildren $\to 6$ leaves, total $16$ nodes).
-    \item \textbf{Unshrinking branching ($n$ choices at every level --- Repetition):} Picking freely from $n$ items at all $n$ slots produces $n \times n \times \dots \times n = n^n$ leaves (check $n = 3$: $3^3 = 27$).
+    \item \textbf{Standard recursion:} \texttt{return n * fac(n - 1);} --- work happens \emph{after} the recursive call returns, so the frame must stay alive.
+    \item \textbf{Tail recursion:} \texttt{return fac\_tail(n - 1, acc * n);} --- we fold \texttt{n} into an accumulator \texttt{acc} \emph{before} recursing, keeping the invariant $\texttt{acc} \times n! = \text{original } n!$ at every step.
 \end{itemize}
 
-\begin{center}
-\begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.2cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
-\arrayrulecolor{primaryblue}\toprule[1.1pt]
-\rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{$n$}} & \textcolor{primaryblue}{\textbf{Subsets ($2^n$)}} & \textcolor{primaryblue}{\textbf{Permutations ($n!$)}} & \textcolor{primaryblue}{\textbf{Practical Backtracking Verdict}} \\
-\arrayrulecolor{codeframe}\midrule[0.6pt]
-$3$ & $8$ & $6$ & Tiny---easy to trace by hand on paper \\
-$5$ & $32$ & $120$ & Instant for both \\
-$10$ & $1{,}024$ & $3{,}628{,}800$ & $n!$ already hits millions (near the $1$-second cutoff) \\
-$15$ & $32{,}768$ & $1.31 \times 10^{12}$ & $2^n$ is trivial; $n!$ takes hours without heavy pruning \\
-$20$ & $1{,}048{,}576$ & $2.43 \times 10^{18}$ & $2^n$ still passes ($\sim 10^6$); $n!$ takes centuries \\
-\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
-\end{tabularx}\endgroup
-\end{center}
+When the recursive call is the very last operation a function performs (a \textbf{tail call}), the current frame has zero work left to do upon return. Optimizing compilers (such as \texttt{g++ -O2}) can often overwrite the current stack frame in place---\textbf{Tail Call Optimization (TCO)}---turning $O(n)$ stack space into $O(1)$, just like a \texttt{while} loop.
 
-Drawing the recursion tree also exposes whether subproblems are \emph{independent} (good for backtracking) or \emph{repeated} (signals Dynamic Programming).
+However, the C++ standard does \emph{not} guarantee TCO (especially in unoptimized debug builds or when local destructors must run at scope exit). Treat tail recursion as a clean bridge to an iterative loop rather than a license to recurse $10^6$ frames deep in production C++.
 
-\examplebeat For Fibonacci $\text{fib}(n) = \text{fib}(n-1) + \text{fib}(n-2)$ with $\text{fib}(0) = 0, \text{fib}(1) = 1$, every node spawns at most $2$ children down to depth $n$, bounding the tree by $O(2^n)$ (its exact growth is $\Theta(\phi^n)$ where $\phi \approx 1.618$). Figure~\ref{fig:fib-tree} reveals \emph{why}: \texttt{fib(4)} computes \texttt{fib(2)} completely from scratch \emph{twice} and \texttt{fib(1)} \emph{three times}!
+This also explains why the Recursive Leap of Faith is not wishful thinking---it is \textbf{mathematical induction} wearing a programmer's jacket. In an induction proof, you verify a base case $P(0)$ and prove that assuming $P(n - 1)$ implies $P(n)$; in recursion, you code the base case and trust that calling \texttt{f(n - 1)} correctly lets you construct \texttt{f(n)}. Every correct recursive function is an executable induction proof.
+
+\subsection{Recursion Trees, Branching Explosions, and Overlapping Subproblems}
+\idxterm{Recursion Tree}
+
+Linear recursion like \texttt{fac(n)} makes one subcall per frame, forming a skinny chain. The moment a function makes \emph{two or more} recursive calls per invocation (branching factor $b \ge 2$), the call trace fans out into a \textbf{recursion tree}---and the numbers explode faster than human intuition expects.
+
+\painbeat Consider the classic three-line Fibonacci function: $\text{fib}(0) = 0$, $\text{fib}(1) = 1$, and $\text{fib}(n) = \text{fib}(n - 1) + \text{fib}(n - 2)$. Call \texttt{fib(5)} and your computer answers $5$ in less than a microsecond. Change that single digit to \texttt{fib(50)}, hit run, and your terminal freezes for minutes! Why did adding $45$ to the input slow a 3-line function down by a factor of billions?
+
+\ahabeat Draw the recursion tree for even a tiny input like \texttt{fib(4)} (Figure~\ref{fig:m05_fib_tree}), and the crime scene jumps off the page: \texttt{fib(4)} computes \texttt{fib(2)} completely from scratch \emph{twice} and \texttt{fib(1)} \emph{three times}. At \texttt{fib(50)}, the function recomputes \texttt{fib(2)} billions of times!
+
+We can count the exact number of calls $T(n)$ made by naive \texttt{fib(n)}. Both base cases make $1$ call ($T(0) = T(1) = 1$), and every larger call makes $1$ call for itself plus both children:
+\[
+    T(n) = 1 + T(n - 1) + T(n - 2) \quad\Longrightarrow\quad T(n) = 2F_{n+1} - 1,
+\]
+where $F_k$ is the $k$-th Fibonacci number ($F_0 = 0, F_1 = 1, F_2 = 1, F_3 = 2, F_4 = 3, F_5 = 5$). Check $n = 4$: $T(4) = 2F_5 - 1 = 2(5) - 1 = \mathbf{9}$ calls---count the circles in Figure~\ref{fig:m05_fib_tree} to see all $9$!
+
+Because Fibonacci numbers grow like $\Theta(\phi^n)$ where $\phi = \frac{1 + \sqrt{5}}{2} \approx 1.618$ is the golden ratio (and $\Theta(\cdot)$ means the growth is tightly sandwiched both above and below by constant multiples of $\phi^n$), naive \texttt{fib(n)} takes $\Theta(\phi^n)$ time (often loosely bounded by $O(2^n)$). For $n = 50$, $F_{51} \approx 2.04 \times 10^{10}$, so \texttt{fib(50)} executes $T(50) \approx 4.07 \times 10^{10}$ function calls just to add $50$ numbers! Whenever a recursion tree repeats the same subproblem states, cache them with memoization or Dynamic Programming (\modlink{m06}{Module~06}).
 
 \begin{figure}[htbp]
 \centering
@@ -501,17 +539,40 @@ Drawing the recursion tree also exposes whether subproblems are \emph{independen
 
     % Bottom summary card with crisp vertical clearance
     \node[draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=center, font=\footnotesize, inner sep=6pt, text width=14.6cm] at (7.4, -1.65) {
-        \textbf{\color{accentamber}Exponential Duplication:} \texttt{fib(2)} runs \textbf{twice} and \texttt{fib(1)} runs \textbf{three times} --- overall $O(2^n)$ calls.\\
+        \textbf{\color{accentamber}Exponential Duplication:} \texttt{fib(2)} runs \textbf{twice} and \texttt{fib(1)} runs \textbf{three times} --- $T(4) = 2F_5 - 1 = 9$ calls ($\Theta(\phi^n)$ overall).\\
         Caching completed states (Memoization / DP) collapses this entire tree into an $O(n)$ chain.
     };
 \end{tikzpicture}
-\caption{Fibonacci recursion tree for \texttt{fib(4)}. Dashed boxes highlight identical \texttt{fib(2)} subtrees recomputed from scratch.}
-\label{fig:fib-tree}
+\caption{Fibonacci recursion tree for \texttt{fib(4)}. Dashed teal boxes highlight identical \texttt{fib(2)} subtrees recomputed from scratch.}
+\label{fig:m05_fib_tree}
 \end{figure}
+
+Not all exponential trees grow at the same speed, either. Before writing any backtracking search, check how its branching factor behaves as you descend:
+\begin{itemize}
+    \item \textbf{Constant binary branching ($b = 2$ at every level --- Subsets):} Level $0$ has $1$ root, level $1$ has $2$ nodes, level $2$ has $4$, up to $2^n$ leaves. Summing the geometric series (\modlink{m04}{Module~04}) gives $1 + 2 + 4 + \dots + 2^n = 2^{n+1} - 1 = O(2^n)$ total nodes (check $n = 3$: $1 + 2 + 4 + 8 = 15 = 2^4 - 1$).
+    \item \textbf{Shrinking branching ($n \to n - 1 \to \dots \to 1$ --- Permutations):} The root chooses from $n$ unused items, each child from $n - 1$, and so on. Leaf count $= n!$. Check $n = 3$: $1$ root $\to 3$ children $\to 6$ grandchildren $\to 6$ leaves ($16$ nodes total).
+    \item \textbf{Unshrinking branching ($n$ choices at every level --- Repetition):} Picking freely from $n$ items at all $n$ slots yields $n^n$ leaves (check $n = 3$: $3^3 = 27$).
+\end{itemize}
+
+\begin{center}
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash\bfseries}p{1.2cm} >{\centering\arraybackslash}p{2.8cm} >{\centering\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{$n$}} & \textcolor{primaryblue}{\textbf{Subsets ($2^n$)}} & \textcolor{primaryblue}{\textbf{Permutations ($n!$)}} & \textcolor{primaryblue}{\textbf{Practical Backtracking Verdict}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$3$ & $8$ & $6$ & Tiny---easy to trace by hand on paper \\
+$5$ & $32$ & $120$ & Instant for both \\
+$10$ & $1{,}024$ & $3{,}628{,}800$ & $n!$ already hits millions (near the $1$-second cutoff) \\
+$15$ & $32{,}768$ & $1.31 \times 10^{12}$ & $2^n$ is trivial; $n!$ takes hours without heavy pruning \\
+$20$ & $1{,}048{,}576$ & $2.43 \times 10^{18}$ & $2^n$ still passes ($\sim 10^6$); $n!$ takes centuries \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
+\end{center}
 
 \begin{tryitbox}{Edge Cases}{Stack Overflow Budget and Missing Base Case}{ex2}
 \begin{enumerate}
-    \item A recursive function uses $128$ bytes per stack frame on a system with a $2$ MB ($2{,}097{,}152$-byte) stack. Around what recursion depth does it overflow?
+    \item A recursive function uses $128$ bytes per stack frame on a system with a $2$ MB ($2{,}097{,}152$-byte) stack. Around what number of live frames does it overflow?
     \item Suppose \texttt{factorial(int n)} only checks \texttt{if (n == 0) return 1;} and someone calls \texttt{factorial(-3)}. What happens, and how do you fix it?
 \end{enumerate}
 \end{tryitbox}
@@ -520,73 +581,163 @@ Drawing the recursion tree also exposes whether subproblems are \emph{independen
 \section{Backtracking: Choose, Explore, Undo}
 % ============================================================================
 
-When you must \emph{list every valid configuration} (or find one valid puzzle layout), recursion becomes \textbf{backtracking}: a depth-first walk through a decision tree that cuts off hopeless branches immediately.
+When a problem asks you to \emph{construct every valid configuration}---or hunt down one legal puzzle layout or cheapest assignment---recursion transforms into \textbf{backtracking}: a disciplined depth-first walk through a decision tree that turns around the instant a path becomes impossible.
 
 \begin{notationbox}[Symbols Used in Section 2]
     State tuple & Minimal live state describing the current decision node & \texttt{(current, open, close)} \\
-    $b,\; d$ & Branching factor (choices per node) and maximum depth & $b = 2,\; d = 2n$ for brackets \\
+    $b,\; d$ & Branching factor (choices per node) and maximum edge depth & $b = 2,\; d = 2n$ for brackets \\
     $C_n$ & $n$-th Catalan number $\frac{1}{n+1}\binom{2n}{n}$ (valid bracket strings) & $C_2 = 2,\; C_3 = 5,\; C_8 = 1{,}430$ \\
-    $\times$ & Pruned branch aborted immediately upon violating a constraint & Dashed red node in trees \\
+    $\text{lb}$ & Admissible lower bound on remaining cost (never overestimates) & $\text{lb} = 2 + 3 = 5$ in Fig.~\ref{fig:m05_bnb_tree} \\
+    $\times$ & Pruned branch aborted immediately upon violating a rule or bound & Dashed red node in trees \\
 \end{notationbox}
 
-\subsection{Backtracking vs.\ Brute Force}
+\subsection{Inside the Maze: Why Backtracking Beats Brute Force}
+\idxterm{Backtracking}
 
-\painbeat Naive brute force builds \emph{every} possible sequence to full length and filters at the end. For Generate Parentheses with $n = 8$, brute force constructs all $2^{16} = 65{,}536$ bracket strings even though only $C_8 = 1{,}430$ are valid!
+Picture yourself standing inside a dark stone maze with a piece of chalk in your hand. At each junction, you pick one corridor, draw a chalk arrow pointing down it, and walk forward. The moment you hit a solid brick wall, you do not try to tunnel through the bricks---you walk back to the junction, erase your chalk arrow, and try the next unexplored corridor.
 
-\ahabeat Check constraints \textbf{at every step} as you extend a partial candidate. The instant a partial prefix becomes impossible to complete (like starting with \texttt{')'}), abandon that entire subtree immediately (\textbf{pruning})!
+\painbeat Naive brute force does the exact opposite of a sensible maze walker: it walks straight through brick walls, builds every possible full-length sequence to the very end, and only checks legality after arriving. For Generate Parentheses with $n = 8$, brute force constructs all $2^{16} = 65{,}536$ sixteen-character bracket strings even though only $C_8 = 1{,}430$ are actually balanced!
 
-\examplebeat Imagine exploring a maze: pick a corridor, walk down it, and the moment you hit a brick wall, step back to the junction (\textbf{undo}) and try the next corridor. You never walk past a dead end.
+\ahabeat \textbf{Backtracking} checks legality \emph{at every step} as you extend a partial candidate. The instant a partial prefix violates a rule---like starting a bracket string with \texttt{')'}---you abandon that entire subtree immediately (\textbf{pruning}) and save yourself from exploring thousands or millions of doomed descendants.
 
-\subsection{The Universal Backtracking Template}
+\subsection{The Universal Template and Blank-Sheet Decision-Tree Design}
 \idxterm{Backtracking!Universal Template}
+\idxterm{Decision Tree}
 
-\painbeat Copying a partial array or string on every recursive call burns $O(d)$ memory per active frame ($O(d^2)$ total) and slows allocation dramatically.
+One practical question arises immediately when coding your maze walk: should each recursive call get its own fresh photocopy of the partial solution \texttt{current}, or should every call share one notebook?
 
-\ahabeat Share \textbf{one mutable state buffer} (e.g., \texttt{current}) across the entire recursion! Before recursing into a child, mutate \texttt{current}; immediately after the call returns, undo that exact mutation so \texttt{current} is restored for the next sibling.
+Copying a partial array or string of length $d$ on every recursive call burns $O(d)$ time per edge and $O(d^2)$ live stack memory. Instead, backtracking shares \textbf{one mutable state buffer} passed by reference (\texttt{State\& state}). Before stepping down a corridor, you write your choice onto the shared notebook; the moment that recursive call returns, you erase that exact choice so the notebook is spotless for the next sibling branch.
 
 \begin{formulabox}[The Universal Choose $\to$ Explore $\to$ Undo Template]
 \begin{verbatim}
 void backtrack(State& state, ChoiceParams params, Results& results) {
-    if (is_complete(state)) {          // 1. Base case: valid full solution
+    if (is_complete(state)) {               // 1. Base case: valid full solution
         results.push_back(state);
         return;
     }
     for (const auto& choice : candidates(params)) {
-        if (!is_feasible(state, choice)) continue;   // 2. Prune early!
-        apply(state, choice);                        // 3. Choose
+        if (!is_feasible(state, choice)) continue;      // 2. Prune early!
+        apply(state, choice);                           // 3. Choose
         backtrack(state, next_params(choice), results); // 4. Explore
-        undo(state, choice);                         // 5. Undo (rollback)
+        undo(state, choice);                            // 5. Undo (rollback)
     }
 }
 \end{verbatim}
-\textbf{Read this as:} ``Check if done; otherwise try each legal next move, recurse deeper, and cleanly roll back your move before trying the sibling move.''
+\textbf{Read this as:} ``If the notebook holds a finished answer, snapshot it. Otherwise try each legal next move, recurse deeper, and cleanly erase that move before trying the sibling.''
 \end{formulabox}
 
-\invariantbeat{Backtracking Rollback} Upon returning from any call \texttt{backtrack(state, ...)}, the shared \texttt{state} buffer contains the \textbf{exact same elements} it held right before the call began.
+\invariantbeat{Backtracking Rollback} Upon returning from any call \texttt{backtrack(state, ...)}, the shared \texttt{state} buffer holds the \textbf{exact same contents} it held immediately before that call began.
 
-\subsection{Two Kinds of Pruning}
-\idxterm{Backtracking!Pruning}
+Notice one handy variation in Step~1: \textbf{leaf recording vs.\ preorder recording}. Problems whose valid answers all have a fixed target length (Permutations, Combinations, Parentheses, N-Queens) snapshot \texttt{state} only at complete leaves inside \texttt{if (is\_complete(state))}. Problems where \emph{every} partial prefix is already a valid answer (such as Subsets) call \texttt{results.push\_back(state)} on entry to every node in preorder, and let the empty \texttt{for} loop act as the base case.
 
-\textbf{Pruning} stops a recursive branch before it reaches a leaf. Every pruning rule falls into one of two categories:
-\begin{itemize}
-    \item \textbf{Hard Feasibility Constraint:} Violating it makes every descendant invalid (e.g., \texttt{close > open}, or two queens on the same diagonal). Always safe and always speeds up search.
-    \item \textbf{Optimality Bound (Branch-and-Bound):} The partial path is legal, but even its best-case completion cannot beat the best solution already found (e.g., if your best route so far costs $12$ and the current partial route already spent $14$ with positive edge weights, abort immediately---it can never beat $12$).
-\end{itemize}
-
-\subsection{Generate Parentheses: Constraint Pruning Visualized}
-
-\examplebeat Before drawing the decision tree, list the valid bracket strings by hand for tiny inputs:
-\begin{itemize}
-    \item $n = 1$ ($2$ characters): only \texttt{()} ($C_1 = 1$). Notice \texttt{)(} also has one \texttt{'('} and one \texttt{')'}, yet is invalid because at character $0$ we closed a bracket that was never opened!
-    \item $n = 2$ ($4$ characters): only \texttt{(())} and \texttt{()()} ($C_2 = 2$).
-\end{itemize}
-That tiny check reveals the exact prefix rule for any $n$: at a partial string with \texttt{open} left brackets and \texttt{close} right brackets placed so far:
+When you face a brand-new problem on a blank sheet, fill in the template by answering four concrete questions in order:
 \begin{enumerate}
-    \item You may append \texttt{'('} if and only if $\text{open} < n$ (never exceed $n$ openers).
-    \item You may append \texttt{')'} if and only if $\text{close} < \text{open}$ (never close more brackets than are currently open).
+    \item \textbf{What is one atomic decision at each level?} Are you deciding \emph{yes/no} on one item at a time, picking \emph{which next item} to append, choosing \emph{where to slice} a string, or placing a piece on \emph{row $r$}?
+    \item \textbf{What is the minimal live \texttt{state} needed to test legality?} Keep it tiny: two integers \texttt{(open, close)}, a \texttt{remaining} sum, a \texttt{used[]} array, or column/diagonal flags.
+    \item \textbf{Which \texttt{candidates} are legal, and what can I prune immediately?} Reject impossible moves \emph{before} recursing.
+    \item \textbf{What exact \texttt{undo} reverses \texttt{apply}?} Every \texttt{push\_back} pairs with \texttt{pop\_back}; every \texttt{used[i] = 1} pairs with \texttt{used[i] = 0}; every \texttt{buckets[j] += val} pairs with \texttt{buckets[j] -= val}.
 \end{enumerate}
 
-Figure~\ref{fig:parens-tree} shows how checking these two rules at every node cuts off invalid subtrees immediately while leaving only the $C_2 = 2$ valid leaves.
+For Question~1, two decision-tree shapes dominate almost every problem:
+\begin{itemize}
+    \item \textbf{Binary Include/Exclude Tree:} At level \texttt{idx}, branch into exactly two children: \emph{skip} \texttt{nums[idx]} or \emph{take} \texttt{nums[idx]}. Natural when each item has a simple yes/no choice and you only care about the leaves.
+    \item \textbf{\texttt{for}-Loop Branching Tree:} At each node, loop over all remaining legal next choices (\texttt{i = start .. n - 1} or \texttt{i = 0 .. n - 1}). Natural for Permutations, Combinations, Combination Sum, String Partitioning, and N-Queens---and far cleaner when skipping duplicates!
+\end{itemize}
+
+\subsection{Two Kinds of Pruning: Feasibility vs.\ Branch-and-Bound}
+\idxterm{Backtracking!Pruning}
+\idxterm{Branch-and-Bound}
+
+Every pruning rule in backtracking falls into one of two families. The first is \textbf{Feasibility Pruning} (hard legality constraints): if a partial state breaks a rule of the puzzle---such as closing a bracket that was never opened, or placing two queens on the same diagonal---no descendant can ever become legal, so we cut off the branch immediately.
+
+The second family is \textbf{Optimality Pruning}, known as \textbf{Branch-and-Bound}. Here a partial path is completely \emph{legal}, yet we can prove mathematically that even its most optimistic possible completion cannot beat the best complete solution (\textbf{incumbent}) we have already found.
+
+\examplebeat Suppose you must assign $3$ workers (\texttt{W0, W1, W2}) to $3$ distinct tasks (\texttt{T0, T1, T2}) to minimize total cost, using the cost matrix shown in Figure~\ref{fig:m05_bnb_tree}: \texttt{W0: [4, 7, 12]}, \texttt{W1: [6, 5, 2]}, and \texttt{W2: [3, 5, 5]}.
+
+First, precompute each worker's cheapest possible task ignoring conflicts: \texttt{min(W0) = 4}, \texttt{min(W1) = 2}, and \texttt{min(W2) = 3}. That gives a suffix-minimum array \texttt{suffix\_min = [9, 5, 3, 0]}: before assigning workers \texttt{row .. n - 1}, no legal assignment of those remaining workers can possibly cost less than \texttt{suffix\_min[row]}.
+
+Now trace the search from the root (\texttt{cost = 0}, \texttt{best = $\infty$}):
+\begin{enumerate}
+    \item \textbf{Left branch (\texttt{W0 $\to$ T0}, \texttt{cost = 4}):} Lower bound is $4 + 5 = 9 < \infty$, so explore. Trying \texttt{W1 $\to$ T1} ($+5 = 9$) forces \texttt{W2 $\to$ T2} ($+5 = 14$), setting our first incumbent \texttt{best = 14}. Unwinding to \texttt{W0 $\to$ T0} and trying \texttt{W1 $\to$ T2} ($+2 = 6$) forces \texttt{W2 $\to$ T1} ($+5 = 11$), tightening our incumbent to \texttt{best = 11}.
+    \item \textbf{Middle branch (\texttt{W0 $\to$ T1}, \texttt{cost = 7}):} Notice that \texttt{cost = 7} is still below \texttt{best = 11}! Without a lower bound, we would descend into this subtree. Instead, add the remaining row-minimum bound $\text{lb} = \texttt{suffix\_min[1]} = 2 + 3 = 5$: we get $7 + 5 = 12 \ge 11$. Even in a fantasy world where \texttt{W1} and \texttt{W2} both take their cheapest tasks without colliding, this branch cannot beat $11$---so \textbf{PRUNE} immediately!
+    \item \textbf{Right branch (\texttt{W0 $\to$ T2}, \texttt{cost = 12}):} Already $12 \ge 11$ (and $12 + 5 = 17 \ge 11$) $\implies$ \textbf{PRUNE} immediately!
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    bnb_node/.style={rectangle, rounded corners=2pt, draw=codeframe, fill=codebg, thick, font=\scriptsize, align=center, inner sep=3.5pt},
+    bnb_best/.style={rectangle, rounded corners=2pt, draw=codegreen, fill=codegreen!10, line width=1.2pt, font=\scriptsize\bfseries, text=codegreen, align=center, inner sep=3.5pt},
+    bnb_pruned/.style={rectangle, rounded corners=2pt, draw=red!70!black, dashed, fill=red!70!black!6, thick, font=\scriptsize, text=red!70!black, align=center, inner sep=3pt}
+]
+    % Root
+    \node[bnb_node, draw=primaryblue, fill=primaryblue!8, text=primaryblue] (root) at (4.55, 5.15) {\textbf{Start} (\texttt{cost = 0})\\{\tiny\texttt{best = $\infty$}}};
+
+    % Level 1: W0 -> T0, T1, T2
+    \node[bnb_node]   (w0t0) at (2.05, 3.30) {\texttt{W0 $\to$ T0}\\{\tiny\texttt{cost = 4}}};
+    \node[bnb_pruned] (w0t1) at (5.35, 3.30) {\texttt{W0 $\to$ T1}\\$\times$ Pruned (bound)\\{\tiny\texttt{7 + lb(5) = 12 $\ge$ 11}}};
+    \node[bnb_pruned] (w0t2) at (8.25, 3.30) {\texttt{W0 $\to$ T2}\\$\times$ Pruned\\{\tiny\texttt{cost = 12 $\ge$ 11}}};
+
+    \draw[lmmuted] (root) -- (w0t0) node[midway, above left=1pt, font=\scriptsize, text=primaryblue] {$+4$};
+    \draw[lmprunedarrow] (root) -- (w0t1) node[midway, right=2pt, font=\scriptsize, text=red!70!black] {$+7$};
+    \draw[lmprunedarrow] (root) -- (w0t2) node[midway, above right=1pt, font=\scriptsize, text=red!70!black] {$+12$};
+
+    % Level 2 under W0 -> T0
+    \node[bnb_node] (w1t1) at (0.95, 1.55) {\texttt{W1 $\to$ T1}\\{\tiny\texttt{cost = 9}}};
+    \node[bnb_node] (w1t2) at (3.25, 1.55) {\texttt{W1 $\to$ T2}\\{\tiny\texttt{cost = 6}}};
+    \draw[lmmuted] (w0t0) -- (w1t1) node[midway, above left=1pt, font=\scriptsize, text=codegray] {$+5$};
+    \draw[lmmuted] (w0t0) -- (w1t2) node[midway, above right=1pt, font=\scriptsize, text=primaryblue] {$+2$};
+
+    % Level 3 leaves
+    \node[bnb_node, draw=accentamber, fill=accentamber!6] (leaf1) at (0.95, -0.25) {\texttt{W2 $\to$ T2}\\{\tiny\texttt{cost = 14}}\\{\tiny set \texttt{best = 14}}};
+    \node[bnb_best] (leaf2) at (3.25, -0.25) {\texttt{W2 $\to$ T1}\\$\checkmark$ \texttt{cost = 11}\\{\tiny\textbf{new best = 11}}};
+    \draw[lmmuted] (w1t1) -- (leaf1) node[midway, left=2pt, font=\scriptsize, text=codegray] {$+5$};
+    \draw[-{Stealth[length=5pt]}, thick, codegreen] (w1t2) -- (leaf2) node[midway, right=2pt, font=\scriptsize, text=codegreen] {$+5$};
+
+    % Right Side Panel: Cost Matrix & Branch-and-Bound Rule (x in 10.05 to 15.45)
+    \node[anchor=west, draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=left, font=\scriptsize, inner sep=7pt, text width=5.00cm] at (10.05, 2.45) {
+        {\footnotesize\bfseries\color{primaryblue}3-Task Assignment Costs}\\[4pt]
+        \begin{tabular}{@{}lcccc@{}}
+            & \texttt{T0} & \texttt{T1} & \texttt{T2} & \textcolor{accentteal}{\textbf{min}} \\
+            \arrayrulecolor{codeframe}\midrule[0.5pt]
+            \texttt{W0} & $4$ & $7$ & $12$ & \textcolor{accentteal}{$4$} \\
+            \texttt{W1} & $6$ & $5$ & $2$  & \textcolor{accentteal}{$2$} \\
+            \texttt{W2} & $3$ & $5$ & $5$  & \textcolor{accentteal}{$3$} \\
+        \end{tabular}\\[7pt]
+        {\footnotesize\bfseries\color{primaryblue}Optimality Pruning Rule}\\[3pt]
+        \textbf{1.\ Incumbent:} Left subtree discovers \texttt{best = 14}, then tightens \texttt{best = 11}.\\[4pt]
+        \textbf{2.\ Admissible Bound:} Remaining rows \texttt{W1, W2} cost at least $\text{lb} = 2 + 3 = 5$.\\[4pt]
+        \textbf{3.\ Cutoff ($\times$):} Any node with $\texttt{cost} + \text{lb} \ge \texttt{best}$ (or $\texttt{cost} \ge \texttt{best}$) cannot beat $11$ and is pruned immediately.
+    };
+\end{tikzpicture}
+\caption{Branch-and-Bound optimality pruning for a 3-worker, 3-task minimum-cost assignment. Once the left branch finds incumbent \texttt{best = 11}, both remaining top-level branches are pruned: the middle branch via its admissible row-minimum lower bound ($7 + 5 = 12 \ge 11$) and the right branch directly ($\texttt{cost} = 12 \ge 11$).}
+\label{fig:m05_bnb_tree}
+\end{figure}
+
+This exact algorithm appears in Section~5.9 (\texttt{min\_assignment\_cost}). Notice one non-negotiable mathematical requirement whenever you invent your own optimality bound:
+
+\begin{watchoutbox}[Watch Out --- Your Lower Bound Must Be Admissible]
+In a minimization problem, a lower bound $\text{lb}(\text{state})$ is \textbf{admissible} if it \emph{never overestimates} the true minimum remaining cost (so $\texttt{cur} + \text{lb} \le \text{true optimal completion}$). If you accidentally use an estimate that is too high---or prune using $\texttt{cur} \ge \texttt{best}$ when negative edge weights exist---you can chop off the true optimal solution!
+\end{watchoutbox}
+
+\subsection{Generate Parentheses: Discovering the Prefix Invariant from a Blank Page}
+\idxterm{Catalan Number}
+
+Let us practice designing a feasibility pruning rule from scratch on a famous puzzle: \emph{given $n$, output every valid string of $n$ balanced pairs of parentheses.}
+
+If you stare at $n = 1$ (\texttt{"()"}) and $n = 2$ (\texttt{"(())"}, \texttt{"()()"}), a tempting first guess is: ``Wrap \texttt{"()"} around, before, or after each smaller string!'' Try that on $n = 2$ and it immediately produces \texttt{"()()"} twice (once by prepending \texttt{"()"} to \texttt{"()"}, once by appending \texttt{"()"}). Worse, for $n = 4$ it misses strings like \texttt{"(())(())"} that are built from two smaller $n = 2$ halves!
+
+Pause and change perspective. Instead of gluing finished pieces together, build the string \emph{one character at a time from left to right}. Ask yourself the blank-sheet question: \emph{``If I have typed part of the string so far, what is the only thing I need to remember to know whether \texttt{'('} or \texttt{')'} is legal next?''}
+
+You do not need to scan the whole string with a stack---you only need two counters: \texttt{open} (how many \texttt{'('} we have placed) and \texttt{close} (how many \texttt{')'} we have placed). Checking $n = 1$ (\texttt{")("} fails immediately at index $0$) and $n = 2$ reveals the exact two rules:
+\begin{enumerate}
+    \item You may append \texttt{'('} if and only if $\texttt{open} < n$ (we have not spent all $n$ openers yet).
+    \item You may append \texttt{')'} if and only if $\texttt{close} < \texttt{open}$ (there is an unmatched opener waiting to be closed).
+\end{enumerate}
+
+Wait---are those two rules \emph{sufficient}? Could a prefix obey $0 \le \texttt{close} \le \texttt{open} \le n$ and still get trapped in a dead end later? Never! From any state satisfying $0 \le \texttt{close} \le \texttt{open} \le n$, you can always finish cleanly by appending $n - \texttt{open}$ left brackets followed by $n - \texttt{close}$ right brackets. Every surviving branch is guaranteed to reach at least one valid leaf (and for $n = 0$, the single valid string is the empty string \texttt{""}, giving $C_0 = 1$).
+
+Figure~\ref{fig:m05_parens_tree} shows the entire pruned search tree for $n = 2$: five invalid branches are cut off immediately in dashed red, leaving only the $C_2 = 2$ valid green leaves.
 
 \begin{figure}[htbp]
 \centering
@@ -596,130 +747,237 @@ Figure~\ref{fig:parens-tree} shows how checking these two rules at every node cu
     leaf_node/.style={rectangle, rounded corners=2pt, draw=codegreen, fill=codegreen!10, line width=1.2pt, font=\scriptsize\bfseries, text=codegreen, align=center, inner sep=3.5pt}
 ]
     % Root
-    \node[tree_node, draw=primaryblue, fill=primaryblue!8, text=primaryblue] (root) at (4.4, 5.10) {\textbf{Root}\\``'' {\tiny(0,0)}};
+    \node[tree_node, draw=primaryblue, fill=primaryblue!8, text=primaryblue] (root) at (4.85, 6.20) {\textbf{Root}\\\texttt{""} {\tiny(0,0)}};
 
     % Level 1
-    \node[tree_node]   (n_open)         at (2.6, 3.65) {``(''\\{\tiny(1,0)}};
-    \node[pruned_node] (n_close_pruned) at (7.0, 3.65) {``)''\\$\times$ Pruned\\{\tiny close $>$ open}};
-    \draw[thick, draw=codeframe] (root) -- (n_open);
-    \draw[thick, draw=red!70!black, dashed] (root) -- (n_close_pruned);
+    \node[tree_node]   (n_open)         at (3.55, 4.65) {\texttt{"("}\\{\tiny(1,0)}};
+    \node[pruned_node] (n_close_pruned) at (7.10, 4.65) {\texttt{")"}\\$\times$ Pruned\\{\tiny close $>$ open}};
+    \draw[lmmuted] (root) -- (n_open);
+    \draw[lmprunedarrow] (root) -- (n_close_pruned);
 
     % Level 2
-    \node[tree_node] (n_oo) at (1.5, 2.15) {``((''\\{\tiny(2,0)}};
-    \node[tree_node] (n_oc) at (4.5, 2.15) {``()''\\{\tiny(1,1)}};
-    \draw[thick, draw=codeframe] (n_open) -- (n_oo);
-    \draw[thick, draw=codeframe] (n_open) -- (n_oc);
+    \node[tree_node] (n_oo) at (1.75, 2.95) {\texttt{"(("}\\{\tiny(2,0)}};
+    \node[tree_node] (n_oc) at (5.75, 2.95) {\texttt{"()"}\\{\tiny(1,1)}};
+    \draw[lmmuted] (n_open) -- (n_oo);
+    \draw[lmmuted] (n_open) -- (n_oc);
 
-    % Level 3
-    \node[pruned_node] (n_ooo_pruned) at (0.6, 0.55) {``(((''\\$\times$ Pruned\\{\tiny open $> 2$}};
-    \node[tree_node]   (n_ooc)        at (2.5, 0.55) {``(()''\\{\tiny(2,1)}};
-    \draw[thick, draw=red!70!black, dashed] (n_oo) -- (n_ooo_pruned);
-    \draw[thick, draw=codeframe] (n_oo) -- (n_ooc);
+    % Level 3 (+0.30cm vertical clearance)
+    \node[pruned_node] (n_ooo_pruned) at (0.75, 1.05) {\texttt{"((("}\\$\times$ Pruned\\{\tiny open $> 2$}};
+    \node[tree_node]   (n_ooc)        at (2.80, 1.05) {\texttt{"(()"}\\{\tiny(2,1)}};
+    \draw[lmprunedarrow] (n_oo) -- (n_ooo_pruned);
+    \draw[lmmuted] (n_oo) -- (n_ooc);
 
-    \node[tree_node]   (n_oco)        at (4.5, 0.55) {``()(''\\{\tiny(2,1)}};
-    \node[pruned_node] (n_occ_pruned) at (6.6, 0.55) {``())''\\$\times$ Pruned\\{\tiny close $>$ open}};
-    \draw[thick, draw=codeframe] (n_oc) -- (n_oco);
-    \draw[thick, draw=red!70!black, dashed] (n_oc) -- (n_occ_pruned);
+    \node[tree_node]   (n_oco)        at (4.85, 1.05) {\texttt{"()("}\\{\tiny(2,1)}};
+    \node[pruned_node] (n_occ_pruned) at (6.95, 1.05) {\texttt{"())"}\\$\times$ Pruned\\{\tiny close $>$ open}};
+    \draw[lmmuted] (n_oc) -- (n_oco);
+    \draw[lmprunedarrow] (n_oc) -- (n_occ_pruned);
 
-    % Level 4 (Valid leaves + depth-4 open > 2 pruned branches)
-    \node[pruned_node] (n_ooco_pruned) at (0.6, -0.95) {``(()(''\\$\times$ Pruned\\{\tiny open $> 2$}};
-    \node[leaf_node]   (leaf1)         at (2.5, -0.95) {``(())''\\$\checkmark$ Valid};
-    \node[pruned_node] (n_ocoo_pruned) at (4.5, -0.95) {``()((''\\$\times$ Pruned\\{\tiny open $> 2$}};
-    \node[leaf_node]   (leaf2)         at (6.6, -0.95) {``()()''\\$\checkmark$ Valid};
-    \draw[thick, draw=red!70!black, dashed] (n_ooc) -- (n_ooco_pruned);
-    \draw[thick, draw=codegreen] (n_ooc) -- (leaf1);
-    \draw[thick, draw=red!70!black, dashed] (n_oco) -- (n_ocoo_pruned);
-    \draw[thick, draw=codegreen] (n_oco) -- (leaf2);
+    % Level 4 (+0.40cm vertical clearance)
+    \node[pruned_node] (n_ooco_pruned) at (0.75, -0.85) {\texttt{"(()("}\\$\times$ Pruned\\{\tiny open $> 2$}};
+    \node[leaf_node]   (leaf1)         at (2.80, -0.85) {\texttt{"(())"}\\$\checkmark$ Valid};
+    \node[pruned_node] (n_ocoo_pruned) at (4.85, -0.85) {\texttt{"()(("}\\$\times$ Pruned\\{\tiny open $> 2$}};
+    \node[leaf_node]   (leaf2)         at (6.95, -0.85) {\texttt{"()()"}\\$\checkmark$ Valid};
+    \draw[lmprunedarrow] (n_ooc) -- (n_ooco_pruned);
+    \draw[-{Stealth[length=5pt]}, thick, codegreen] (n_ooc) -- (leaf1);
+    \draw[lmprunedarrow] (n_oco) -- (n_ocoo_pruned);
+    \draw[-{Stealth[length=5pt]}, thick, codegreen] (n_oco) -- (leaf2);
 
-    % Right Side Panel: Backtracking Invariants Card (x in 9.15 to 15.25)
-    \node[anchor=west, draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=left, font=\scriptsize, inner sep=7pt, text width=5.75cm] at (9.15, 2.15) {
+    % Right Side Panel: Backtracking Invariants Card (x in 8.95 to 15.25)
+    \node[anchor=west, draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=left, font=\scriptsize, inner sep=7pt, text width=5.80cm] at (8.95, 2.75) {
         {\footnotesize\bfseries\color{primaryblue}Backtracking Invariants ($n = 2$)}\\[5pt]
         \textbf{1.\ Feasibility Rules:}\\
         Append \texttt{'('} if and only if $\text{open} < n$.\\
         Append \texttt{')'} if and only if $\text{close} < \text{open}$.\\[5pt]
         \textbf{2.\ Early Pruning ($\times$):}\\
-        Dashed red branches stop immediately before descending into invalid subtrees.\\[5pt]
+        Dashed red arrows stop immediately before descending into invalid subtrees.\\[5pt]
         \textbf{3.\ Rollback:}\\
         After exploring a child, \texttt{pop\_back()} restores the shared string for its sibling.
     };
 \end{tikzpicture}
-\caption{Pruned backtracking decision tree for Generate Parentheses ($n = 2$). Dashed red nodes mark branches cut off immediately upon violating feasibility.}
-\label{fig:parens-tree}
+\caption{Pruned backtracking decision tree for Generate Parentheses ($n = 2$). Dashed red nodes and arrows mark branches cut off immediately upon violating feasibility, leaving only the $C_2 = 2$ valid green leaves.}
+\label{fig:m05_parens_tree}
 \end{figure}
 
-\begin{tryitbox}{Trace}{Pruned Tree for Generate Parentheses (n = 2)}{ex3}
-Without looking above, reconstruct the pruned decision tree for Generate Parentheses ($n = 2$) from \texttt{""} tracking \texttt{(open, close)}. Label every pruned branch with $\times$ and the exact violated rule, and verify that the surviving leaf count equals $C_2 = 2$.
+\begin{tryitbox}{Twist}{Generate Parentheses Without Triple Openers (n = 3)}{ex3}
+For Generate Parentheses with $n = 3$, suppose we add one extra constraint: three consecutive opening brackets \texttt{"((("} are forbidden. Which of the $C_3 = 5$ valid strings is eliminated, how many survive, and what extra check before appending \texttt{'('} prunes the forbidden branch immediately?
 \end{tryitbox}
 
 % ============================================================================
-\section{Key Algorithmic Patterns: Canonical Families \& Duplicates}
+\section{Key Algorithmic Patterns: Canonical \& Cold-Problem Families}
 % ============================================================================
 
-Almost every combinatorial search problem is a slight twist on one of four canonical backtracking skeletons: \textbf{Subsets}, \textbf{Combinations}, \textbf{Permutations}, or \textbf{Constraint Satisfaction (N-Queens)}.
+Almost every real-world backtracking problem is a recognizable variation on a small set of structural families. Rather than compressing them into a one-line cheat sheet, let us give each family its own whiteboard walkthrough so you know \emph{why} its state, loop, and pruning rule look the way they do.
 
 \begin{notationbox}[Symbols Used in Section 3]
-    \texttt{start} & Leftmost index still eligible to pick (enforces ascending order) & Prevents $[2,1]$ after $[1,2]$ \\
-    \texttt{used[i]} & Boolean flag marking whether \texttt{nums[i]} is on the current path & Used in Permutations \\
+    \texttt{start} & Leftmost eligible index in the current loop & Prevents $[2,1]$ after $[1,2]$ \\
+    \texttt{used[i]} & Flag (\texttt{char}, $0/1$) marking whether index \texttt{i} is active & Used in Permutations \\
+    $m_j$ & Multiplicity (frequency) of the $j$-th distinct value & $[1, 2, 2]$ has $m_1=1, m_2=2$ \\
+    \texttt{remaining} & Target sum left to reach in Combination Sum & Stops when $\texttt{remaining} == 0$ \\
     $d_1,\; d_2$ & N-Queens main ($r - c + n - 1$) and anti-diagonal ($r + c$) IDs & $d_1, d_2 \in [0, 2n - 2]$ \\
 \end{notationbox}
 
-\subsection{Why Naive Filtering Fails: Before vs.\ After}
+\subsection{Why Early Pruning Beats Generate-and-Filter}
 
-Imagine finding valid permutations of $n = 10$ elements where placing \texttt{5} first violates a rule. There are $10! = 3{,}628{,}800$ permutations (and $12! \approx 4.79 \times 10^8$). Naive generate-and-filter builds all $9! = 362{,}880$ doomed permutations starting with \texttt{5}, whereas backtracking discards that entire $362{,}880$-leaf subtree in $O(1)$ time!
+Imagine searching for valid permutations of $n = 10$ items where putting \texttt{5} in slot $0$ breaks a constraint. There are $10! = 3{,}628{,}800$ permutations in total. A naive generate-and-filter script constructs all $9! = 362{,}880$ doomed permutations beginning with \texttt{5} before throwing them away; backtracking spots the violation at depth $1$ and discards that entire $362{,}880$-leaf subtree in $O(1)$ time.
 
+The table below gives a bird's-eye map of the families we are about to unpack one by one:
+
+\begin{center}
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash\bfseries}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.5cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{3.1cm}}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Family}} & \textcolor{primaryblue}{\textbf{Naive / Unpruned}} & \textcolor{primaryblue}{\textbf{Backtracking Trick}} & \textcolor{primaryblue}{\textbf{Key State}} \\
+\textcolor{primaryblue}{\textbf{Pattern Family}} & \textcolor{primaryblue}{\textbf{Core Decision at Each Step}} & \textcolor{primaryblue}{\textbf{Key Pruning / Symmetry Trick}} & \textcolor{primaryblue}{\textbf{Core State}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-Subsets (Power Set) & Copy arrays at every split & Shared buffer + \texttt{start} index & \texttt{(start, current)} \\
-Combinations ($\binom{n}{k}$) & Generate $n^k$ tuples \& deduplicate & Ascending \texttt{start} + tail bound & \texttt{i <= n - need + 1} \\
-Permutations ($n!$) & Generate $n^n$ tuples \& filter repeats & \texttt{used[i]} availability mask & \texttt{(used, current)} \\
-Unique Dupes & Store all results in a \texttt{std::set} & Sort + skip-equal-sibling check & \texttt{nums[i] == nums[i-1]} \\
-N-Queens & Scan $N \times N$ board per check & $O(N)$-space col/diag arrays & \texttt{cols, diag1, diag2} \\
-\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+Subsets ($2^n$) & Pick next index $\ge \texttt{start}$ & Preorder record; no order repeats & \texttt{(start, current)} \\
+Combinations ($\binom{n}{k}$) & Pick next index $\ge \texttt{start}$ & Tail bound \texttt{i <= n - need + 1} & \texttt{(start, current)} \\
+Permutations ($n!$) & Pick any unused index & \texttt{used[i]} flag (or \texttt{next\_permutation}) & \texttt{(used, current)} \\
+Duplicates & Sort first, then branch & Skip equal sibling at same depth & \texttt{i > start} / \texttt{!used[i-1]} \\
+Comb.\ Sum / $K$-Buckets & Reuse \texttt{i} or assign to bucket & Sorted \texttt{break} / empty-bucket \texttt{break} & \texttt{remaining} / \texttt{buckets[]} \\
+String Partitioning & Choose next prefix length & Zero-copy \texttt{string\_view} check & \texttt{(start, current)} \\
+2D Grid / N-Queens & Step to neighbor / place row & Mark-restore + $O(1)$ col/diag flags & \texttt{board} / \texttt{queen\_col} \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
+\end{center}
+
+\subsection{Subsets (Power Set): Bridging Include/Exclude and the \texttt{start}-Loop}
+\idxterm{Power Set}
+
+Ask two programmers to enumerate all $2^n$ subsets of \texttt{[1, 2]}, and they will often draw two completely different trees that produce the exact same four subsets in different orders! Seeing how both trees relate eliminates one of the most common sources of confusion in backtracking.
 
 \begin{itemize}
-    \item \textbf{Subsets (Power Set):} There are two equivalent ways to enumerate all $2^n$ subsets of $[1, 2]$. The \emph{binary include/exclude tree} (Figure~\ref{fig:subsets-tree}) decides skip vs.\ take for one element per level and records subsets only at the $4$ leaves (\texttt{[]}, \texttt{[2]}, \texttt{[1]}, \texttt{[1, 2]}). The \emph{\texttt{start}-index \texttt{for}-loop tree} (Section~5.3) records \texttt{current} on \emph{every} node entry (preorder: \texttt{[]} $\to$ \texttt{[1]} $\to$ \texttt{[1, 2]} $\to$ \texttt{[2]})---and fits the universal loop template cleanly when adding duplicate skipping!
-    \item \textbf{Combinations ($\binom{n}{k}$):} Order does not matter, so passing \texttt{start = i + 1} guarantees strictly increasing picks (never generating both $[1, 2]$ and $[2, 1]$).
-    \item \textbf{Permutations ($n!$):} Order matters and every element is used once. Without a \texttt{used} array you would pick the same index twice and generate $n^n$ \textbf{permutations with repetition} instead of $n!$ permutations!
+    \item \textbf{Panel A --- Binary Include/Exclude Tree:} Every level corresponds to one fixed element (\texttt{1} at level $0$, \texttt{2} at level $1$) and splits into two edges: \emph{skip} or \emph{take}. Subsets are recorded only at the $4$ leaves: \texttt{[]}, \texttt{[2]}, \texttt{[1]}, \texttt{[1, 2]}.
+    \item \textbf{Panel B --- \texttt{start}-Index \texttt{for}-Loop Tree:} Every call records \texttt{current} immediately on entry (preorder), then loops \texttt{i = start .. n - 1}, pushing \texttt{nums[i]} and recursing with \texttt{i + 1}. Because \texttt{start} only moves forward, you never pick \texttt{1} after \texttt{2}. Visit order: \texttt{[]}, \texttt{[1]}, \texttt{[1, 2]}, \texttt{[2]}.
 \end{itemize}
 
+Look at Figure~\ref{fig:m05_subsets_tree}: Panel~B has only $4$ nodes total (one per subset!) instead of $7$, and matches the \texttt{for}-loop skeleton in Section~5.3 directly. Better yet, when repeated elements appear in Subsets~II, the \texttt{for}-loop lets you skip equal siblings with a single \texttt{if} statement.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    inc_node/.style={rectangle, rounded corners=2pt, draw=codeframe, fill=codebg, thick, font=\scriptsize, align=center, inner sep=3.5pt},
+    acc_node/.style={rectangle, rounded corners=2pt, draw=codegreen, fill=codegreen!10, line width=1.1pt, font=\scriptsize\bfseries, text=codegreen, align=center, inner sep=3.5pt}
+]
+    % === Left Panel: Binary Include / Exclude (x in 0.00 to 7.55) ===
+    \draw[draw=codeframe, fill=white, rounded corners=3pt, thick] (0.00, -0.35) rectangle (7.55, 5.75);
+    \node[font=\footnotesize\bfseries, text=primaryblue, anchor=north] at (3.775, 5.62) {A.\ Binary Include / Exclude Tree};
+    \node[font=\scriptsize, text=codegray, anchor=north] at (3.775, 5.20) {Records subsets at the $4$ leaves only};
+
+    \node[inc_node, draw=primaryblue, fill=primaryblue!8, text=primaryblue] (a_root) at (3.775, 4.15) {\textbf{Start:} \texttt{[]}\\{\tiny decide on $1$}};
+
+    \node[inc_node] (a_s1) at (1.90, 2.45) {\texttt{[]}\\{\tiny decide on $2$}};
+    \node[inc_node] (a_t1) at (5.65, 2.45) {\texttt{[1]}\\{\tiny decide on $2$}};
+    \draw[lmmuted] (a_root) -- (a_s1) node[midway, above left=1pt, font=\scriptsize, text=codegray] {skip $1$};
+    \draw[lmarrow] (a_root) -- (a_t1) node[midway, above right=1pt, font=\scriptsize, text=primaryblue] {take $1$};
+
+    \node[acc_node] (a_l1) at (0.90, 0.55) {\texttt{[]}\\{\tiny $\checkmark$ \#1}};
+    \node[acc_node] (a_l2) at (2.85, 0.55) {\texttt{[2]}\\{\tiny $\checkmark$ \#2}};
+    \node[acc_node] (a_l3) at (4.65, 0.55) {\texttt{[1]}\\{\tiny $\checkmark$ \#3}};
+    \node[acc_node] (a_l4) at (6.60, 0.55) {\texttt{[1,2]}\\{\tiny $\checkmark$ \#4}};
+    \draw[lmmuted] (a_s1) -- (a_l1) node[midway, left=2pt, font=\scriptsize, text=codegray] {skip $2$};
+    \draw[lmarrow] (a_s1) -- (a_l2) node[midway, right=2pt, font=\scriptsize, text=primaryblue] {take $2$};
+    \draw[lmmuted] (a_t1) -- (a_l3) node[midway, left=2pt, font=\scriptsize, text=codegray] {skip $2$};
+    \draw[lmarrow] (a_t1) -- (a_l4) node[midway, right=2pt, font=\scriptsize, text=primaryblue] {take $2$};
+
+    % === Right Panel: start-Index for-Loop (x in 7.95 to 15.50) ===
+    \draw[draw=codeframe, fill=white, rounded corners=3pt, thick] (7.95, -0.35) rectangle (15.50, 5.75);
+    \node[font=\footnotesize\bfseries, text=accentteal, anchor=north] at (11.725, 5.62) {B.\ \texttt{start}-Index \texttt{for}-Loop Tree};
+    \node[font=\scriptsize, text=codegray, anchor=north] at (11.725, 5.20) {Records \texttt{current} at every node (preorder)};
+
+    \node[acc_node] (b_root) at (11.725, 4.15) {\texttt{[]} {\tiny $\checkmark$ \#1}\\{\tiny\normalfont\color{codeink}\texttt{start = 0}}};
+
+    \node[acc_node] (b_1) at (9.95, 2.45) {\texttt{[1]} {\tiny $\checkmark$ \#2}\\{\tiny\normalfont\color{codeink}\texttt{start = 1}}};
+    \node[acc_node] (b_2) at (13.65, 2.45) {\texttt{[2]} {\tiny $\checkmark$ \#4}\\{\tiny\normalfont\color{codeink}\texttt{start = 2}}};
+    \draw[lmarrow] (b_root) -- (b_1) node[midway, above left=1pt, font=\scriptsize, text=primaryblue] {\texttt{i=0}: $+1$};
+    \draw[lmarrow] (b_root) -- (b_2) node[midway, above right=1pt, font=\scriptsize, text=primaryblue] {\texttt{i=1}: $+2$};
+
+    \node[acc_node] (b_12) at (9.95, 0.55) {\texttt{[1,2]} {\tiny $\checkmark$ \#3}\\{\tiny\normalfont\color{codeink}\texttt{start = 2}}};
+    \draw[lmarrow] (b_1) -- (b_12) node[midway, right=3pt, font=\scriptsize, text=primaryblue] {\texttt{i=1}: $+2$};
+
+    \node[draw=codeframe, fill=codebg, rounded corners=2pt, font=\scriptsize, text=codegray, align=center, inner sep=4pt, text width=3.2cm] at (13.65, 0.70) {
+        Loop empty at \texttt{start = 2}\\(no elements left)
+    };
+\end{tikzpicture}
+\caption{Two equivalent ways to enumerate all $2^2 = 4$ subsets of \texttt{[1, 2]}. Left: the binary include/exclude tree records subsets only at its four leaves (\texttt{[]}, \texttt{[2]}, \texttt{[1]}, \texttt{[1, 2]}). Right: the \texttt{start}-index \texttt{for}-loop tree records \texttt{current} on entry to every node in preorder (\texttt{[]}, \texttt{[1]}, \texttt{[1, 2]}, \texttt{[2]}), which matches the Section~5 implementation directly.}
+\label{fig:m05_subsets_tree}
+\end{figure}
+
 \begin{tryitbox}{Debug}{Spot the Missing-Undo Bug}{ex4}
-Suppose \texttt{backtrackSubsets} on \texttt{[1, 2]} executes \texttt{current.push\_back(nums[i]); backtrackSubsets(nums, i + 1, current, result);} but accidentally \textbf{omits \texttt{current.pop\_back();}}. Trace the exact 4 vectors pushed into \texttt{result} and explain why sibling branches get corrupted.
+Consider this buggy snippet of \texttt{backtrack\_subsets} run on \texttt{nums = [1, 2]} starting at \texttt{start = 0}:
+\begin{verbatim}
+void backtrack_subsets(span<const int> nums, size_t start, vector<int>& cur, auto& res) {
+    res.push_back(cur);
+    for (size_t i = start; i < nums.size(); ++i) {
+        cur.push_back(nums[i]);
+        backtrack_subsets(nums, i + 1, cur, res);
+        // BUG: cur.pop_back(); was forgotten!
+    }
+}
+\end{verbatim}
+Trace the exact $4$ vectors pushed into \texttt{res} and explain why sibling branches get corrupted.
 \end{tryitbox}
 
+\subsection{Combinations and Remaining-Elements Tail Pruning}
+\idxterm{Combination}
+
+A \textbf{combination} picks exactly $k$ items from $\{1, 2, \dots, n\}$ where order does not matter. Just like Subsets, passing \texttt{start = i + 1} enforces strictly increasing picks so you generate \texttt{[1, 2]} once and never waste time on \texttt{[2, 1]}.
+
+\painbeat If you blindly loop \texttt{i} all the way up to \texttt{n}, you dive into doomed tail branches that do not have enough numbers left to reach length $k$. On $n = 5, k = 3$ with \texttt{current} empty ($\text{need} = 3$), starting at $i = 4$ leaves only $\{4, 5\}$ ($2 < 3$ items) and $i = 5$ leaves only $\{5\}$ ($1 < 3$ items).
+
+\ahabeat Stop the loop the instant fewer than $\text{need} = k - |\texttt{current}|$ integers remain in the inclusive interval $[i, n]$. By the fencepost count (\modlink{m04}{Module~04}), $[i, n]$ holds $n - i + 1$ integers, so finishing requires:
+\[
+    n - i + 1 \ge \text{need}
+    \quad\Longrightarrow\quad
+    n + 1 - \text{need} \ge i
+    \quad\Longrightarrow\quad
+    i \le n - \text{need} + 1.
+\]
+
+Sanity-check on $n = 5, k = 3$: at the root ($\text{need} = 3$), $i \le 5 - 3 + 1 = 3$ (allows \texttt{[3, 4, 5]}, prunes $i = 4, 5$). After picking $1$ element ($\text{need} = 2$), $i \le 5 - 2 + 1 = 4$ (allows \texttt{[1, 4, 5]}, prunes $i = 5$). Every single remaining branch is now guaranteed to reach a valid leaf!
+
+\subsection{Permutations: \texttt{used[]} vs.\ In-Place Swaps vs.\ \texttt{next\_permutation}}
+\idxterm{Permutation}
+
+In \textbf{Permutations}, order \emph{does} matter: \texttt{[1, 2, 3]} and \texttt{[2, 1, 3]} are distinct answers. That means a forward-only \texttt{start} index breaks immediately---after placing \texttt{2} first, we \emph{must} loop back to index $0$ to pick \texttt{1}!
+
+Instead of \texttt{start}, every recursive call loops over all indices \texttt{i = 0 .. n - 1} and checks a boolean availability mask \texttt{used[i]}. (In C++, prefer \texttt{std::vector<char>} over \texttt{std::vector<bool>}, because \texttt{std::vector<bool>} packs bits via proxy references that are slower and awkward with standard ranges.)
+
+There are two useful alternatives to keep in your toolkit:
+\begin{itemize}
+    \item \textbf{In-place swap recursion:} Swap \texttt{nums[pos]} with each \texttt{nums[i]} ($i \ge \texttt{pos}$), recurse on \texttt{pos + 1}, and swap back. Saves the \texttt{used[]} array, though it does not visit outputs in lexicographic order.
+    \item \textbf{Iterative \texttt{std::ranges::next\_permutation}:} Sort \texttt{nums} ascending, then loop \texttt{do \{ ... \} while (std::ranges::next\_permutation(nums).found);}. It uses $O(1)$ auxiliary space, emits permutations in strict lexicographic order, and \emph{automatically skips duplicates}---ideal whenever you do not need custom mid-prefix pruning (see Listing~4c in Section~5.4).
+\end{itemize}
+
 \subsection{Handling Duplicate Elements Without a Hash Set}
-\idxterm{Duplicate Skipping (Sorted Pruning)}
+\idxterm{Duplicate Skipping}
 
-\painbeat When the input has repeated values like \texttt{[1, 2, 2]}, standard backtracking treats the two \texttt{2}s at indices $1$ and $2$ as distinct and emits duplicate outputs like \texttt{[1, 2]} twice. Dumping outputs into a \texttt{std::set} wastes both time and memory.
+\painbeat When an input array contains repeated values like \texttt{[1, 2, 2]}, standard backtracking treats the two \texttt{2}s at indices $1$ and $2$ as different objects and outputs \texttt{[1, 2]} twice. Dumping every output into a \texttt{std::set} works on tiny inputs, but wastes exponential time exploring duplicate subtrees and extra $O(\log(\text{outputs}))$ memory per insertion.
 
-\ahabeat \textbf{Sort the input first} (\texttt{std::ranges::sort(nums)}) so identical values sit side-by-side. Then enforce one simple symmetry-breaking rule: \emph{never start a new sibling branch with a value identical to a sibling you already finished exploring at the same depth!}
+Before pruning them away, notice how many unique outputs actually exist when an input has distinct values with multiplicities $m_1, m_2, \dots, m_r$ (where $\sum m_j = n$):
+\begin{itemize}
+    \item \textbf{Unique subsets of a multiset:} For the $j$-th distinct value, you can take $0, 1, \dots, m_j$ copies ($m_j + 1$ choices), giving $\prod_j (m_j + 1)$ unique subsets. Check \texttt{[1, 2, 2]}: $(1 + 1)(2 + 1) = \mathbf{6}$.
+    \item \textbf{Unique permutations of a multiset:} Permuting $n$ items gives $n!$, and permuting the $m_j$ identical copies of value $j$ among themselves produces $m_j!$ indistinguishable copies, leaving $\frac{n!}{\prod_j m_j!}$ unique permutations. Check \texttt{[1, 1, 2]}: $\frac{3!}{2!\,1!} = \frac{6}{2} = \mathbf{3}$.
+\end{itemize}
 
-\examplebeat \textbf{Whiteboard Trace of Both Rules:} Tag equal elements with subscripts so you can watch which exact copy is chosen or skipped!
+\ahabeat \textbf{Sort the input first} (\texttt{std::ranges::sort(nums)}) so identical values sit adjacent. Then enforce one symmetry-breaking rule: \emph{never start a new sibling branch with the same value you just finished exploring at this depth!}
+
+\examplebeat Tag equal elements with subscripts so you can see exactly which copy enters or gets skipped.
 
 \textbf{1.\ Subsets II on sorted \texttt{[1, $2_a$, $2_b$]} (\texttt{i > start \&\& nums[i] == nums[i - 1]}):}
 \begin{enumerate}
-    \item At root (\texttt{start = 0}), record \texttt{[]}. Loop \texttt{i = 0} chooses \texttt{1} and recurses with \texttt{start = 1}.
-    \item Inside \texttt{[1]} (\texttt{start = 1}), record \texttt{[1]}. Loop \texttt{i = 1} chooses $2_a$ and recurses with \texttt{start = 2}.
+    \item At root (\texttt{start = 0}), record \texttt{[]}. Pick \texttt{i = 0} (\texttt{1}), recurse with \texttt{start = 1}.
+    \item Inside \texttt{[1]} (\texttt{start = 1}), record \texttt{[1]}. Pick \texttt{i = 1} ($2_a$), recurse with \texttt{start = 2}.
     \item Inside \texttt{[1, $2_a$]} (\texttt{start = 2}), record \texttt{[1, 2]}. Now \texttt{i = 2} ($2_b$) has \texttt{i == start} (NOT \texttt{i > start}!), so $2_b$ \emph{is allowed}---recording \texttt{[1, 2, 2]}.
-    \item Unwind back to \texttt{[1]} (\texttt{start = 1}) and advance to \texttt{i = 2} ($2_b$). Now \texttt{i = 2 > start = 1} AND \texttt{nums[2] == nums[1]} $\implies$ \textbf{SKIP!} That avoids a duplicate \texttt{[1, 2]}.
-    \item Unwind to root (\texttt{start = 0}): \texttt{i = 1} ($2_a$) explores \texttt{[2]} and \texttt{[2, 2]}; then \texttt{i = 2} ($2_b$) has \texttt{i > 0} and \texttt{nums[2] == nums[1]} $\implies$ \textbf{SKIP!} All $6$ unique subsets emitted with zero duplicates.
+    \item Unwind to \texttt{[1]} (\texttt{start = 1}) and advance to \texttt{i = 2} ($2_b$). Now \texttt{i = 2 > start = 1} and \texttt{nums[2] == nums[1]} $\implies$ \textbf{SKIP!} That avoids a duplicate \texttt{[1, 2]}.
+    \item Unwind to root (\texttt{start = 0}): \texttt{i = 1} ($2_a$) emits \texttt{[2]} and \texttt{[2, 2]}; then \texttt{i = 2} ($2_b$) has \texttt{i > 0} and \texttt{nums[2] == nums[1]} $\implies$ \textbf{SKIP!} All $6$ unique subsets emitted cleanly.
 \end{enumerate}
 
 \textbf{2.\ Permutations II on sorted \texttt{[$1_a$, $1_b$, 2]} (\texttt{i > 0 \&\& nums[i] == nums[i - 1] \&\& !used[i - 1]}):}
-Every unique ordering of \texttt{[1, 1, 2]} appears twice if we distinguish $1_a$ and $1_b$: once with $1_a$ before $1_b$ (\texttt{[$1_a$, $1_b$, 2]}), and once with $1_b$ before $1_a$ (\texttt{[$1_b$, $1_a$, 2]}). To emit each unique permutation \emph{exactly once}, we lock identical copies into strict left-to-right index order: \textbf{you may only place $1_b$ if $1_a$ is already placed (\texttt{used[0] == true})!} Watch how \texttt{!used[i - 1]} enforces that rule:
-\begin{enumerate}
-    \item \textbf{At root} (\texttt{used = [F, F, F]}):
-    \begin{itemize}
-        \item \texttt{i = 0} ($1_a$): allowed $\to$ sets \texttt{used = [T, F, F]}. Deeper inside, when the loop reaches \texttt{i = 1} ($1_b$), \texttt{used[0]} is \texttt{true} (so \texttt{!used[0]} is \texttt{false}) $\implies$ $1_b$ \emph{is allowed}! This subtree cleanly emits \texttt{[$1_a$, $1_b$, 2]} and \texttt{[$1_a$, 2, $1_b$]}.
-        \item Back at root (\texttt{used = [F, F, F]} after rollback), \texttt{i = 1} ($1_b$): \texttt{nums[1] == nums[0]} AND \texttt{!used[0]} is \texttt{true} ($1_a$ was just tried and rolled back!) $\implies$ \textbf{SKIP!} This prunes the entire duplicate subtree (\texttt{[$1_b$, $1_a$, 2]} and \texttt{[$1_b$, 2, $1_a$]}) right at depth $1$.
-        \item \texttt{i = 2} (\texttt{2}): allowed $\to$ \texttt{used = [F, F, T]}. Deeper inside, \texttt{i = 0} ($1_a$) leads to \texttt{[2, $1_a$, $1_b$]}; then sibling \texttt{i = 1} ($1_b$) sees \texttt{!used[0] == true} $\implies$ \textbf{SKIP!}
-    \end{itemize}
-    \item Total unique permutations: \texttt{[1, 1, 2]}, \texttt{[1, 2, 1]}, \texttt{[2, 1, 1]} ($3!/2! = \mathbf{3}$). \emph{Why \texttt{!used[i - 1]} instead of \texttt{used[i - 1]}?} Flipping to \texttt{used[i - 1]} would still keep one ordering ($1_b$ before $1_a$), but \texttt{!used[i - 1]} cuts off dead duplicate branches higher up the tree!
-\end{enumerate}
+Almost every reader pauses here and asks: \emph{``Wait---why is there a negation \texttt{!} in \texttt{!used[i - 1]} if we want $1_b$ to come after $1_a$?''} Unpack the double negative in plain English: \texttt{continue} means \textbf{skip}. So ``\emph{skip} $1_b$ if $1_a$ is \emph{not} currently used'' translates directly to ``\emph{only allow} $1_b$ once $1_a$ is already sitting on the active path!''
+
+Why is that guaranteed to emit every unique permutation \emph{exactly once}? Among all $m!$ ways to order $m$ identical copies of a value within any output, locking them into strict left-to-right index order ($1_a$ before $1_b$ before $1_c$) selects \textbf{exactly one canonical representative} per unique permutation.
+
+And why prefer \texttt{!used[i - 1]} over \texttt{used[i - 1]}? Both keep one canonical order ($1_a$ before $1_b$ vs.\ $1_b$ before $1_a$), but \texttt{!used[i - 1]} prunes doomed sibling branches \emph{high up near the root} instead of letting them descend before failing. Measuring exact recursive call counts confirms the speedup: on \texttt{[1, 1, 2]}, \texttt{!used[i - 1]} visits \textbf{9} nodes versus \textbf{12} for \texttt{used[i - 1]}; on \texttt{[1, 1, 1, 1]}, \texttt{!used[i - 1]} visits just \textbf{5} nodes versus \textbf{23} for \texttt{used[i - 1]}!
 
 \begin{formulabox}[The Two Duplicate-Skipping Rules (After Sorting)]
 \begin{itemize}
@@ -728,98 +986,211 @@ Every unique ordering of \texttt{[1, 1, 2]} appears twice if we distinguish $1_a
     \item \textbf{Permutations II (uses \texttt{used}):}
     \quad \texttt{if (i > 0 \&\& nums[i] == nums[i - 1] \&\& !used[i - 1]) continue;}
 \end{itemize}
-\textbf{Read this as:} ``At any single loop level, if \texttt{nums[i]} equals the previous element \emph{and that previous element is not currently active above us}, skip \texttt{nums[i]} because its entire subtree was already explored!''
+\textbf{Read this as:} ``At this loop level, if \texttt{nums[i]} equals the previous item \emph{and that previous item is not active above us}, skip \texttt{nums[i]} because its twin already explored this exact subtree.''
 \end{formulabox}
 
+One tiny typo in Subsets~II catches even experienced engineers off guard: confusing \texttt{i > start} with \texttt{i > 0}. Keep the distinction between a \emph{child} (deeper recursion where \texttt{i == start}) and a \emph{sibling} (same loop where \texttt{i > start}) crystal clear:
+
 \begin{watchoutbox}[Watch Out --- \texttt{i > start} vs.\ \texttt{i > 0} in Subsets II]
-Writing \texttt{if (i > 0 \&\& nums[i] == nums[i - 1])} inside Subsets II is a famous bug! When \texttt{i == start}, you are at a \emph{deeper} recursion level where the first \texttt{2} was \textbf{chosen}---you \emph{must} allow picking the second \texttt{2} to form \texttt{[1, 2, 2]} and \texttt{[2, 2]}. Only skip when \texttt{i > start} (sibling level)!
+Writing \texttt{if (i > 0 \&\& nums[i] == nums[i - 1])} inside Subsets~II blocks \texttt{nums[i]} even when \texttt{i == start} (one level deeper, after the first copy was \emph{chosen}). On \texttt{[1, 2, 2]}, that bug wrongly drops \texttt{[1, 2, 2]} and \texttt{[2, 2]}! Always write \texttt{i > start}.
 \end{watchoutbox}
 
-\begin{tryitbox}{Trace}{Subsets II on Sorted Input}{ex5}
-Trace \texttt{subsets\_with\_dup} on \texttt{[1, 2, 2]} using \texttt{if (i > start \&\& nums[i] == nums[i - 1]) continue;}. List all $6$ unique subsets in exact visit order and name the two \texttt{(start, i)} loop iterations that get skipped.
+Before moving to our cold-problem families, test the \texttt{i > start} rule on a fresh sorted multiset on scratch paper:
+
+\begin{tryitbox}{Trace}{Subsets II on Sorted [2, 2, 3]}{ex5}
+Trace \texttt{subsets\_with\_dup} on sorted input \texttt{[2, 2, 3]} using \texttt{if (i > start \&\& nums[i] == nums[i - 1]) continue;}. List all $(2+1)(1+1) = 6$ unique subsets in exact preorder visit order, and name the exact \texttt{(start, i)} iteration that gets skipped.
 \end{tryitbox}
+
+\subsection{Combination Sum and \texorpdfstring{$K$}{K}-Equal-Bucket Partitioning}
+\idxterm{Combination Sum}
+
+Real-world search problems rarely hand you a bare ``generate all combinations'' prompt; they disguise the search behind target sums and resource packing. Two workhorse patterns cover most of them.
+
+\textbf{1.\ Combination Sum (Unlimited Reuse vs.\ Single Use):} Suppose you have \textbf{strictly positive} coin denominations \texttt{[2, 3, 6, 7]} and want every combination summing to \texttt{target = 7}, where each denomination may be used unlimited times.
+\begin{itemize}
+    \item \textbf{Pass \texttt{i} instead of \texttt{i + 1}:} Recursing with \texttt{start = i} lets you pick \texttt{candidates[i]} again while still forbidding earlier indices (preventing order duplicates like \texttt{[2, 2, 3]} vs.\ \texttt{[2, 3, 2]}). For single-use Combination Sum~II, revert to \texttt{i + 1} and add the sorted sibling skip \texttt{i > start \&\& nums[i] == nums[i - 1]}.
+    \item \textbf{Sorted early \texttt{break}:} Sort \texttt{candidates} ascending first. Whenever \texttt{candidates[i] > remaining}, every later candidate is even larger, so \texttt{break} out of the loop immediately! (This requires strictly positive candidates; negative numbers would allow a later negative element to bring an oversized sum back down.)
+\end{itemize}
+
+\textbf{2.\ $K$-Equal-Bucket Partitioning:} Given positive item weights \texttt{nums} and an integer $k$, can we partition all items into $k$ subsets of equal sum $\texttt{target} = \text{total} / k$? Check $\text{total} \bmod k == 0$ first, then decide \emph{which bucket $j \in [0, k - 1]$} receives item \texttt{nums[idx]}.
+
+Two simple lines turn an exponential timeout into an instant answer:
+\begin{enumerate}
+    \item \textbf{Sort \texttt{nums} descending (fail-fast):} Place the heaviest items first! If the heaviest item already exceeds \texttt{target}, fail immediately; otherwise heavy items fill buckets quickly and prune bad assignments near the root.
+    \item \textbf{Empty-bucket symmetry breaking (\texttt{if (buckets[j] == 0) break;}):} After trying item \texttt{val} in bucket $j$, failing, and rolling back \texttt{buckets[j] -= val}, if \texttt{buckets[j]} is now $0$, \textbf{stop trying later buckets}. Every remaining empty bucket is completely indistinguishable from bucket $j$, so trying them would just re-run the exact same doomed search!
+\end{enumerate}
+
+\subsection{Prefix-Slice String Partitioning}
+\idxterm{String Partitioning}
+
+Every pattern so far picked individual items from an array. \textbf{String partitioning} (splitting a string into valid palindromes, IPv4 octets, or dictionary words) uses a different decision tree: at index \texttt{start}, you choose \emph{where to make the next cut}.
+
+Loop over slice lengths \texttt{len = 1 .. s.size() - start}, inspect the prefix \texttt{slice = s.substr(start, len)}, prune immediately if \texttt{slice} fails your validity test, and otherwise push \texttt{slice}, recurse from \texttt{start + len}, and pop on unwind. In C++23, slicing a \texttt{std::string\_view} is $O(1)$ and allocates zero heap memory during feasibility checks---you only allocate a \texttt{std::string} for slices that pass (see Listing~7 in Section~5.7).
+
+\subsection{2D Grid Backtracking and Early-Exit Search}
+\idxterm{Early-Exit Backtracking}
+
+Our physical maze analogy becomes literal on a 2D character grid (such as \textbf{Word Search}: does a given word appear as an orthogonally adjacent path without reusing any cell?).
+
+At cell \texttt{(r, c)} matching \texttt{word[idx]}, you do not need a separate \texttt{visited} matrix: save \texttt{char saved = board[r][c]}, overwrite \texttt{board[r][c] = '\textbackslash 0'} (mark visited in place), try all four neighbors \texttt{(r $\pm$ 1, c)} and \texttt{(r, c $\pm$ 1)}, and \textbf{always} restore \texttt{board[r][c] = saved} before returning---even when you find a match, so the caller's board is never left corrupted!
+
+Because Word Search only asks \emph{whether any} path exists, the recursive helper returns \texttt{bool} instead of \texttt{void}. The moment a child call returns \texttt{true}, set \texttt{found = true; break;}, restore the cell, and unwind the entire call stack immediately.
+
+The exact same cell-by-cell constraint-satisfaction structure powers \textbf{Sudoku}: track three $9 \times 9$ boolean tables for rows, columns, and $3 \times 3$ boxes, where cell \texttt{(r, c)} belongs to box $\texttt{box} = (r / 3) \times 3 + (c / 3)$ (using integer division).
+
+\subsection{N-Queens and Fail-Fast / MRV Ordering}
+\idxterm{N-Queens Problem}
+\idxterm{Minimum Remaining Values (MRV)}
+
+Suppose you must place $n$ chess queens on an $n \times n$ board so no two share a row, column, or diagonal. A naive solver choosing $n$ squares out of $n^2$ cells searches $\binom{n^2}{n}$ boards (for $n = 8$, $\binom{64}{8} \approx 4.4 \times 10^9$!).
+
+\ahabeat Since no two queens can share a row, every valid board places \textbf{exactly one queen per row}. Assigning row $0$, then row $1$, up to row $n - 1$ instantly collapses the search space to at most $n!$ placements ($8! = 40{,}320$)---before diagonal pruning even begins!
+
+To test whether cell $(r, c)$ is safe in $O(1)$ time without scanning the board, track three small \texttt{std::vector<char>} tables: \texttt{cols[c]}, \texttt{diag1[d1]}, and \texttt{diag2[d2]}. Why do $d_1 = r - c + (n - 1)$ and $d_2 = r + c$ identify every diagonal uniquely? Look at Figure~\ref{fig:m05_nqueens_diags}:
+\begin{itemize}
+    \item \textbf{Main diagonals ($\searrow$):} Stepping down-right adds $+1$ to both $r$ and $c$, leaving $r - c$ constant. On an $n \times n$ board, $r - c$ spans $[-(n - 1),\; n - 1]$; adding $+(n - 1)$ shifts it cleanly into array indices $[0,\; 2n - 2]$ ($2n - 1$ diagonals).
+    \item \textbf{Anti-diagonals ($\swarrow$):} Stepping down-left adds $+1$ to $r$ and $-1$ to $c$, leaving $r + c$ constant, already in $[0,\; 2n - 2]$.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0]
+    % === Left Grid: Main Diagonals (r - c + 3) ===
+    \node[font=\footnotesize\bfseries, text=primaryblue] at (2.20, 4.95) {Main Diagonals: $d_1 = r - c + 3$};
+
+    % Column headers (c = 0..3)
+    \foreach \c in {0,1,2,3} {
+        \node[font=\scriptsize, text=codegray] at (\c*1.10 + 0.55, 4.48) {$c=\c$};
+    }
+    % Row headers (r = 0..3)
+    \foreach \r in {0,1,2,3} {
+        \node[font=\scriptsize, text=codegray, anchor=east] at (-0.12, 3.65 - \r*1.10) {$r=\r$};
+    }
+
+    % Cells for Main Diagonals (neutral pass, then highlighted stripe on top)
+    \foreach \r in {0,1,2,3} {
+        \foreach \c in {0,1,2,3} {
+            \pgfmathtruncatemacro{\d}{\r - \c + 3}
+            \ifnum\d=3\else
+                \draw[thick, draw=codeframe, fill=codebg] (\c*1.10, 3.10 - \r*1.10) rectangle (\c*1.10 + 1.10, 4.20 - \r*1.10);
+                \node[font=\small, text=codeink] at (\c*1.10 + 0.55, 3.65 - \r*1.10) {\d};
+            \fi
+        }
+    }
+    \foreach \r in {0,1,2,3} {
+        \draw[thick, draw=primaryblue, fill=primaryblue!14] (\r*1.10, 3.10 - \r*1.10) rectangle (\r*1.10 + 1.10, 4.20 - \r*1.10);
+        \node[font=\small\bfseries, text=primaryblue] at (\r*1.10 + 0.55, 3.65 - \r*1.10) {3};
+    }
+    \node[font=\scriptsize, text=codegray, align=center] at (2.20, -0.62) {Moving $\searrow$ adds $+1$ to both $r$ and $c$,\\so $r - c$ stays constant (shifted by $n-1=3$ to $0\dots 6$).};
+
+    % === Right Grid: Anti-Diagonals (r + c) ===
+    \begin{scope}[xshift=7.80cm]
+        \node[font=\footnotesize\bfseries, text=accentteal] at (2.20, 4.95) {Anti-Diagonals: $d_2 = r + c$};
+
+        % Column headers (c = 0..3)
+        \foreach \c in {0,1,2,3} {
+            \node[font=\scriptsize, text=codegray] at (\c*1.10 + 0.55, 4.48) {$c=\c$};
+        }
+        % Row headers (r = 0..3)
+        \foreach \r in {0,1,2,3} {
+            \node[font=\scriptsize, text=codegray, anchor=east] at (-0.12, 3.65 - \r*1.10) {$r=\r$};
+        }
+
+        % Cells for Anti-Diagonals (neutral pass, then highlighted stripe on top)
+        \foreach \r in {0,1,2,3} {
+            \foreach \c in {0,1,2,3} {
+                \pgfmathtruncatemacro{\d}{\r + \c}
+                \ifnum\d=3\else
+                    \draw[thick, draw=codeframe, fill=codebg] (\c*1.10, 3.10 - \r*1.10) rectangle (\c*1.10 + 1.10, 4.20 - \r*1.10);
+                    \node[font=\small, text=codeink] at (\c*1.10 + 0.55, 3.65 - \r*1.10) {\d};
+                \fi
+            }
+        }
+        \foreach \r in {0,1,2,3} {
+            \pgfmathtruncatemacro{\c}{3 - \r}
+            \draw[thick, draw=accentteal, fill=accentteal!14] (\c*1.10, 3.10 - \r*1.10) rectangle (\c*1.10 + 1.10, 4.20 - \r*1.10);
+            \node[font=\small\bfseries, text=accentteal] at (\c*1.10 + 0.55, 3.65 - \r*1.10) {3};
+        }
+        \node[font=\scriptsize, text=codegray, align=center] at (2.20, -0.62) {Moving $\swarrow$ adds $+1$ to $r$ and $-1$ to $c$,\\so $r + c$ stays constant (naturally in $0\dots 6$).};
+    \end{scope}
+\end{tikzpicture}
+\caption{Diagonal index mapping on a $4 \times 4$ board ($n = 4$). Every cell along a main diagonal shares the same shifted difference $d_1 = r - c + (n - 1) \in \{0, \dots, 6\}$ (blue stripe: $d_1 = 3$), and every cell along an anti-diagonal shares the same sum $d_2 = r + c \in \{0, \dots, 6\}$ (teal stripe: $d_2 = 3$).}
+\label{fig:m05_nqueens_diags}
+\end{figure}
+
+Finally, whenever you solve a tough constraint-satisfaction puzzle (Sudoku, graph coloring, or $K$-buckets), apply the \textbf{Fail-Fast / Minimum Remaining Values (MRV)} principle: \emph{always branch next on the variable with the fewest legal options.} If an empty Sudoku cell has only $1$ legal digit (or $0$, exposing a dead end instantly!), branching on it first keeps your branching factor at $1$ instead of multiplying a $5$-way mistake across the whole board.
 
 % ============================================================================
 \section{Worked Examples}
 % ============================================================================
 
-Work through these five canonical examples step-by-step on paper. Notice how each decision tree maps directly to the backtracking skeletons in Section~5 (with Example~4.3 illustrating the binary include/exclude view of the same $2^n$ subsets that Section~5.3 enumerates in preorder via a \texttt{start}-index loop).
+Work through these six whiteboard traces with a pen beside you. Pay special attention to the exact moment each branch rolls back---seeing rollback happen on small inputs is what makes the C++23 implementations in Section~5 feel effortless.
 
-\begin{example}[Recursive Factorial: Computing $4!$]
-Trace \texttt{factorial(4)} through descent and unwinding:
+\begin{example}[Combinations Tail Pruning: \texttt{combinations(4, 2)}]
+We want all $\binom{4}{2} = \frac{4 \times 3}{2 \times 1} = \mathbf{6}$ pairs from $\{1, 2, 3, 4\}$ using \texttt{max\_pick = 4 - need + 1}:
 \begin{enumerate}
-    \item \texttt{factorial(4)} $\to$ waits for \texttt{4 * factorial(3)}.
-    \item \texttt{factorial(3)} $\to$ waits for \texttt{3 * factorial(2)}.
-    \item \texttt{factorial(2)} $\to$ waits for \texttt{2 * factorial(1)}.
-    \item \texttt{factorial(1)} hits the base case and returns $1$.
-    \item Unwind: \texttt{factorial(2)} $= 2 \times 1 = 2 \to$ \texttt{factorial(3)} $= 3 \times 2 = 6 \to$ \texttt{factorial(4)} $= 4 \times 6 = \mathbf{24}$.
+    \item \textbf{Root (\texttt{current = []}, \texttt{start = 1}, \texttt{need = 2}):} \texttt{max\_pick = 4 - 2 + 1 = 3}. Notice $i = 4$ is pruned immediately before recursing because $\{4\}$ cannot supply $2$ numbers!
+    \item \textbf{Pick \texttt{i = 1} (\texttt{[1]}, \texttt{start = 2}, \texttt{need = 1}):} \texttt{max\_pick = 4 - 1 + 1 = 4}. Loop $i = 2, 3, 4$ pushes, records, and pops each: \texttt{[1, 2]}, \texttt{[1, 3]}, \texttt{[1, 4]}. Unwind and pop \texttt{1}.
+    \item \textbf{Pick \texttt{i = 2} (\texttt{[2]}, \texttt{start = 3}, \texttt{need = 1}):} \texttt{max\_pick = 4}. Loop $i = 3, 4$ emits \texttt{[2, 3]} and \texttt{[2, 4]}. Unwind and pop \texttt{2}.
+    \item \textbf{Pick \texttt{i = 3} (\texttt{[3]}, \texttt{start = 4}, \texttt{need = 1}):} \texttt{max\_pick = 4}. Loop $i = 4$ emits \texttt{[3, 4]}. Loop ends at $i = 3 = \texttt{max\_pick}$. Zero wasted dead-end calls!
 \end{enumerate}
 \end{example}
 
-\begin{example}[Generate Parentheses for $n = 3$]
-The number of valid $n$-pair bracket strings equals the $n$-th Catalan number $C_n = \frac{1}{n+1}\binom{2n}{n}$. For $n = 3$, $C_3 = \frac{1}{4}\binom{6}{3} = \mathbf{5}$. Choosing \texttt{'('} before \texttt{')'} visits them in exact \textbf{lexicographical order} (dictionary order, where \texttt{'('} comes before \texttt{')'}):
+\begin{example}[Generate Parentheses for $n = 3$: Catalan Count and Rollback Trace]
+How many valid $3$-pair strings exist? Compute $C_3$ step by step:
 \[
-    \texttt{((()))},\qquad \texttt{(()())},\qquad \texttt{(())()},\qquad \texttt{()(())},\qquad \texttt{()()()}.
+    C_3 = \frac{1}{3 + 1}\binom{6}{3} = \frac{1}{4} \cdot \frac{6 \cdot 5 \cdot 4}{3 \cdot 2 \cdot 1} = \frac{1}{4} \cdot 20 = \mathbf{5}.
 \]
-Notice that brute force would test all $2^6 = 64$ strings, whereas constraint pruning (\texttt{open < 3}, \texttt{close < open}) never generates a single unbalanced prefix.
+Because we always try \texttt{'('} before \texttt{')'}, our search visits all $5$ strings in exact lexicographical order. Watch the rollback dance on the shared string \texttt{current}:
+\begin{enumerate}
+    \item Push \texttt{'('} three times $\to$ \texttt{"((("} (\texttt{open = 3, close = 0}). Now \texttt{open < 3} is false, so only \texttt{')'} is legal; push \texttt{')'} three times $\implies$ \textbf{\#1: \texttt{"((()))"}}.
+    \item Pop three \texttt{')'}s back to \texttt{"((("}, pop the third \texttt{'('} back to \texttt{"(("} (\texttt{open = 2, close = 0}). Now try the sibling \texttt{')'} $\to$ \texttt{"(()"} (\texttt{2, 1}).
+    \item From \texttt{"(()"} (\texttt{2, 1}): try \texttt{'('} $\to$ \texttt{"(()("} (\texttt{3, 1}) $\to$ forced \texttt{"))"} $\implies$ \textbf{\#2: \texttt{"(()())"}}. Roll back to \texttt{"(()"}, try sibling \texttt{')'} $\to$ \texttt{"(())"} (\texttt{2, 2}) $\to$ forced \texttt{"()"} $\implies$ \textbf{\#3: \texttt{"(())()"}}.
+    \item Roll all the way back to \texttt{"("} (\texttt{1, 0}) and try sibling \texttt{')'} $\to$ \texttt{"()"} (\texttt{1, 1}). Only \texttt{'('} is legal ($\texttt{close} = \texttt{open}$) $\to$ \texttt{"()("} (\texttt{2, 1}), which splits cleanly into \textbf{\#4: \texttt{"()(())"}} and \textbf{\#5: \texttt{"()()()"}}.
+\end{enumerate}
+Brute force would have generated $2^6 = 64$ strings; constraint pruning never constructs a single unbalanced prefix.
 \end{example}
 
-\begin{example}[Subsets of $\{1, 2\}$: Include / Exclude Decision Tree]
-At each element, decide \emph{exclude} (left) or \emph{include} (right). For $n = 2$ elements, two binary decisions produce all $2^2 = 4$ subsets at the leaves (Figure~\ref{fig:subsets-tree}):
+\begin{example}[Subsets of \texttt{[1, 2]}: Comparing Both Decision Trees]
+Refer back to Figure~\ref{fig:m05_subsets_tree} to verify that both trees emit the same $2^2 = 4$ subsets:
+\begin{itemize}
+    \item \textbf{Include/Exclude (leaf recording):} Skip $1 \to$ Skip $2$ (\texttt{[]}); Skip $1 \to$ Take $2$ (\texttt{[2]}); Take $1 \to$ Skip $2$ (\texttt{[1]}); Take $1 \to$ Take $2$ (\texttt{[1, 2]}).
+    \item \textbf{\texttt{start}-Index \texttt{for}-Loop (preorder recording, matching Section~5.3):} Enter root (\texttt{start = 0}) $\implies$ emit \texttt{[]}; push $1$ (\texttt{start = 1}) $\implies$ emit \texttt{[1]}; push $2$ (\texttt{start = 2}) $\implies$ emit \texttt{[1, 2]}; pop $2$, pop $1$; back at root (\texttt{i = 1}), push $2$ (\texttt{start = 2}) $\implies$ emit \texttt{[2]}; pop $2$.
+\end{itemize}
+\end{example}
+
+\begin{example}[Permutations of \texttt{[1, 2, 3]}: Full Three-Branch Rollback Trace]
+Start with \texttt{current = []} and \texttt{used = [0, 0, 0]}. Every call loops \texttt{i = 0, 1, 2} skipping indices with \texttt{used[i] == 1}:
 \begin{enumerate}
-    \item Skip $1 \to$ Skip $2 \implies \texttt{[]}$.
-    \item Skip $1 \to$ Take $2 \implies \texttt{[2]}$.
-    \item Take $1 \to$ Skip $2 \implies \texttt{[1]}$.
-    \item Take $1 \to$ Take $2 \implies \texttt{[1, 2]}$.
+    \item \textbf{Branch \texttt{i = 0} (place \texttt{1}, \texttt{used = [1, 0, 0]}):} Pick \texttt{2} $\to$ pick \texttt{3} $\implies$ \textbf{\texttt{[1, 2, 3]}}. Pop \texttt{3}, pop \texttt{2} (\texttt{used = [1, 0, 0]}). Next sibling: pick \texttt{3} $\to$ pick \texttt{2} $\implies$ \textbf{\texttt{[1, 3, 2]}}. Unwind and unmark \texttt{1}.
+    \item \textbf{Branch \texttt{i = 1} (place \texttt{2}, \texttt{used = [0, 1, 0]}):} Pick \texttt{1} $\to$ pick \texttt{3} $\implies$ \textbf{\texttt{[2, 1, 3]}}. Roll back to \texttt{[2]}, pick \texttt{3} $\to$ pick \texttt{1} $\implies$ \textbf{\texttt{[2, 3, 1]}}. Unwind and unmark \texttt{2}.
+    \item \textbf{Branch \texttt{i = 2} (place \texttt{3}, \texttt{used = [0, 0, 1]}):} Pick \texttt{1} $\to$ pick \texttt{2} $\implies$ \textbf{\texttt{[3, 1, 2]}}. Roll back to \texttt{[3]}, pick \texttt{2} $\to$ pick \texttt{1} $\implies$ \textbf{\texttt{[3, 2, 1]}}. Total: $3! = \mathbf{6}$ permutations.
 \end{enumerate}
 \end{example}
 
-\begin{figure}[htbp]
-\centering
-\begin{forest}
-for tree={
-    rectangle, rounded corners=2pt,
-    draw=codeframe, fill=codebg, thick,
-    font=\footnotesize, align=center, inner sep=4pt,
-    edge={-{Stealth[length=4.5pt]}, thick, codegray},
-    l sep=16pt, s sep=22pt
-}
-[{\textbf{Start:} \texttt{[]}\\{\scriptsize decide on $1$}}, draw=primaryblue, fill=primaryblue!8, text=primaryblue
-    [{\texttt{[]}\\{\scriptsize decide on $2$}}, edge label={node[midway, left=4pt, font=\scriptsize\color{codegray}]{skip $1$}}
-        [{\texttt{[]}\\{\scriptsize$\checkmark$}}, draw=codegreen, fill=codegreen!10, text=codegreen, font=\footnotesize\bfseries,
-            edge label={node[midway, left=3pt, font=\scriptsize\color{codegray}]{skip $2$}}]
-        [{\texttt{[2]}\\{\scriptsize$\checkmark$}}, draw=codegreen, fill=codegreen!10, text=codegreen, font=\footnotesize\bfseries,
-            edge label={node[midway, right=3pt, font=\scriptsize\color{primaryblue}]{take $2$}}]
-    ]
-    [{\texttt{[1]}\\{\scriptsize decide on $2$}}, edge label={node[midway, right=4pt, font=\scriptsize\color{primaryblue}]{take $1$}}
-        [{\texttt{[1]}\\{\scriptsize$\checkmark$}}, draw=codegreen, fill=codegreen!10, text=codegreen, font=\footnotesize\bfseries,
-            edge label={node[midway, left=3pt, font=\scriptsize\color{codegray}]{skip $2$}}]
-        [{\texttt{[1, 2]}\\{\scriptsize$\checkmark$}}, draw=codegreen, fill=codegreen!10, text=codegreen, font=\footnotesize\bfseries,
-            edge label={node[midway, right=3pt, font=\scriptsize\color{primaryblue}]{take $2$}}]
-    ]
-]
-\end{forest}
-\caption{Include/exclude binary decision tree for Subsets of $\{1, 2\}$ (rendered with \texttt{forest}). Every level makes one binary choice, producing $2^n = 4$ green leaves.}
-\label{fig:subsets-tree}
-\end{figure}
-
-\begin{example}[Permutations of {$[1, 2, 3]$}]
-Using \texttt{used[0..2]} to track placed numbers yields all $3! = 6$ orderings:
+\begin{example}[4-Queens: Row-by-Row Constraint Pruning with Mini-Boards]
+Place $4$ non-attacking queens on a $4 \times 4$ board, storing \texttt{queen\_col[row]} (Figure~\ref{fig:m05_nqueens_tree}):
 \begin{enumerate}
-    \item Pick $1$ (\texttt{used=[T,F,F]}) $\to$ pick $2 \to$ pick $3 \implies \texttt{[1, 2, 3]}$.
-    \item Undo $3$, undo $2$ $\to$ pick $3 \to$ pick $2 \implies \texttt{[1, 3, 2]}$.
-    \item Undo back to root $\to$ pick $2$ $\to$ yields $\texttt{[2, 1, 3]}$ and $\texttt{[2, 3, 1]}$.
-    \item Undo back to root $\to$ pick $3$ $\to$ yields $\texttt{[3, 1, 2]}$ and $\texttt{[3, 2, 1]}$.
-\end{enumerate}
-\end{example}
-
-\begin{example}[4-Queens: Row-by-Row Constraint Pruning]
-Place $4$ queens on a $4 \times 4$ board so no two share a row, column, or diagonal (Figure~\ref{fig:nqueens-tree}):
-\begin{enumerate}
-    \item \textbf{Row 0, col 0:} Row 1 cols $0, 1$ are attacked (col/diag). Try \textbf{Row 1, col 2}: now Row 2 cols $0, 1, 2, 3$ are \emph{all} attacked $\implies$ \textbf{PRUNED}!
-    \item Backtrack to Row 1, try \textbf{col 3}: Row 2 only allows \textbf{col 1}, leaving Row 3 with all four columns attacked $\implies$ \textbf{PRUNED}!
-    \item Backtrack to Row 0, try \textbf{col 1}: Row 1 only allows \textbf{col 3} $\to$ Row 2 only allows \textbf{col 0} $\to$ Row 3 allows \textbf{col 2} $\implies$ \textbf{Solution 1:} \texttt{[1, 3, 0, 2]}!
-    \item By left-right symmetry, Row 0 col 2 yields \textbf{Solution 2:} \texttt{[2, 0, 3, 1]} (and Row 0 col 3 prunes identically to col 0). Total for $N = 4$: $\mathbf{2}$ solutions (for $N = 8$: $92$).
+    \item \textbf{Try \texttt{R0: c = 0}:} In Row~1, columns $0$ (same col) and $1$ (main diag) are attacked. Try \texttt{R1: c = 2}: now every column in Row~2 is attacked by either $(0,0)$ or $(1,2)$ $\implies$ \textbf{PRUNED}. Backtrack to Row~1 and try \texttt{R1: c = 3}: Row~2 allows only \texttt{c = 1}, leaving Row~3 with all $4$ columns attacked $\implies$ \textbf{PRUNED}.
+    \item \textbf{Backtrack to Row~0, try \texttt{R0: c = 1}:} Row~1 allows only \texttt{c = 3} $\to$ Row~2 allows only \texttt{c = 0} $\to$ Row~3 allows \texttt{c = 2} $\implies$ \textbf{Solution 1: \texttt{[1, 3, 0, 2]}}!
+    \item \textbf{Mirror symmetry:} Trying \texttt{R0: c = 2} mirrors \texttt{c = 1} and yields \textbf{Solution 2: \texttt{[2, 0, 3, 1]}} (while \texttt{R0: c = 3} prunes symmetrically to \texttt{c = 0}):
+    \[
+        \text{Sol.\ 1 (\texttt{[1,3,0,2]}):}\quad
+        \begin{array}{@{}c@{}}
+            \texttt{.Q..}\\
+            \texttt{...Q}\\
+            \texttt{Q...}\\
+            \texttt{..Q.}
+        \end{array}
+        \qquad\qquad
+        \text{Sol.\ 2 (\texttt{[2,0,3,1]}):}\quad
+        \begin{array}{@{}c@{}}
+            \texttt{..Q.}\\
+            \texttt{Q...}\\
+            \texttt{...Q}\\
+            \texttt{.Q..}
+        \end{array}
+    \]
 \end{enumerate}
 \end{example}
 
@@ -831,10 +1202,10 @@ for tree={
     draw=codeframe, fill=codebg, thick,
     font=\scriptsize, align=center, inner sep=3.5pt,
     edge={-{Stealth[length=4pt]}, thick, codegray},
-    l sep=16pt, s sep=14pt
+    l sep=20pt, s sep=18pt
 }
 [{\textbf{Empty $4 \times 4$ Board}\\{\tiny Place one queen per row}}, draw=primaryblue, fill=primaryblue!8, text=primaryblue
-    [{\texttt{R0: c=0}}, edge label={node[midway, left=3pt, font=\tiny\color{codegray}]{try c0}}
+    [{\texttt{R0: c=0}}, edge label={node[midway, above left=2pt, font=\tiny\color{codegray}]{try c0}}
         [{$\times$ \texttt{R1: c=0,1}\\{\tiny col / diag}}, draw=red!70!black, dashed, fill=red!70!black!6, text=red!70!black,
             edge={-{Stealth[length=4pt]}, thick, dashed, red!70!black}]
         [{\texttt{R1: c=2}}
@@ -850,7 +1221,7 @@ for tree={
     ]
     [{\texttt{R0: c=1}}, draw=codegreen, fill=codegreen!6, text=codegreen,
         edge={-{Stealth[length=4pt]}, thick, codegreen},
-        edge label={node[midway, left=2pt, font=\tiny\color{codegreen}]{try c1}}
+        edge label={node[midway, left=3pt, font=\tiny\color{codegreen}]{try c1}}
         [{$\times$ \texttt{R1: c=0,1,2}\\{\tiny attacked}}, draw=red!70!black, dashed, fill=red!70!black!6, text=red!70!black,
             edge={-{Stealth[length=4pt]}, thick, dashed, red!70!black}]
         [{\texttt{R1: c=3}}, draw=codegreen, fill=codegreen!6, text=codegreen,
@@ -866,40 +1237,70 @@ for tree={
         edge={-{Stealth[length=4pt]}, thick, accentteal}]
 ]
 \end{forest}
-\caption{Pruned backtracking tree for 4-Queens (rendered with \texttt{forest}). Dashed red nodes ($\times$) show immediate pruning before deeper rows are explored; the green path leads cleanly to Solution~1 \texttt{[1, 3, 0, 2]}.}
-\label{fig:nqueens-tree}
+\caption{Pruned backtracking tree for 4-Queens. Dashed red nodes ($\times$) show immediate pruning before deeper rows are explored; the green path leads cleanly to Solution~1 \texttt{[1, 3, 0, 2]}.}
+\label{fig:m05_nqueens_tree}
 \end{figure}
 
+\begin{example}[Prefix-Slice Palindrome Partitioning on \texttt{"aab"}]
+Split \texttt{s = "aab"} into every sequence of non-empty palindromic substrings:
+\begin{enumerate}
+    \item \textbf{Root (\texttt{start = 0}):} Try \texttt{len = 1} (\texttt{"a"}, palindrome $\checkmark$): push \texttt{"a"}, recurse at \texttt{start = 1}.
+    \begin{itemize}
+        \item At \texttt{start = 1}: \texttt{len = 1} (\texttt{"a"} $\checkmark$) $\to$ \texttt{start = 2}: \texttt{len = 1} (\texttt{"b"} $\checkmark$) $\to$ \texttt{start = 3 == s.size()} $\implies$ \textbf{\#1: \texttt{["a", "a", "b"]}}. Pop \texttt{"b"}, pop \texttt{"a"}.
+        \item Back at \texttt{start = 1}: \texttt{len = 2} (\texttt{"ab"}, NOT a palindrome $\times$) $\implies$ pruned. Unwind and pop \texttt{"a"}.
+    \end{itemize}
+    \item \textbf{Root (\texttt{start = 0}):} Try \texttt{len = 2} (\texttt{"aa"}, palindrome $\checkmark$): push \texttt{"aa"}, recurse at \texttt{start = 2} $\to$ \texttt{len = 1} (\texttt{"b"} $\checkmark$) $\to$ \texttt{start = 3} $\implies$ \textbf{\#2: \texttt{["aa", "b"]}}. Pop \texttt{"b"}, pop \texttt{"aa"}.
+    \item \textbf{Root (\texttt{start = 0}):} Try \texttt{len = 3} (\texttt{"aab"}, NOT a palindrome $\times$) $\implies$ pruned. Done: $2$ valid partitions!
+\end{enumerate}
+\end{example}
+
 \begin{tryitbox}{Twist}{Early-Exit Backtracking for One Solution}{ex6}
-Suppose an N-Queens problem asks for \textbf{any one} valid placement instead of all solutions. Describe the exact return-type and recursive-call changes to \texttt{backtrack\_queens} so the entire call stack unwinds immediately once the first solution is found.
+Suppose an N-Queens solver has this signature for collecting all solutions:
+\begin{verbatim}
+void backtrack_queens(int row, int n, vector<int>& queen_col,
+                      vector<char>& cols, vector<char>& diag1,
+                      vector<char>& diag2, vector<vector<string>>& result);
+\end{verbatim}
+How must you change the return type, base case, and recursive call inside the column loop so the search stops and unwinds the entire call stack immediately after finding \textbf{any one} valid placement (leaving \texttt{queen\_col} holding that solution)?
 \end{tryitbox}
 
 % ============================================================================
 \section{C++23 Implementations}
 % ============================================================================
 
-All listings below are standalone modern \textbf{C++23}, avoid C-style casts, guard domain boundaries (such as $n = 0$ or negative inputs), use \texttt{std::ranges::sort} for duplicate elimination, and compile cleanly under \texttt{-std=c++23 -Wall -Wextra}.
+Every listing below is standalone modern \textbf{C++23} with explicit headers, zero \texttt{using namespace std;}, domain-boundary guards, and clean \texttt{-std=c++23 -Wall -Wextra -Werror} compilation. As you read each listing, spot the exact three lines performing \textbf{Choose $\to$ Explore $\to$ Undo} and notice what single structural change distinguishes it from the previous skeleton.
 
-\subsection{Simple Recursion: Domain-Guarded Factorial}
+\subsection{Domain-Guarded Recursive and Tail-Recursive Factorial}
 
-Because $21! > 2^{63} - 1$ overflows signed 64-bit integers and negative inputs lack a standard factorial, returning \texttt{std::optional<std::int64\_t>} makes invalid domains impossible to miss silently.
+Because $21! = 51{,}090{,}942{,}171{,}709{,}440{,}000 > 2^{63} - 1$ overflows signed 64-bit integers and negative inputs have no standard factorial, returning \texttt{std::optional<std::int64\_t>} makes domain errors impossible to overlook. Compare \texttt{factorial} (multiplies \emph{after} the subcall returns) with \texttt{factorial\_tail\_impl} (folds \texttt{n} into \texttt{acc} \emph{before} recursing, preserving $\texttt{acc} \times n! = \text{original } n!$).
 
-\begin{lstlisting}[caption={Domain-Guarded Recursive Factorial in C++23}]
+\begin{lstlisting}[caption={Domain-Guarded Recursive and Tail-Recursive Factorial in C++23}]
 #include <cstdint>
 #include <optional>
 
 [[nodiscard]] constexpr std::optional<std::int64_t> factorial(int n) noexcept {
-    if (n < 0 || n > 20) return std::nullopt; // Guard negative inputs and 64-bit overflow
+    if (n < 0 || n > 20) return std::nullopt; // Guard negatives and 64-bit overflow (21! > INT64_MAX)
     if (n <= 1) return 1;
     return static_cast<std::int64_t>(n) * (*factorial(n - 1));
+}
+
+[[nodiscard]] constexpr std::int64_t factorial_tail_impl(int n, std::int64_t acc) noexcept {
+    if (n <= 1) return acc;
+    return factorial_tail_impl(n - 1, acc * static_cast<std::int64_t>(n));
+}
+
+[[nodiscard]] constexpr std::optional<std::int64_t> factorial_tail(int n) noexcept {
+    if (n < 0 || n > 20) return std::nullopt;
+    return factorial_tail_impl(n, 1);
 }
 \end{lstlisting}
 
 \subsection{Constraint-Based Backtracking: Generate Parentheses}
 
-At each recursion depth (at most $2n$), only branch into \texttt{'('} when \texttt{open < n} and into \texttt{')'} when \texttt{close < open}. Guard \texttt{n < 0} cleanly at entry.
+Notice how cleanly the two feasibility rules from Section~2.4 map onto two \texttt{if} blocks: \texttt{push\_back('(')} $\to$ recurse $\to$ \texttt{pop\_back()}, followed by \texttt{push\_back(')')} $\to$ recurse $\to$ \texttt{pop\_back()}. Casting \texttt{n} to \texttt{std::size\_t} \emph{before} multiplying by $2$ avoids signed integer overflow in \texttt{reserve}, and guarding \texttt{n < 0} keeps \texttt{n == 0} returning \texttt{\{""\}} ($C_0 = 1$).
 
 \begin{lstlisting}[caption={Generate Parentheses with Constraint Pruning}]
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -928,7 +1329,7 @@ void backtrack_parentheses(int n, int open, int close,
     if (n < 0) return {};
     std::vector<std::string> result;
     std::string current;
-    current.reserve(static_cast<std::size_t>(2 * n));
+    current.reserve(2 * static_cast<std::size_t>(n));
     backtrack_parentheses(n, 0, 0, current, result);
     return result;
 }
@@ -936,7 +1337,7 @@ void backtrack_parentheses(int n, int open, int close,
 
 \subsection{Subsets (Unique Input) and Subsets II (With Duplicates)}
 
-Every prefix reached in the loop-based subset tree is itself a valid subset, so we push \texttt{current} on entry. For \textbf{Subsets II}, sorting with \texttt{std::ranges::sort} puts duplicates adjacent so \texttt{if (i > start \&\& nums[i] == nums[i - 1]) continue;} eliminates duplicate subsets with zero hash-set overhead.
+In \texttt{backtrack\_subsets}, every node is a valid subset, so \texttt{result.push\_back(current)} executes in preorder on entry (matching Panel~B of Figure~\ref{fig:m05_subsets_tree}). Calling \texttt{current.reserve(nums.size())} up front prevents buffer reallocations as \texttt{current} grows and shrinks.
 
 \begin{lstlisting}[caption={Subsets (Power Set) on Distinct Elements}]
 #include <cstddef>
@@ -958,10 +1359,13 @@ void backtrack_subsets(std::span<const int> nums, std::size_t start,
 [[nodiscard]] std::vector<std::vector<int>> subsets(std::span<const int> nums) {
     std::vector<std::vector<int>> result;
     std::vector<int> current;
+    current.reserve(nums.size());
     backtrack_subsets(nums, 0, current, result);
     return result;
 }
 \end{lstlisting}
+
+For \textbf{Subsets II}, notice two intentional design choices: \texttt{subsets\_with\_dup} accepts \texttt{std::vector<int>} \emph{by value} so \texttt{std::ranges::sort(nums)} mutates a local copy without surprising the caller, and adding just one \texttt{if (i > start \&\& nums[i] == nums[i - 1]) continue;} line eliminates every duplicate subset.
 
 \begin{lstlisting}[caption={Subsets II: Deduplicating Repeated Elements via std::ranges::sort}]
 #include <algorithm>
@@ -984,18 +1388,20 @@ void backtrack_subsets_dup(std::span<const int> nums, std::size_t start,
     }
 }
 
+// Pass nums by value so sorting a local copy leaves the caller's vector unchanged
 [[nodiscard]] std::vector<std::vector<int>> subsets_with_dup(std::vector<int> nums) {
     std::ranges::sort(nums);
     std::vector<std::vector<int>> result;
     std::vector<int> current;
+    current.reserve(nums.size());
     backtrack_subsets_dup(nums, 0, current, result);
     return result;
 }
 \end{lstlisting}
 
-\subsection{Permutations (Unique Input) and Permutations II (With Duplicates)}
+\subsection{Permutations, Permutations II, and \texttt{std::ranges::next\_permutation}}
 
-Permutations use a \texttt{used} flag array (\texttt{std::vector<char>}) to prevent reusing an index. For \textbf{Permutations II}, sorting plus \texttt{!used[i - 1]} forces identical copies to be selected in strict left-to-right index order, eliminating every repeated permutation.
+Compared with Subsets, only two things change: we record \texttt{current} only at full length (\texttt{current.size() == nums.size()}), and we loop \texttt{i = 0 .. nums.size() - 1} guarded by \texttt{std::vector<char> used}. Choose marks \texttt{used[i] = 1} and pushes \texttt{nums[i]}; Undo pops \texttt{current} and resets \texttt{used[i] = 0}.
 
 \begin{lstlisting}[caption={Permutations on Distinct Elements}]
 #include <cstddef>
@@ -1024,11 +1430,14 @@ void backtrack_permutations(std::span<const int> nums,
 [[nodiscard]] std::vector<std::vector<int>> permutations(std::span<const int> nums) {
     std::vector<std::vector<int>> result;
     std::vector<int> current;
-    std::vector<char> used(nums.size(), 0);
+    current.reserve(nums.size());
+    std::vector<char> used(nums.size(), 0); // std::vector<char> avoids std::vector<bool> bit-proxy overhead
     backtrack_permutations(nums, used, current, result);
     return result;
 }
 \end{lstlisting}
+
+Adding \texttt{std::ranges::sort(nums)} and the canonical left-to-right twin guard \texttt{!used[i - 1]} upgrades Permutations to \textbf{Permutations II}:
 
 \begin{lstlisting}[caption={Permutations II: Unique Permutations with Duplicate Input Elements}]
 #include <algorithm>
@@ -1058,37 +1467,44 @@ void backtrack_unique_perms(std::span<const int> nums,
     }
 }
 
+// Pass nums by value so sorting a local copy leaves the caller's vector unchanged
 [[nodiscard]] std::vector<std::vector<int>> unique_permutations(std::vector<int> nums) {
     std::ranges::sort(nums);
     std::vector<std::vector<int>> result;
     std::vector<int> current;
+    current.reserve(nums.size());
     std::vector<char> used(nums.size(), 0);
     backtrack_unique_perms(nums, used, current, result);
     return result;
 }
 \end{lstlisting}
 
-\subsection{Combinations with Remaining-Elements Pruning}
+When you simply need every unique permutation in lexicographic order with zero custom prefix pruning, C++23's \texttt{std::ranges::next\_permutation} does the job in six lines and $O(1)$ auxiliary working space:
 
-Instead of blindly looping \texttt{i} up to \texttt{n}, stop as soon as too few numbers remain in $[i, n]$ to finish a combination of size $k$. Let us derive \texttt{max\_pick = n - need + 1} step by step on a tiny example first:
-\begin{enumerate}
-    \item \textbf{Concrete check ($n = 5,\; k = 3$):} Suppose \texttt{current} is empty, so $\text{need} = 3 - 0 = 3$ picks remain from $\{1, 2, 3, 4, 5\}$. Starting at $i = 3$ leaves $\{3, 4, 5\}$ ($3$ items $\implies$ \texttt{[3, 4, 5]} works). Starting at $i = 4$ leaves only $\{4, 5\}$ ($2 < 3$ items $\implies$ doomed!).
-    \item \textbf{General algebra (3 lines):} By the inclusive fencepost count (Module 04), the pool $[i, n]$ holds $\text{available} = n - i + 1$ integers. To finish, we require:
-    \[
-        n - i + 1 \ge \text{need}
-        \quad\Longrightarrow\quad
-        n + 1 - \text{need} \ge i
-        \quad\Longrightarrow\quad
-        i \le n - \text{need} + 1.
-    \]
-    \item \textbf{Sanity check:} For $n = 5,\; \text{need} = 3$, $i \le 5 - 3 + 1 = 3$ (matches!). Once $1$ element is picked ($\text{need} = 2$), $i \le 5 - 2 + 1 = 4$ (allows \texttt{[1, 4, 5]}, prunes $i = 5$).
-\end{enumerate}
-
-\begin{lstlisting}[caption={Combinations (n choose k) with Remaining-Elements Pruning}]
-#include <cstddef>
+\begin{lstlisting}[caption={Iterative Unique Permutations via std::ranges::next\_permutation}]
+#include <algorithm>
 #include <vector>
 
-void backtrack_combinations(int n, int k, int start,
+[[nodiscard]] std::vector<std::vector<int>> unique_permutations_iter(std::vector<int> nums) {
+    std::ranges::sort(nums); // Start from the lexicographically smallest permutation
+    std::vector<std::vector<int>> result;
+    do {
+        result.push_back(nums);
+    } while (std::ranges::next_permutation(nums).found);
+    return result;
+}
+\end{lstlisting}
+
+\subsection{Combinations with Overflow-Safe Tail Pruning}
+
+Using the tail bound \texttt{max\_pick = n - need + 1} derived in Section~3.3 guarantees every recursive call reaches a valid leaf. Notice the subtle C++ safety detail: using \texttt{std::int64\_t} for \texttt{i} and \texttt{max\_pick} ensures \texttt{++i} and \texttt{i + 1} never trigger signed 32-bit overflow even on an edge call like \texttt{combinations(INT\_MAX, 1)}.
+
+\begin{lstlisting}[caption={Combinations (n choose k) with Remaining-Elements Tail Pruning}]
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+void backtrack_combinations(int n, int k, std::int64_t start,
                             std::vector<int>& current,
                             std::vector<std::vector<int>>& result) {
     const int need = k - static_cast<int>(current.size());
@@ -1097,10 +1513,11 @@ void backtrack_combinations(int n, int k, int start,
         return;
     }
 
-    // Prune tail: at least 'need' elements must remain in [i, n]
-    const int max_pick = n - need + 1;
-    for (int i = start; i <= max_pick; ++i) {
-        current.push_back(i);
+    // Prune tail: at least 'need' elements must remain in [i, n].
+    // Use int64_t for the loop index so i + 1 and ++i cannot overflow if n == INT_MAX.
+    const std::int64_t max_pick = static_cast<std::int64_t>(n) - need + 1;
+    for (std::int64_t i = start; i <= max_pick; ++i) {
+        current.push_back(static_cast<int>(i));
         backtrack_combinations(n, k, i + 1, current, result);
         current.pop_back();
     }
@@ -1108,6 +1525,7 @@ void backtrack_combinations(int n, int k, int start,
 
 [[nodiscard]] std::vector<std::vector<int>> combinations(int n, int k) {
     if (n < 0 || k < 0 || k > n) return {};
+    if (k == 0) return {{}};
     std::vector<std::vector<int>> result;
     std::vector<int> current;
     current.reserve(static_cast<std::size_t>(k));
@@ -1116,32 +1534,277 @@ void backtrack_combinations(int n, int k, int start,
 }
 \end{lstlisting}
 
-\begin{tryitbox}{Derive}{Remaining-Elements Pruning Bound}{ex7}
-In \texttt{combinations(n = 6, k = 4)}, suppose you have already picked $1$ element (\texttt{current.size() == 1}) and need $3$ more. What is the largest valid index \texttt{i} you can pick next, and what general upper bound on \texttt{i} (in terms of \texttt{n}, \texttt{k}, and \texttt{current.size()}) prunes every impossible tail?
+\begin{tryitbox}{Derive}{Counting Tail-Pruned Branches in combinations(7, 4)}{ex7}
+In \texttt{combinations(n = 7, k = 4)} using \texttt{max\_pick = n - need + 1}:
+\begin{enumerate}
+    \item At the root (\texttt{current = []}), how many top-level values of \texttt{i} (out of $1 \dots 7$) are pruned immediately before recursing?
+    \item Later, once \texttt{current = [1, 3]}, what is the largest valid index \texttt{i} allowed next?
+\end{enumerate}
 \end{tryitbox}
 
-\subsection{N-Queens Constraint Satisfaction}
-\idxterm{N-Queens Problem}
+\subsection{Combination Sum and \texorpdfstring{$K$}{K}-Equal-Bucket Partitioning}
 
-Tracking used columns and both diagonals in \textbf{$O(n)$-space lookup arrays} delivers \textbf{$O(1)$-time} attack checks. Why do $r - c + (n - 1)$ and $r + c$ identify every diagonal uniquely? Check a $4 \times 4$ board ($r, c \in \{0, 1, 2, 3\}$):
-\begin{itemize}
-    \item \textbf{Main diagonals ($\searrow$, top-left to bottom-right):} Stepping down-right adds $+1$ to both $r$ and $c$, so their difference $r - c$ stays constant---e.g., $(0,1), (1,2), (2,3)$ all give $r - c = -1$. Across a $4 \times 4$ board, $r - c$ spans $[0 - 3,\; 3 - 0] = [-3, +3]$. Adding the shift $+(n - 1) = +3$ maps $[-3, +3]$ cleanly to non-negative array indices $[0, 6]$ ($2n - 1 = 7$ diagonals).
-    \item \textbf{Anti-diagonals ($\swarrow$, top-right to bottom-left):} Stepping down-left adds $+1$ to $r$ and $-1$ to $c$, so their sum $r + c$ stays constant---e.g., $(0,2), (1,1), (2,0)$ all give $r + c = 2$, spanning $[0, 2n - 2] = [0, 6]$ directly.
-\end{itemize}
-Guarding \texttt{n <= 0} prevents \texttt{2 * n - 1} from underflowing to a negative size.
+Watch how \texttt{combination\_sum} adapts the Combinations skeleton: sorting ascending + deduplicating lets \texttt{if (candidates[i] > remaining) break;} chop off the entire remaining loop, and passing \texttt{i} instead of \texttt{i + 1} allows unlimited reuse without order duplicates. The entry guard enforces the strictly positive precondition.
 
-\begin{lstlisting}[caption={N-Queens with O(1) Lookup Checks and Zero-Size Guard}]
+\begin{lstlisting}[caption={Combination Sum (Unlimited Reuse) with Sorted Early Break}]
+#include <algorithm>
 #include <cstddef>
-#include <string>
+#include <span>
 #include <vector>
 
-void backtrack_queens(int row, int n, std::vector<std::string>& board,
+void backtrack_comb_sum(std::span<const int> candidates, std::size_t start,
+                        int remaining, std::vector<int>& current,
+                        std::vector<std::vector<int>>& result) {
+    if (remaining == 0) {
+        result.push_back(current);
+        return;
+    }
+
+    for (std::size_t i = start; i < candidates.size(); ++i) {
+        if (candidates[i] > remaining) break; // Sorted ascending: all later candidates also exceed remaining
+        current.push_back(candidates[i]);
+        backtrack_comb_sum(candidates, i, remaining - candidates[i], current, result); // Pass i to allow reuse
+        current.pop_back();
+    }
+}
+
+[[nodiscard]] std::vector<std::vector<int>> combination_sum(std::vector<int> candidates,
+                                                            int target) {
+    if (target < 0) return {};
+    std::ranges::sort(candidates);
+    if (!candidates.empty() && candidates.front() <= 0) return {}; // Precondition: strictly positive candidates
+
+    const auto dup = std::ranges::unique(candidates);
+    candidates.erase(dup.begin(), dup.end());
+
+    std::vector<std::vector<int>> result;
+    std::vector<int> current;
+    backtrack_comb_sum(candidates, 0, target, current, result);
+    return result;
+}
+\end{lstlisting}
+
+In \texttt{can\_partition\_k\_buckets}, notice the three workhorse tricks working together: \texttt{std::int64\_t} bucket sums prevent signed 32-bit overflow, descending sort (\texttt{std::greater<>\{\}}) places heavy items first to fail fast, and \texttt{if (buckets[j] == 0) break;} collapses identical empty buckets.
+
+\begin{lstlisting}[caption={K-Equal-Bucket Partitioning with Fail-Fast Sorting and Symmetry Breaking}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <span>
+#include <vector>
+
+bool backtrack_buckets(std::span<const int> nums, std::size_t idx,
+                       std::int64_t target,
+                       std::vector<std::int64_t>& buckets) {
+    if (idx == nums.size()) return true;
+
+    const std::int64_t val = nums[idx];
+    for (std::size_t j = 0; j < buckets.size(); ++j) {
+        if (buckets[j] + val > target) continue;
+
+        buckets[j] += val;
+        if (backtrack_buckets(nums, idx + 1, target, buckets)) return true;
+        buckets[j] -= val;
+
+        if (buckets[j] == 0) break; // Empty-bucket symmetry: all remaining empty buckets are identical
+    }
+    return false;
+}
+
+[[nodiscard]] bool can_partition_k_buckets(std::vector<int> nums, int k) {
+    if (k <= 0 || nums.empty() || static_cast<std::size_t>(k) > nums.size()) {
+        return false;
+    }
+
+    std::int64_t total = 0;
+    for (int x : nums) {
+        if (x <= 0) return false; // Precondition: strictly positive item weights
+        total += x;
+    }
+    if (total % k != 0) return false;
+
+    const std::int64_t target = total / k;
+    std::ranges::sort(nums, std::greater<>{}); // Fail-fast: place largest items first
+    if (nums.front() > target) return false;
+
+    std::vector<std::int64_t> buckets(static_cast<std::size_t>(k), 0);
+    return backtrack_buckets(nums, 0, target, buckets);
+}
+\end{lstlisting}
+
+\subsection{Prefix-Slice String Partitioning (Zero-Copy \texttt{std::string\_view})}
+
+Here the loop variable is \texttt{len} (prefix cut length) rather than an element index. Because \texttt{s.substr(start, len)} on a \texttt{std::string\_view} only copies a pointer and a length, invalid prefixes are rejected in $O(\texttt{len})$ time with zero heap allocations.
+
+\begin{lstlisting}[caption={Prefix-Slice Palindrome Partitioning with Zero-Copy std::string\_view}]
+#include <cstddef>
+#include <string>
+#include <string_view>
+#include <vector>
+
+[[nodiscard]] constexpr bool is_palindrome(std::string_view s) noexcept {
+    std::size_t lo = 0;
+    std::size_t hi = s.size();
+    while (lo + 1 < hi) {
+        if (s[lo] != s[hi - 1]) return false;
+        ++lo;
+        --hi;
+    }
+    return true;
+}
+
+void backtrack_palindromes(std::string_view s, std::size_t start,
+                           std::vector<std::string>& current,
+                           std::vector<std::vector<std::string>>& result) {
+    if (start == s.size()) {
+        result.push_back(current);
+        return;
+    }
+
+    for (std::size_t len = 1; start + len <= s.size(); ++len) {
+        const std::string_view slice = s.substr(start, len);
+        if (!is_palindrome(slice)) continue;
+        current.emplace_back(slice); // Materialize std::string only for valid palindrome slices
+        backtrack_palindromes(s, start + len, current, result);
+        current.pop_back();
+    }
+}
+
+[[nodiscard]] std::vector<std::vector<std::string>> palindrome_partitions(std::string_view s) {
+    std::vector<std::vector<std::string>> result;
+    std::vector<std::string> current;
+    current.reserve(s.size());
+    backtrack_palindromes(s, 0, current, result);
+    return result;
+}
+\end{lstlisting}
+
+\subsection{2D Grid Word Search with In-Place Mark-and-Restore and Early Exit}
+
+Watch the rollback invariant carefully in \texttt{dfs\_word}: even when \texttt{found} becomes \texttt{true} and we \texttt{break} early out of the 4-neighbor loop, line~26 still restores \texttt{board[r][c] = saved} before returning so the caller's grid is never left scarred with \texttt{'\textbackslash 0'} markers.
+
+\begin{lstlisting}[caption={2D Grid Word Search with In-Place Mark-and-Restore and Early Exit}]
+#include <array>
+#include <cstddef>
+#include <string_view>
+#include <vector>
+
+bool dfs_word(std::vector<std::vector<char>>& board, std::string_view word,
+              std::size_t r, std::size_t c, std::size_t idx) {
+    if (board[r][c] != word[idx]) return false;
+    if (idx + 1 == word.size()) return true; // Matched the final character
+
+    const char saved = board[r][c];
+    board[r][c] = '\0'; // Mark cell visited in-place
+
+    static constexpr std::array<int, 4> dr = {-1, 1, 0, 0};
+    static constexpr std::array<int, 4> dc = {0, 0, -1, 1};
+    const auto rows = static_cast<int>(board.size());
+    const auto cols = static_cast<int>(board[0].size());
+
+    bool found = false;
+    for (std::size_t d = 0; d < 4; ++d) {
+        const int nr = static_cast<int>(r) + dr[d];
+        const int nc = static_cast<int>(c) + dc[d];
+        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+        if (dfs_word(board, word, static_cast<std::size_t>(nr),
+                     static_cast<std::size_t>(nc), idx + 1)) {
+            found = true;
+            break; // Early-exit unwind
+        }
+    }
+
+    board[r][c] = saved; // Restore cell even when found == true
+    return found;
+}
+
+[[nodiscard]] bool word_exists(std::vector<std::vector<char>>& board,
+                               std::string_view word) {
+    if (word.empty()) return true;
+    if (board.empty() || board[0].empty()) return false;
+
+    for (std::size_t r = 0; r < board.size(); ++r) {
+        for (std::size_t c = 0; c < board[r].size(); ++c) {
+            if (dfs_word(board, word, r, c, 0)) return true;
+        }
+    }
+    return false;
+}
+\end{lstlisting}
+
+\subsection{Branch-and-Bound Minimum-Cost Assignment}
+
+This listing implements the exact 3-worker whiteboard trace from Section~2.3 and Figure~\ref{fig:m05_bnb_tree}. Precomputing \texttt{suffix\_min} in $O(n^2)$ time lets every recursive node perform its admissible optimality cutoff \texttt{cur\_cost + suffix\_min[row] >= best\_cost} in $O(1)$ time, with safe sentinel \texttt{INF = std::numeric\_limits<int>::max() / 2} preventing overflow.
+
+\begin{lstlisting}[caption={Branch-and-Bound Minimum-Cost Assignment with Admissible Lower Bound}]
+#include <algorithm>
+#include <cstddef>
+#include <limits>
+#include <vector>
+
+void bnb_assign(const std::vector<std::vector<int>>& cost,
+                const std::vector<int>& suffix_min,
+                std::size_t row, int cur_cost,
+                std::vector<char>& used_col, int& best_cost) {
+    if (cur_cost + suffix_min[row] >= best_cost) return; // Admissible lower-bound prune
+
+    const std::size_t n = cost.size();
+    if (row == n) {
+        best_cost = cur_cost;
+        return;
+    }
+
+    for (std::size_t col = 0; col < n; ++col) {
+        if (used_col[col]) continue;
+        used_col[col] = 1;
+        bnb_assign(cost, suffix_min, row + 1, cur_cost + cost[row][col], used_col, best_cost);
+        used_col[col] = 0;
+    }
+}
+
+[[nodiscard]] int min_assignment_cost(const std::vector<std::vector<int>>& cost) {
+    const std::size_t n = cost.size();
+    if (n == 0) return 0;
+
+    // Precompute suffix sums of per-row minimums for O(1) lower-bound checks
+    std::vector<int> suffix_min(n + 1, 0);
+    for (std::size_t r = n; r-- > 0;) {
+        suffix_min[r] = suffix_min[r + 1] + *std::ranges::min_element(cost[r]);
+    }
+
+    constexpr int INF = std::numeric_limits<int>::max() / 2;
+    int best_cost = INF;
+    std::vector<char> used_col(n, 0);
+    bnb_assign(cost, suffix_min, 0, 0, used_col, best_cost);
+    return best_cost;
+}
+\end{lstlisting}
+
+\subsection{N-Queens with 1D \texttt{queen\_col} Tracking (\texorpdfstring{$O(n)$}{O(n)} Auxiliary Space)}
+
+Notice how \texttt{solve\_n\_queens} keeps auxiliary working space strictly $O(n)$ during search: instead of maintaining a mutable $n \times n$ string grid during recursion (which would use $O(n^2)$ working space), it stores only the 1D column vector \texttt{queen\_col[row]} alongside \texttt{cols}, \texttt{diag1}, and \texttt{diag2}, materializing the $n \times n$ \texttt{std::vector<std::string>} board only when emitting a valid leaf.
+
+\begin{lstlisting}[caption={N-Queens with 1D Queen-Column Tracking and O(1) Diagonal Checks}]
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+void backtrack_queens(int row, int n,
+                      std::vector<int>& queen_col,
                       std::vector<char>& cols,
                       std::vector<char>& diag1,
                       std::vector<char>& diag2,
                       std::vector<std::vector<std::string>>& result) {
+    const auto sz = static_cast<std::size_t>(n);
     if (row == n) {
-        result.push_back(board);
+        // Materialize the n x n board only at a valid leaf to keep working space O(n)
+        std::vector<std::string> board(sz, std::string(sz, '.'));
+        for (std::size_t r = 0; r < sz; ++r) {
+            board[r][static_cast<std::size_t>(queen_col[r])] = 'Q';
+        }
+        result.push_back(std::move(board));
         return;
     }
 
@@ -1151,76 +1814,89 @@ void backtrack_queens(int row, int n, std::vector<std::string>& board,
         const auto d2 = static_cast<std::size_t>(row + col);
 
         if (!cols[c] && !diag1[d1] && !diag2[d2]) {
-            board[static_cast<std::size_t>(row)][c] = 'Q';
+            queen_col[static_cast<std::size_t>(row)] = col;
             cols[c] = diag1[d1] = diag2[d2] = 1;
 
-            backtrack_queens(row + 1, n, board, cols, diag1, diag2, result);
+            backtrack_queens(row + 1, n, queen_col, cols, diag1, diag2, result);
 
-            board[static_cast<std::size_t>(row)][c] = '.';
             cols[c] = diag1[d1] = diag2[d2] = 0;
         }
     }
 }
 
 [[nodiscard]] std::vector<std::vector<std::string>> solve_n_queens(int n) {
-    if (n <= 0) return {}; // Prevent 2 * n - 1 underflow!
+    if (n <= 0) return {}; // Prevent 2 * sz - 1 unsigned underflow when n == 0
 
     const auto sz = static_cast<std::size_t>(n);
     std::vector<std::vector<std::string>> result;
-    std::vector<std::string> board(sz, std::string(sz, '.'));
+    std::vector<int> queen_col(sz, -1);
     std::vector<char> cols(sz, 0);
     std::vector<char> diag1(2 * sz - 1, 0);
     std::vector<char> diag2(2 * sz - 1, 0);
 
-    backtrack_queens(0, n, board, cols, diag1, diag2, result);
+    backtrack_queens(0, n, queen_col, cols, diag1, diag2, result);
     return result;
 }
 \end{lstlisting}
 
-\begin{tryitbox}{Debug}{Why solveNQueens(0) Crashes Without a Guard}{ex8}
-In \texttt{std::vector<bool> diag1(2 * n - 1, false);}, trace what happens in C++ when \texttt{n == 0}. Why does this immediately throw \texttt{std::bad\_alloc} or \texttt{std::length\_error}?
+\textbf{Performance note (Bitmask-State Handoff):} For $n \le 16$, you can pack \texttt{cols}, \texttt{diag1}, and \texttt{diag2} into three \texttt{std::uint32\_t} bitmasks passed by value---removing all rollback assignments and testing all three attacks with a single bitwise \texttt{OR}. See \modlink{m12}{Module~12 (Bit Manipulation \& Bitmasks)} for the bitmask-state idioms and bit-shifting tricks that make N-Queens and subset-DP run an order of magnitude faster.
+
+\begin{tryitbox}{Debug}{Why solve\_n\_queens(0) Crashes Without a Guard}{ex8}
+Suppose \texttt{solve\_n\_queens} omitted \texttt{if (n <= 0) return \{\};} and executed \texttt{const auto sz = static\_cast<std::size\_t>(n); std::vector<char> diag1(2 * sz - 1, 0);} on \texttt{n = 0}. Trace what happens on a 64-bit platform and explain why this immediately throws \texttt{std::length\_error} or \texttt{std::bad\_alloc}.
 \end{tryitbox}
 
 % ============================================================================
 \section{Problem Pattern Recognition}
 % ============================================================================
 
-Use this three-step filter to decide whether a problem truly calls for backtracking or belongs in Dynamic Programming, Combinatorics, or an iterative stack.
+When an unfamiliar problem lands in front of you, do not hunt for surface buzzwords---diagnose its \textbf{output type}, \textbf{input size}, and \textbf{structural shape} in three quick steps.
 
 \subsection*{Step 1: What Kind of Answer Does the Problem Ask For?}
 \begin{itemize}
-    \item \textbf{``Generate ALL valid subsets / permutations / boards''} $\implies$ \textbf{Backtracking} (you must construct every output).
-    \item \textbf{``Count how many ways'' (without listing them)} $\implies$ Prefer \textbf{Dynamic Programming} or \textbf{Combinatorics formulas} (Modules 01 and 06); enumerating every configuration is exponentially slower.
-    \item \textbf{``Find ANY ONE valid arrangement''} $\implies$ \textbf{Backtracking with early exit} (return \texttt{bool} and unwind immediately on first success).
+    \item \textbf{Construct ALL valid solutions} (every subset, partition, permutation, or board) $\implies$ \textbf{Backtracking} (you must build every configuration).
+    \item \textbf{Count HOW MANY ways} (just an integer count, often modulo $10^9 + 7$) $\implies$ Prefer \textbf{Combinatorics} (\modlink{m01}{Module~01}) or \textbf{Dynamic Programming} (\modlink{m06}{Module~06}); listing configurations one by one is exponentially slower.
+    \item \textbf{Find ANY ONE valid configuration} (does a path or board exist?) $\implies$ \textbf{Backtracking with \texttt{bool} early exit} so the stack unwinds immediately on the first hit.
+    \item \textbf{Optimize (minimum/maximum cost over small $n$)} $\implies$ \textbf{Branch-and-Bound} (backtracking with an admissible lower/upper bound) or \textbf{Bitmask DP} (\modlink{m12}{Module~12}).
 \end{itemize}
 
-\subsection*{Step 2: What Is the Key Constraint?}
+\subsection*{Step 2: What Does the Input Size Tell You?}
 \begin{itemize}
-    \item \textbf{Input size $n \le 20$:} $O(2^n)$ subsets/combinations pass easily.
-    \item \textbf{Input size $n \le 10$:} $O(n!)$ permutations ($10! \approx 3.6 \times 10^6$) or heavily pruned constraint puzzles ($N \le 13$ for N-Queens) are feasible.
-    \item \textbf{Repeated input elements:} Sort first (\texttt{std::ranges::sort}) and skip equal siblings (\texttt{i > start} or \texttt{!used[i - 1]}).
-    \item \textbf{Deep linear recursion ($d > 10^4$):} Switch to an iterative loop with an explicit \texttt{std::vector} stack to avoid stack overflow.
+    \item \textbf{$n \le 20$:} $O(2^n)$ subset, partitioning, or bitmask searches pass comfortably ($2^{20} \approx 10^6$).
+    \item \textbf{$n \le 10$--$13$:} $O(n!)$ permutations ($10! \approx 3.6 \times 10^6$) or heavily pruned constraint puzzles ($N \le 13$ for N-Queens) are feasible.
+    \item \textbf{Repeated values in the input:} Sort first and add equal-sibling skipping (\texttt{i > start} or \texttt{!used[i - 1]}).
+    \item \textbf{Deep linear recursion ($d > 10^4$):} Convert to an iterative loop or explicit heap \texttt{std::vector} stack.
 \end{itemize}
 
 \subsection*{Step 3: Is the Input Too Large for Exponential Search?}
-If $n \ge 30$ without severe constraint pruning (or $n = 100$ asking for subset sums), pure $O(2^n)$ backtracking will time out ($2^{100}$ exceeds the age of the universe). Pivot to Dynamic Programming, Meet-in-the-Middle, or Greedy.
+If $n \ge 30$ without severe constraint pruning (say $n = 100$ asking for subset sums), pure $O(2^n)$ backtracking is hopeless: even at $10^9$ operations per second, $2^{100} \approx 1.27 \times 10^{30}$ operations would take roughly $4 \times 10^{13}$ years---thousands of times longer than the age of the universe! Pivot to Dynamic Programming (\modlink{m06}{Module~06}), Greedy (\modlink{m10}{Module~10}), or \textbf{Meet-in-the-Middle} (splitting $n \approx 40$ into two halves of $20$, enumerating each half in $O(2^{20})$, and matching halves via sorting/binary search or a hash map).
 
-\subsection*{Quick Reference: Keyword-to-Tool Mapping}
+\subsection*{Cold-Problem Triage: Three Inner Monologues}
+
+Watch how a human solver diagnoses three disguised problems before writing a line of code:
+\begin{enumerate}
+    \item \emph{``Given $n \le 14$ shipping crates with weights and $k \le 6$ identical trucks, can all crates be loaded so every truck carries the exact same weight?''} $\to$ Output is yes/no (\texttt{bool} early exit), $n \le 14$ is small, crates map to identical buckets $\implies$ \textbf{$K$-Equal-Bucket Partitioning} (descending sort + empty-bucket \texttt{break}).
+    \item \emph{``Given a digit string of length $\le 12$, return all valid IPv4 addresses formed by inserting three dots.''} $\to$ Output asks for \emph{all} strings, each decision picks the next segment length $1 \dots 3$ with value $\le 255$ and no leading zero $\implies$ \textbf{Prefix-Slice String Partitioning} using \texttt{std::string\_view} and depth limit $4$.
+    \item \emph{``Given $n \le 100$ coin denominations, how many ways can you sum to $T = 10{,}000$?''} $\to$ Output is a \emph{count}, and $n = 100$ makes $2^n$ impossible $\implies$ \textbf{NOT backtracking}---pivot directly to \modlink{m06}{Module~06 (Dynamic Programming)}!
+\end{enumerate}
+
+\subsection*{Quick Reference: Structural Shape-to-Tool Mapping}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.1cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash\bfseries}p{4.1cm}}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
-\textcolor{primaryblue}{\textbf{Keywords in the Problem}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
+\textcolor{primaryblue}{\textbf{Underlying Structure You Notice}} & \textcolor{primaryblue}{\textbf{Plain English Meaning}} & \textcolor{primaryblue}{\textbf{Tool to Use}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-``Return all valid parentheses'' & Build every balanced bracket string & Backtracking (constraint pruning) \\
-``Find all subsets / power set'' & Include or exclude each element & Backtracking (Subsets + \texttt{start}) \\
-``Return all permutations'' & Build every distinct ordering & Backtracking (\texttt{used} array) \\
-``All combinations of size $k$'' & Pick $k$ of $n$ without order & Backtracking (\texttt{start} + tail prune) \\
-``N-Queens / Sudoku / board puzzle'' & Constraint satisfaction search & Backtracking (pruning + $O(1)$ checks) \\
-``Unique subsets / permutations'' & Input has repeated elements & Sort + skip-equal-sibling rule \\
-``Find any valid solution'' & Stop on the first success & Backtracking (\texttt{bool} early exit) \\
-``How many distinct ways\dots'' & Return integer count only & Dynamic Programming / Math \\
+Prefix balance invariant ($0 \le \text{close} \le \text{open}$) & Build valid strings character by character & Backtracking (constraint pruning) \\
+Yes/no choice per item ($n \le 20$) & Enumerate all subsets / power set & Subsets (\texttt{start}-index preorder) \\
+Fixed-size $k$ selection, order ignored & Pick $k$ of $n$ without repeats & Combinations (\texttt{start} + tail prune) \\
+Every ordering matters ($n \le 10$) & Arrange all items uniquely & Permutations (\texttt{used[]} / \texttt{next\_perm}) \\
+Repeated items in input & Multiple identical copies create twin trees & Sort + \texttt{i > start} or \texttt{!used[i-1]} \\
+Sum to target (reuse) / pack $k$ equal groups & Target-sum or equal-bucket assignment & Comb.\ Sum (\texttt{start = i}) / $K$-Buckets \\
+Cut sequence into valid chunks ($n \le 16$) & Choose next prefix slice length & Prefix-Slice (\texttt{std::string\_view}) \\
+Adjacent walk on 2D grid / board CSP & Pathfinding, Word Search, N-Queens, Sudoku & Mark-restore + \texttt{bool} early exit / MRV \\
+Minimize/maximize cost over small $n$ & Legal partial paths can still be suboptimal & Branch-and-Bound (admissible lb) \\
+Count ways only, or $n \ge 30$ & Exponential enumeration will time out & DP (\modlink{m06}{Mod.\ 06}) / Math (\modlink{m01}{Mod.\ 01}) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -1228,23 +1904,42 @@ If $n \ge 30$ without severe constraint pruning (or $n = 100$ asking for subset 
 \section{Summary and Complexity Reference}
 % ============================================================================
 
-Space complexity below counts \textbf{auxiliary working space} (call stack + state buffer + lookup flags), excluding the output container holding all emitted solutions.
+Two details explain almost every Big-$O$ bound in the table below. First, \textbf{space complexity counts auxiliary working space only} (call stack + shared state buffer + lookup flags), excluding the output container that holds all emitted answers.
+
+Second, \textbf{watch for the output-copy factor ($n$ or $k$)} in time complexity! Whenever your base case calls \texttt{result.push\_back(current)}, copying a vector of length $L$ costs $O(L)$ time:
+\begin{itemize}
+    \item \textbf{Subsets:} $2^n$ subsets of average length $n/2$ copy $n \cdot 2^{n-1} = \Theta(n \cdot 2^n)$ elements total.
+    \item \textbf{Combinations:} Tail pruning guarantees every branch reaches a valid leaf of size $k$, so internal nodes are at most $k \cdot \binom{n}{k}$, yielding $O(1 + k \cdot \binom{n}{k})$ (the $1 +$ covers empty outputs like $k > n$).
+    \item \textbf{Permutations:} $n!$ leaves each copied in $O(n)$ time, while total internal nodes stay strictly below $e \cdot n!$, giving $O(n \cdot n!)$.
+    \item \textbf{Generate Parentheses:} $C_n$ valid leaves of length $2n$ with every surviving branch reaching a leaf, giving $O(n \cdot C_n)$.
+    \item \textbf{N-Queens:} Row-by-row column checks explore at most $n!$ placements in the worst case (far fewer in practice because diagonal pruning cuts most branches early), while 1D \texttt{queen\_col} keeps working space strictly $O(n)$ (materializing an $n \times n$ board takes $O(n^2)$ per emitted solution).
+\end{itemize}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.1cm} >{\centering\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.3cm} >{\centering\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
-Recursive Factorial & $O(n)$ & $O(n)$ & Teaching call stack ($n \le 20$ in \texttt{int64\_t}) \\
-Naive Fibonacci & $O(2^n)$ & $O(n)$ & Never in production --- use DP ($O(n)$) \\
+Recursive / Tail Factorial & $O(n)$ & $O(n)$ & Teaching call stack ($n \le 20$ in \texttt{int64\_t}) \\
+Naive Fibonacci & $\Theta(\phi^n) \subset O(2^n)$ & $O(n)$ & Never in production --- use DP (\modlink{m06}{Mod.\ 06}) \\
 Subsets / Subsets II & $O(n \cdot 2^n)$ & $O(n)$ & Emitting all subsets ($n \le 20$) \\
-Combinations ($\binom{n}{k}$) & $O(k \cdot \binom{n}{k})$ & $O(k)$ & Picking $k$ elements ($n \le 20$) \\
-Permutations / Permutations II & $O(n \cdot n!)$ & $O(n)$ & Emitting all orderings ($n \le 10$) \\
+Combinations ($\binom{n}{k}$) & $O(1 + k \cdot \binom{n}{k})$ & $O(k)$ & Picking $k$ elements ($n \le 20$, tail-pruned) \\
+Permutations / Perms II & $O(n \cdot n!)$ & $O(n)$ & Emitting all orderings ($n \le 10$) \\
+\texttt{next\_permutation} & $O(n \cdot n!)$ & $O(1)$ & Iterative lex order with built-in dedup \\
 Generate Parentheses & $O(n \cdot C_n)$ & $O(n)$ & Balanced brackets ($n \le 12$, $C_n$ Catalan) \\
-N-Queens (with $O(1)$ checks) & $O(n!)$ worst & $O(n)$ & Board constraint puzzles ($n \le 13$) \\
+Combination Sum (reuse) & $O(n^{T/m})$ worst & $O(T/m)$ & Positive target sums ($m = \min \text{cand.}$) \\
+$K$-Equal-Bucket Partition & $O(k^n)$ worst & $O(n + k)$ & Small $n \le 16$ with fail-fast + sym.\ break \\
+Prefix-Slice Partitioning & $O(n \cdot 2^n)$ & $O(n)$ & Cutting strings into valid chunks ($n \le 16$) \\
+2D Grid Word Search & $O(RC \cdot 3^L)$ & $O(L)$ & Grid path existence ($L = |\text{word}|$, early exit) \\
+Branch-and-Bound Assign. & $O(n!)$ worst & $O(n^2)$ & Small-$n$ min-cost search with admissible lb \\
+N-Queens (1D \texttt{queen\_col}) & $O(n!)$ worst & $O(n)$ & Board CSPs ($n \le 13$; $O(n^2)$ per output board) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
+
+\begin{calloutbox}{Reading Backtracking Bounds in Practice}
+Worst-case upper bounds like $O(n!)$ for N-Queens or $O(k^n)$ for $K$-Buckets look frightening on paper, yet well-pruned backtracking often runs orders of magnitude faster in practice. Feasibility checks, symmetry breaking (like empty-bucket \texttt{break}), and fail-fast ordering chop off entire subtrees near depth $1$ or $2$---turning theoretical billions of leaves into a few thousand real visits.
+\end{calloutbox}
 
 % ============================================================================
 \section{Glossary}
@@ -1252,31 +1947,43 @@ N-Queens (with $O(1)$ checks) & $O(n!)$ worst & $O(n)$ & Board constraint puzzle
 
 \subsection*{Core Concepts}
 \begin{itemize}
-    \item \textbf{Backtracking:} Depth-first search over a decision tree that rolls back choices and abandons invalid branches early.
+    \item \textbf{Admissible Lower Bound:} A heuristic estimate of remaining cost in minimization that \emph{never overestimates} the true minimum completion cost, guaranteeing Branch-and-Bound never prunes an optimal answer.
+    \item \textbf{Backtracking:} Depth-first search over a decision tree that mutates shared state, rolls back choices upon return, and abandons doomed branches early.
     \item \textbf{Base Case:} Direct stopping condition that terminates recursive descent without further self-calls.
+    \item \textbf{Branch-and-Bound:} Optimality pruning that tracks the best complete solution found so far (the \emph{incumbent}) and aborts any partial branch whose admissible bound cannot beat it.
     \item \textbf{Branching Factor ($b$):} Number of candidate choices generated from a single decision-tree node.
-    \item \textbf{Call Stack:} LIFO runtime memory structure holding active function frames during execution.
+    \item \textbf{Call Stack:} Hardware-managed LIFO runtime memory structure holding active stack frames during execution.
     \item \textbf{Combination:} Unordered selection of $k$ distinct items from $n$ (order ignored: $\{1, 2\} = \{2, 1\}$).
     \item \textbf{Constraint / Feasibility Check:} Rule tested before recursing to discard invalid partial states immediately.
     \item \textbf{Decision Tree:} Tree diagram mapping every choice made along paths of a backtracking search.
-    \item \textbf{N-Queens:} Classic puzzle placing $N$ non-attacking queens on an $N \times N$ chessboard.
+    \item \textbf{Early-Exit Backtracking:} Returning \texttt{bool} instead of \texttt{void} so the entire call stack unwinds immediately once any single valid solution is found.
+    \item \textbf{Fail-Fast / Minimum Remaining Values (MRV):} Heuristic ordering that branches next on the most constrained choice (largest items first in bucket packing; fewest legal digits in Sudoku) to expose dead ends near the root.
+    \item \textbf{N-Queens:} Classic constraint-satisfaction puzzle placing $n$ non-attacking queens on an $n \times n$ chessboard.
     \item \textbf{Permutation:} Ordered arrangement of elements ($[1, 2] \neq [2, 1]$).
+    \item \textbf{Power Set:} The set of \emph{all} $2^n$ subsets of an $n$-element set (including the empty set $\emptyset$ and the full set itself).
     \item \textbf{Pruning:} Cutting off a recursive branch early once a feasibility constraint or optimality bound fails.
     \item \textbf{Recursion:} A function solving a problem by calling itself on strictly smaller subproblems.
-    \item \textbf{Recursion Tree:} Diagram of every recursive call made (reveals overlapping subproblems like \texttt{fib(2)}).
+    \item \textbf{Recursion Tree:} Diagram of every recursive call made (exposes overlapping subproblems like \texttt{fib(2)}).
+    \item \textbf{Recursive Leap of Faith:} Designing a recursive function by assuming subcalls on strictly smaller inputs already return the right answer, rather than manually unrolling every stack frame.
     \item \textbf{Search Space:} Full universe of candidate configurations explored (and pruned) by a search algorithm.
-    \item \textbf{Stack Frame:} Memory record on the call stack storing one call's parameters, locals, and return point.
+    \item \textbf{Stack Frame:} Memory record on the call stack storing one call's parameters, local variables, and return address.
     \item \textbf{Stack Overflow:} Runtime crash triggered when live recursion depth exceeds the OS call-stack memory limit.
-    \item \textbf{Subset (Power Set):} Any selection of $0$ to $n$ elements from a set ($2^n$ subsets total).
+    \item \textbf{Subset:} Any unordered selection of $0$ to $n$ elements drawn from a set.
+    \item \textbf{Symmetry Breaking:} Rule that picks one canonical representative among equivalent branches (such as sorting + skipping equal siblings, or stopping after the first empty bucket).
+    \item \textbf{Tail Recursion:} Recursion where the self-call is the final operation of the function, leaving zero work to perform during stack unwinding.
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
 \begin{itemize}
     \item $n!$: Factorial, product $1 \times 2 \times \dots \times n$ (with $0! = 1$).
-    \item $\binom{n}{k}$ or $C(n, k)$: ``$n$ choose $k$'' --- number of $k$-element combinations from $n$ items.
-    \item $C_n$: $n$-th Catalan number $\frac{1}{n+1}\binom{2n}{n}$, counting valid $n$-pair bracket strings.
+    \item $\binom{n}{k}$ or $C(n, k)$: ``$n$ choose $k$'' --- number of $k$-element combinations from $n$ items ($0 \le k \le n$).
+    \item $C_n$: $n$-th Catalan number $\frac{1}{n+1}\binom{2n}{n}$, counting valid $n$-pair bracket strings ($C_0 = 1$).
     \item $2^n$: Total number of subsets (power set size) of an $n$-element set.
-    \item $b,\; d$: Branching factor and maximum depth of a recursion or decision tree ($O(b^d)$ nodes for $b \ge 2$; $O(d)$ for $b = 1$).
+    \item $U \setminus S$: Set difference (complement of $S$ inside $U$): elements in $U$ that are not in $S$.
+    \item $\prod_j (m_j + 1)$ and $\frac{n!}{\prod_j m_j!}$: Unique subset count and unique permutation count of a multiset with value multiplicities $m_j$.
+    \item $\Theta(\cdot)$: Tight asymptotic growth bound (bounded both above and below by constant multiples).
+    \item $\phi$: Golden ratio $\frac{1 + \sqrt{5}}{2} \approx 1.618$, governing Fibonacci growth ($\Theta(\phi^n)$).
+    \item $b,\; d$: Branching factor and maximum edge depth of a recursion or decision tree ($O(b^d)$ nodes for $b \ge 2$; peak live frames $= d + 1$).
 \end{itemize}
 
 % ============================================================================
@@ -1311,14 +2018,14 @@ Work through these six mixed cold-start drills on scratch paper \emph{without} l
 \begin{tryitbox}{Triage}{Backtracking vs.\ DP vs.\ Early Exit}{ex9}
 Pick the right approach (Backtracking all, Backtracking early-exit, DP/Formula, or Iterative Stack) and explain in one sentence:
 \begin{enumerate}
-    \item Return \textbf{all} distinct subsets of $n = 15$ integers (containing duplicates) that sum to target $T$.
+    \item Return \textbf{all} distinct subsets of $n = 15$ \textbf{positive} integers (containing duplicates) that sum to target $T$.
     \item Count \textbf{how many} subsets of $n = 60$ positive integers sum to $T \le 10^4$ (modulo $10^9 + 7$).
     \item Decide \textbf{whether any} valid Sudoku completion exists for a $9 \times 9$ grid.
 \end{enumerate}
 \end{tryitbox}
 
-\begin{tryitbox}{Trace}{Unique Permutations of 1, 1, 2}{ex10}
-Trace \texttt{unique\_permutations} on sorted input \texttt{[1, 1, 2]} using \texttt{if (i > 0 \&\& nums[i] == nums[i - 1] \&\& !used[i - 1]) continue;}. Write all $3$ unique permutations in exact visit order and explain what \texttt{!used[i - 1]} enforces.
+\begin{tryitbox}{Trace}{Unique Permutations of [1, 2, 2]}{ex10}
+Trace \texttt{unique\_permutations} on sorted input \texttt{[1, 2, 2]} using \texttt{if (i > 0 \&\& nums[i] == nums[i - 1] \&\& !used[i - 1]) continue;}. Write all $3$ unique permutations in exact visit order, and name the exact top-level branch that gets skipped and why.
 \end{tryitbox}
 
 \begin{tryitbox}{Debug}{Broken Diagonal Indexing in N-Queens}{ex11}
@@ -1326,7 +2033,7 @@ A programmer tracks N-Queens diagonals using \texttt{diag1[row - col]} and \text
 \end{tryitbox}
 
 \begin{tryitbox}{Twist}{Combination Sum with Unlimited Element Reuse}{ex12}
-Standard \texttt{combinations} passes \texttt{i + 1} to the recursive call so each element is used once. What single argument change lets you reuse an element \textbf{unlimited times} without generating order duplicates (like both \texttt{[2, 2, 3]} and \texttt{[2, 3, 2]})? What new stopping/pruning rule becomes mandatory so recursion terminates?
+Given \textbf{strictly positive} candidate integers, standard \texttt{combinations} passes \texttt{i + 1} to the recursive call so each element is used once. What single argument change lets you reuse an element \textbf{unlimited times} without generating order duplicates (like both \texttt{[2, 2, 3]} and \texttt{[2, 3, 2]})? What stopping/pruning rule becomes mandatory so recursion terminates?
 \end{tryitbox}
 
 \begin{tryitbox}{Edge Cases}{Boundary Cases Across Templates}{ex13}
@@ -1339,7 +2046,7 @@ State the exact return value (size and contents) for each boundary call:
 \end{tryitbox}
 
 \begin{tryitbox}{Derive}{Why Subsets Takes $O(n \cdot 2^n)$ Time}{ex14}
-For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengths. Now pair each subset $S$ with its complement $U \setminus S$ to derive the exact total number of elements copied into \texttt{result} across all $2^n$ subsets, proving the $O(n \cdot 2^n)$ bound.
+For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengths. Now for $n \ge 1$, pair each subset $S$ with its complement $U \setminus S$ to derive the exact total number of elements copied into \texttt{result} across all $2^n$ subsets, proving the $\Theta(n \cdot 2^n)$ bound.
 \end{tryitbox}
 
 % ============================================================================
@@ -1350,48 +2057,52 @@ For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengt
 
 \begin{enumerate}
     \item \label{sol:ex1}\textbf{Exercise 1 (Trace) --- Unwinding \texttt{power(2, 4)}:}
-    Calls: \texttt{power(2,4)} $\to$ \texttt{power(2,3)} $\to$ \texttt{power(2,2)} $\to$ \texttt{power(2,1)} $\to$ \texttt{power(2,0)} (peak $= \mathbf{5}$ frames).
+    Calls: \texttt{power(2,4)} $\to$ \texttt{power(2,3)} $\to$ \texttt{power(2,2)} $\to$ \texttt{power(2,1)} $\to$ \texttt{power(2,0)}.
+    Edge depth $d = \mathbf{4}$; peak live stack frames $= d + 1 = \mathbf{5}$.
     Pops/returns: $1 \to 2 \to 4 \to 8 \to \mathbf{16}$.
-    \trapnote{Reporting peak depth as $4$ instead of $5$---the base-case frame \texttt{e = 0} still occupies a stack slot before returning.}
+    \trapnote{Reporting peak live frames as $4$ instead of $5$---the base-case frame \texttt{e = 0} still occupies a stack slot before returning.}
 
     \item \label{sol:ex2}\textbf{Exercise 2 (Edge Cases) --- Stack Overflow Budget \& Missing Base Case:}
-    \textbf{(1)} $2{,}097{,}152 / 128 = \mathbf{16{,}384}$ frames (depth $\gtrsim 16{,}000$ overflows).
+    \textbf{(1)} $2{,}097{,}152 / 128 = \mathbf{16{,}384}$ live frames (around $16{,}000$ frames overflows).
     \textbf{(2)} \texttt{factorial(-3)} skips $0$ and recurses $-4, -5, -6, \dots$ until stack overflow! Fix by guarding \texttt{if (n < 0) return std::nullopt;} before recursing.
     \trapnote{Checking only \texttt{n == 0} and assuming \texttt{n - 1} always approaches the base case even for negative inputs.}
 
-    \item \label{sol:ex3}\textbf{Exercise 3 (Trace) --- Pruned Tree for Generate Parentheses ($n = 2$):}
-    Root \texttt{"" (0,0)} $\to$ right \texttt{")"} ($\times$ \texttt{close > open}); left \texttt{"(" (1,0)} $\to$ \texttt{"((" (2,0)} [left \texttt{"((("} $\times$ \texttt{open > 2}; right \texttt{"(()" (2,1)} [left \texttt{"(()("} $\times$ \texttt{open > 2}; right \texttt{"(())"} $\checkmark$]] and \texttt{"()" (1,1)} [left \texttt{"()(" (2,1)} [left \texttt{"()(("} $\times$ \texttt{open > 2}; right \texttt{"()()"} $\checkmark$]; right \texttt{"())"} $\times$ \texttt{close > open}]. Surviving leaves: \texttt{"(())"} and \texttt{"()()"} ($C_2 = \mathbf{2}$, with $5$ pruned branches total).
-    \trapnote{Checking \texttt{close < n} instead of \texttt{close < open}, which permits invalid strings like \texttt{")("} and \texttt{"())("}.}
+    \item \label{sol:ex3}\textbf{Exercise 3 (Twist) --- Generate Parentheses Without \texttt{"((("} ($n = 3$):}
+    Only \texttt{"((()))"} contains \texttt{"((("}, so $\mathbf{4}$ strings survive: \texttt{"(()())"}, \texttt{"(())()"}, \texttt{"()(())"}, \texttt{"()()()"}.
+    Extra check before appending \texttt{'('}: require \texttt{!(current.size() >= 2 \&\& current[sz - 1] == '(' \&\& current[sz - 2] == '(')} (or track a \texttt{consec\_open} counter and require \texttt{consec\_open < 2}).
+    \trapnote{Checking only \texttt{open < 2}---that forbids a third \texttt{'('} anywhere in the string, wrongly eliminating all $5$ valid strings!}
 
     \item \label{sol:ex4}\textbf{Exercise 4 (Debug) --- Missing-Undo Bug:}
-    \texttt{result} receives \texttt{[]}, \texttt{[1]}, \texttt{[1, 2]}, and then (because $2$ and $1$ were never popped) the root's $i = 1$ step appends $2$ onto \texttt{[1, 2]}, emitting \textbf{\texttt{[1, 2, 2]}} instead of \texttt{[2]}!
-    \trapnote{Forgetting that \texttt{current} is passed by reference across all frames---every \texttt{push\_back} must be paired with a matching \texttt{pop\_back} after recursion returns.}
+    \texttt{res} receives \texttt{[]}, \texttt{[1]}, \texttt{[1, 2]}, and then (because $2$ and $1$ were never popped) the root's $i = 1$ step appends $2$ onto \texttt{[1, 2]}, emitting \textbf{\texttt{[1, 2, 2]}} instead of \texttt{[2]}!
+    \trapnote{Forgetting that \texttt{cur} is passed by reference across all frames---every \texttt{push\_back} must be paired with a matching \texttt{pop\_back} after recursion returns.}
 
-    \item \label{sol:ex5}\textbf{Exercise 5 (Trace) --- Subsets II on \texttt{[1, 2, 2]}:}
-    Visit order ($6$ unique subsets): \texttt{[]}, \texttt{[1]}, \texttt{[1, 2]}, \texttt{[1, 2, 2]}, \texttt{[2]}, \texttt{[2, 2]}.
-    Skipped iterations: \textbf{(1)} inside \texttt{[1]} (\texttt{start = 1}) at \texttt{i = 2} (avoids second \texttt{[1, 2]}), and \textbf{(2)} at root (\texttt{start = 0}) at \texttt{i = 2} (avoids second \texttt{[2]}).
-    \trapnote{Writing \texttt{i > 0} instead of \texttt{i > start}---that blocks the second $2$ at deeper calls and wrongly drops \texttt{[1, 2, 2]} and \texttt{[2, 2]}.}
+    \item \label{sol:ex5}\textbf{Exercise 5 (Trace) --- Subsets II on \texttt{[2, 2, 3]}:}
+    Preorder visit order ($6$ unique subsets): \texttt{[]}, \texttt{[2]}, \texttt{[2, 2]}, \texttt{[2, 2, 3]}, \texttt{[2, 3]}, \texttt{[3]}.
+    Skipped iteration: at the root (\texttt{start = 0}) when \texttt{i = 1} (\texttt{i > 0} and \texttt{nums[1] == nums[0] == 2}), which avoids re-exploring \texttt{[2]} and \texttt{[2, 3]}.
+    \trapnote{Writing \texttt{i > 0} instead of \texttt{i > start}---that blocks the second \texttt{2} at \texttt{start = 1, i = 1} and wrongly drops \texttt{[2, 2]} and \texttt{[2, 2, 3]}.}
 
     \item \label{sol:ex6}\textbf{Exercise 6 (Twist) --- Early-Exit Backtracking:}
-    Change return type to \texttt{bool}. Return \texttt{true} at \texttt{row == n}. Inside the loop: \texttt{if (backtrack\_queens(row + 1, ...)) return true;} (leaving \texttt{board} intact with the solution). Return \texttt{false} if all columns fail.
+    Change the return type to \texttt{bool} and drop \texttt{result}. Return \texttt{true} at \texttt{row == n}. Inside the column loop: \texttt{if (backtrack\_queens(row + 1, ...)) return true;} (leaving \texttt{queen\_col} holding the winning placement). Return \texttt{false} if all columns fail.
     \trapnote{Writing \texttt{return;} inside a \texttt{void} function---that only exits one frame and keeps searching sibling columns instead of halting the whole tree.}
 
-    \item \label{sol:ex7}\textbf{Exercise 7 (Derive) --- Remaining-Elements Pruning Bound:}
-    With \texttt{need = 4 - 1 = 3} remaining picks from $[i, 6]$, we need $6 - i + 1 \ge 3 \implies i \le \mathbf{4}$ (so $\{4, 5, 6\}$ still fits). General bound: \texttt{max\_pick = n - (k - current.size()) + 1}.
-    \trapnote{Using \texttt{n - k + 1} without subtracting \texttt{current.size()}, which over-prunes deeper levels and misses valid combinations like \texttt{[1, 2, 5, 6]}.}
+    \item \label{sol:ex7}\textbf{Exercise 7 (Derive) --- Tail-Pruned Branches in \texttt{combinations(7, 4)}:}
+    \textbf{(1)} At the root, $\text{need} = 4 - 0 = 4$, so \texttt{max\_pick} $= 7 - 4 + 1 = \mathbf{4}$. Values \texttt{i = 5, 6, 7} ($\mathbf{3}$ top-level branches) are pruned immediately.
+    \textbf{(2)} With \texttt{current = [1, 3]}, $\text{need} = 4 - 2 = 2$, so \texttt{max\_pick} $= 7 - 2 + 1 = \mathbf{6}$ (allowing \texttt{[1, 3, 6, 7]} and pruning \texttt{i = 7}).
+    \trapnote{Using \texttt{n - k + 1} without subtracting \texttt{current.size()}, which over-prunes deeper levels and misses valid combinations like \texttt{[1, 3, 5, 6]}.}
 
-    \item \label{sol:ex8}\textbf{Exercise 8 (Debug) --- Why \texttt{solveNQueens(0)} Crashes:}
-    For $n = 0$, \texttt{2 * n - 1 = -1} (signed \texttt{int}), which implicitly converts to unsigned \texttt{std::size\_t} $= 2^{64} - 1 \approx 1.8 \times 10^{19}$! Trying to allocate $1.8 \times 10^{19}$ bits immediately throws \texttt{std::length\_error} / \texttt{std::bad\_alloc}. Fix: \texttt{if (n <= 0) return \{\};}.
-    \trapnote{Assuming a negative \texttt{std::vector} size constructor argument produces an empty vector instead of wrapping to a huge unsigned \texttt{std::size\_t}.}
+    \item \label{sol:ex8}\textbf{Exercise 8 (Debug) --- Why \texttt{solve\_n\_queens(0)} Crashes:}
+    For $n = 0$, \texttt{sz = 0} (unsigned \texttt{std::size\_t}), so \texttt{2 * sz - 1} wraps around to \texttt{SIZE\_MAX} ($2^{64} - 1 \approx 1.8 \times 10^{19}$ on 64-bit systems)! Requesting a \texttt{std::vector<char>} of $1.8 \times 10^{19}$ bytes immediately throws \texttt{std::length\_error} or \texttt{std::bad\_alloc}. Fix: \texttt{if (n <= 0) return \{\};}.
+    \trapnote{Assuming \texttt{2 * sz - 1} produces an empty vector when \texttt{sz == 0} instead of unsigned underflow.}
 
     \item \label{sol:ex9}\textbf{Exercise 9 (Triage) --- Backtracking vs.\ DP vs.\ Early Exit:}
-    \textbf{(1)} \textbf{Backtracking} (sort + skip-equal-sibling + sum pruning): must emit actual subsets and $2^{15} = 32{,}768$ is tiny.
-    \textbf{(2)} \textbf{0/1 Knapsack DP} in $O(nT)$: $2^{60}$ backtracking is impossible and only a count is needed.
-    \textbf{(3)} \textbf{Backtracking with \texttt{bool} early exit} + row/col/box pruning: stops on first valid board.
-    \trapnote{Reaching for backtracking on (2) because it says ``subsets''---whenever $n > 25$ and only a count is requested, use DP or math.}
+    \textbf{(1)} \textbf{Backtracking} (sort + \texttt{i > start} sibling skip + \texttt{cur\_sum > T} pruning, sound because all elements are positive): must emit actual subsets and $2^{15} = 32{,}768$ is tiny.
+    \textbf{(2)} \textbf{0/1 Knapsack DP} in $O(nT)$ (\modlink{m06}{Module~06}): $2^{60}$ backtracking is impossible and only a count is needed.
+    \textbf{(3)} \textbf{Backtracking with \texttt{bool} early exit} + row/col/box pruning (+ MRV ordering): stops on the first valid board.
+    \trapnote{Applying \texttt{cur\_sum > T} pruning when inputs can be negative---or reaching for backtracking on (2) when $n > 25$ and only a count is requested.}
 
-    \item \label{sol:ex10}\textbf{Exercise 10 (Trace) --- Unique Permutations of \texttt{[1, 1, 2]}:}
-    Visit order: \texttt{[1, 1, 2]}, \texttt{[1, 2, 1]}, \texttt{[2, 1, 1]} ($3! / 2! = \mathbf{3}$). The check \texttt{!used[i - 1]} forbids placing the second \texttt{1} while the first \texttt{1} is still unused, locking identical elements into left-to-right index order.
+    \item \label{sol:ex10}\textbf{Exercise 10 (Trace) --- Unique Permutations of \texttt{[1, 2, 2]}:}
+    Visit order ($3! / 2! = \mathbf{3}$): \texttt{[1, 2, 2]}, \texttt{[2, 1, 2]}, \texttt{[2, 2, 1]}.
+    At the root (\texttt{used = [0, 0, 0]}), branch \texttt{i = 2} (the second \texttt{2}) is skipped because \texttt{nums[2] == nums[1]} and \texttt{!used[1]} is true---its twin at index $1$ was already explored and rolled back. (Inside \texttt{[1]}, \texttt{i = 2} is skipped for the same reason.)
     \trapnote{Forgetting \texttt{std::ranges::sort(nums)} beforehand---\texttt{nums[i] == nums[i - 1]} misses non-adjacent duplicates!}
 
     \item \label{sol:ex11}\textbf{Exercise 11 (Debug) --- Broken N-Queens Diagonal Indexing:}
@@ -1399,7 +2110,7 @@ For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengt
     \trapnote{Allocating diagonal arrays of size $n$ instead of $2n - 1$---there are $2n - 1$ diagonals in each direction.}
 
     \item \label{sol:ex12}\textbf{Exercise 12 (Twist) --- Combination Sum with Unlimited Reuse:}
-    Pass \texttt{i} instead of \texttt{i + 1} to the recursive call (permits reusing \texttt{nums[i]} while keeping picks non-decreasing). Mandatory termination: track \texttt{remaining} target, prune whenever \texttt{nums[i] > remaining} (positive candidates), and stop at \texttt{remaining == 0}.
+    Pass \texttt{i} instead of \texttt{i + 1} to the recursive call (permits reusing \texttt{candidates[i]} while keeping picks non-decreasing). Mandatory termination: track \texttt{remaining} target, sort ascending, \texttt{break} whenever \texttt{candidates[i] > remaining} (sound because all candidates are strictly positive), and stop at \texttt{remaining == 0}.
     \trapnote{Passing \texttt{0} instead of \texttt{i}---that generates order duplicates like \texttt{[2, 2, 3]}, \texttt{[2, 3, 2]}, and \texttt{[3, 2, 2]}.}
 
     \item \label{sol:ex13}\textbf{Exercise 13 (Edge Cases) --- Boundary Cases Across Templates:}
@@ -1408,9 +2119,9 @@ For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengt
     \textbf{(3)} \texttt{solve\_n\_queens(2)} and \texttt{solve\_n\_queens(3)} both return \texttt{\{\}} (size \textbf{0}: no valid placements exist).
     \trapnote{Returning an empty outer vector \texttt{\{\}} instead of \texttt{\{ \{\} \}} for $n = 0$ subsets or $k = 0$ combinations.}
 
-    \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Why Subsets Takes $O(n \cdot 2^n)$ Time:}
-    For $n = 3$, lengths are $0, 1, 1, 1, 2, 2, 2, 3$ (sum $= 12 = 3 \cdot 2^2$). Pairing every subset $S$ with its complement $U \setminus S$ creates $2^{n-1}$ pairs, each of combined size $|S| + |U \setminus S| = n$. Total elements copied into \texttt{result} $= \mathbf{n \cdot 2^{n-1}} = \Theta(n \cdot 2^n)$.
-    \trapnote{Counting only the $2^n$ calls and forgetting the $O(|S|)$ vector copy in \texttt{result.push\_back(current)} at each leaf.}
+    \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Why Subsets Takes $\Theta(n \cdot 2^n)$ Time:}
+    For $n = 3$, lengths are $0, 1, 1, 1, 2, 2, 2, 3$ (sum $= 12 = 3 \cdot 2^2$). For $n \ge 1$, pairing every subset $S$ with its complement $U \setminus S$ creates $2^{n-1}$ disjoint pairs, each of combined size $|S| + |U \setminus S| = n$, so total elements copied into \texttt{result} $= \mathbf{n \cdot 2^{n-1}} = \Theta(n \cdot 2^n)$. (For $n = 0$, the single empty subset copies $0$ elements.)
+    \trapnote{Counting only the $2^n$ calls and forgetting the $O(|S|)$ vector copy in \texttt{result.push\_back(current)} at each node.}
 \end{enumerate}
 
 % ============================================================================
@@ -1434,8 +2145,8 @@ For $n = 3$ (\texttt{[1, 2, 3]}), list all $2^3 = 8$ subsets and sum their lengt
 2026-11-26 & Disabled T1 monospace ligatures, fit TOC cleanly onto Page 1, and fixed overfull lines in Solutions. \\
 2026-11-29 & Math audit (Phase 6C): added missing Level-4 \texttt{open > 2} pruned branches in Fig.~3 and Sol.~3, clarified Example~4.3 vs.\ Section~5.3 subset tree order, added $b \ge 2$ precondition on $O(b^d)$, and unified $O(n)$ notation. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
-2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Mentoring audit (Phase 3.2): added breakable \texttt{prereqbox} onboarding refresher, added $2^n$ vs.\ $n!$ recursion-tree branching math, added Subsets II and Permutations II (\texttt{!used[i - 1]}) whiteboard traces, derived remaining-elements bound and N-Queens diagonal shifts, and replaced \texttt{iff} in Fig.~3. \\
+2026-12-14 & Editorial overhaul (Stage 3): synced canonical preamble, \texttt{\textbackslash modlink}, and 18 \texttt{\textbackslash idxterm} entries; clean-slate rewrote Sections 1--6 around Leap of Faith, Tail Recursion, Branch-and-Bound, and cold-problem families (Combination Sum, $K$-Buckets, Prefix-Slice Partitioning, 2D Grid Early-Exit, MRV); embedded 14 verified C++23 listings (including 1D \texttt{queen\_col} $O(n)$-space N-Queens) and 5 updated/new \texttt{fig:m05\_*} diagrams; replaced verbatim-repeat exercises and removed duplicate 2026-11-29 Version History row. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
