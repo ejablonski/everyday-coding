@@ -945,7 +945,7 @@ Instead of \texttt{start}, every recursive call loops over all indices \texttt{i
 There are two useful alternatives to keep in your toolkit:
 \begin{itemize}
     \item \textbf{In-place swap recursion:} Swap \texttt{nums[pos]} with each \texttt{nums[i]} ($i \ge \texttt{pos}$), recurse on \texttt{pos + 1}, and swap back. Saves the \texttt{used[]} array, though it does not visit outputs in lexicographic order.
-    \item \textbf{Iterative \texttt{std::ranges::next\_permutation}:} Sort \texttt{nums} ascending, then loop \texttt{do \{ ... \} while (std::ranges::next\_permutation(nums).found);}. It uses $O(1)$ auxiliary space, emits permutations in strict lexicographic order, and \emph{automatically skips duplicates}---ideal whenever you do not need custom mid-prefix pruning (see Listing~4c in Section~5.4).
+    \item \textbf{Iterative \texttt{std::ranges::next\_permutation}:} Sort \texttt{nums} ascending, then loop \texttt{do \{ ... \} while (std::ranges::next\_permutation(nums).found);}. It uses $O(1)$ auxiliary space, emits permutations in strict lexicographic order, and \emph{automatically skips duplicates}---ideal whenever you do not need custom mid-prefix pruning (see Listing~7 in Section~5.4).
 \end{itemize}
 
 \subsection{Handling Duplicate Elements Without a Hash Set}
@@ -1023,24 +1023,39 @@ Two simple lines turn an exponential timeout into an instant answer:
 \subsection{Prefix-Slice String Partitioning}
 \idxterm{String Partitioning}
 
-Every pattern so far picked individual items from an array. \textbf{String partitioning} (splitting a string into valid palindromes, IPv4 octets, or dictionary words) uses a different decision tree: at index \texttt{start}, you choose \emph{where to make the next cut}.
+Every pattern so far picked individual items from an array. \textbf{String partitioning} (splitting a string into valid palindromes, IPv4 octets, or dictionary words) uses a different decision tree: standing at index \texttt{start}, you choose \emph{how long to make the next prefix slice}.
 
-Loop over slice lengths \texttt{len = 1 .. s.size() - start}, inspect the prefix \texttt{slice = s.substr(start, len)}, prune immediately if \texttt{slice} fails your validity test, and otherwise push \texttt{slice}, recurse from \texttt{start + len}, and pop on unwind. In C++23, slicing a \texttt{std::string\_view} is $O(1)$ and allocates zero heap memory during feasibility checks---you only allocate a \texttt{std::string} for slices that pass (see Listing~7 in Section~5.7).
+\painbeat Between $n$ characters sit $n - 1$ interior gaps where you could place or omit a cut, giving $2^{n-1}$ possible partitions. A naive brute-force solver enumerates all $2^{n-1}$ cut bitmasks and validates every piece only at the end. On a $16$-character string whose first $2$-character prefix \texttt{"ab"} is not a palindrome, brute force still constructs and discards $2^{13} = 8{,}192$ doomed completions sharing that broken start!
+
+\ahabeat Validate each prefix slice \emph{before} recursing into the suffix. Loop over slice lengths \texttt{len = 1 .. s.size() - start}, inspect \texttt{slice = s.substr(start, len)} immediately, and \texttt{continue} past any illegal chunk. Only valid prefixes earn a recursive call on \texttt{start + len}, chopping off entire exponential subtrees the instant a bad piece appears.
+
+\examplebeat Trace palindrome partitioning on \texttt{s = "aab"} ($n = 3$, $2^2 = 4$ possible cut patterns):
+\begin{enumerate}
+    \item \textbf{From \texttt{start = 0} (\texttt{"aab"}):} Try \texttt{len = 1} (\texttt{"a"}, palindrome) and recurse on \texttt{"ab"}. Inside \texttt{"ab"}, \texttt{len = 1} (\texttt{"a"}) $\to$ \texttt{"b"} (\texttt{"b"}) emits \textbf{\texttt{["a", "a", "b"]}}; back at \texttt{"ab"}, \texttt{len = 2} (\texttt{"ab"}) is not a palindrome $\implies$ \textbf{PRUNE!}
+    \item \textbf{Back at \texttt{start = 0}:} Try \texttt{len = 2} (\texttt{"aa"}, palindrome) and recurse on \texttt{"b"} $\to$ \texttt{"b"} emits \textbf{\texttt{["aa", "b"]}}.
+    \item \textbf{Back at \texttt{start = 0}:} Try \texttt{len = 3} (\texttt{"aab"}): not a palindrome $\implies$ \textbf{PRUNE!} Both valid partitions are emitted without ever recursing past an invalid prefix.
+\end{enumerate}
+
+In C++23, slicing a \texttt{std::string\_view} takes $O(1)$ time and allocates zero heap memory during feasibility checks---you only materialize a \texttt{std::string} for slices that pass (see Listing~11 in Section~5.7). The exact same prefix-slice skeleton also solves bounded IPv4 restoration by capping \texttt{len} at $3$, rejecting leading zeros or values above $255$, and requiring exactly $4$ segments.
 
 \subsection{2D Grid Backtracking and Early-Exit Search}
 \idxterm{Early-Exit Backtracking}
 
-Our physical maze analogy becomes literal on a 2D character grid (such as \textbf{Word Search}: does a given word appear as an orthogonally adjacent path without reusing any cell?).
-
-At cell \texttt{(r, c)} matching \texttt{word[idx]}, you do not need a separate \texttt{visited} matrix: save \texttt{char saved = board[r][c]}, overwrite \texttt{board[r][c] = '\textbackslash 0'} (mark visited in place), try all four neighbors \texttt{(r $\pm$ 1, c)} and \texttt{(r, c $\pm$ 1)}, and \textbf{always} restore \texttt{board[r][c] = saved} before returning---even when you find a match, so the caller's board is never left corrupted!
+Our physical maze analogy becomes literal on a 2D character grid (such as \textbf{Word Search}: does a given word appear as an orthogonally adjacent path without reusing any cell?). At cell \texttt{(r, c)} matching \texttt{word[idx]}, you do not need a separate \texttt{visited} matrix: save \texttt{char saved = board[r][c]}, overwrite \texttt{board[r][c] = '\textbackslash 0'} (mark visited in place), explore the four neighbors, and \textbf{always} restore \texttt{board[r][c] = saved} before returning---even on success, so the caller's board is never left corrupted.
 
 Because Word Search only asks \emph{whether any} path exists, the recursive helper returns \texttt{bool} instead of \texttt{void}. The moment a child call returns \texttt{true}, set \texttt{found = true; break;}, restore the cell, and unwind the entire call stack immediately.
 
-The exact same cell-by-cell constraint-satisfaction structure powers \textbf{Sudoku}: track three $9 \times 9$ boolean tables for rows, columns, and $3 \times 3$ boxes, where cell \texttt{(r, c)} belongs to box $\texttt{box} = (r / 3) \times 3 + (c / 3)$ (using integer division).
+\examplebeat Trace searching for \texttt{"ABC"} on the $2 \times 3$ grid Row~0: \texttt{['A', 'B', 'C']}, Row~1: \texttt{['B', 'E', 'F']} (neighbor order Up, Down, Left, Right):
+\begin{enumerate}
+    \item \textbf{Enter \texttt{(0, 0)} (\texttt{'A'}, \texttt{idx = 0}):} Save \texttt{'A'} and mark \texttt{board[0][0] = '\textbackslash 0'}. Up \texttt{(-1, 0)} is out of bounds, so try Down \texttt{(1, 0)}.
+    \item \textbf{Dead end at \texttt{(1, 0)} (\texttt{'B'}, \texttt{idx = 1}):} Save \texttt{'B'} and mark \texttt{board[1][0] = '\textbackslash 0'}. Looking for \texttt{'C'}: Up \texttt{(0, 0)} holds \texttt{'\textbackslash 0'} (blocked!), Down/Left are out of bounds, and Right \texttt{(1, 1)} holds \texttt{'E'}. All four fail $\implies$ restore \texttt{board[1][0] = 'B'} and return \texttt{false}.
+    \item \textbf{Early-exit match via \texttt{(0, 1)} (\texttt{'B'}, \texttt{idx = 1}):} Back at \texttt{(0, 0)}, Left is out of bounds, so try Right \texttt{(0, 1)}: save \texttt{'B'}, mark \texttt{'\textbackslash 0'}, and step Right to \texttt{(0, 2)} (\texttt{'C'}, final index) $\implies$ return \texttt{true}! On unwind, \texttt{(0, 1)} breaks early, restores \texttt{board[0][1] = 'B'}, and returns \texttt{true}; \texttt{(0, 0)} restores \texttt{board[0][0] = 'A'} and returns \texttt{true} with the grid spotless.
+\end{enumerate}
 
-\subsection{N-Queens and Fail-Fast / MRV Ordering}
+The exact same cell-by-cell constraint-satisfaction structure powers \textbf{Sudoku}: track three $9 \times 9$ boolean tables for rows, columns, and $3 \times 3$ boxes. Why does integer division $\texttt{box} = (r / 3) \times 3 + (c / 3)$ map every cell \texttt{(r, c)} to box $0 \dots 8$? Dividing $r$ and $c$ by $3$ collapses the $9 \times 9$ board into a $3 \times 3$ grid of mega-boxes with coordinates $\texttt{br} = r / 3 \in \{0, 1, 2\}$ and $\texttt{bc} = c / 3 \in \{0, 1, 2\}$, and flattening that $3 \times 3$ grid in row-major order gives $3 \cdot \texttt{br} + \texttt{bc}$. Check cell \texttt{(4, 7)}: $\texttt{br} = 4 / 3 = 1$ and $\texttt{bc} = 7 / 3 = 2$, so $\texttt{box} = 1 \times 3 + 2 = \mathbf{5}$ (the middle-right $3 \times 3$ box).
+
+\subsection{N-Queens: Row-by-Row Placement and Diagonal Indexing}
 \idxterm{N-Queens Problem}
-\idxterm{Minimum Remaining Values (MRV)}
 
 Suppose you must place $n$ chess queens on an $n \times n$ board so no two share a row, column, or diagonal. A naive solver choosing $n$ squares out of $n^2$ cells searches $\binom{n^2}{n}$ boards (for $n = 8$, $\binom{64}{8} \approx 4.4 \times 10^9$!).
 
@@ -1118,7 +1133,14 @@ To test whether cell $(r, c)$ is safe in $O(1)$ time without scanning the board,
 \label{fig:m05_nqueens_diags}
 \end{figure}
 
-Finally, whenever you solve a tough constraint-satisfaction puzzle (Sudoku, graph coloring, or $K$-buckets), apply the \textbf{Fail-Fast / Minimum Remaining Values (MRV)} principle: \emph{always branch next on the variable with the fewest legal options.} If an empty Sudoku cell has only $1$ legal digit (or $0$, exposing a dead end instantly!), branching on it first keeps your branching factor at $1$ instead of multiplying a $5$-way mistake across the whole board.
+\subsection{Fail-Fast Variable Ordering and MRV}
+\idxterm{Minimum Remaining Values (MRV)}
+
+\painbeat Suppose you are solving a Sudoku board or a graph-coloring puzzle where your next empty cell $A$ has $5$ legal digits, while another empty cell $B$ elsewhere on the board currently has $0$ legal digits (a hidden dead end) or only $1$ forced digit. If you fill cells blindly left-to-right, you pick $A$ first, try option $1$ of $5$, descend through dozens of cells, and finally slam into $B$'s contradiction---only to unwind and repeat that exact same doomed work for options $2, 3, 4,$ and $5$!
+
+\ahabeat Apply the \textbf{Fail-Fast} heuristic---known in constraint satisfaction as \textbf{Minimum Remaining Values (MRV)}: \emph{always branch next on the unassigned variable with the fewest legal options.} Branching on a $0$-option cell exposes a contradiction in $1$ step instead of multiplying it by $5\times$ (or $5 \times 4 \times 3 = 60\times$ across three loose cells!). Even when $B$ has $1$ legal digit instead of $0$, filling $B$ first keeps your branching factor at $1$ and often shrinks $A$'s legal options before you ever branch on $A$.
+
+Notice that you have already used this exact principle in Section~3.6: sorting item weights \textbf{descending} in $K$-Equal-Bucket Partitioning places the hardest-to-fit items first. A giant weight has far fewer legal buckets than a tiny $1$-unit filler, so testing heavy items at the top of the tree exposes impossible splits immediately instead of repeating the same dead end beneath every arrangement of small fillers.
 
 % ============================================================================
 \section{Worked Examples}
@@ -1682,7 +1704,7 @@ void backtrack_palindromes(std::string_view s, std::size_t start,
 
 \subsection{2D Grid Word Search with In-Place Mark-and-Restore and Early Exit}
 
-Watch the rollback invariant carefully in \texttt{dfs\_word}: even when \texttt{found} becomes \texttt{true} and we \texttt{break} early out of the 4-neighbor loop, line~26 still restores \texttt{board[r][c] = saved} before returning so the caller's grid is never left scarred with \texttt{'\textbackslash 0'} markers.
+Watch the rollback invariant carefully in \texttt{dfs\_word}: even when \texttt{found} becomes \texttt{true} and we \texttt{break} early out of the 4-neighbor loop, the restoration statement right before \texttt{return found;} still restores \texttt{board[r][c] = saved} so the caller's grid is never left scarred with \texttt{'\textbackslash 0'} markers.
 
 \begin{lstlisting}[caption={2D Grid Word Search with In-Place Mark-and-Restore and Early Exit}]
 #include <array>
@@ -1912,7 +1934,8 @@ Second, \textbf{watch for the output-copy factor ($n$ or $k$)} in time complexit
     \item \textbf{Combinations:} Tail pruning guarantees every branch reaches a valid leaf of size $k$, so internal nodes are at most $k \cdot \binom{n}{k}$, yielding $O(1 + k \cdot \binom{n}{k})$ (the $1 +$ covers empty outputs like $k > n$).
     \item \textbf{Permutations:} $n!$ leaves each copied in $O(n)$ time, while total internal nodes stay strictly below $e \cdot n!$, giving $O(n \cdot n!)$.
     \item \textbf{Generate Parentheses:} $C_n$ valid leaves of length $2n$ with every surviving branch reaching a leaf, giving $O(n \cdot C_n)$.
-    \item \textbf{N-Queens:} Row-by-row column checks explore at most $n!$ placements in the worst case (far fewer in practice because diagonal pruning cuts most branches early), while 1D \texttt{queen\_col} keeps working space strictly $O(n)$ (materializing an $n \times n$ board takes $O(n^2)$ per emitted solution).
+    \item \textbf{N-Queens:} Row-by-row column uniqueness bounds surviving placements to at most $n!$ (far fewer in practice because diagonal pruning cuts most branches early), and each node checks up to $n$ columns, giving $O(n \cdot n!)$ worst-case search time plus $O(n^2)$ per materialized output board; 1D \texttt{queen\_col} keeps auxiliary working space strictly $O(n)$.
+    \item \textbf{Branch-and-Bound Assignment:} In the adversarial worst case where pruning never triggers, exploring up to $n!$ worker-to-task assignments with $n$ column checks per node takes $O(n \cdot n!)$ time, while \texttt{suffix\_min}, \texttt{used\_col}, and the call stack use $O(n)$ auxiliary space (excluding the read-only $n \times n$ input matrix).
 \end{itemize}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
@@ -1932,13 +1955,13 @@ Combination Sum (reuse) & $O(n^{T/m})$ worst & $O(T/m)$ & Positive target sums (
 $K$-Equal-Bucket Partition & $O(k^n)$ worst & $O(n + k)$ & Small $n \le 16$ with fail-fast + sym.\ break \\
 Prefix-Slice Partitioning & $O(n \cdot 2^n)$ & $O(n)$ & Cutting strings into valid chunks ($n \le 16$) \\
 2D Grid Word Search & $O(RC \cdot 3^L)$ & $O(L)$ & Grid path existence ($L = |\text{word}|$, early exit) \\
-Branch-and-Bound Assign. & $O(n!)$ worst & $O(n^2)$ & Small-$n$ min-cost search with admissible lb \\
-N-Queens (1D \texttt{queen\_col}) & $O(n!)$ worst & $O(n)$ & Board CSPs ($n \le 13$; $O(n^2)$ per output board) \\
+Branch-and-Bound Assign. & $O(n \cdot n!)$ worst & $O(n)$ & Small-$n$ min-cost search with admissible lb \\
+N-Queens (1D \texttt{queen\_col}) & $O(n \cdot n!)$ worst & $O(n)$ & Board CSPs ($n \le 13$; $O(n^2)$ per output board) \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
 \begin{calloutbox}{Reading Backtracking Bounds in Practice}
-Worst-case upper bounds like $O(n!)$ for N-Queens or $O(k^n)$ for $K$-Buckets look frightening on paper, yet well-pruned backtracking often runs orders of magnitude faster in practice. Feasibility checks, symmetry breaking (like empty-bucket \texttt{break}), and fail-fast ordering chop off entire subtrees near depth $1$ or $2$---turning theoretical billions of leaves into a few thousand real visits.
+Worst-case upper bounds like $O(n \cdot n!)$ for N-Queens or $O(k^n)$ for $K$-Buckets look frightening on paper, yet well-pruned backtracking often runs orders of magnitude faster in practice. Feasibility checks, symmetry breaking (like empty-bucket \texttt{break}), and fail-fast ordering chop off entire subtrees near depth $1$ or $2$---turning theoretical billions of leaves into a few thousand real visits.
 \end{calloutbox}
 
 % ============================================================================
