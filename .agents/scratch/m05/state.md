@@ -3,11 +3,12 @@
 - **Target File:** `learning_materials/05.recursion_and_backtracking.tex`
 - **Module ID:** `m05`
 - **Baseline Pages:** 29
-- **Diagram Work Needed:** `YES`
-- **C++ Work Needed:** `YES`
+- **Current Pages (Stage 4 R1):** 48
+- **Diagram Work Needed:** `YES` *(completed in Stage 3A; no R2 diagram changes needed)*
+- **C++ Work Needed:** `YES` *(completed in Stage 3A; no R2 C++ changes needed)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-14)`
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-14)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2026-12-14)`
 - **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2026-12-14)`
-- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 4 for E2.4 (m05)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `REVISE_R1`
+- **Next Prompt to Resume:** `Run Stage 4-Revise (Round 2) for E2.4 (m05)`
