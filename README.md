@@ -93,6 +93,7 @@ pdflatex <filename>.tex
 - [232. Implement Queue using Stacks](./LeetCode/232.implement_queue_using_stacks)
 - [263. Ugly Number](./LeetCode/263.ugly_number)
 - [301. Remove Invalid Parentheses](./LeetCode/301.remove_invalid_parentheses)
+- [328. Odd Even Linked List](./LeetCode/328.odd_even_linked_list)
 - [448. Find All Numbers Disappeared In An Array](./LeetCode/448.find_all_numbers_disappeared_in_an_array)
 - [459. Repeated Substring Pattern](./LeetCode/459.repeated_substring_pattern)
 - [485. Max Consecutive Ones](./LeetCode/485.max_consecutive_ones)
