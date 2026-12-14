@@ -85,6 +85,7 @@ pdflatex <filename>.tex
 - [22. Generate Parentheses](./LeetCode/22.generate_parentheses)
 - [32. Longest Valid Parentheses](./LeetCode/32.longest_valid_parentheses)
 - [60. Permutation Sequence](./LeetCode/60.permutation_sequence)
+- [83. Remove Duplicates from Sorted List](./LeetCode/83.remove_duplicates_from_sorted_list)
 - [84. Largest Rectangle in Histogram](./LeetCode/84.largest_rectangle_in_histogram)
 - [118. Pascals Triangle](./LeetCode/118.pascals_triangle)
 - [150. Evaluate Reverse Polish Notation](./LeetCode/150.evaluate_reverse_polish_notation)
