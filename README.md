@@ -80,6 +80,7 @@ pdflatex <filename>.tex
 
 ### LeetCode
 
+- [1. Two Sum](./LeetCode/1.two_sum)
 - [9. Palindrom Number](./LeetCode/9.palindrom_number)
 - [20. Valid Parentheses](./LeetCode/20.valid_parentheses)
 - [22. Generate Parentheses](./LeetCode/22.generate_parentheses)

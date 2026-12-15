@@ -1,4 +1,5 @@
 add_executable(LeetCodeSolutions
+  1.two_sum/1.two_sum_tests.cpp
   9.palindrom_number/9.palindrom_number_tests.cpp
   20.valid_parentheses/20.valid_parentheses_tests.cpp
   22.generate_parentheses/22.generate_parentheses_tests.cpp
