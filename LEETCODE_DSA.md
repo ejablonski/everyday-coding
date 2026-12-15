@@ -108,14 +108,14 @@ git branch -D lc-373
 ### String Matching
 - [x] **Q1.** [459. Repeated Substring Pattern](https://leetcode.com/problems/repeated-substring-pattern) (`Easy`) — `LeetCode/459.repeated_substring_pattern`
 - [x] **Q2.** [796. Rotate String](https://leetcode.com/problems/rotate-string) (`Easy`) — `LeetCode/796.rotate_string`
-- [ ] **Q3.** [686. Repeated String Match](https://leetcode.com/problems/repeated-string-match) (`Medium`) — `LeetCode/686.repeated_string_match`
+- [x] **Q3.** [686. Repeated String Match](https://leetcode.com/problems/repeated-string-match) (`Medium`) — `LeetCode/686.repeated_string_match`
 
 ## Unit 3: Association Slope
 
 ### Linked List
-- [ ] **Q1.** [83. Remove Duplicates from Sorted List](https://leetcode.com/problems/remove-duplicates-from-sorted-list) (`Easy`) — `LeetCode/83.remove_duplicates_from_sorted_list`
-- [ ] **Q2.** [328. Odd Even Linked List](https://leetcode.com/problems/odd-even-linked-list) (`Medium`) — `LeetCode/328.odd_even_linked_list`
-- [ ] **Q3.** [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list) (`Easy`) — `LeetCode/206.reverse_linked_list`
+- [x] **Q1.** [83. Remove Duplicates from Sorted List](https://leetcode.com/problems/remove-duplicates-from-sorted-list) (`Easy`) — `LeetCode/83.remove_duplicates_from_sorted_list`
+- [x] **Q2.** [328. Odd Even Linked List](https://leetcode.com/problems/odd-even-linked-list) (`Medium`) — `LeetCode/328.odd_even_linked_list`
+- [x] **Q3.** [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list) (`Easy`) — `LeetCode/206.reverse_linked_list`
 
 ### Hash
 - [ ] **Q1.** [1. Two Sum](https://leetcode.com/problems/two-sum) (`Easy`) — `LeetCode/1.two_sum`
