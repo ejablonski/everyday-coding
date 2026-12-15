@@ -90,6 +90,7 @@ pdflatex <filename>.tex
 - [118. Pascals Triangle](./LeetCode/118.pascals_triangle)
 - [150. Evaluate Reverse Polish Notation](./LeetCode/150.evaluate_reverse_polish_notation)
 - [204. Count Primes](./LeetCode/204.count_primes)
+- [206. Reverse Linked List](./LeetCode/206.reverse_linked_list)
 - [232. Implement Queue using Stacks](./LeetCode/232.implement_queue_using_stacks)
 - [263. Ugly Number](./LeetCode/263.ugly_number)
 - [301. Remove Invalid Parentheses](./LeetCode/301.remove_invalid_parentheses)

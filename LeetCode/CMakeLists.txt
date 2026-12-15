@@ -9,6 +9,7 @@ add_executable(LeetCodeSolutions
   118.pascals_triangle/118.pascals_triangle_tests.cpp
   150.evaluate_reverse_polish_notation/150.evaluate_reverse_polish_notation_tests.cpp
   204.count_primes/204.count_primes_tests.cpp
+  206.reverse_linked_list/206.reverse_linked_list_tests.cpp
   232.implement_queue_using_stacks/232.implement_queue_using_stacks_tests.cpp
   263.ugly_number/263.ugly_number_tests.cpp
   301.remove_invalid_parentheses/301.remove_invalid_parentheses_tests.cpp
