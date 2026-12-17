@@ -89,6 +89,7 @@ pdflatex <filename>.tex
 - [83. Remove Duplicates from Sorted List](./LeetCode/83.remove_duplicates_from_sorted_list)
 - [84. Largest Rectangle in Histogram](./LeetCode/84.largest_rectangle_in_histogram)
 - [118. Pascals Triangle](./LeetCode/118.pascals_triangle)
+- [138. Copy List With Random Pointer](./LeetCode/138.copy_list_with_random_pointer)
 - [150. Evaluate Reverse Polish Notation](./LeetCode/150.evaluate_reverse_polish_notation)
 - [204. Count Primes](./LeetCode/204.count_primes)
 - [206. Reverse Linked List](./LeetCode/206.reverse_linked_list)

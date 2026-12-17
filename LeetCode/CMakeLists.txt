@@ -8,6 +8,7 @@ add_executable(LeetCodeSolutions
   83.remove_duplicates_from_sorted_list/83.remove_duplicates_from_sorted_list_tests.cpp
   84.largest_rectangle_in_histogram/84.largest_rectangle_in_histogram_tests.cpp
   118.pascals_triangle/118.pascals_triangle_tests.cpp
+  138.copy_list_with_random_pointer/138.copy_list_with_random_pointer_tests.cpp
   150.evaluate_reverse_polish_notation/150.evaluate_reverse_polish_notation_tests.cpp
   204.count_primes/204.count_primes_tests.cpp
   206.reverse_linked_list/206.reverse_linked_list_tests.cpp
