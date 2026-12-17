@@ -433,7 +433,7 @@ That single whiteboard trace just handed us all five ingredients of every DP alg
 \end{enumerate}
 
 \textbf{Wait---What If Your First State Breaks? (State Augmentation):}
-On real problems, your first guess at a state often fails optimal substructure. Knowing how to \emph{repair} a broken state is the #1 skill in Dynamic Programming.
+On real problems, your first guess at a state often fails optimal substructure. Knowing how to \emph{repair} a broken state is the \#1 skill in Dynamic Programming.
 
 Try finding the \textbf{maximum product of a contiguous subarray} in $A = [-2, 3, -4]$. Suppose you try a naive 1D state: \texttt{dp[i]} $=$ largest product of a contiguous subarray ending at index $i$.
 \begin{itemize}
@@ -508,7 +508,7 @@ Both shortcuts failed because the decision at house $i$ ripples forward. Now app
     \item \textbf{Answer State:} \texttt{dp[n - 1]}.
 \end{enumerate}
 
-\begin{formulabox}[House Robber Transition ($A[i] \ge 0$, $i \ge 2$)]
+\begin{formulabox}[{House Robber Transition ($A[i] \ge 0$, $i \ge 2$)}]
 $$\texttt{dp[0]} = A[0], \quad \texttt{dp[1]} = \max(A[0], A[1]), \qquad \texttt{dp[i]} = \max\big(\texttt{dp[i - 1]},\; \texttt{dp[i - 2]} + A[i]\big)$$
 \textbf{Read this as:} The best haul up to house $i$ is the better of leaving house $i$ alone (keeping yesterday's best) or robbing house $i$ plus the best haul from two houses back.
 \end{formulabox}
@@ -1138,7 +1138,7 @@ Now suppose you want the minimum number of single-character \textbf{insertions},
     \textbf{Replace} \texttt{S1[i - 1]} with \texttt{S2[j - 1]} (diagonal: \texttt{dp[i - 1][j - 1]}).
 \end{enumerate}
 
-\begin{formulabox}[Edit Distance Transition ($\texttt{dp[i][0]} = i$, $\texttt{dp[0][j]} = j$)]
+\begin{formulabox}[{Edit Distance Transition ($\texttt{dp[i][0]} = i$, $\texttt{dp[0][j]} = j$)}]
 $$\texttt{dp[i][j]} = \begin{cases} \texttt{dp[i - 1][j - 1]} & \text{if } S_1[i - 1] = S_2[j - 1], \\ 1 + \min\big(\texttt{dp[i - 1][j]},\; \texttt{dp[i][j - 1]},\; \texttt{dp[i - 1][j - 1]}\big) & \text{otherwise.} \end{cases}$$
 \textbf{Read this as:} Matching characters are free; a mismatch costs $1$ edit plus the cheapest subproblem reached by deleting (up), inserting (left), or replacing (diagonal).
 \end{formulabox}
@@ -1281,7 +1281,7 @@ Many real-world scheduling problems ask you to slice an array of $N$ tasks or do
 
 Stand at the right end of the first $i$ elements and ask our favorite blank-page question: \textbf{``Where did the last ($k$-th) block begin?''} Suppose it started at index $j$ ($k - 1 \le j < i$). Then the first $j$ elements were already split into $k - 1$ blocks at optimal cost \texttt{dp[j][k - 1]}, and the last block $A[j \dots i - 1]$ adds $\text{cost}(j, i - 1)$!
 
-\begin{formulabox}[Prefix-Partition DP Recurrence ($\texttt{dp[0][0]} = 0$, $\texttt{dp[i][0]} = \infty$ for $i > 0$)]
+\begin{formulabox}[{Prefix-Partition DP Recurrence ($\texttt{dp[0][0]} = 0$, $\texttt{dp[i][0]} = \infty$ for $i > 0$)}]
 $$\texttt{dp[i][k]} = \min_{k - 1 \le j < i} \big(\texttt{dp[j][k - 1]} + \text{cost}(j, i - 1)\big)$$
 \textbf{Read this as:} Try every legal starting point $j$ for the final block; combine the best $(k - 1)$-block partition of everything before $j$ with the cost of the final block $[j, i - 1]$.
 \end{formulabox}

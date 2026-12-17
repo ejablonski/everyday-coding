@@ -1,0 +1,6 @@
+VERDICT: REVISE
+
+- **Ref:** NEW-REGRESSION (`[MAJOR]`) | **Location:** Lines 757–761 (Page 14) | **Issue:** The single-line `Base:` display equation inside the `2D Grid Minimum Path Sum` `formulabox` overflows past the right box border (`+cost[0][j]` bleeds into the right margin). | **Fix:** Split the base-case equation across two aligned lines (e.g., `align*` putting `dp[0][0]` and `dp[i][0]` on line 1, `dp[0][j]` on line 2, and `Interior` on line 3) so all math stays comfortably inside the box.
+- **Ref:** NEW-REGRESSION (`[MAJOR]`) | **Location:** Lines 1141–1144 (Page 18) | **Issue:** In the `Edit Distance Transition` `formulabox`, the wide `\texttt{...}` arguments inside `\begin{cases}` push the right-hand guard `if S_1[i - 1] = S_2[j - 1],` past the right box border (`1],` bleeds into the right margin). | **Fix:** Remove interior spaces inside the monospace indices (`dp[i-1][j]`, `dp[i][j-1]`, `dp[i-1][j-1]`) or wrap the `min(...)` branch onto two lines so both cases stay well inside the `formulabox` border.
+
+*(Audit note: All 18 Section 5 C++23 listings, `revision_brief.md` `[B1]`–`[B5]`/`[M1]`–`[M14]` technical & hygiene items, `\idxterm` taxonomy [18 entries], `fig:m06_*` labels, `\modlink` boundaries, Version History, and the other 8 inspected PNGs [Pages 1, 10, 11, 16, 20, 23, 24, 31] passed cleanly with zero defects.)*
