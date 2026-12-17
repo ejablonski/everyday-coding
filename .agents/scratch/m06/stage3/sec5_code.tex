@@ -1,0 +1,869 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for Section 5 of 06.dynamic_programming.tex
+% ============================================================================
+% Handoff Notes for prose-writer (Prose-to-Code Parity Contract):
+% - All 16 listings below are standalone, #include-complete, and verified with
+%   g++ -std=c++23 -Wall -Wextra -Werror plus live runtime unit/stress tests.
+% - All cost/value/sum DP states and return types use std::int64_t.
+% - Length/index quantities use int or std::size_t.
+% - Standard overflow-safe sentinel:
+%     constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+% - Exact function signatures:
+%   1.  std::int64_t fib_tabulated(int n)
+%   2.  std::int64_t house_robber(std::span<const int> nums) noexcept
+%   3.  std::int64_t min_path_sum_2d(const std::vector<std::vector<int>>& grid)
+%       std::int64_t min_path_sum_1d(const std::vector<std::vector<int>>& grid)
+%   4.  std::int64_t min_path_memo(const std::vector<std::vector<int>>& grid)
+%   5.  std::int64_t max_subarray_sum(std::span<const int> nums) noexcept
+%   6.  std::int64_t max_profit_cooldown(std::span<const int> prices) noexcept
+%   7.  std::size_t lcs_length(std::string_view s1, std::string_view s2)
+%       std::string get_lcs(std::string_view s1, std::string_view s2)
+%       std::size_t edit_distance(std::string_view word1, std::string_view word2)
+%   8.  std::size_t lis_length_quadratic(std::span<const int> nums)
+%       std::size_t lis_patience(std::span<const int> nums)
+%       std::vector<int> lis_reconstruct(std::span<const int> nums)
+%   9.  std::int64_t knapsack_01(int capacity, std::span<const int> weights,
+%                                std::span<const int> values)
+%       bool can_reach_sum(std::span<const int> nums, int target)
+%   10. std::int64_t matrix_chain(std::span<const int> dims)
+%   11. struct Job { int start; int finish; std::int64_t weight; };
+%       std::int64_t weighted_interval_scheduling(std::vector<Job> jobs)
+%   12. std::int64_t shortest_tsp_tour(const std::vector<std::vector<std::int64_t>>& dist)
+%   13. std::optional<int> min_partition_sessions(std::span<const int> tasks, int session_time)
+%   14. std::int64_t tree_max_independent_set(std::span<const int> weights,
+%                                             const std::vector<std::vector<std::size_t>>& adj)
+%   15. std::int64_t count_coin_ways(std::span<const int> coins, int amount)
+%   16. std::optional<std::vector<int>> get_min_coins(std::span<const int> coins, int amount)
+% ============================================================================
+
+\section{C++23 Implementations}
+
+Every listing below is standalone C++23 (\texttt{-std=c++23 -Wall -Wextra -Werror} clean) with explicit headers, boundary guards, \texttt{std::int64\_t} accumulators for all cost/value/sum states, safe sentinels (\texttt{INF = std::numeric\_limits<std::int64\_t>::max() / 4}), and \texttt{[[nodiscard]]} on every value-returning function.
+
+% ----------------------------------------------------------------------------
+% 1. fib_tabulated
+% Precondition: 0 <= n <= 92 for exact 64-bit signed Fibonacci values.
+% Returns 0 for n <= 0, 1 for n == 1.
+% ----------------------------------------------------------------------------
+\subsection{Tabulated Fibonacci}
+Fills a 1D table bottom-up from $0$ to $n$ using \texttt{std::int64\_t} so values up to $F(92) = 7{,}540{,}113{,}804{,}746{,}346{,}429$ stay overflow-free ($F(93)$ exceeds 64-bit signed range). \textbf{Watch this line:} guarding \texttt{n <= 0} before allocating \texttt{dp(n + 1)} prevents negative-to-unsigned conversion bugs.
+
+\begin{lstlisting}[caption={Fibonacci with bottom-up tabulation ($0 \le n \le 92$)}]
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+// Precondition: n <= 92 (F(93) overflows signed 64-bit integers).
+[[nodiscard]] std::int64_t fib_tabulated(int n) {
+    if (n <= 0) return 0;
+    if (n == 1) return 1;
+
+    std::vector<std::int64_t> dp(static_cast<std::size_t>(n) + 1, 0);
+    dp[1] = 1;
+
+    for (std::size_t i = 2; i <= static_cast<std::size_t>(n); ++i) {
+        dp[i] = dp[i - 1] + dp[i - 2];
+    }
+    return dp[static_cast<std::size_t>(n)];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 2. house_robber
+% Precondition: nums[i] >= 0 for all i.
+% Invariant: at step i, prev1 = dp[i - 1] and prev2 = dp[i - 2].
+% ----------------------------------------------------------------------------
+\subsection{House Robber (\texorpdfstring{$O(1)$}{O(1)} Rolling Space)}
+Because each house depends only on the previous two totals, two \texttt{std::int64\_t} variables replace the entire \texttt{dp} array (assuming non-negative house values $A[i] \ge 0$). \textbf{Watch this line:} computing \texttt{curr} before shifting \texttt{prev2 = prev1; prev1 = curr;} keeps both prior states intact for the current transition.
+
+\begin{lstlisting}[caption={House Robber optimized to $O(1)$ auxiliary space}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
+// Precondition: nums[i] >= 0 for all i.
+[[nodiscard]] std::int64_t house_robber(std::span<const int> nums) noexcept {
+    if (nums.empty()) return 0;
+    if (nums.size() == 1) return static_cast<std::int64_t>(nums[0]);
+
+    std::int64_t prev2 = static_cast<std::int64_t>(nums[0]);
+    std::int64_t prev1 = std::max<std::int64_t>(nums[0], nums[1]);
+
+    for (std::size_t i = 2; i < nums.size(); ++i) {
+        const std::int64_t curr =
+            std::max(prev1, prev2 + static_cast<std::int64_t>(nums[i]));
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 3. min_path_sum_2d & min_path_sum_1d
+% Precondition: grid is rectangular (all rows share grid[0].size()).
+% Works for arbitrary (including negative) cell weights; returns 0 if empty.
+% ----------------------------------------------------------------------------
+\subsection{Grid Minimum Path Sum (2D and Rolling 1D)}
+Both functions require a rectangular grid (all rows have the same length \texttt{grid[0].size()}) and accumulate sums in \texttt{std::int64\_t}. \textbf{Watch this line:} in \texttt{min\_path\_sum\_1d}, sweeping \texttt{j} left-to-right ensures \texttt{dp[j]} still holds the cell \emph{above} while \texttt{dp[j - 1]} already holds the updated cell to the \emph{left}.
+
+\begin{lstlisting}[caption={Grid Minimum Path Sum in 2D and rolling 1D space}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+// Precondition: grid is rectangular (every row has length grid[0].size()).
+[[nodiscard]] std::int64_t min_path_sum_2d(
+    const std::vector<std::vector<int>>& grid
+) {
+    if (grid.empty() || grid[0].empty()) return 0;
+    const std::size_t m = grid.size();
+    const std::size_t n = grid[0].size();
+    std::vector<std::vector<std::int64_t>> dp(m, std::vector<std::int64_t>(n, 0));
+
+    dp[0][0] = grid[0][0];
+    for (std::size_t i = 1; i < m; ++i) dp[i][0] = dp[i - 1][0] + grid[i][0];
+    for (std::size_t j = 1; j < n; ++j) dp[0][j] = dp[0][j - 1] + grid[0][j];
+
+    for (std::size_t i = 1; i < m; ++i) {
+        for (std::size_t j = 1; j < n; ++j) {
+            dp[i][j] = static_cast<std::int64_t>(grid[i][j]) +
+                       std::min(dp[i - 1][j], dp[i][j - 1]);
+        }
+    }
+    return dp[m - 1][n - 1];
+}
+
+// Precondition: grid is rectangular (every row has length grid[0].size()).
+[[nodiscard]] std::int64_t min_path_sum_1d(
+    const std::vector<std::vector<int>>& grid
+) {
+    if (grid.empty() || grid[0].empty()) return 0;
+    const std::size_t m = grid.size();
+    const std::size_t n = grid[0].size();
+    std::vector<std::int64_t> dp(n, 0);
+
+    dp[0] = grid[0][0];
+    for (std::size_t j = 1; j < n; ++j) dp[j] = dp[j - 1] + grid[0][j];
+
+    for (std::size_t i = 1; i < m; ++i) {
+        dp[0] += grid[i][0];
+        for (std::size_t j = 1; j < n; ++j) {
+            dp[j] = static_cast<std::int64_t>(grid[i][j]) +
+                    std::min(dp[j], dp[j - 1]);
+        }
+    }
+    return dp[n - 1];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 4. min_path_memo
+% Precondition: grid is rectangular.
+% Uses a portable generic recursive lambda (self-passing) with a comment noting
+% the C++23 deducing-this (this auto& self, GCC 14+/Clang 19+/MSVC 19.32+) form.
+% Uses std::optional<std::int64_t> so negative weights (including path sum -1)
+% never collide with a sentinel value.
+% ----------------------------------------------------------------------------
+\subsection{Top-Down Memoization with a Recursive Lambda}
+Uses a generic self-passing recursive lambda (\texttt{auto\& self}) so the recursion avoids \texttt{std::function} type-erasure overhead while compiling cleanly across C++20/23 toolchains (on GCC 14+, Clang 19+, and MSVC 19.32+, C++23 deducing \texttt{this} lets you write \texttt{this auto\& self} and omit the extra \texttt{self} argument on each recursive call). \textbf{Watch this line:} storing \texttt{std::optional<std::int64\_t>} instead of a magic \texttt{-1} sentinel ensures negative cell weights whose path sum happens to equal $-1$ are still cached instead of triggering exponential recomputation.
+
+\begin{lstlisting}[caption={Top-down grid memoization using a recursive lambda and \texttt{std::optional}}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <vector>
+
+// Precondition: grid is rectangular (every row has length grid[0].size()).
+[[nodiscard]] std::int64_t min_path_memo(
+    const std::vector<std::vector<int>>& grid
+) {
+    if (grid.empty() || grid[0].empty()) return 0;
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+    const std::size_t m = grid.size();
+    const std::size_t n = grid[0].size();
+    std::vector<std::vector<std::optional<std::int64_t>>> memo(
+        m, std::vector<std::optional<std::int64_t>>(n)
+    );
+
+    // Note: On GCC 14+/Clang 19+/MSVC 19.32+, C++23 deducing-this allows
+    // [&](this auto& self, std::size_t i, std::size_t j) -> self(i - 1, j).
+    auto dfs = [&](auto& self, std::size_t i, std::size_t j) -> std::int64_t {
+        if (i == 0 && j == 0) return static_cast<std::int64_t>(grid[0][0]);
+        if (memo[i][j].has_value()) return *memo[i][j];
+
+        const std::int64_t cost_up = (i > 0) ? self(self, i - 1, j) : INF;
+        const std::int64_t cost_left = (j > 0) ? self(self, i, j - 1) : INF;
+
+        const std::int64_t best =
+            static_cast<std::int64_t>(grid[i][j]) + std::min(cost_up, cost_left);
+        memo[i][j] = best;
+        return best;
+    };
+
+    return dfs(dfs, m - 1, n - 1);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 5. max_subarray_sum (Kadane's Algorithm)
+% Handles all-negative arrays cleanly (returns the largest single element).
+% Returns 0 on empty input.
+% ----------------------------------------------------------------------------
+\subsection{Maximum Contiguous Subarray Sum (Kadane's Algorithm)}
+Tracks the best non-empty subarray ending at index $i$ in \texttt{current} and the global maximum in \texttt{best}. \textbf{Watch this line:} initializing both \texttt{current} and \texttt{best} to \texttt{nums[0]} rather than \texttt{0} ensures all-negative inputs return the least negative element instead of an empty subarray.
+
+\begin{lstlisting}[caption={Kadane's Algorithm in $O(N)$ time and $O(1)$ space}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
+[[nodiscard]] std::int64_t max_subarray_sum(std::span<const int> nums) noexcept {
+    if (nums.empty()) return 0;
+
+    std::int64_t current = static_cast<std::int64_t>(nums[0]);
+    std::int64_t best = current;
+
+    for (std::size_t i = 1; i < nums.size(); ++i) {
+        const std::int64_t val = static_cast<std::int64_t>(nums[i]);
+        current = std::max(val, current + val);
+        best = std::max(best, current);
+    }
+    return best;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 6. max_profit_cooldown (State-Machine DP)
+% States at end of day:
+%   hold: currently holding one share
+%   sold: sold a share today (mandatory cooldown tomorrow)
+%   rest: holding no share and did not sell today (free to buy tomorrow)
+% ----------------------------------------------------------------------------
+\subsection{Stock Trading with Cooldown (State-Machine DP)}
+Models the three end-of-day states (\texttt{hold}, \texttt{sold}, \texttt{rest}) in $O(1)$ space. \textbf{Watch this line:} computing all three \texttt{next\_*} values from the previous day's variables before overwriting them prevents buying and selling on the same day or skipping the cooldown.
+
+\begin{lstlisting}[caption={State-Machine DP for stock trading with a one-day cooldown}]
+#include <algorithm>
+#include <cstdint>
+#include <limits>
+#include <span>
+
+[[nodiscard]] std::int64_t max_profit_cooldown(
+    std::span<const int> prices
+) noexcept {
+    if (prices.empty()) return 0;
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+
+    std::int64_t hold = -INF; // Impossible to hold a share before day 0
+    std::int64_t sold = -INF; // Impossible to have sold before day 0
+    std::int64_t rest = 0;    // Start with zero cash and no share
+
+    for (int raw_price : prices) {
+        const std::int64_t price = static_cast<std::int64_t>(raw_price);
+        const std::int64_t next_hold = std::max(hold, rest - price);
+        const std::int64_t next_sold = hold + price;
+        const std::int64_t next_rest = std::max(rest, sold);
+        hold = next_hold;
+        sold = next_sold;
+        rest = next_rest;
+    }
+    return std::max(sold, rest);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 7. lcs_length, get_lcs & edit_distance
+% Invariant: dp[i][j] operates on prefixes s1[0..i-1] and s2[0..j-1] (1-indexed
+% DP table vs. 0-indexed string access).
+% ----------------------------------------------------------------------------
+\subsection{Longest Common Subsequence and Edit Distance}
+Both tables reserve row $0$ and column $0$ for the empty prefix, so \texttt{dp[i][j]} corresponds to prefixes of lengths $i$ and $j$ ending at 0-indexed characters \texttt{s1[i - 1]} and \texttt{s2[j - 1]}. \textbf{Watch this line:} in \texttt{get\_lcs}, walking backward from \texttt{(m, n)} collects matched characters in reverse order, which \texttt{std::ranges::reverse} restores cleanly.
+
+\begin{lstlisting}[caption={LCS length computation and string reconstruction}]
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <string_view>
+#include <vector>
+
+[[nodiscard]] std::size_t lcs_length(std::string_view s1, std::string_view s2) {
+    const std::size_t m = s1.size();
+    const std::size_t n = s2.size();
+    std::vector<std::vector<std::size_t>> dp(m + 1, std::vector<std::size_t>(n + 1, 0));
+
+    for (std::size_t i = 1; i <= m; ++i) {
+        for (std::size_t j = 1; j <= n; ++j) {
+            if (s1[i - 1] == s2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+                dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+    }
+    return dp[m][n];
+}
+
+[[nodiscard]] std::string get_lcs(std::string_view s1, std::string_view s2) {
+    const std::size_t m = s1.size();
+    const std::size_t n = s2.size();
+    std::vector<std::vector<std::size_t>> dp(m + 1, std::vector<std::size_t>(n + 1, 0));
+
+    for (std::size_t i = 1; i <= m; ++i) {
+        for (std::size_t j = 1; j <= n; ++j) {
+            if (s1[i - 1] == s2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1] + 1;
+            } else {
+                dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+    }
+
+    std::string lcs;
+    std::size_t i = m;
+    std::size_t j = n;
+    while (i > 0 && j > 0) {
+        if (s1[i - 1] == s2[j - 1]) {
+            lcs.push_back(s1[i - 1]);
+            --i;
+            --j;
+        } else if (dp[i - 1][j] > dp[i][j - 1]) {
+            --i;
+        } else {
+            --j;
+        }
+    }
+
+    std::ranges::reverse(lcs);
+    return lcs;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Edit Distance (Levenshtein) using a 2D DP table}]
+#include <algorithm>
+#include <cstddef>
+#include <string_view>
+#include <vector>
+
+[[nodiscard]] std::size_t edit_distance(
+    std::string_view word1,
+    std::string_view word2
+) {
+    const std::size_t m = word1.size();
+    const std::size_t n = word2.size();
+    std::vector<std::vector<std::size_t>> dp(m + 1, std::vector<std::size_t>(n + 1, 0));
+
+    for (std::size_t i = 0; i <= m; ++i) dp[i][0] = i;
+    for (std::size_t j = 0; j <= n; ++j) dp[0][j] = j;
+
+    for (std::size_t i = 1; i <= m; ++i) {
+        for (std::size_t j = 1; j <= n; ++j) {
+            if (word1[i - 1] == word2[j - 1]) {
+                dp[i][j] = dp[i - 1][j - 1];
+            } else {
+                dp[i][j] = 1 + std::min({
+                    dp[i - 1][j],    // Delete from word1
+                    dp[i][j - 1],    // Insert into word1
+                    dp[i - 1][j - 1] // Replace
+                });
+            }
+        }
+    }
+    return dp[m][n];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 8. lis_length_quadratic, lis_patience & lis_reconstruct
+% Strictly increasing by default (std::ranges::lower_bound).
+% Replace lower_bound with upper_bound for non-decreasing subsequences.
+% ----------------------------------------------------------------------------
+\subsection{Longest Increasing Subsequence (\texorpdfstring{$O(N^2)$}{O(N^2)} and \texorpdfstring{$O(N \log N)$}{O(N log N)} Patience Sorting)}
+The quadratic baseline computes \texttt{dp[i]} (longest chain ending at $i$). The $O(N \log N)$ version maintains \texttt{tails[len - 1]} as the smallest possible ending value of an increasing subsequence of length \texttt{len}. \textbf{Watch this line:} \texttt{tails} itself is \emph{not} necessarily a valid subsequence, so \texttt{lis\_reconstruct} records the true predecessor index in \texttt{parent[i]} at the exact moment each element lands in \texttt{tails}.
+
+\begin{lstlisting}[caption={LIS: $O(N^2)$ DP, $O(N \log N)$ Patience Sorting, and sequence reconstruction}]
+#include <algorithm>
+#include <cstddef>
+#include <limits>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::size_t lis_length_quadratic(std::span<const int> nums) {
+    if (nums.empty()) return 0;
+    const std::size_t n = nums.size();
+    std::vector<std::size_t> dp(n, 1);
+    std::size_t max_len = 1;
+
+    for (std::size_t i = 1; i < n; ++i) {
+        for (std::size_t j = 0; j < i; ++j) {
+            if (nums[j] < nums[i]) {
+                dp[i] = std::max(dp[i], dp[j] + 1);
+            }
+        }
+        max_len = std::max(max_len, dp[i]);
+    }
+    return max_len;
+}
+
+[[nodiscard]] std::size_t lis_patience(std::span<const int> nums) {
+    std::vector<int> tails;
+    tails.reserve(nums.size());
+
+    for (int x : nums) {
+        // Strictly increasing: lower_bound (first >= x).
+        // For non-decreasing subsequences, swap to std::ranges::upper_bound.
+        auto it = std::ranges::lower_bound(tails, x);
+        if (it == tails.end()) {
+            tails.push_back(x);
+        } else {
+            *it = x;
+        }
+    }
+    return tails.size();
+}
+
+[[nodiscard]] std::vector<int> lis_reconstruct(std::span<const int> nums) {
+    if (nums.empty()) return {};
+    const std::size_t n = nums.size();
+    constexpr std::size_t NONE = std::numeric_limits<std::size_t>::max();
+
+    std::vector<int> tails;
+    std::vector<std::size_t> tails_idx;
+    std::vector<std::size_t> parent(n, NONE);
+    tails.reserve(n);
+    tails_idx.reserve(n);
+
+    for (std::size_t i = 0; i < n; ++i) {
+        auto it = std::ranges::lower_bound(tails, nums[i]);
+        const auto pos = static_cast<std::size_t>(it - tails.begin());
+        if (pos > 0) {
+            parent[i] = tails_idx[pos - 1];
+        }
+        if (it == tails.end()) {
+            tails.push_back(nums[i]);
+            tails_idx.push_back(i);
+        } else {
+            *it = nums[i];
+            tails_idx[pos] = i;
+        }
+    }
+
+    std::vector<int> seq;
+    seq.reserve(tails.size());
+    for (std::size_t curr = tails_idx.back(); curr != NONE; curr = parent[curr]) {
+        seq.push_back(nums[curr]);
+    }
+    std::ranges::reverse(seq);
+    return seq;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 9. knapsack_01 & can_reach_sum (Subset-Sum)
+% knapsack_01: Preconditions capacity >= 0, weights[i] >= 0 (wt == 0 allowed).
+% can_reach_sum: Uses std::vector<std::uint8_t> to avoid vector<bool> proxies.
+% ----------------------------------------------------------------------------
+\subsection{0/1 Knapsack and Boolean Subset-Sum (1D Backward Sweep)}
+Both listings sweep capacity \textbf{backward} so every item is considered at most once. \textbf{Watch this line:} \texttt{knapsack\_01} guards \texttt{wt < 0} (not \texttt{wt <= 0}) so zero-weight bonus items are cleanly included without being skipped, while \texttt{can\_reach\_sum} uses \texttt{std::vector<std::uint8\_t>} to avoid \texttt{std::vector<bool>} proxy overhead.
+
+\begin{lstlisting}[caption={0/1 Knapsack space-optimized to a 1D backward loop}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+// Preconditions: capacity >= 0, weights[i] >= 0 (zero-weight items supported).
+[[nodiscard]] std::int64_t knapsack_01(
+    int capacity,
+    std::span<const int> weights,
+    std::span<const int> values
+) {
+    if (capacity < 0 || weights.size() != values.size()) return 0;
+
+    std::vector<std::int64_t> dp(static_cast<std::size_t>(capacity) + 1, 0);
+    for (std::size_t i = 0; i < weights.size(); ++i) {
+        const int wt = weights[i];
+        const std::int64_t val = static_cast<std::int64_t>(values[i]);
+        if (wt < 0 || wt > capacity) continue;
+
+        for (int w = capacity; w >= wt; --w) {
+            const auto idx = static_cast<std::size_t>(w);
+            const auto prev = static_cast<std::size_t>(w - wt);
+            dp[idx] = std::max(dp[idx], dp[prev] + val);
+        }
+    }
+    return dp[static_cast<std::size_t>(capacity)];
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Boolean Subset-Sum optimized to a 1D backward loop}]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+// Precondition: nums[i] >= 0 for all i (non-positive values are skipped).
+[[nodiscard]] bool can_reach_sum(std::span<const int> nums, int target) {
+    if (target < 0) return false;
+    if (target == 0) return true;
+
+    std::vector<std::uint8_t> dp(static_cast<std::size_t>(target) + 1, 0);
+    dp[0] = 1;
+
+    for (int num : nums) {
+        if (num <= 0 || num > target) continue;
+        for (int w = target; w >= num; --w) {
+            if (dp[static_cast<std::size_t>(w - num)] != 0) {
+                dp[static_cast<std::size_t>(w)] = 1;
+            }
+        }
+    }
+    return dp[static_cast<std::size_t>(target)] != 0;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 10. matrix_chain (Interval DP)
+% Precondition: dims has length n + 1 where matrix i has shape dims[i] x dims[i+1].
+% Explicit static_cast<std::int64_t> prevents 32-bit multiplication overflow UB.
+% ----------------------------------------------------------------------------
+\subsection{Matrix Chain Multiplication (Interval DP)}
+Guards \texttt{dims.size() < 2} to prevent unsigned underflow, then sweeps interval length from $2$ up to $n$ along diagonals. \textbf{Watch this line:} casting each dimension to \texttt{std::int64\_t} \emph{before} multiplying prevents signed 32-bit overflow when dimensions exceed $\approx 1{,}290$.
+
+\begin{lstlisting}[caption={Matrix Chain Multiplication filled by interval length}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::int64_t matrix_chain(std::span<const int> dims) {
+    if (dims.size() < 2) return 0;
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+    const std::size_t n = dims.size() - 1;
+    std::vector<std::vector<std::int64_t>> dp(n, std::vector<std::int64_t>(n, 0));
+
+    for (std::size_t length = 2; length <= n; ++length) {
+        for (std::size_t left = 0; left <= n - length; ++left) {
+            const std::size_t right = left + length - 1;
+            dp[left][right] = INF;
+            for (std::size_t k = left; k < right; ++k) {
+                const std::int64_t split_cost =
+                    static_cast<std::int64_t>(dims[left]) *
+                    static_cast<std::int64_t>(dims[k + 1]) *
+                    static_cast<std::int64_t>(dims[right + 1]);
+                const std::int64_t cost = dp[left][k] + dp[k + 1][right] + split_cost;
+                dp[left][right] = std::min(dp[left][right], cost);
+            }
+        }
+    }
+    return dp[0][n - 1];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 11. weighted_interval_scheduling
+% Half-open intervals [start, finish): compatible when prev.finish <= curr.start.
+% O(N log N) time using std::ranges::sort + std::ranges::upper_bound projection.
+% ----------------------------------------------------------------------------
+\subsection{Weighted Interval Scheduling (\texorpdfstring{$O(N \log N)$}{O(N log N)} DP + Binary Search)}
+Sorts intervals by finish time and uses \texttt{std::ranges::upper\_bound} with a member projection (\texttt{\&Job::finish}) to locate the last non-overlapping predecessor in $O(\log N)$ time. \textbf{Watch this line:} \texttt{upper\_bound} treats touching endpoints (\texttt{prev.finish == curr.start}) as compatible; swap to \texttt{lower\_bound} if endpoints must be strictly separated.
+
+\begin{lstlisting}[caption={Weighted Interval Scheduling in $O(N \log N)$ time}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+struct Job {
+    int start;
+    int finish;
+    std::int64_t weight;
+};
+
+[[nodiscard]] std::int64_t weighted_interval_scheduling(std::vector<Job> jobs) {
+    if (jobs.empty()) return 0;
+    std::ranges::sort(jobs, {}, &Job::finish);
+
+    const std::size_t n = jobs.size();
+    std::vector<std::int64_t> dp(n + 1, 0);
+
+    for (std::size_t i = 0; i < n; ++i) {
+        // Count of earlier jobs with finish <= jobs[i].start
+        auto it = std::ranges::upper_bound(
+            jobs.begin(),
+            jobs.begin() + static_cast<std::ptrdiff_t>(i),
+            jobs[i].start,
+            {},
+            &Job::finish
+        );
+        const auto prev_count = static_cast<std::size_t>(it - jobs.begin());
+        dp[i + 1] = std::max(dp[i], dp[prev_count] + jobs[i].weight);
+    }
+    return dp[n];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 12. shortest_tsp_tour (Bitmask DP — Closed TSP Tour)
+% Precondition: dist is an n x n matrix where missing edges have weight >= INF.
+% Guards n <= 1 (returns 0) and n > 20 (returns INF).
+% Returns INF if no closed tour visiting all cities exists.
+% ----------------------------------------------------------------------------
+\subsection{Bitmask DP (Shortest Closed TSP Tour)}
+Computes the minimum-cost \textbf{closed} Traveling Salesperson tour starting and ending at city $0$ while visiting every city exactly once. Uses unsigned shifts (\texttt{std::size\_t\{1\} << n}), guards $n \le 1$ and $n > 20$, and skips missing edges (\texttt{dist[u][v] >= INF}). \textbf{Watch this line:} adding \texttt{dist[last][0]} at the end closes the cycle; removing that term (and its \texttt{INF} guard) yields an open Hamiltonian path starting at city $0$.
+
+\begin{lstlisting}[caption={Shortest closed TSP tour from city 0 using bitmask DP}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <vector>
+
+// Precondition: dist is n x n; missing edges have weight >= INF (max / 4).
+// Returns INF if n > 20 or if no valid closed tour exists.
+[[nodiscard]] std::int64_t shortest_tsp_tour(
+    const std::vector<std::vector<std::int64_t>>& dist
+) {
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+    const std::size_t n = dist.size();
+    if (n <= 1) return 0;
+    if (n > 20) return INF;
+
+    const std::size_t limit = std::size_t{1} << n;
+    std::vector<std::vector<std::int64_t>> dp(limit, std::vector<std::int64_t>(n, INF));
+    dp[1][0] = 0; // Start at city 0 with visited mask 0b...001
+
+    for (std::size_t mask = 1; mask < limit - 1; ++mask) {
+        for (std::size_t last = 0; last < n; ++last) {
+            if ((mask & (std::size_t{1} << last)) == 0) continue;
+            if (dp[mask][last] >= INF) continue;
+
+            for (std::size_t nxt = 0; nxt < n; ++nxt) {
+                if ((mask & (std::size_t{1} << nxt)) != 0) continue;
+                if (dist[last][nxt] >= INF) continue;
+                const std::size_t next_mask = mask | (std::size_t{1} << nxt);
+                dp[next_mask][nxt] = std::min(
+                    dp[next_mask][nxt],
+                    dp[mask][last] + dist[last][nxt]
+                );
+            }
+        }
+    }
+
+    std::int64_t best = INF;
+    const std::size_t full_mask = limit - 1;
+    for (std::size_t last = 1; last < n; ++last) {
+        if (dp[full_mask][last] >= INF || dist[last][0] >= INF) continue;
+        // Closed TSP tour: add return edge dist[last][0].
+        // For an open Hamiltonian path from city 0, omit "+ dist[last][0]"
+        // and the dist[last][0] >= INF guard above.
+        best = std::min(best, dp[full_mask][last] + dist[last][0]);
+    }
+    return best;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 13. min_partition_sessions (Submask Enumeration DP, O(3^N))
+% Minimum number of bounded-capacity sessions to complete all N <= 15 tasks.
+% Returns std::nullopt if n > 15, session_time < 0, or any task is invalid.
+% ----------------------------------------------------------------------------
+\subsection{Submask Enumeration DP (\texorpdfstring{$O(3^N)$}{O(3^N)} Set Partitioning)}
+Partitions up to $N \le 15$ tasks into the fewest sessions whose total duration never exceeds \texttt{session\_time}. \textbf{Watch this line:} \texttt{sub = (sub - 1) \& mask} walks strictly through the non-empty submasks of \texttt{mask} in descending order, keeping total work across all masks to $\sum_{k=0}^{N} \binom{N}{k} 2^k = 3^N$.
+
+\begin{lstlisting}[caption={Minimum work sessions via $O(3^N)$ submask enumeration DP}]
+#include <algorithm>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <vector>
+
+// Returns the fewest sessions of capacity session_time covering all tasks,
+// or std::nullopt if n > 15, session_time < 0, or any task exceeds capacity.
+[[nodiscard]] std::optional<int> min_partition_sessions(
+    std::span<const int> tasks,
+    int session_time
+) {
+    if (tasks.empty()) return 0;
+    const std::size_t n = tasks.size();
+    if (n > 15 || session_time < 0) return std::nullopt;
+    for (int t : tasks) {
+        if (t < 0 || t > session_time) return std::nullopt;
+    }
+
+    const std::size_t limit = std::size_t{1} << n;
+    std::vector<std::int64_t> subset_sum(limit, 0);
+    for (std::size_t mask = 1; mask < limit; ++mask) {
+        const auto bit = static_cast<std::size_t>(std::countr_zero(mask));
+        subset_sum[mask] = subset_sum[mask & (mask - 1)] + tasks[bit];
+    }
+
+    constexpr int INF = std::numeric_limits<int>::max() / 4;
+    std::vector<int> dp(limit, INF);
+    dp[0] = 0;
+
+    for (std::size_t mask = 1; mask < limit; ++mask) {
+        for (std::size_t sub = mask; sub > 0; sub = (sub - 1) & mask) {
+            if (subset_sum[sub] <= session_time) {
+                dp[mask] = std::min(dp[mask], dp[mask ^ sub] + 1);
+            }
+        }
+    }
+    return dp[limit - 1];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 14. tree_max_independent_set (Post-Order Tree DP)
+% Precondition: adj is a valid undirected tree with adj.size() == weights.size().
+% dp[u][0]: best weight in subtree(u) excluding u.
+% dp[u][1]: best weight in subtree(u) including u.
+% ----------------------------------------------------------------------------
+\subsection{Post-Order Tree DP (Maximum-Weight Independent Set)}
+Roots an undirected tree at vertex $0$, records a parent-before-child traversal order via a flat BFS queue, and then folds children into parents in reverse order to compute \texttt{dp[u][0]} (exclude $u$) and \texttt{dp[u][1]} (include $u$) without recursion-stack limits. \textbf{Watch this line:} iterating \texttt{order} backward guarantees every child \texttt{v} is solved before its parent \texttt{u}.
+
+\begin{lstlisting}[caption={Post-order Tree DP for Maximum-Weight Independent Set}]
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <span>
+#include <vector>
+
+// Precondition: adj represents an undirected tree with adj.size() == weights.size().
+[[nodiscard]] std::int64_t tree_max_independent_set(
+    std::span<const int> weights,
+    const std::vector<std::vector<std::size_t>>& adj
+) {
+    const std::size_t n = weights.size();
+    if (n == 0 || adj.size() != n) return 0;
+
+    constexpr std::size_t NO_PARENT = std::numeric_limits<std::size_t>::max();
+    std::vector<std::size_t> parent(n, NO_PARENT);
+    std::vector<std::size_t> order;
+    order.reserve(n);
+    order.push_back(0);
+
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        const std::size_t u = order[i];
+        for (std::size_t v : adj[u]) {
+            if (v == parent[u]) continue;
+            parent[v] = u;
+            order.push_back(v);
+        }
+    }
+
+    std::vector<std::array<std::int64_t, 2>> dp(n, {0, 0});
+    for (std::size_t idx = order.size(); idx-- > 0;) {
+        const std::size_t u = order[idx];
+        dp[u][0] = 0;
+        dp[u][1] = static_cast<std::int64_t>(weights[u]);
+        for (std::size_t v : adj[u]) {
+            if (v == parent[u]) continue;
+            dp[u][0] += std::max(dp[v][0], dp[v][1]);
+            dp[u][1] += dp[v][0];
+        }
+    }
+    return std::max(dp[0][0], dp[0][1]);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 15. count_coin_ways (Modular Counting)
+% Precondition: coins holds distinct positive denominations (<= 0 skipped).
+% Reduces every addition modulo MOD = 1'000'000'007 to avoid 64-bit overflow.
+% ----------------------------------------------------------------------------
+\subsection{Coin Change: Modular Combination Counting}
+Iterates coins in the outer loop so each unordered combination is counted once, reducing every sum modulo $10^9 + 7$. \textbf{Watch this line:} subtracting \texttt{MOD} whenever \texttt{dp[idx] >= MOD} keeps all values in $[0, \texttt{MOD} - 1]$ without overflow or integer division.
+
+\begin{lstlisting}[caption={Coin Change combination count modulo $10^9 + 7$}]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+// Precondition: coins contains distinct positive denominations.
+[[nodiscard]] std::int64_t count_coin_ways(std::span<const int> coins, int amount) {
+    if (amount < 0) return 0;
+    constexpr std::int64_t MOD = 1'000'000'007;
+
+    std::vector<std::int64_t> dp(static_cast<std::size_t>(amount) + 1, 0);
+    dp[0] = 1;
+
+    for (int coin : coins) {
+        if (coin <= 0 || coin > amount) continue;
+        for (int a = coin; a <= amount; ++a) {
+            const auto idx = static_cast<std::size_t>(a);
+            const auto prev = static_cast<std::size_t>(a - coin);
+            dp[idx] += dp[prev];
+            if (dp[idx] >= MOD) dp[idx] -= MOD;
+        }
+    }
+    return dp[static_cast<std::size_t>(amount)];
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% 16. get_min_coins (Parent-Pointer Reconstruction with std::optional)
+% Returns std::vector<int>{} for amount == 0, std::nullopt if unreachable or < 0.
+% ----------------------------------------------------------------------------
+\subsection{Coin Change: Minimum Coins with Parent Reconstruction}
+Records the coin that achieved each minimum count in \texttt{parent[a]} and walks backward from \texttt{amount} to $0$. \textbf{Watch this line:} returning \texttt{std::optional<std::vector<int>>} cleanly separates an exact zero-coin solution (\texttt{amount == 0} $\to$ empty vector) from an impossible target (\texttt{std::nullopt}).
+
+\begin{lstlisting}[caption={Minimum Coin Change with parent-pointer reconstruction and \texttt{std::optional}}]
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::optional<std::vector<int>> get_min_coins(
+    std::span<const int> coins,
+    int amount
+) {
+    if (amount < 0) return std::nullopt;
+    if (amount == 0) return std::vector<int>{};
+
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+    const auto sz = static_cast<std::size_t>(amount) + 1;
+    std::vector<std::int64_t> dp(sz, INF);
+    std::vector<int> parent(sz, -1);
+    dp[0] = 0;
+
+    for (int a = 1; a <= amount; ++a) {
+        const auto idx = static_cast<std::size_t>(a);
+        for (int coin : coins) {
+            if (coin <= 0 || coin > a) continue;
+            const auto prev = static_cast<std::size_t>(a - coin);
+            if (dp[prev] < INF && dp[prev] + 1 < dp[idx]) {
+                dp[idx] = dp[prev] + 1;
+                parent[idx] = coin;
+            }
+        }
+    }
+
+    if (dp[static_cast<std::size_t>(amount)] >= INF) return std::nullopt;
+
+    std::vector<int> result;
+    int curr = amount;
+    while (curr > 0) {
+        const int chosen = parent[static_cast<std::size_t>(curr)];
+        result.push_back(chosen);
+        curr -= chosen;
+    }
+    return result;
+}
+\end{lstlisting}

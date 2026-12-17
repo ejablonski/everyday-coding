@@ -1,0 +1,634 @@
+% ============================================================================
+% Module 06 (Dynamic Programming) — Stage 3A Verified Diagrams
+% Canonical TikZ libraries ONLY: arrows.meta, positioning, decorations.pathreplacing
+% All labels prefixed with fig:m06_* for compendium compatibility.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% FIGURE 2 (FIXED): Coin Change Loop-Order Comparison
+% Placement: Section 2.3a (Coin Change — Counting Ways)
+% Fixes applied:
+%   - Prefixed label to fig:m06_dp_coin_loop_order
+%   - Added explicit one-line loop body in both panels (with a >= c guard on right)
+%   - Added \raggedright in narrow explanation blocks to prevent awkward hyphenation
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cbox/.style={draw=codeframe, fill=white, thick, minimum width=1.12cm, minimum height=0.54cm, font=\scriptsize\ttfamily, align=center},
+    hbox/.style={draw=primaryblue!50, fill=primaryblue!10, thick, minimum width=1.12cm, minimum height=0.52cm, font=\scriptsize\bfseries\ttfamily, text=primaryblue, align=center},
+    gbox/.style={draw=codegreen, fill=codegreen!15, line width=1.2pt, minimum width=1.12cm, minimum height=0.54cm, font=\scriptsize\bfseries\ttfamily, text=codegreen, align=center},
+    bbox/.style={draw=primaryblue, fill=primaryblue!14, line width=1.2pt, minimum width=1.12cm, minimum height=0.54cm, font=\scriptsize\bfseries\ttfamily, text=primaryblue, align=center}
+]
+    % Outer container
+    \draw[draw=codeframe, fill=codebg, rounded corners=4pt, thick] (0.0, -3.75) rectangle (15.4, 4.05);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, 3.82) {Coin Change Counting Ways: Coins $\{1, 2\}$, Target $A = 3$ (Loop-Order Comparison)};
+
+    % --- Left Panel: Combinations (Outer = Coins) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.25, -3.48) rectangle (7.55, 3.18);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=codegreen] at (0.45, 2.98) {Combinations (Outer = Coins, Inner = Amount)};
+    \node[anchor=north west, font=\tiny\ttfamily, text=codeink, align=left] at (0.45, 2.52) {%
+        for (int c : \{1, 2\}) for (int a = c; a <= 3; ++a)\\
+        \hspace*{1.2em}dp[a] += dp[a - c];%
+    };
+
+    % Mini grid headers
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (2.15, 1.40) {Stage};
+    \foreach \j in {0,1,2,3} {
+        \pgfmathsetmacro{\cx}{2.85 + \j * 1.18}
+        \node[hbox] at (\cx, 1.40) {a=\j};
+    }
+
+    % Row 0: Init
+    \node[anchor=east, font=\scriptsize, text=codegray] at (2.15, 0.76) {Init:};
+    \foreach \j/\v in {0/1, 1/0, 2/0, 3/0} {
+        \node[cbox] at (2.85 + \j*1.18, 0.76) {\v};
+    }
+
+    % Row 1: After Coin 1
+    \node[anchor=east, font=\scriptsize, text=primaryblue] at (2.15, 0.12) {+ Coin 1:};
+    \foreach \j/\v in {0/1, 1/1, 2/1, 3/1} {
+        \node[cbox] at (2.85 + \j*1.18, 0.12) {\v};
+    }
+
+    % Row 2: After Coin 2
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegreen] at (2.15, -0.52) {+ Coin 2:};
+    \node[cbox] at (2.85, -0.52) {1};
+    \node[cbox] at (4.03, -0.52) {1};
+    \node[cbox] at (5.21, -0.52) {2};
+    \node[gbox] at (6.39, -0.52) {2};
+
+    % Explanation
+    \draw[draw=codeframe!60] (0.45, -1.10) -- (7.35, -1.10);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (0.45, -1.24) {%
+        \raggedright
+        \textbf{Result:} $\texttt{dp[3]} = \mathbf{2}$ ways: \texttt{\{1+1+1\}} and \texttt{\{1+2\}}.\\[3pt]
+        All \texttt{1}-coins finish \emph{before} any \texttt{2}-coin is added, so coins are always chosen in non-decreasing order. \texttt{2+1} is \textbf{never} double-counted!%
+    };
+
+    % --- Right Panel: Permutations (Outer = Amount) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (7.85, -3.48) rectangle (15.15, 3.18);
+    \node[anchor=north west, font=\footnotesize\bfseries, text=primaryblue] at (8.05, 2.98) {Permutations (Outer = Amount, Inner = Coins)};
+    \node[anchor=north west, font=\tiny\ttfamily, text=codeink, align=left] at (8.05, 2.52) {%
+        for (int a = 1; a <= 3; ++a) for (int c : \{1, 2\})\\
+        \hspace*{1.2em}if (a >= c) dp[a] += dp[a - c];%
+    };
+
+    % Mini trace table
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (9.75, 1.40) {Amount};
+    \node[hbox, minimum width=1.18cm] at (10.50, 1.40) {dp[a]};
+    \node[hbox, minimum width=3.45cm] at (13.06, 1.40) {Ordered Sequences Formed};
+
+    \node[anchor=east, font=\scriptsize, text=codegray] at (9.75, 0.76) {a = 0:};
+    \node[cbox, minimum width=1.18cm] at (10.50, 0.76) {1};
+    \node[cbox, minimum width=3.45cm] at (13.06, 0.76) {()};
+
+    \node[anchor=east, font=\scriptsize, text=codeink] at (9.75, 0.12) {a = 1:};
+    \node[cbox, minimum width=1.18cm] at (10.50, 0.12) {1};
+    \node[cbox, minimum width=3.45cm] at (13.06, 0.12) {1};
+
+    \node[anchor=east, font=\scriptsize, text=codeink] at (9.75, -0.52) {a = 2:};
+    \node[cbox, minimum width=1.18cm] at (10.50, -0.52) {2};
+    \node[cbox, minimum width=3.45cm] at (13.06, -0.52) {1+1,\; 2};
+
+    \node[anchor=east, font=\scriptsize\bfseries, text=primaryblue] at (9.75, -1.16) {a = 3:};
+    \node[bbox, minimum width=1.18cm] at (10.50, -1.16) {3};
+    \node[bbox, minimum width=3.45cm] at (13.06, -1.16) {1+1+1,\; 2+1,\; 1+2};
+
+    \draw[draw=codeframe!60] (8.05, -1.72) -- (14.95, -1.72);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.05, -1.86) {%
+        \raggedright
+        \textbf{Result:} $\texttt{dp[3]} = \mathbf{3}$ ways: \texttt{dp[2]} appends \texttt{+1} (\texttt{1+1+1, 2+1}), and \texttt{dp[1]} appends \texttt{+2} (\texttt{1+2}).\\[2pt]
+        \mbox{Order \textbf{matters}!}%
+    };
+\end{tikzpicture}
+\caption{Loop-order dependence in Coin Change counting ways ($C = \{1, 2\}$, $A = 3$). Outer-coin iteration enforces sorted combinations ($\texttt{dp[3]} = 2$); outer-amount iteration counts all ordered permutations ($\texttt{dp[3]} = 3$).}
+\label{fig:m06_dp_coin_loop_order}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 4 (FIXED): LCS 2D Matrix & Reconstruction
+% Placement: Section 2.6a (Longest Common Subsequence)
+% Fixes applied:
+%   - Prefixed label to fig:m06_dp_lcs_matrix
+%   - Reduced right-panel text width by 0.25cm (6.95cm -> 6.70cm) with \raggedright
+%     for clean right-edge breathing room
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cell/.style={draw=codeframe, fill=white, thick, minimum width=0.90cm, minimum height=0.54cm, font=\scriptsize\ttfamily, align=center},
+    matchCell/.style={draw=codegreen, fill=codegreen!18, line width=1.2pt, minimum width=0.90cm, minimum height=0.54cm, font=\scriptsize\bfseries\ttfamily, text=codegreen, align=center},
+    headCell/.style={draw=primaryblue!55, fill=primaryblue!10, thick, minimum width=0.90cm, minimum height=0.54cm, font=\scriptsize\bfseries\ttfamily, text=primaryblue, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Outer container
+    \draw[card] (0.0, -4.95) rectangle (15.4, 4.35);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, 4.12) {LCS 2D Matrix \& Reconstruction: $S_1 = \texttt{"ABCDE"}$ vs.\ $S_2 = \texttt{"ACE"}$ (LCS $= \texttt{"ACE"}$, Length $= 3$)};
+
+    % --- Left Panel: 2D Matrix (x: 0.25 to 7.45) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.25, -4.65) rectangle (7.45, 3.48);
+
+    % Column Headers (S2: \emptyset, A, C, E)
+    \node[font=\tiny\bfseries, text=primaryblue] at (4.25, 3.24) {String $S_2$ (columns $j$)};
+    \foreach \j/\ch in {0/$\emptyset$, 1/A, 2/C, 3/E} {
+        \node[headCell] at (2.42 + \j*1.24, 2.74) {\ch};
+    }
+
+    % Row Headers (S1: \emptyset, A, B, C, D, E)
+    \node[font=\tiny\bfseries, text=primaryblue, rotate=90] at (0.52, 0.05) {String $S_1$ (rows $i$)};
+    \foreach \i/\ch in {0/$\emptyset$, 1/A, 2/B, 3/C, 4/D, 5/E} {
+        \node[headCell] at (1.18, 2.00 - \i*0.78) {\ch};
+    }
+
+    % Row 0 (\emptyset): 0, 0, 0, 0
+    \node[cell] (C00) at (2.42, 2.00) {0};
+    \node[cell] at (3.66, 2.00) {0};
+    \node[cell] at (4.90, 2.00) {0};
+    \node[cell] at (6.14, 2.00) {0};
+
+    % Row 1 (A): 0, 1*, 1, 1
+    \node[cell] at (2.42, 1.22) {0};
+    \node[matchCell] (C11) at (3.66, 1.22) {1};
+    \node[cell] at (4.90, 1.22) {1};
+    \node[cell] at (6.14, 1.22) {1};
+
+    % Row 2 (B): 0, 1, 1, 1
+    \node[cell] at (2.42, 0.44) {0};
+    \node[cell] (C21) at (3.66, 0.44) {1};
+    \node[cell] at (4.90, 0.44) {1};
+    \node[cell] at (6.14, 0.44) {1};
+
+    % Row 3 (C): 0, 1, 2*, 2
+    \node[cell] at (2.42, -0.34) {0};
+    \node[cell] at (3.66, -0.34) {1};
+    \node[matchCell] (C32) at (4.90, -0.34) {2};
+    \node[cell] at (6.14, -0.34) {2};
+
+    % Row 4 (D): 0, 1, 2, 2
+    \node[cell] at (2.42, -1.12) {0};
+    \node[cell] at (3.66, -1.12) {1};
+    \node[cell] (C42) at (4.90, -1.12) {2};
+    \node[cell] at (6.14, -1.12) {2};
+
+    % Row 5 (E): 0, 1, 2, 3*
+    \node[cell] at (2.42, -1.90) {0};
+    \node[cell] at (3.66, -1.90) {1};
+    \node[cell] at (4.90, -1.90) {2};
+    \node[matchCell] (C53) at (6.14, -1.90) {3};
+
+    % Clean Backtracking Arrows with crisp white-backed pills
+    \draw[-{Stealth[length=4.5pt]}, line width=1.4pt, primaryblue, shorten <=1pt, shorten >=1pt] (C53.north west) -- (C42.south east)
+        node[midway, fill=white, inner sep=1pt, font=\tiny\bfseries, text=primaryblue] {'E'};
+    \draw[-{Stealth[length=4.5pt]}, line width=1.1pt, codegray, dashed, shorten <=1pt, shorten >=1pt] (C42.north) -- (C32.south);
+    \draw[-{Stealth[length=4.5pt]}, line width=1.4pt, primaryblue, shorten <=1pt, shorten >=1pt] (C32.north west) -- (C21.south east)
+        node[midway, fill=white, inner sep=1pt, font=\tiny\bfseries, text=primaryblue] {'C'};
+    \draw[-{Stealth[length=4.5pt]}, line width=1.1pt, codegray, dashed, shorten <=1pt, shorten >=1pt] (C21.north) -- (C11.south);
+    \draw[-{Stealth[length=4.5pt]}, line width=1.4pt, primaryblue, shorten <=1pt, shorten >=1pt] (C11.north west) -- (C00.south east)
+        node[midway, fill=white, inner sep=1pt, font=\tiny\bfseries, text=primaryblue] {'A'};
+
+    % Clean contained legend inside left panel
+    \draw[draw=codeframe!60] (0.48, -2.42) -- (7.22, -2.42);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.55cm] at (0.48, -2.56) {%
+        \raggedright
+        {\color{codegreen}\textbf{Green cells:}} Character match ($+1$ from top-left).\\[2pt]
+        {\color{primaryblue}\textbf{Solid blue arrows:}} Record matched char (\texttt{'E'}, \texttt{'C'}, \texttt{'A'}) $\to$ reverse to \texttt{"ACE"}.\\[2pt]
+        {\color{codegray}\textbf{Dashed arrows:}} Mismatch step to max neighbor.%
+    };
+
+    % --- Right Panel: Rules & Complexity (x: 7.70 to 15.15) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (7.70, -4.65) rectangle (15.15, 3.48);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (7.95, 3.24) {Transition Invariants \& Reconstruction:};
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.70cm] at (7.95, 2.72) {%
+        \raggedright
+        \textbf{1. Diagonal Match Transition:}\\[3pt]
+        \texttt{if (S1[i-1] == S2[j-1]):}\\
+        \hspace*{1em}$\texttt{dp[i][j]} = \texttt{dp[i-1][j-1]} + 1$\\[3pt]
+        Both prefixes match on their last character, extending the shorter LCS by $1$.%
+    };
+
+    \draw[draw=codeframe!60] (7.95, 0.72) -- (14.90, 0.72);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.70cm] at (7.95, 0.54) {%
+        \raggedright
+        \textbf{2. Mismatch Max Transition:}\\[3pt]
+        $\texttt{dp[i][j]} = \max\big(\texttt{dp[i-1][j]},\; \texttt{dp[i][j-1]}\big)$\\[3pt]
+        Keep whichever prefix drop---skipping $S_1[i-1]$ (up) or $S_2[j-1]$ (left)---retains a longer match.%
+    };
+
+    \draw[draw=codeframe!60] (7.95, -1.16) -- (14.90, -1.16);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.70cm] at (7.95, -1.34) {%
+        \raggedright
+        \textbf{3. Backtracking Reconstruction:}\\[3pt]
+        $\bullet$ Start at $(M, N)$. On a match, emit the char and step diagonally to $(i-1, j-1)$.\\
+        $\bullet$ On a mismatch, step to the larger of $(i-1, j)$ or $(i, j-1)$.\\
+        $\bullet$ Reverse collected chars in $O(M + N)$ time.%
+    };
+
+    \draw[draw=codeframe!60] (7.95, -3.96) -- (14.90, -3.96);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue, align=left, text width=6.70cm] at (7.95, -4.12) {%
+        Time: $O(M \cdot N)$ \quad|\quad Space: $O(\min(M, N))$ (length)%
+    };
+\end{tikzpicture}
+\caption{Longest Common Subsequence (LCS) 2D state matrix and backward reconstruction path. Green cells mark matched characters; solid blue diagonal arrows recover \texttt{"ACE"} in $O(M + N)$ time.}
+\label{fig:m06_dp_lcs_matrix}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 5 (FIXED): 0/1 Knapsack 2D Dependencies & 1D Reverse Loop
+% Placement: Section 2.7 (The Knapsack Family)
+% Fixes applied:
+%   - Prefixed label to fig:m06_dp_knapsack_reverse
+%   - Shifted 2D lattice cells left so "Skip i: dp[i-1][w]" has clean right padding
+%   - Added explicit w >= w_i guard in the recurrence
+%   - Reduced right-panel text width by 0.25cm (6.90cm -> 6.65cm) with \raggedright
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cell/.style={draw=codeframe, fill=white, thick, minimum width=1.08cm, minimum height=0.60cm, font=\scriptsize\ttfamily, align=center},
+    hiCell/.style={draw=primaryblue, fill=primaryblue!14, line width=1.2pt, minimum width=1.08cm, minimum height=0.60cm, font=\scriptsize\bfseries, text=primaryblue, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Outer container
+    \draw[card] (0.0, -4.55) rectangle (15.4, 4.55);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, 4.30) {0/1 Knapsack Dynamics: 2D State Dependencies and the 1D Reverse-Loop Invariant};
+
+    % --- Left Panel: 2D Dependency Lattice ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.25, -4.25) rectangle (7.55, 3.65);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.48, 3.42) {2D State Transition Dependency:};
+
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegray] at (0.48, 2.10) {Row $i-1$:};
+    \node[cell] (PrevSub) at (2.82, 2.10) {dp};
+    \node[above=2pt of PrevSub, font=\tiny\ttfamily, text=codegray] {cap $w - w_i$};
+
+    \node[cell] (PrevW) at (5.30, 2.10) {dp};
+    \node[above=2pt of PrevW, font=\tiny\ttfamily, text=codegray] {cap $w$};
+
+    \node[anchor=west, font=\scriptsize\bfseries, text=primaryblue] at (0.48, 0.40) {Row $i$:};
+    \node[hiCell] (CurrW) at (5.30, 0.40) {target};
+    \node[below=2pt of CurrW, font=\tiny\ttfamily\bfseries, text=primaryblue] {dp[i][w]};
+
+    % Decision arrows with clean right-side padding
+    \draw[-{Stealth[length=5pt]}, line width=1.3pt, codegray] (PrevW.south) -- (CurrW.north)
+        node[midway, right=4pt, font=\tiny\bfseries, text=codegray, align=left] {Skip $i$:\\$dp[i-1][w]$};
+
+    \draw[-{Stealth[length=5pt]}, line width=1.3pt, codegreen] (PrevSub.south east) -- (CurrW.north west)
+        node[midway, below left=1pt, font=\tiny\bfseries, text=codegreen, align=right] {Take $i$ ($w \ge w_i$):\\$dp[i-1][w-w_i] + v_i$};
+
+    \draw[draw=codeframe!60] (0.48, -0.62) -- (7.30, -0.62);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (0.48, -0.76) {%
+        \raggedright
+        \textbf{Recurrence Relation} (guard $w \ge w_i$; else $dp[i][w] = dp[i-1][w]$):\\[3pt]
+        $dp[i][w] = \max\Big(\underbrace{dp[i-1][w]}_{\text{Skip}},\; \underbrace{dp[i-1][w-w_i] + v_i}_{\text{Take (if } w \ge w_i\text{)}}\Big)$\\[5pt]
+        $\bullet$ \textbf{Time:} $O(N \cdot W)$ total cell evaluations.\\
+        $\bullet$ \textbf{2D Space:} $O(N \cdot W)$ full matrix (needed if reconstructing items directly without parent flags).%
+    };
+
+    % --- Right Panel: 1D Space Optimization & Traversal Direction ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (7.80, -4.25) rectangle (15.15, 3.65);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (8.02, 3.42) {Why 1D Array MUST Iterate in Reverse:};
+
+    \node[anchor=north west, font=\scriptsize\bfseries, text=red!70!black] at (8.02, 2.86) {Forward Loop ($w = w_i \dots W$) --- UNBOUNDED:};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.02, 2.45) {%
+        \raggedright
+        When computing $dp[w]$, $dp[w - w_i]$ was \emph{already updated} for item $i$. Item $i$ gets reused multiple times $\implies$ \textbf{Unbounded Knapsack!}\\[2pt]
+        \texttt{\scriptsize for (int w = w\_i; w <= W; ++w) // WRONG for 0/1!}%
+    };
+
+    \draw[draw=codeframe!60] (8.02, 0.62) -- (14.90, 0.62);
+
+    \node[anchor=north west, font=\scriptsize\bfseries, text=codegreen] at (8.02, 0.40) {Reverse Loop ($w = W \dots w_i$) --- STRICT 0/1:};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.02, -0.01) {%
+        \raggedright
+        Sweeping right-to-left guarantees $dp[w - w_i]$ still holds row $i - 1$. Item $i$ is selected \textbf{at most once}!\\[2pt]
+        \texttt{\scriptsize for (int w = W; w >= w\_i; {-}{-}w) // STRICT 0/1!}%
+    };
+
+    \draw[draw=codeframe!60] (8.02, -1.72) -- (14.90, -1.72);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.02, -1.90) {%
+        \raggedright
+        \textbf{Space Complexity Reduction:}\\[2pt]
+        $O(N \cdot W) \text{ matrix} \longrightarrow \mathbf{O(W)} \text{ single vector}$.\\
+        For $N = 10^3, W = 10^4$, memory drops from $40\text{ MB}$ to $40\text{ KB}$ ($1{,}000\times$ smaller), fitting cleanly inside L1 CPU cache.%
+    };
+\end{tikzpicture}
+\caption{0/1 Knapsack decision dynamics. Left: 2D skip and take arrows read strictly from row $i - 1$ (with the $w \ge w_i$ guard on taking item $i$). Right: sweeping capacity backward ($W$ down to $w_i$) preserves row $i - 1$ inside a single $O(W)$ array.}
+\label{fig:m06_dp_knapsack_reverse}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% NEW FIGURE: State-Machine DP (Stock Trading with 1-Day Cooldown)
+% Placement: Section 2 (State-Machine DP subsection, [B2b])
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    smrest/.style={draw=primaryblue, fill=primaryblue!10, line width=1.2pt, rounded corners=5pt, minimum width=2.35cm, minimum height=1.08cm, align=center, font=\footnotesize\bfseries, text=primaryblue},
+    smhold/.style={draw=accentteal, fill=accentteal!10, line width=1.2pt, rounded corners=5pt, minimum width=2.35cm, minimum height=1.08cm, align=center, font=\footnotesize\bfseries, text=accentteal},
+    smsold/.style={draw=accentamber, fill=accentamber!10, line width=1.2pt, rounded corners=5pt, minimum width=2.35cm, minimum height=1.08cm, align=center, font=\footnotesize\bfseries, text=accentamber},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Outer container
+    \draw[card] (0.0, -3.55) rectangle (15.4, 3.65);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, 3.42) {State-Machine DP: Stock Trading with 1-Day Cooldown (End-of-Day States)};
+
+    % --- Left Panel: 3-Node State Transition Diagram (x: 0.25 to 9.35) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.25, -3.28) rectangle (9.35, 2.78);
+
+    % Three state nodes
+    \node[smrest] (Rest) at (2.15, -1.25) {Rest\\[-1pt]{\scriptsize\normalfont\color{codegray}free to buy}};
+    \node[smhold] (Hold) at (4.80, 1.05) {Hold\\[-1pt]{\scriptsize\normalfont\color{codegray}owns 1 share}};
+    \node[smsold] (Sold) at (7.45, -1.25) {Sold\\[-1pt]{\scriptsize\normalfont\color{codegray}cooldown next}};
+
+    % Self-loop on Hold (top)
+    \draw[-{Stealth[length=5pt]}, line width=1.2pt, accentteal]
+        (Hold.112) .. controls (4.15, 2.45) and (5.45, 2.45) .. (Hold.68)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=accentteal] {Hold ($0$)};
+
+    % Self-loop on Rest (bottom)
+    \draw[-{Stealth[length=5pt]}, line width=1.2pt, codegray]
+        (Rest.248) .. controls (1.50, -2.65) and (2.80, -2.65) .. (Rest.292)
+        node[midway, below=2pt, font=\scriptsize\bfseries, text=codegray] {Rest ($0$)};
+
+    % Rest -> Hold: Buy (-p)
+    \draw[-{Stealth[length=5pt]}, line width=1.3pt, primaryblue, shorten <=2pt, shorten >=2pt]
+        (Rest.north east) -- (Hold.south west)
+        node[midway, above left=2pt, font=\scriptsize\bfseries, text=primaryblue] {Buy ($-p$)};
+
+    % Hold -> Sold: Sell (+p)
+    \draw[-{Stealth[length=5pt]}, line width=1.3pt, codegreen, shorten <=2pt, shorten >=2pt]
+        (Hold.south east) -- (Sold.north west)
+        node[midway, above right=2pt, font=\scriptsize\bfseries, text=codegreen] {Sell ($+p$)};
+
+    % Sold -> Rest: Cooldown (0)
+    \draw[-{Stealth[length=5pt]}, line width=1.3pt, accentamber, shorten <=2pt, shorten >=2pt]
+        (Sold.west) -- (Rest.east)
+        node[midway, below=3pt, font=\scriptsize\bfseries, text=accentamber] {Cooldown ($0$)};
+
+    % Forbidden shortcut note at bottom-right of left panel
+    \node[anchor=south east, font=\tiny, text=red!70!black, align=right] at (9.15, -3.12) {%
+        No \texttt{Sold} $\to$ \texttt{Hold} edge:\\1-day cooldown forbids instant rebuy%
+    };
+
+    % --- Right Panel: O(1) State Transitions & Base Cases (x: 9.60 to 15.15) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (9.60, -3.28) rectangle (15.15, 2.78);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (9.82, 2.55) {Daily Transitions (price $p$):};
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=5.05cm] at (9.82, 2.02) {%
+        \raggedright
+        Each state reads \textbf{incoming arrows} from the previous day:\\[5pt]
+        {\color{accentteal}\texttt{next\_hold}} $= \max(\texttt{hold},\; \texttt{rest} - p)$\\[3pt]
+        {\color{accentamber}\texttt{next\_sold}} $= \texttt{hold} + p$\\[3pt]
+        {\color{primaryblue}\texttt{next\_rest}} $= \max(\texttt{rest},\; \texttt{sold})$%
+    };
+
+    \draw[draw=codeframe!60] (9.82, -0.42) -- (14.92, -0.42);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=5.05cm] at (9.82, -0.60) {%
+        \raggedright
+        \textbf{Before Day 0 (Base Cases):}\\[3pt]
+        $\texttt{rest} = 0$,\quad $\texttt{hold} = -\infty$,\quad $\texttt{sold} = -\infty$\\[5pt]
+        \textbf{Final Answer (end of last day):}\\[3pt]
+        $\max(\texttt{rest},\; \texttt{sold})$ (end with no share).%
+    };
+
+    \draw[draw=codeframe!60] (9.82, -2.56) -- (14.92, -2.56);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (9.82, -2.74) {%
+        Time: $O(N)$ \quad|\quad Space: $O(1)$%
+    };
+\end{tikzpicture}
+\caption{State-Machine DP for Stock Trading with a 1-day cooldown. Each node represents the best profit ending a day in that state; every transition reads incoming arrows from the previous day, yielding an $O(N)$-time, $O(1)$-space update.}
+\label{fig:m06_state_machine}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% NEW FIGURE: Interval DP Diagonal-Wave Fill Order
+% Placement: Section 2.8 (Interval DP: Filling by Length, Not Row-by-Row)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    d1/.style={draw=codeframe, fill=white, thick, minimum width=1.18cm, minimum height=0.68cm, font=\scriptsize\ttfamily, align=center},
+    d2/.style={draw=primaryblue!55, fill=primaryblue!8, thick, minimum width=1.18cm, minimum height=0.68cm, font=\scriptsize\ttfamily, text=primaryblue, align=center},
+    d3/.style={draw=accentteal!65, fill=accentteal!12, thick, minimum width=1.18cm, minimum height=0.68cm, font=\scriptsize\ttfamily, text=accentteal, align=center},
+    d4/.style={draw=codegreen, fill=codegreen!16, line width=1.3pt, minimum width=1.18cm, minimum height=0.68cm, font=\scriptsize\bfseries\ttfamily, text=codegreen, align=center},
+    dead/.style={draw=codeframe!45, fill=codebg, dashed, minimum width=1.18cm, minimum height=0.68cm, font=\scriptsize, text=codegray!60, align=center},
+    head/.style={draw=primaryblue!55, fill=primaryblue!10, thick, minimum width=1.18cm, minimum height=0.52cm, font=\scriptsize\bfseries\ttfamily, text=primaryblue, align=center},
+    rhead/.style={draw=primaryblue!55, fill=primaryblue!10, thick, minimum width=0.88cm, minimum height=0.68cm, font=\scriptsize\bfseries\ttfamily, text=primaryblue, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Outer container
+    \draw[card] (0.0, -4.65) rectangle (15.4, 4.30);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, 4.06) {Interval DP Fill Order: Diagonal Waves by Subproblem Length ($N = 4$)};
+
+    % --- Left Panel: 4x4 Upper-Triangular Matrix (x: 0.25 to 8.45) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.25, -4.35) rectangle (8.45, 3.42);
+
+    % Column headers (R = 0..3) — raised slightly for crisp clearance above curved arrow
+    \node[font=\tiny\bfseries, text=primaryblue] at (5.00, 3.18) {Right endpoint $R$ (columns)};
+    \foreach \r in {0,1,2,3} {
+        \node[head] at (2.75 + \r*1.50, 2.70) {R=\r};
+    }
+
+    % Row headers (L = 0..3)
+    \node[font=\tiny\bfseries, text=primaryblue, rotate=90] at (0.55, 0.35) {Left endpoint $L$ (rows)};
+    \foreach \l in {0,1,2,3} {
+        \node[rhead] at (1.32, 1.72 - \l*0.92) {L=\l};
+    }
+
+    % Row L = 0
+    \node[d1] (M00) at (2.75, 1.72) {[0,0]\\[-2pt]{\tiny len=1}};
+    \node[d2] (M01) at (4.25, 1.72) {[0,1]\\[-2pt]{\tiny len=2}};
+    \node[d3] (M02) at (5.75, 1.72) {[0,2]\\[-2pt]{\tiny len=3}};
+    \node[d4] (M03) at (7.25, 1.72) {[0,3]\\[-2pt]{\tiny len=4}};
+
+    % Row L = 1
+    \node[dead] (M10) at (2.75, 0.80) {---};
+    \node[d1] (M11) at (4.25, 0.80) {[1,1]\\[-2pt]{\tiny len=1}};
+    \node[d2] (M12) at (5.75, 0.80) {[1,2]\\[-2pt]{\tiny len=2}};
+    \node[d3] (M13) at (7.25, 0.80) {[1,3]\\[-2pt]{\tiny len=3}};
+
+    % Row L = 2
+    \node[dead] (M20) at (2.75, -0.12) {---};
+    \node[dead] (M21) at (4.25, -0.12) {---};
+    \node[d1] (M22) at (5.75, -0.12) {[2,2]\\[-2pt]{\tiny len=1}};
+    \node[d2] (M23) at (7.25, -0.12) {[2,3]\\[-2pt]{\tiny len=2}};
+
+    % Row L = 3
+    \node[dead] (M30) at (2.75, -1.04) {---};
+    \node[dead] (M31) at (4.25, -1.04) {---};
+    \node[dead] (M32) at (5.75, -1.04) {---};
+    \node[d1] (M33) at (7.25, -1.04) {[3,3]\\[-2pt]{\tiny len=1}};
+
+    % Dependency arrows into [0,3] for split k = 1: left [0,1] and below [2,3]
+    \draw[-{Stealth[length=4.5pt]}, line width=1.35pt, primaryblue]
+        (M01.north) .. controls (5.00, 2.34) and (6.50, 2.34) .. (M03.north west)
+        node[midway, fill=white, inner sep=1pt, font=\tiny\bfseries, text=primaryblue] {left $[L,k]$};
+
+    \draw[-{Stealth[length=4.5pt]}, line width=1.35pt, accentteal]
+        (M23.east) .. controls (8.18, 0.45) and (8.18, 1.18) .. (M03.east)
+        node[midway, fill=white, inner sep=1pt, font=\tiny\bfseries, text=accentteal, rotate=90] {below $[k+1,R]$};
+
+    % Diagonal wave indicator arrow below lower triangle
+    \draw[-{Stealth[length=5pt]}, line width=1.2pt, codegray] (2.15, -1.80) -- (7.80, -1.80);
+    \node[font=\scriptsize\bfseries, text=codegray, fill=white, inner sep=2pt] at (4.98, -1.80) {Wave order: \texttt{len = 1} $\to$ \texttt{2} $\to$ \texttt{3} $\to$ \texttt{4}};
+
+    % Legend inside left panel
+    \draw[draw=codeframe!60] (0.48, -2.26) -- (8.22, -2.26);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=7.55cm] at (0.48, -2.42) {%
+        \raggedright
+        Example split $k = 1$ for target \textbf{\color{codegreen}\texttt{[0,3]}}: merges {\color{primaryblue}\textbf{\texttt{[0,1]}}} (same row, left) with {\color{accentteal}\textbf{\texttt{[2,3]}}} (same column, \textbf{two rows below}). Both live on shorter diagonals!\\[3pt]
+        Dashed cells ($L > R$) are invalid empty intervals (never read).%
+    };
+
+    % --- Right Panel: Why Row-Major Fails & Canonical Loops (x: 8.70 to 15.15) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (8.70, -4.35) rectangle (15.15, 3.42);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (8.92, 3.18) {Why Standard Row-Major Loops Fail:};
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=5.95cm] at (8.92, 2.66) {%
+        \raggedright
+        {\color{red!70!black}\textbf{Row-major bug:}} Filling row $L = 0$ left-to-right tries to read \texttt{dp[2][3]} (row $2$, \emph{below} row $0$) before row $2$ has ever been computed!%
+    };
+
+    \draw[draw=codeframe!60] (8.92, 1.24) -- (14.92, 1.24);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=5.95cm] at (8.92, 1.06) {%
+        \raggedright
+        \textbf{Fix: Sweep by Interval Length \texttt{len}:}\\[4pt]
+        \texttt{\scriptsize for (int len = 2; len <= N; ++len)}\\
+        \texttt{\scriptsize \hspace*{0.8em}for (int L = 0; L + len - 1 < N; ++L) \{}\\
+        \texttt{\scriptsize \hspace*{1.6em}int R = L + len - 1;}\\
+        \texttt{\scriptsize \hspace*{1.6em}for (int k = L; k < R; ++k)}\\
+        \texttt{\scriptsize \hspace*{2.4em}dp[L][R] = min(dp[L][R],}\\
+        \texttt{\scriptsize \hspace*{3.2em}dp[L][k] + dp[k+1][R] + cost);}\\
+        \texttt{\scriptsize \hspace*{0.8em}\}}%
+    };
+
+    \draw[draw=codeframe!60] (8.92, -2.18) -- (14.92, -2.18);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=5.95cm] at (8.92, -2.34) {%
+        \raggedright
+        \textbf{Alternative:} Loop $L$ \emph{bottom-up} ($N-1 \to 0$) and $R$ left-to-right ($L+1 \to N-1$), so both left and below cells are already ready.%
+    };
+
+    \draw[draw=codeframe!60] (8.92, -3.66) -- (14.92, -3.66);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (8.92, -3.84) {%
+        Time: $O(N^3)$ \quad|\quad Space: $O(N^2)$%
+    };
+\end{tikzpicture}
+\caption{Interval DP diagonal-wave fill order for $N = 4$. Evaluating \texttt{dp[L][R]} reads shorter intervals to its left (\texttt{[L, k]}) and below (\texttt{[k+1, R]}), so diagonals must be filled in increasing order of length $\texttt{len} = 1, 2, \dots, N$.}
+\label{fig:m06_interval_diag}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% NEW FIGURE: 2D-to-1D Rolling-Array Dependency Stencils
+% Placement: Section 2.9 (Space Optimization / Rolling Arrays)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    scell/.style={draw=codeframe, fill=white, thick, minimum width=0.92cm, minimum height=0.52cm, font=\tiny\ttfamily, align=center},
+    sread/.style={draw=primaryblue!70, fill=primaryblue!10, thick, minimum width=0.92cm, minimum height=0.52cm, font=\tiny\bfseries\ttfamily, text=primaryblue, align=center},
+    starget/.style={draw=codegreen, fill=codegreen!16, line width=1.2pt, minimum width=0.92cm, minimum height=0.52cm, font=\tiny\bfseries\ttfamily, text=codegreen, align=center},
+    swarn/.style={draw=accentamber, fill=accentamber!12, thick, minimum width=0.92cm, minimum height=0.52cm, font=\tiny\bfseries\ttfamily, text=accentamber, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Outer container
+    \draw[card] (0.0, -3.70) rectangle (15.4, 3.65);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, 3.42) {The Dependency-Arrow Test: How Stencil Geometry Dictates 1D Rolling Direction};
+
+    % ========================================================================
+    % PANEL 1: Grid DP (Top + Left -> Forward 1D)   [x: 0.25 .. 5.05]
+    % ========================================================================
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.25, -3.42) rectangle (5.05, 2.78);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=codegreen] at (0.45, 2.58) {1. Grid DP (Top + Left)};
+
+    % Stencil 2x2
+    \node[anchor=east, font=\tiny\bfseries, text=codegray] at (1.52, 1.66) {Row $i-1$:};
+    \node[scell] (G00) at (2.15, 1.66) {---};
+    \node[sread] (G01) at (3.65, 1.66) {Top};
+
+    \node[anchor=east, font=\tiny\bfseries, text=primaryblue] at (1.52, 0.62) {Row $i$:};
+    \node[sread] (G10) at (2.15, 0.62) {Left};
+    \node[starget] (G11) at (3.65, 0.62) {curr};
+
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, primaryblue] (G01.south) -- (G11.north);
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, primaryblue] (G10.east) -- (G11.west);
+
+    % Sweep direction arrow + label cleanly above
+    \node[font=\tiny\bfseries, text=codegreen] at (2.65, -0.10) {1D Sweep: Forward ($j = 1 \to N$)};
+    \draw[-{Stealth[length=5.5pt]}, line width=1.5pt, codegreen] (0.85, -0.40) -- (4.45, -0.40);
+
+    \draw[draw=codeframe!60] (0.45, -0.74) -- (4.85, -0.74);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=4.25cm] at (0.45, -0.90) {%
+        \raggedright
+        \textbf{Reads:} Old \texttt{dp[j]} (Top) and freshly updated \texttt{dp[j-1]} (Left).\\[3pt]
+        \textbf{Verdict:} \textbf{\color{codegreen}1 single array}, swept \textbf{left-to-right}. Left is ready; Top is not yet overwritten.%
+    };
+
+    % ========================================================================
+    % PANEL 2: 0/1 Knapsack (Top + Top-Left -> Backward 1D)  [x: 5.30 .. 10.10]
+    % ========================================================================
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (5.30, -3.42) rectangle (10.10, 2.78);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (5.50, 2.58) {2. 0/1 Knapsack (Top + Top-Left)};
+
+    % Stencil 2x2
+    \node[anchor=east, font=\tiny\bfseries, text=codegray] at (6.57, 1.66) {Row $i-1$:};
+    \node[sread] (K00) at (7.20, 1.66) {Top-L};
+    \node[sread] (K01) at (8.70, 1.66) {Top};
+
+    \node[anchor=east, font=\tiny\bfseries, text=primaryblue] at (6.57, 0.62) {Row $i$:};
+    \node[scell] (K10) at (7.20, 0.62) {---};
+    \node[starget] (K11) at (8.70, 0.62) {curr};
+
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, primaryblue] (K01.south) -- (K11.north);
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, primaryblue] (K00.south east) -- (K11.north west);
+
+    % Sweep direction arrow (backward!) + label cleanly above
+    \node[font=\tiny\bfseries, text=primaryblue] at (7.70, -0.10) {1D Sweep: Backward ($w = W \to w_i$)};
+    \draw[-{Stealth[length=5.5pt]}, line width=1.5pt, primaryblue] (9.50, -0.40) -- (5.90, -0.40);
+
+    \draw[draw=codeframe!60] (5.50, -0.74) -- (9.90, -0.74);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=4.25cm] at (5.50, -0.90) {%
+        \raggedright
+        \textbf{Reads:} Old \texttt{dp[w]} (Top) and old \texttt{dp[w-w\_i]} (Top-Left).\\[3pt]
+        \textbf{Verdict:} \textbf{\color{primaryblue}1 single array}, swept \textbf{right-to-left} so smaller indices still hold row $i-1$.%
+    };
+
+    % ========================================================================
+    % PANEL 3: LCS / Edit Distance (All 3 -> Two Rows or prev_diag) [x: 10.35 .. 15.15]
+    % ========================================================================
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (10.35, -3.42) rectangle (15.15, 2.78);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=accentamber] at (10.55, 2.58) {3. LCS / Edit Dist.\ (All Three)};
+
+    % Stencil 2x2
+    \node[anchor=east, font=\tiny\bfseries, text=codegray] at (11.62, 1.66) {Row $i-1$:};
+    \node[swarn] (L00) at (12.25, 1.66) {Top-L};
+    \node[sread] (L01) at (13.75, 1.66) {Top};
+
+    \node[anchor=east, font=\tiny\bfseries, text=primaryblue] at (11.62, 0.62) {Row $i$:};
+    \node[sread] (L10) at (12.25, 0.62) {Left};
+    \node[starget] (L11) at (13.75, 0.62) {curr};
+
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, primaryblue] (L01.south) -- (L11.north);
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, primaryblue] (L10.east) -- (L11.west);
+    \draw[-{Stealth[length=4.5pt]}, line width=1.2pt, accentamber] (L00.south east) -- (L11.north west);
+
+    % Conflict / Solution banner (generous horizontal padding)
+    \draw[draw=accentamber!70, fill=accentamber!8, rounded corners=2pt, thick] (10.52, -0.50) rectangle (14.98, -0.02);
+    \node[font=\tiny\bfseries, text=accentamber] at (12.75, -0.26) {2 rows (\texttt{prev}/\texttt{curr}) or 1 row + \texttt{prev\_diag}};
+
+    \draw[draw=codeframe!60] (10.55, -0.74) -- (14.95, -0.74);
+    \node[anchor=north west, font=\scriptsize, align=left, text width=4.25cm] at (10.55, -0.90) {%
+        \raggedright
+        \textbf{Conflict:} Left needs forward sweep, which overwrites Top-Left before the next step!\\[3pt]
+        \textbf{Verdict:} Keep \textbf{\color{accentamber}2 rolling rows}, or sweep forward while caching \texttt{prev\_diag}.%
+    };
+\end{tikzpicture}
+\caption{The Dependency-Arrow Test for 2D-to-1D space compression. Drawing incoming arrows into \texttt{curr} immediately tells you whether a single forward sweep, a single backward sweep, or two rolling rows (or a saved \texttt{prev\_diag} scalar) is required.}
+\label{fig:m06_rolling_stencil}
+\end{figure}
