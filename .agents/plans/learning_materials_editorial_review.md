@@ -562,7 +562,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 - [x] **E2.2** `learning_materials/03.number_theory.tex` *(Completed 2026-12-11 — 36 → 49 pages, 0 errors, 0 warnings, `cpp_checked=9`, 16/16 Python math suites, 2 new TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E2.3** `learning_materials/04.sequences_and_series.tex` *(Completed 2026-12-13 — 34 → 54 pages, 0 errors, 0 warnings, `cpp_checked=5`, 50/50 Python math suites, 3 new + 2 fixed TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E2.4** `learning_materials/05.recursion_and_backtracking.tex` *(Completed 2026-12-14 — 29 → 50 pages, 0 errors, 0 warnings, `cpp_checked=14`, 16/16 Python math suites, 2 new + 3 upgraded/fixed TikZ/`forest` diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E2.5** `learning_materials/06.dynamic_programming.tex` *(+ Phase E2 boundary `--book` check)*
+- [x] **E2.5** `learning_materials/06.dynamic_programming.tex` *(Completed 2026-12-17 — 44 → 68 pages, 0 errors, 0 warnings, `cpp_checked=18`, 35/35 Python math checks, 3 new + 3 fixed TikZ diagrams, Phase E2 `--book` check passed, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 
 ### Phase E3: Core Problem-Solving Workhorses (Stage-Gated: 1 Stage / User Prompt)
 - [ ] **E3.1** `learning_materials/07.graph_algorithms.tex`
@@ -667,8 +667,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E2.2:** `03.number_theory.tex` | `DONE (2026-12-11)` | `DONE (2026-12-11)` | `DONE (2026-12-11)` | `DONE (2026-12-11)` |
 | **E2.3:** `04.sequences_and_series.tex` | `DONE (2026-12-13)` | `DONE (2026-12-13)` | `DONE (2026-12-13)` | `DONE (2026-12-13)` |
 | **E2.4:** `05.recursion_and_backtracking.tex` | `DONE (2026-12-14)` | `DONE (2026-12-14)` | `DONE (2026-12-14)` | `DONE (2026-12-14)` |
-| **E2.5 (NEXT):** `06.dynamic_programming.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E3.1:** `07.graph_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E2.5:** `06.dynamic_programming.tex` | `DONE (2026-12-17)` | `DONE (2026-12-17)` | `DONE (2026-12-17)` | `DONE (2026-12-17)` |
+| **E3.1 (NEXT):** `07.graph_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E3.2:** `08.binary_search.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E3.3:** `09.string_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E3.4:** `10.greedy_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

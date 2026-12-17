@@ -495,7 +495,7 @@ Imagine a street of houses holding cash $A = [2, 1, 1, 2]$, where an alarm goes 
 
 Before reaching for DP, test the two instincts every human tries first on a whiteboard:
 \begin{itemize}
-    \item \textbf{Instinct 1 (Greedy --- grab the biggest house):} Both endpoints hold $2$. Suppose you grab house $0$ ($2$); house $1$ is locked out; next you might grab house $2$ ($1$) or house $3$ ($2$). Worse, on $[2, 3, 2]$, greedy grabs the $3$ and wins, while on $[3, 4, 3]$, greedy grabs $4$ and loses to $3 + 3 = 6$!
+    \item \textbf{Instinct 1 (Greedy --- grab the biggest house):} On $[1, 3, 1]$, greedy grabs the $3$ and genuinely wins ($3 > 1 + 1$). Yet on $[2, 3, 2]$, grabbing the single largest house ($3$) locks out both neighbors and loses to $2 + 2 = \mathbf{4}$! Even on $[2, 1, 1, 2]$, greedy faces a tie at the endpoints and has no safe local rule.
     \item \textbf{Instinct 2 (Alternate even vs.\ odd houses):} On $[2, 1, 1, 2]$, robbing even indices $(0, 2)$ yields $2 + 1 = 3$, and robbing odd indices $(1, 3)$ yields $1 + 2 = 3$. Yet the true optimum skips \emph{two} houses in a row to rob houses $0$ and $3$ for $2 + 2 = \mathbf{4}$!
 \end{itemize}
 
@@ -755,8 +755,11 @@ Picture a delivery truck crossing an $M \times N$ city grid of one-way avenues: 
 Yet every route arriving at intersection $(i, j)$ came through one of only two doors: directly from \textbf{above} $(i - 1, j)$ or directly from the \textbf{left} $(i, j - 1)$. Merging all routes that reach $(i, j)$ into one cheapest total collapses billions of paths into $M \cdot N$ table cells (Figure~\ref{fig:m06_dp_2d_grid}).
 
 \begin{formulabox}[2D Grid Minimum Path Sum ($M, N \ge 1$)]
-$$\text{Base: } \texttt{dp[0][0]} = \text{cost}[0][0], \quad \texttt{dp[i][0]} = \texttt{dp[i-1][0]} + \text{cost}[i][0], \quad \texttt{dp[0][j]} = \texttt{dp[0][j-1]} + \text{cost}[0][j]$$
-$$\text{Interior ($i \ge 1,\; j \ge 1$): } \quad \texttt{dp[i][j]} = \text{cost}[i][j] + \min\big(\texttt{dp[i-1][j]},\; \texttt{dp[i][j-1]}\big)$$
+\begin{align*}
+    \text{Base:}\quad \texttt{dp[0][0]} &= \text{cost}[0][0], \qquad \texttt{dp[i][0]} = \texttt{dp[i-1][0]} + \text{cost}[i][0] \quad (i \ge 1), \\
+    \texttt{dp[0][j]} &= \texttt{dp[0][j-1]} + \text{cost}[0][j] \quad (j \ge 1), \\
+    \text{Interior:}\quad \texttt{dp[i][j]} &= \text{cost}[i][j] + \min\big(\texttt{dp[i-1][j]},\; \texttt{dp[i][j-1]}\big) \quad (i \ge 1,\; j \ge 1).
+\end{align*}
 \textbf{Read this as:} The top row can only be entered from the left, the left column only from above, and every interior intersection pays its own toll plus whichever entrance was cheaper.
 \end{formulabox}
 
@@ -1139,7 +1142,15 @@ Now suppose you want the minimum number of single-character \textbf{insertions},
 \end{enumerate}
 
 \begin{formulabox}[{Edit Distance Transition ($\texttt{dp[i][0]} = i$, $\texttt{dp[0][j]} = j$)}]
-$$\texttt{dp[i][j]} = \begin{cases} \texttt{dp[i - 1][j - 1]} & \text{if } S_1[i - 1] = S_2[j - 1], \\ 1 + \min\big(\texttt{dp[i - 1][j]},\; \texttt{dp[i][j - 1]},\; \texttt{dp[i - 1][j - 1]}\big) & \text{otherwise.} \end{cases}$$
+\[
+\texttt{dp[i][j]} = \begin{cases}
+    \texttt{dp[i-1][j-1]} & \text{if } S_1[i-1] = S_2[j-1], \\[4pt]
+    \begin{aligned}[t]
+        1 + \min\big(&\texttt{dp[i-1][j]},\; \texttt{dp[i][j-1]}, \\
+                     &\texttt{dp[i-1][j-1]}\big)
+    \end{aligned} & \text{otherwise.}
+\end{cases}
+\]
 \textbf{Read this as:} Matching characters are free; a mismatch costs $1$ edit plus the cheapest subproblem reached by deleting (up), inserting (left), or replacing (diagonal).
 \end{formulabox}
 
@@ -1291,7 +1302,7 @@ Trace a tiny minimax variant on $A = [2, 5, 1, 4]$ split into $k = 2$ contiguous
     \item $k = 1$ (one block = whole prefix): $\texttt{dp[1][1]} = 2$, $\texttt{dp[2][1]} = 7$, $\texttt{dp[3][1]} = 8$, $\texttt{dp[4][1]} = 12$.
     \item $k = 2$ at $i = 4$: test $j = 1$ ($\max(2, 5+1+4) = 10$), $j = 2$ ($\max(7, 1+4) = \mathbf{7}$), and $j = 3$ ($\max(8, 4) = 8$).
 \end{itemize}
-Winner: $\mathbf{7}$ via \texttt{[2, 5] | [1, 4]}! With $O(1)$ prefix-sum block costs, there are $O(N \cdot K)$ states and up to $O(N)$ choices of $j$ per state, giving $O(N^2 \cdot K)$ time and $O(N)$ rolling space (layer $k$ reads only layer $k - 1$). And if the number of blocks $k$ is \emph{unconstrained}---as in Minimum Palindrome Cuts---drop the second dimension completely: $\texttt{cuts[i]} = \min_{j < i,\; \text{is\_pal}[j][i-1]} (\texttt{cuts[j]} + 1)$!
+Winner: $\mathbf{7}$ via \texttt{[2, 5] | [1, 4]}! With $O(1)$ prefix-sum block costs, there are $O(N \cdot K)$ states and up to $O(N)$ choices of $j$ per state, giving $O(N^2 \cdot K)$ time and $O(N)$ rolling space (layer $k$ reads only layer $k - 1$). And if the number of blocks $k$ is \emph{unconstrained}---as in Minimum Palindrome Partitioning---drop the second dimension completely: define \texttt{pieces[i]} as the fewest palindromic pieces partitioning prefix $S[0 \dots i - 1]$, with base case $\texttt{pieces[0]} = 0$ and recurrence $\texttt{pieces[i]} = \min_{0 \le j < i,\; \text{is\_pal}[j][i-1]} (\texttt{pieces[j]} + 1)$ (then for $N \ge 1$, the minimum number of \emph{cuts} is $\texttt{pieces[N]} - 1$---or equivalently initialize $\texttt{cuts[0]} = -1$ so the first piece contributes $0$ cuts).
 
 \subsection{Interval DP and Weighted Interval Scheduling}
 \idxterm{Dynamic Programming!Interval DP}\idxterm{Weighted Interval Scheduling}
@@ -1617,7 +1628,18 @@ Define \texttt{dp[mask]} $=$ fewest sessions to complete the subset \texttt{mask
 \]
 How do you loop over \emph{only} the non-empty submasks of \texttt{mask} without scanning all $2^N$ integers? One famous line:
 \texttt{for (std::size\_t sub = mask; sub > 0; sub = (sub - 1) \& mask)}.
-Subtracting $1$ flips the lowest set bit to $0$ and turns all lower bits to $1$, and ANDing with \texttt{mask} immediately masks away every bit not in \texttt{mask}---walking strictly through all $2^{\text{popcount(mask)}} - 1$ non-empty submasks in descending order!
+Subtracting $1$ flips the lowest set bit to $0$ and turns all lower bits to $1$, and ANDing with \texttt{mask} immediately clears every bit that is $0$ in \texttt{mask}. Watch this binary trace on $\texttt{mask} = \texttt{0b1011}$ (bits $3, 1, 0$ ON; bit $2$ OFF):
+\[
+    \texttt{1011} \xrightarrow{-1\;\mathbin{\&}} \texttt{1010} \longrightarrow \texttt{1001} \longrightarrow \texttt{1000} \xrightarrow{\texttt{0111 \& 1011}} \texttt{0011} \longrightarrow \texttt{0010} \longrightarrow \texttt{0001} \longrightarrow \texttt{0000}\text{ (stop).}
+\]
+Notice the magic leap at \texttt{1000}: subtracting $1$ produces \texttt{0111}, and ANDing with \texttt{1011} instantly skips bit $2$ to land on \texttt{0011}, visiting strictly all $2^3 - 1 = \mathbf{7}$ non-empty submasks in descending order!
+
+Now trace the full DP on 3 tasks $\texttt{tasks} = [3, 1, 3]$ with $\texttt{session\_time} = 4$ (bit $0 \to 3$, bit $1 \to 1$, bit $2 \to 3$):
+\begin{itemize}
+    \item Single-task masks \texttt{0b001} ($3$), \texttt{0b010} ($1$), \texttt{0b100} ($3$) each fit in $1$ session ($\texttt{dp} = 1$).
+    \item Two-task masks: \texttt{0b011} ($\{3, 1\}$, sum $4 \le 4$) and \texttt{0b110} ($\{1, 3\}$, sum $4 \le 4$) each fit in $\mathbf{1}$ session ($\texttt{dp} = 1$), while \texttt{0b101} ($\{3, 3\}$, sum $6 > 4$) must peel off one task, giving $\texttt{dp[0b101]} = 1 + 1 = 2$.
+    \item Full mask \texttt{0b111} ($\{3, 1, 3\}$, sum $7 > 4$): peeling valid submask $\texttt{sub} = \texttt{0b011}$ ($\{3, 1\}$, sum $4$) leaves $\texttt{0b111 \^{} 0b011} = \texttt{0b100}$ ($\{3\}$), giving $\texttt{dp[0b100]} + 1 = 1 + 1 = \mathbf{2}$ sessions ($\{3, 1\}$ and $\{3\}$)---beating single-task peels like $\texttt{sub} = \texttt{0b010}$, which leaves \texttt{0b101} for $2 + 1 = 3$ sessions!
+\end{itemize}
 
 Why is the total work across all masks $O(3^N)$ instead of $O(4^N)$? Count every valid pair $(\texttt{mask}, \texttt{sub})$ with $\texttt{sub} \subseteq \texttt{mask}$ bit by bit! Each of the $N$ bits can be in only \textbf{3} states: (1) not in \texttt{mask}, (2) in \texttt{mask} but not in \texttt{sub}, or (3) in both \texttt{mask} and \texttt{sub}. By the Binomial Theorem, $\sum_{k = 0}^{N} \binom{N}{k} 2^k = (1 + 2)^N = \mathbf{3^N}$! At $N = 15$, $3^{15} \approx 1.43 \times 10^7$ operations finish in milliseconds.
 
@@ -1640,17 +1662,26 @@ Trace a 4-node tree rooted at $0$ (weight $10$) with children $1$ (weight $6$) a
 \end{enumerate}
 Answer: $\max(13, 18) = \mathbf{18}$ (pick nodes $0$ and $3$). To avoid recursion-stack overflow on deep skewed trees ($N = 10^5$), \texttt{tree\_max\_independent\_set} in Section~5 records a flat parent-before-child BFS \texttt{order} vector and loops \texttt{order} \textbf{backward}---guaranteeing every child is folded into its parent in $O(N)$ time and $O(N)$ space!
 
-\subsection{Solution Reconstruction, DP vs.\ Greedy, and Counting Modulo \texorpdfstring{$M$}{M}}
+\subsection{Solution Reconstruction: Parent Pointers vs.\ Table Walk-Back}
 
-\textbf{Reconstructing the Actual Optimal Choices:}
-Knowing the best score is $45$ is rarely enough---production systems usually want the actual route, diff, or coin list. Two clean patterns recover the choices in $O(\text{solution length})$ time:
-\begin{enumerate}
-    \item \textbf{Table Walk-Back (Zero Extra Arrays):} Keep the full DP table, start at the answer cell, and re-check which neighbor satisfied the transition. In \texttt{get\_lcs} (Section~5), starting at $(M, N)$: if \texttt{s1[i - 1] == s2[j - 1]}, emit the character and step diagonally to $(i - 1, j - 1)$; otherwise step toward the larger of \texttt{dp[i - 1][j]} or \texttt{dp[i][j - 1]}, then reverse the collected characters.
-    \item \textbf{Explicit \texttt{parent} Pointers:} Whenever a transition strictly improves \texttt{dp[s]}, record the exact winning move in \texttt{parent[s]}. In \texttt{get\_min\_coins} (Section~5), if $\texttt{dp[a - c]} + 1 < \texttt{dp[a]}$, save $\texttt{parent[a] = c}$, then walk \texttt{curr -= parent[curr]} from \texttt{amount} down to $0$. In \texttt{lis\_reconstruct}, \texttt{parent[i]} saves the previous element's index at the moment element $i$ lands in \texttt{tails}.
-\end{enumerate}
+Knowing that the optimal answer is $2$ coins or $45$ miles is rarely enough in real engineering---a cashier needs the actual coins to hand back, a diff tool needs the exact edit list, and a route planner needs the sequence of cities. Two clean patterns recover the winning choices in $O(\text{solution length})$ time:
 
-\textbf{DP vs.\ Greedy Showdown (When Local Choices Lie):}
-Greedy makes one irreversible locally optimal choice per step (see \modlink{m10}{Module~10}); Backtracking enumerates \emph{every} valid configuration (see \modlink{m05}{Module~05}). Never guess greedy without trying to break it on a 3-element counterexample first:
+\textbf{1. Explicit \texttt{parent} Pointers (Ideal for 1D and Space-Compressed DP):}
+Whenever a transition strictly improves \texttt{dp[s]}, record the exact winning move in a parallel array \texttt{parent[s]}. Watch \texttt{get\_min\_coins} (Section~5) run on coins $C = \{1, 3, 4\}$ with target $A = 6$:
+\begin{itemize}
+    \item \textbf{Forward fill:} Start with $\texttt{dp[0]} = 0,\; \texttt{parent[0]} = -1$. Sweeping $a = 1 \dots 6$ fills
+    $\texttt{dp} = [0, 1, 2, 1, 1, 2, \mathbf{2}]$ and $\texttt{parent} = [-1, 1, 1, \mathbf{3}, 4, 1, \mathbf{3}]$
+    (at $a = 6$, trying coin $1$ gives $\texttt{dp[5]} + 1 = 3$, then coin $3$ strictly improves it to $\texttt{dp[3]} + 1 = 2$, saving $\texttt{parent[6]} = 3$; coin $4$ gives $\texttt{dp[2]} + 1 = 3$ and does not beat $2$).
+    \item \textbf{Backward walk from $\texttt{curr} = 6$:} Read $\texttt{parent[6]} = 3$, emit coin $3$, and step to $6 - 3 = 3$. Next read $\texttt{parent[3]} = 3$, emit coin $3$, and step to $3 - 3 = 0$ (stop!).
+\end{itemize}
+Walking $6 \to 3 \to 0$ recovers the exact optimal coins \texttt{[3, 3]} in two hops! The same pattern powers \texttt{lis\_reconstruct} (Section~5), where \texttt{parent[i]} records the previous element's index at the exact moment card $i$ lands on a Patience Sorting pile.
+
+\textbf{2. Table Walk-Back (Zero Extra Arrays for 2D DP):}
+In 2D alignment DPs like LCS or Edit Distance, you do not need a separate \texttt{parent} matrix at all---keep the full $(M + 1) \times (N + 1)$ DP table, start at the answer cell $(M, N)$, and re-check which neighbor satisfied the transition. In \texttt{get\_lcs} (Section~5), if $\texttt{s1[i - 1] == s2[j - 1]}$, emit the matched character and step diagonally to $(i - 1, j - 1)$; otherwise step toward whichever of \texttt{dp[i - 1][j]} or \texttt{dp[i][j - 1]} is larger, then reverse the collected string. (Similarly, Edit Distance checks whether $(i, j)$ came from a free diagonal match or a $+1$ delete, insert, or replace.) Notice the classic space trade-off: rolling 1D arrays shrink memory to $O(\min(M, N))$ when you only want the numeric score, whereas full path reconstruction requires either keeping the 2D table or storing an explicit \texttt{parent} array.
+
+\subsection{DP vs.\ Greedy Showdown: When Local Choices Lie}
+
+Greedy algorithms make one irreversible, locally optimal choice at each step (see \modlink{m10}{Module~10}), whereas Backtracking exhaustively explores \emph{every} valid configuration (see \modlink{m05}{Module~05}). Greedy is wonderfully fast when it works, so the single best habit on a whiteboard is to test every greedy instinct against a tiny 3-element counterexample \emph{before} writing a line of code:
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
@@ -1664,8 +1695,19 @@ Weighted Intervals & $[0, 10]$ (wt $100$) vs.\ $[0, 2], [2, 4]$ (wt $1, 1$) & Ea
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
-\textbf{Counting Modulo $M$ (Quick Recap):}
-Path and combination counts blow past 64-bit integers rapidly, so counting problems typically ask for the answer modulo $M = 10^9 + 7$ (see \modlink{m02}{Module~02} for full modular arithmetic rules). Reduce on every addition---either \texttt{dp[idx] = (dp[idx] + dp[prev]) \% MOD} or the division-free branch \texttt{dp[idx] += dp[prev]; if (dp[idx] >= MOD) dp[idx] -= MOD;} used in \texttt{count\_coin\_ways}---and always normalize subtractions via \texttt{((a - b) \% MOD + MOD) \% MOD} so C++'s negative remainders never leak into your table.
+\medskip
+\noindent
+The dividing line is simple: Greedy succeeds only when a provable \emph{exchange argument} guarantees that swapping any optimal choice for the greedy choice never worsens the answer. Whenever committing to a locally attractive move can lock you out of a stronger global combination, keep all live frontiers in a DP table.
+
+\subsection{Counting Modulo \texorpdfstring{$M$}{M} and Overflow Hygiene}
+
+Path and combination counts explode far faster than optimization scores---a modest $40 \times 40$ grid already has $\binom{78}{39} > 2 \times 10^{22}$ routes, blowing past signed 64-bit \texttt{std::int64\_t} ($\approx 9.2 \times 10^{18}$). For that reason, counting DPs typically ask for the answer modulo a large prime such as $M = 10^9 + 7$ (see \modlink{m02}{Module~02} for full modular arithmetic rules).
+
+Two defensive habits keep modular DP tables bug-free in C++:
+\begin{enumerate}
+    \item \textbf{Reduce on every addition:} Either write \texttt{dp[idx] = (dp[idx] + dp[prev]) \% MOD} (using 64-bit integers so the intermediate sum never overflows) or use the division-free branch \texttt{dp[idx] += dp[prev]; if (dp[idx] >= MOD) dp[idx] -= MOD;} shown in \texttt{count\_coin\_ways} (Section~5), which avoids costly integer division inside tight loops.
+    \item \textbf{Normalize every subtraction:} Unlike Python, C++'s \texttt{\%} operator preserves the negative sign of the dividend (for example, \texttt{-2 \% 7} evaluates to \texttt{-2}, not \texttt{5}). Whenever a sliding-window or inclusion-exclusion DP subtracts two counts, always wrap it as \texttt{((a - b) \% MOD + MOD) \% MOD} so negative remainders never leak into your table.
+\end{enumerate}
 
 \begin{tryitbox}{Edge Cases}{Sentinel Overflow \& Negative Modulo in C++}{ex7}
 \begin{enumerate}
@@ -2911,7 +2953,7 @@ Recognizing a DP problem cold is not about matching buzzwords---it is about runn
 
 \textbf{Disguised Problem B (``CI Runner Batching''):} \emph{You have $N \le 15$ software builds with durations $t_i \le 60$ minutes and a cloud runner with a $60$-minute timeout. What is the fewest runner launches needed to finish every build?}
 \begin{itemize}
-    \item \textbf{Test greedy first:} Packing largest builds first fails on durations $[35, 35, 25, 25, 20, 20]$ with limit $60$ (greedy leaves awkward leftovers; pairing $\{35, 25\}$, $\{35, 25\}$, $\{20, 20\}$ needs only $3$ launches).
+    \item \textbf{Test greedy first:} Packing largest builds first (First-Fit Decreasing) fails on durations $[30, 20,\allowbreak 20, 20,\allowbreak 15, 15]$ with limit $60$: greedy packs $\{30, 20\}$, $\{20, 20, 15\}$, $\{15\}$ ($3$ launches), whereas optimal pairing $\{30, 15, 15\}$ and $\{20, 20, 20\}$ finishes in just $\mathbf{2}$ launches!
     \item \textbf{Read the constraint:} $N \le 15$ screams exponential subset DP! Remembering which subset of builds is finished takes a $15$-bit integer \texttt{mask}, and peeling off one valid $60$-minute batch \texttt{sub} gives $O(3^N)$ Submask Enumeration DP ($\approx 1.4 \times 10^7$ ops).
 \end{itemize}
 
@@ -2931,6 +2973,7 @@ Recognizing a DP problem cold is not about matching buzzwords---it is about runn
     \item Must you remember the exact set of visited items? Only feasible as Bitmask DP ($N \le 20$) or Submask DP ($N \le 15$).
 \end{itemize}
 
+\Needspace*{6\baselineskip}
 \textbf{Step 3: Constraint Thresholds (Reading the Budget)}
 \begin{itemize}
     \item $N \le 10^5$: Needs $O(N)$ 1D / State-Machine / Tree DP, or $O(N \log N)$ Patience LIS / Weighted Interval Scheduling.
@@ -3184,7 +3227,7 @@ Count the number of states $(\texttt{mask}, \texttt{last})$ and inner transition
 
     \item \label{sol:ex9}\textbf{Exercise 9 (Triage) --- Choosing the DP State for Disguised Problems:}
     \textbf{(1)} State-Machine DP: \texttt{dp[i][c]} = min cost to paint houses $0 \dots i$ ending with color $c \in \{0, 1, 2\}$ ($O(N)$ time, $O(1)$ rolling space).
-    \textbf{(2)} Interval + 1D Prefix-Partition DP: precompute \texttt{is\_pal[L][R]} in $O(N^2)$, then \texttt{cuts[i]} = min cuts for prefix $0 \dots i - 1$ ($O(N^2)$ time).
+    \textbf{(2)} Interval + 1D Prefix-Partition DP: precompute \texttt{is\_pal[L][R]} in $O(N^2)$, then define \texttt{pieces[i]} = fewest palindromic pieces for prefix $0 \dots i - 1$ with base case $\texttt{pieces[0]} = 0$ and $\texttt{pieces[i]} = \min_{0 \le j < i,\; \text{is\_pal}[j][i-1]}(\texttt{pieces[j]} + 1)$ ($O(N^2)$ time; minimum cuts $= \texttt{pieces[N]} - 1$ for $N \ge 1$).
     \textbf{(3)} \textbf{Backtracking} (\modlink{m05}{Module~05}, not DP): must enumerate \emph{every} route, and $N = 12$ fits pruned DFS.
     \trapnote{Trying to force DP when a problem asks to \emph{print every solution} instead of counting or optimizing.}
 
