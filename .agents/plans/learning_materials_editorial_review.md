@@ -641,6 +641,13 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"split a short string into all valid palindromes, IPv4 octets, or dictionary segments (N <= 16)"` $\to$ Prefix-Slice Backtracking with zero-copy `std::string_view` (`\modlink{m05}{Mod.~05}`).
   - `"find whether a path/word exists in a 2D grid without reusing cells"` / `"Sudoku / board CSP"` $\to$ In-Place Mark-and-Restore + `bool` Early-Exit Backtracking + MRV ordering (`\modlink{m05}{Mod.~05}`).
   - `"all positive combinations summing to target T (with reuse)"` / `"partition N <= 16 positive weights into K equal-sum groups"` $\to$ Combination Sum (sorted early `break`) / $K$-Buckets (descending fail-fast + `if (buckets[j] == 0) break;`, `\modlink{m05}{Mod.~05}`).
+- *(From E2.5 `06.dynamic_programming.tex`):* Add symptom rows routing to `\modlink{m06}{Mod.~06}`:
+  - `"fill knapsack to exact weight W (not <= W)"` $\to$ Exact-Capacity 0/1 Knapsack (`dp[0] = 0`, `dp[1..W] = -INF`, `\modlink{m06}{Mod.~06}`).
+  - `"at most k_i copies of each item within budget W"` $\to$ Bounded Knapsack via Power-of-Two Binary Splitting $O(N \cdot W \cdot \log K)$ (`\modlink{m06}{Mod.~06}`).
+  - `"max nested 2D boxes / envelopes (w, h) with strict w_1 < w_2, h_1 < h_2"` $\to$ 2D Dominance Sort $(w \uparrow, h \downarrow)$ + $O(N \log N)$ Patience-Sorting LIS (`\modlink{m06}{Mod.~06}`).
+  - `"split sequence into k contiguous blocks minimizing total or max block cost"` $\to$ Prefix-Partition DP `dp[i][k]` (`\modlink{m06}{Mod.~06}`).
+  - `"partition N <= 15 tasks into fewest bounded-capacity groups"` / `"sparse forward transitions"` $\to$ $O(3^N)$ Submask Enumeration (`sub = (sub - 1) & mask`) / Push DP (`\modlink{m06}{Mod.~06}`).
+  - `"maximum-weight subset of non-overlapping intervals (N <= 10^5)"` $\to$ Weighted Interval Scheduling (sort by finish time + `upper_bound` predecessor, $O(N \log N)$, `\modlink{m06}{Mod.~06}`).
 
 ---
 
