@@ -353,7 +353,7 @@ With those two words in hand, three quick binary questions classify almost every
 \begin{enumerate}
     \item \textbf{Directed vs.\ Undirected:} Undirected edges $(u, v)$ work both ways, like two-way streets or mutual friendships. Directed edges $u \to v$ are one-way arrows, like software prerequisites or one-way flights.
     \item \textbf{Weighted vs.\ Unweighted:} Unweighted edges all cost $1$ step. Weighted edges carry numerical costs, latencies, distances, or even negative financial rebates.
-    \item \textbf{Cyclic vs.\ Acyclic:} A \textbf{simple cycle} is a closed walk of positive length that repeats \emph{no} vertices except for starting and ending at the same vertex. That forces a cycle to have length $\ge 3$ in a simple undirected graph, length $\ge 2$ in a simple directed graph ($u \to v \to u$), or length $\ge 1$ if self-loops ($u \to u$) are permitted. A directed graph with zero cycles is called a \textbf{Directed Acyclic Graph (DAG)}.
+    \item \textbf{Cyclic vs.\ Acyclic:} A \textbf{simple cycle} is a closed walk of positive length that repeats \emph{no} edges and \emph{no} vertices except for starting and ending at the same vertex. That forces a cycle to have length $\ge 3$ in a simple undirected graph, length $\ge 2$ in a simple directed graph ($u \to v \to u$), or length $\ge 1$ if self-loops ($u \to u$) are permitted. A directed graph with zero cycles is called a \textbf{Directed Acyclic Graph (DAG)}.
 \end{enumerate}
 
 \textbf{Trees as Special Graphs:} One family of undirected graphs shows up everywhere in this chapter: a \textbf{tree} is a connected, undirected, acyclic graph with $|V| \ge 1$ vertices. Think of a tree as a minimal skeleton holding $|V|$ vertices together with zero wasted wire.
@@ -398,7 +398,7 @@ $$\text{Undirected: } \sum_{v \in V} \deg(v) = 2|E| \qquad\qquad \text{Directed:
 
 When you \emph{do} build an adjacency list in C++, watch the single most common bug for beginners---forgetting to push both directions on an undirected edge:
 
-\begin{lstlisting}[caption={Populating a directed vs.\ undirected adjacency list in C++}]
+\begin{lstlisting}[title={Populating a directed vs.\ undirected adjacency list in C++}]
 std::vector<std::vector<int>> adj(static_cast<std::size_t>(vertex_count));
 // Directed edge u -> v (one-way arrow: push once)
 adj[static_cast<std::size_t>(u)].push_back(v);
@@ -621,7 +621,7 @@ In code, the function call stack (from \modlink{m05}{Module~05})---or an explici
 
 \textbf{Cycle Detection on Undirected Graphs (and Two Hidden Traps):} Suppose you want to check whether an undirected network has any loop. Your first instinct is to write: \emph{``If I see a neighbor $v$ that is already visited, return \texttt{true}!''} Try that on a single two-way edge $0 - 1$: you walk $0 \to 1$, look at $1$'s neighbor list, immediately see $0$ (already visited!), and falsely report a cycle.
 
-The fix is simple: pass your immediate \texttt{parent} down the recursion and ignore the edge going right back where you came from. On a \textbf{simple undirected graph} (no parallel edges), a cycle exists if and only if DFS encounters a visited neighbor $v \neq \text{parent}(u)$. Watch two preconditions, though: (1) if parallel edges exist between $u$ and $v$, they form a 2-cycle that \texttt{v != parent} misses (track edge IDs instead), and (2) you \emph{must} run an outer loop over all vertices $0 \dots V - 1$ so a cycle hiding in a disconnected component is never overlooked. *(Note: if edges arrive as a stream, DSU's \texttt{unite(u, v) == false} in Section~2.7 checks undirected cycles even more cleanly.)*
+The fix is simple: pass your immediate \texttt{parent} down the recursion and ignore the edge going right back where you came from. On a \textbf{simple undirected graph} (no parallel edges), a cycle exists if and only if DFS encounters a visited neighbor $v \neq \text{parent}(u)$. Watch two preconditions, though: (1) if parallel edges exist between $u$ and $v$, they form a 2-cycle that \texttt{v != parent} misses (track edge IDs instead), and (2) you \emph{must} run an outer loop over all vertices $0 \dots V - 1$ so a cycle hiding in a disconnected component is never overlooked. \emph{(Note: if edges arrive as a stream, DSU's \texttt{unite(u, v) == false} in Section~2.7 checks undirected cycles even more cleanly.)}
 
 \painbeat Now try that exact same \texttt{visited} rule on a \textbf{directed} graph! Take the harmless 4-node diamond DAG: $0 \to 1 \to 3$ and $0 \to 2 \to 3$ (zero cycles!). DFS dives $0 \to 1 \to 3$, marks $3$ visited, unwinds back to $0$, then explores $0 \to 2$ and inspects $2 \to 3$. Vertex $3$ is already visited and $3 \neq \text{parent}(2)$, so a 2-state boolean \texttt{visited} check falsely screams ``cycle''!
 
@@ -1102,7 +1102,7 @@ Your first whiteboard attempt might store a flat array \texttt{comp[x]} holding 
 
 Wait---watch what goes wrong if you merge blindly! If you repeatedly attach the growing tree's root under each new singleton ($0 \to 1 \to 2 \to \dots \to V - 1$), your tree degenerates into a skinny chain of depth $V - 1$, and \texttt{find(0)} walks $O(V)$ hops every single time! Two tiny upgrades permanently cure that pathology:
 \begin{enumerate}
-    \item \textbf{Union by Size (or Union by Rank):} Store each root's component count in \texttt{size\_[r]} (initialized to $1$). When merging roots \texttt{rx} and \texttt{ry}, \emph{always} attach the smaller tree underneath the larger root and add \texttt{size\_[rx] += size\_[ry]}. Why does this guarantee height $\le \lfloor \log_2 V \rfloor$? Because a vertex's depth only increases by $1$ when its tree is attached under an equal-or-larger tree---which at least \textbf{doubles} its component size! Starting from size $1$, you can double at most $\lfloor \log_2 V \rfloor$ times before reaching $V$. *(Union by Rank tracks an upper bound on tree height instead of node count and achieves the same bound; Section~5, Listing~11 implements Union by Size because it also hands you \texttt{component\_size(x)} in $O(1)$ for free!)*
+    \item \textbf{Union by Size (or Union by Rank):} Store each root's component count in \texttt{size\_[r]} (initialized to $1$). When merging roots \texttt{rx} and \texttt{ry}, \emph{always} attach the smaller tree underneath the larger root and add \texttt{size\_[rx] += size\_[ry]}. Why does this guarantee height $\le \lfloor \log_2 V \rfloor$? Because a vertex's depth only increases by $1$ when its tree is attached under an equal-or-larger tree---which at least \textbf{doubles} its component size! Starting from size $1$, you can double at most $\lfloor \log_2 V \rfloor$ times before reaching $V$. \emph{(Union by Rank tracks an upper bound on tree height instead of node count and achieves the same bound; Section~5, Listing~11 implements Union by Size because it also hands you \texttt{component\_size(x)} in $O(1)$ for free!)}
     \item \textbf{Path Compression:} During \texttt{find(x)}, once recursion locates the root, re-point every visited node on the way back \emph{directly} to the root: \texttt{return parent\_[x] = find(parent\_[x]);}. One traversal collapses an entire chain into a depth-$1$ star (Figure~\ref{fig:m07_dsu_compress}).
 \end{enumerate}
 
@@ -1388,7 +1388,7 @@ Brute-force path enumeration fails for three structural reasons:
 \ahabeat Stop thinking of a vertex as ``a physical city'' and start thinking of a vertex as \textbf{a complete snapshot of your state}!
 \begin{itemize}
     \item \textbf{Implicit Graphs:} Each word (or 4-digit lock code) \emph{is} a vertex, and every valid 1-letter edit (or 1-wheel turn) \emph{is} an unweighted edge generated on the fly. Run plain BFS with an \texttt{std::unordered\_set} of visited states!
-    \item \textbf{Layered (State-Space) Graphs:} Never hack Dijkstra's core loop when a small budget $K$ appears. Instead, expand each vertex $u$ into $K + 1$ state vertices \texttt{(u, k)} meaning \emph{``at location $u$ having spent $k$ coupons so far.''} Paying for an edge $(u \to v, w)$ moves horizontally inside the same layer: $(u, k) \xrightarrow{w} (v, k)$. Spending a coupon steps downward to the next layer for free: $(u, k) \xrightarrow{0} (v, k + 1)$. Now unmodified Dijkstra on \texttt{dist[u][k]} solves the problem in $O((V + E)K \log(VK))$ time (Figure~\ref{fig:m07_layered_graph} and Section~5, Listing~9)!
+    \item \textbf{Layered (State-Space) Graphs:} Never hack Dijkstra's core loop when a small budget $K$ appears. Instead, expand each vertex $u$ into $K + 1$ state vertices \texttt{(u, k)} meaning \emph{``at location $u$ having spent $k$ coupons so far.''} Paying for an edge $(u \to v, w)$ moves horizontally inside the same layer: $(u, k) \xrightarrow{w} (v, k)$. Spending a coupon steps downward to the next layer for free: $(u, k) \xrightarrow{0} (v, k + 1)$. Now unmodified Dijkstra on \texttt{dist[u][k]} solves the problem in $O((V + E)(K + 1) \log(V(K + 1)))$ time and $O((V + E)(K + 1))$ auxiliary space (Figure~\ref{fig:m07_layered_graph} and Section~5, Listing~9)!
 \end{itemize}
 
 \begin{figure}[!htb]
@@ -2590,7 +2590,7 @@ Explain the exact failure triggered by each mistake below:
 \subsection*{30-Second Cold-Read Dialogue (Translating Disguised Problems)}
 \begin{itemize}
     \item \textbf{Disguise 1 (4-Wheel Combination Lock):} \emph{``Start at \texttt{"0000"}, spin one wheel by $\pm 1$ per move, avoid dead-end codes, find minimum turns to target.''} \textbf{Inner Monologue:} Each 4-digit code is an implicit vertex ($V = 10{,}000$), each valid $\pm 1$ wheel turn is an unweighted edge ($8$ neighbors per state), dead-ends are pre-marked visited $\implies$ \textbf{Implicit Unweighted BFS} in $O(V)$!
-    \item \textbf{Disguise 2 (Flights with $K = 2$ Free Vouchers):} \emph{``Find the cheapest flight itinerary across $N = 10^4$ cities when at most $2$ legs can be waived.''} \textbf{Inner Monologue:} Positive ticket prices suggest Dijkstra, and the small voucher count $K = 2$ suggests expanding each city into $3$ layers \texttt{(city, vouchers\_used)} $\implies$ \textbf{Layered State-Space Dijkstra} in $O((V + E)K \log(VK))$!
+    \item \textbf{Disguise 2 (Flights with $K = 2$ Free Vouchers):} \emph{``Find the cheapest flight itinerary across $N = 10^4$ cities when at most $2$ legs can be waived.''} \textbf{Inner Monologue:} Positive ticket prices suggest Dijkstra, and the small voucher count $K = 2$ suggests expanding each city into $3$ layers \texttt{(city, vouchers\_used)} $\implies$ \textbf{Layered State-Space Dijkstra} in $O((V + E)(K + 1) \log(V(K + 1)))$!
 \end{itemize}
 
 \Needspace*{10\baselineskip}
@@ -2628,7 +2628,7 @@ Explain the exact failure triggered by each mistake below:
 The \textbf{Aux.\ Space} column below reports auxiliary working memory required by the algorithm itself (excluding the input adjacency list or edge list, except where an explicit $V \times V$ matrix is required such as Floyd-Warshall).
 
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.3cm} >{\centering\arraybackslash}p{2.5cm} >{\centering\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.3cm} >{\centering\arraybackslash}p{2.9cm} >{\centering\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Aux.\ Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
@@ -2640,7 +2640,7 @@ DFS (3-Color / Iterative) & $O(V + E)$ & $O(V)$ & Components, directed/undirecte
 Kahn's Topological Sort & $O(V + E)$ & $O(V)$ & DAG order, deadlock check (min-heap: $O(V \log V + E)$) \\
 DAG Shortest / Longest Path & $O(V + E)$ & $O(V)$ & Weighted DAGs (handles negative edges) \\
 Dijkstra's Algorithm & $O((V + E) \log V)$ & $O(V + E)$ & Single-source shortest path ($w \ge 0$) \\
-Layered State-Space Dijkstra & $O((V\!+\!E)K \log(VK))$ & $O(V \cdot K)$ & Non-negative shortest path + budget $K$ \\
+Layered State-Space Dijkstra & $O((V\!+\!E)(K\!+\!1)$ $\log(V(K\!+\!1)))$ & $O((V\!+\!E)(K\!+\!1))$ & Non-negative shortest path + budget $K$ \\
 Bipartite 2-Coloring & $O(V + E)$ & $O(V)$ & Splitting into 2 conflict-free sets \\
 Disjoint Set Union (DSU) & $O(\alpha(V))$ amort. & $O(V)$ & Dynamic connectivity, component sizes \\
 Kruskal's MST & $O(V + E \log E)$ & $O(V + E)$ & Minimum Spanning Tree (sparse edge list) \\
@@ -2675,7 +2675,7 @@ Floyd-Warshall & $O(V^3)$ & $O(V^2)$ & All-pairs shortest paths ($V \le 400$; ma
     \item \textbf{Negative-Weight Cycle:} Directed cycle whose edge weights sum to a strictly negative value, making shortest paths undefined ($-\infty$).
     \item \textbf{Path Compression:} Flattening DSU parent pointers directly to the root during \texttt{find}.
     \item \textbf{Relaxation:} Testing if $d[u] + w(u, v) < d[v]$ and updating $d[v]$ to the shorter path.
-    \item \textbf{Simple Cycle:} Closed walk of positive length repeating no vertices except start $=$ end (length $\ge 3$ simple undirected, $\ge 2$ simple directed, $\ge 1$ with self-loops).
+    \item \textbf{Simple Cycle:} Closed walk of positive length repeating \emph{no} edges and \emph{no} vertices except for starting and ending at the same vertex (length $\ge 3$ simple undirected, $\ge 2$ simple directed, $\ge 1$ with self-loops).
     \item \textbf{Simple Graph:} Graph containing no self-loops and no parallel (duplicate) edges between the same vertex pair.
     \item \textbf{Topological Order:} Linear vertex order where every directed edge $u \to v$ places $u$ before $v$.
     \item \textbf{Union by Size / Rank:} Attaching the smaller (or shorter) DSU tree beneath the larger (or taller) root to bound tree height to $\le \lfloor \log_2 V \rfloor$.
@@ -2807,7 +2807,7 @@ State the exact bug that occurs when each guard below is omitted:
     \trapnote{Thinking \texttt{INT\_MAX} is safe as long as you check \texttt{dist[u] != INF}---valid multi-hop paths can still sum past $2.1 \times 10^9$!}
 
     \item \label{sol:ex9}\textbf{Exercise 9 (Triage) --- Picking the Right Graph Tool:}
-    \textbf{(1)} Implicit unweighted \textbf{BFS} in $O(V + E)$ (each 1-letter edit costs $1$; grouping dictionary words by wildcard patterns like \texttt{"h*t"}, \texttt{"*it"}, \texttt{"hi*"} avoids $O(W^2)$ pairwise comparisons and finds neighbors in $O(L)$ per word).
+    \textbf{(1)} Implicit unweighted \textbf{BFS} in $O(V + E)$ (each 1-letter edit costs $1$; grouping dictionary words by wildcard patterns like \texttt{"h*t"}, \texttt{"*it"}, \texttt{"hi*"} avoids $O(W^2 \cdot L)$ pairwise comparisons by indexing all $L$ length-$L$ patterns per word in $O(W \cdot L^2)$ total time).
     \textbf{(2)} \textbf{Kruskal's MST + DSU} in $O(V + E \log E)$.
     \textbf{(3)} \textbf{Floyd-Warshall} in $O(V^3)$ ($250^3 \approx 1.56 \times 10^7$, handles negative edges without negative cycles).
     \trapnote{Reaching for Dijkstra on (3) because it asks for shortest paths---negative rebates immediately disqualify Dijkstra.}

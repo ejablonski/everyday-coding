@@ -1,7 +1,0 @@
-VERDICT: REVISE
-
-- **Ref:** NEW-REGRESSION (`[MAJOR]`) | **Location:** Line 401 (and 18 cross-references at Lines 514, 739, 987, 1105, 1254, 1285, 1351, 1391, 1482, 1525, 1615, 1624, 1689, 1704, 1717, 2062, 2157, 2448) | **Issue:** Giving the 7-line Section 1.2 snippet `caption={...}` increments LaTeX's `lstlisting` counter to `Listing 1`, shifting all 14 Section 5 listings to `Listing 2`–`Listing 15` and making every hardcoded `Listing~1`–`Listing~14` cross-reference across Sections 2–5 point to the wrong algorithm (e.g., Dijkstra's `Listing~8` points to Kahn's sort). | **Fix:** Remove `caption={...}` from the Section 1.2 inline snippet at Line 401 (use a plain unnumbered block or `title={...}`) so Section 5 renders as Listings 1–14 matching every prose reference.
-
-- **Ref:** NEW-REGRESSION (`[MAJOR]`) | **Location:** Lines 624 and 1105 | **Issue:** Raw Markdown italics syntax `*(Note: ...)*` (Line 624) and `*(Union by Rank ...)*` (Line 1105) leaked into LaTeX prose, rendering literal `*` characters around both parenthetical notes in the printed PDF. | **Fix:** Replace both `*(...)*` spans with `\emph{(...)}`.
-
-*(Editorial Note: Outside these two mechanical regressions, the chapter passes the Coffee-Read & Whiteboard Test across all sections with zero `THIN-OR-DRY` subsections, zero print-native or platform-agnostic violations, and full substantive fulfillment of `[B1]`–`[B6]`, `[M1]`–`[M14]`, and `[E1]`–`[E4]`.)*
