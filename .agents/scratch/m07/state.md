@@ -2,12 +2,12 @@
 - **Deliverable:** E3.1
 - **Target File:** `learning_materials/07.graph_algorithms.tex`
 - **Module ID:** `m07`
-- **Baseline Pages:** 39
+- **Baseline Pages:** 39 *(Stage 4 R1: 61 pages, 0 errors, 0 warnings, cpp_checked=14)*
 - **Diagram Work Needed:** `YES`
 - **C++ Work Needed:** `YES`
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-18)`
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-18)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2026-12-18)`
 - **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2026-12-18)`
-- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 4 for E3.1 (m07)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `REVISE_R1`
+- **Next Prompt to Resume:** `Run Stage 4-Revise (Round 2) for E3.1 (m07)`
