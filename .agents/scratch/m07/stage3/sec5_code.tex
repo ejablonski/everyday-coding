@@ -1,0 +1,933 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for learning_materials/07.graph_algorithms.tex
+% Section 5: C++23 Implementations (14 standalone listings)
+% All listings verified with:
+%   1) g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror (standalone TUs)
+%   2) Live runtime unit tests covering boundary, overflow, underflow, and
+%      10^5-node stack-safety cases.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 1: breadth_first_search + reconstruct_path
+% Signature:
+%   struct BfsResult { std::vector<int> dist; std::vector<int> parent; };
+%   [[nodiscard]] BfsResult breadth_first_search(
+%       int vertex_count,
+%       const std::vector<std::vector<int>>& adj,
+%       int source);
+%   [[nodiscard]] std::vector<int> reconstruct_path(
+%       int source, int target, const std::vector<int>& parent);
+% Preconditions: adj.size() >= vertex_count; vertex IDs in [0, vertex_count).
+% Invariants: FIFO queue holds vertices in non-decreasing distance order;
+%   each vertex is marked (dist[v] != -1) at enqueue time so it is pushed once.
+%   Unreachable vertices have dist[v] == -1 and parent[v] == -1.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Breadth-First Search with predecessor tracking and path reconstruction}]
+#include <algorithm>
+#include <cstddef>
+#include <queue>
+#include <vector>
+
+struct BfsResult {
+    std::vector<int> dist;
+    std::vector<int> parent;
+};
+
+[[nodiscard]] BfsResult breadth_first_search(
+    int vertex_count,
+    const std::vector<std::vector<int>>& adj,
+    int source
+) {
+    if (vertex_count <= 0 || source < 0 || source >= vertex_count ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return {};
+    }
+    const auto n = static_cast<std::size_t>(vertex_count);
+    BfsResult result{std::vector<int>(n, -1), std::vector<int>(n, -1)};
+    std::queue<int> q;
+
+    result.dist[static_cast<std::size_t>(source)] = 0;
+    q.push(source);
+
+    while (!q.empty()) {
+        const int u = q.front();
+        q.pop();
+        const auto u_idx = static_cast<std::size_t>(u);
+        for (int v : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(v);
+            if (result.dist[v_idx] == -1) {
+                result.dist[v_idx] = result.dist[u_idx] + 1;
+                result.parent[v_idx] = u;
+                q.push(v);
+            }
+        }
+    }
+    return result;
+}
+
+[[nodiscard]] std::vector<int> reconstruct_path(
+    int source,
+    int target,
+    const std::vector<int>& parent
+) {
+    const int n = static_cast<int>(parent.size());
+    if (source < 0 || source >= n || target < 0 || target >= n) return {};
+
+    std::vector<int> path;
+    for (int cur = target; cur != -1; cur = parent[static_cast<std::size_t>(cur)]) {
+        path.push_back(cur);
+    }
+    std::ranges::reverse(path);
+    if (path.empty() || path.front() != source) return {}; // Unreachable target
+    return path;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 2: multi_source_bfs ([B1])
+% Signature:
+%   [[nodiscard]] std::vector<int> multi_source_bfs(
+%       int vertex_count,
+%       const std::vector<std::vector<int>>& adj,
+%       std::span<const int> sources);
+% Preconditions: adj.size() >= vertex_count; vertex IDs in [0, vertex_count).
+% Invariants: All valid, distinct sources start at dist == 0 in one FIFO queue;
+%   duplicate or out-of-range source IDs are safely ignored.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Multi-Source BFS computing shortest distance to the nearest source}]
+#include <cstddef>
+#include <queue>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::vector<int> multi_source_bfs(
+    int vertex_count,
+    const std::vector<std::vector<int>>& adj,
+    std::span<const int> sources
+) {
+    if (vertex_count <= 0 ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return {};
+    }
+    std::vector<int> dist(static_cast<std::size_t>(vertex_count), -1);
+    std::queue<int> q;
+
+    for (int s : sources) {
+        if (s >= 0 && s < vertex_count) {
+            const auto s_idx = static_cast<std::size_t>(s);
+            if (dist[s_idx] == -1) {
+                dist[s_idx] = 0;
+                q.push(s);
+            }
+        }
+    }
+
+    while (!q.empty()) {
+        const int u = q.front();
+        q.pop();
+        const auto u_idx = static_cast<std::size_t>(u);
+        for (int v : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(v);
+            if (dist[v_idx] == -1) {
+                dist[v_idx] = dist[u_idx] + 1;
+                q.push(v);
+            }
+        }
+    }
+    return dist;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 3: zero_one_bfs ([E1])
+% Signature:
+%   struct BinaryEdge { int to; int weight; }; // weight in {0, 1}
+%   [[nodiscard]] std::vector<std::int64_t> zero_one_bfs(
+%       int vertex_count,
+%       const std::vector<std::vector<BinaryEdge>>& adj,
+%       int source);
+% Preconditions: Every edge weight is strictly 0 or 1; adj.size() >= vertex_count.
+% Invariants: Deque holds vertices at distance d at the front and d + 1 at the
+%   back; settled[] skips any stale back-pushed copy in O(1) for strict O(V + E).
+%   Unreachable vertices retain INF = INT64_MAX / 2.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={0-1 BFS using std::deque for \{0, 1\}-weighted graphs in O(V + E)}]
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <limits>
+#include <vector>
+
+struct BinaryEdge {
+    int to;
+    int weight; // Precondition: 0 or 1
+};
+
+[[nodiscard]] std::vector<std::int64_t> zero_one_bfs(
+    int vertex_count,
+    const std::vector<std::vector<BinaryEdge>>& adj,
+    int source
+) {
+    if (vertex_count <= 0 || source < 0 || source >= vertex_count ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return {};
+    }
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 2;
+    const auto n = static_cast<std::size_t>(vertex_count);
+    std::vector<std::int64_t> dist(n, INF);
+    std::vector<bool> settled(n, false);
+    std::deque<int> dq;
+
+    dist[static_cast<std::size_t>(source)] = 0;
+    dq.push_front(source);
+
+    while (!dq.empty()) {
+        const int u = dq.front();
+        dq.pop_front();
+        const auto u_idx = static_cast<std::size_t>(u);
+        if (settled[u_idx]) continue; // Skip stale copy pushed earlier via weight-1
+        settled[u_idx] = true;
+
+        for (const auto& edge : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(edge.to);
+            const std::int64_t cand = dist[u_idx] + edge.weight;
+            if (cand < dist[v_idx]) {
+                dist[v_idx] = cand;
+                if (edge.weight == 0) {
+                    dq.push_front(edge.to); // Same distance layer d
+                } else {
+                    dq.push_back(edge.to);  // Next distance layer d + 1
+                }
+            }
+        }
+    }
+    return dist;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 4: count_grid_islands
+% Signature:
+%   [[nodiscard]] int count_grid_islands(const std::vector<std::vector<int>>& grid);
+% Preconditions: Rectangular R x C grid where 1 = land and 0 = water.
+% Invariants: Non-mutating (uses separate visited[][] grid); iterative BFS flood
+%   fill is 100% stack-safe even on 10^5-cell snake islands.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={4-directional 2D grid flood fill (non-mutating, stack-safe BFS)}]
+#include <array>
+#include <cstddef>
+#include <queue>
+#include <utility>
+#include <vector>
+
+[[nodiscard]] int count_grid_islands(const std::vector<std::vector<int>>& grid) {
+    if (grid.empty() || grid[0].empty()) return 0;
+
+    const int rows = static_cast<int>(grid.size());
+    const int cols = static_cast<int>(grid[0].size());
+    std::vector<std::vector<bool>> visited(
+        static_cast<std::size_t>(rows),
+        std::vector<bool>(static_cast<std::size_t>(cols), false)
+    );
+    constexpr std::array<int, 4> dr{-1, 1, 0, 0};
+    constexpr std::array<int, 4> dc{0, 0, -1, 1};
+
+    int islands = 0;
+    std::queue<std::pair<int, int>> q;
+
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            const auto r_idx = static_cast<std::size_t>(r);
+            const auto c_idx = static_cast<std::size_t>(c);
+            if (grid[r_idx][c_idx] != 1 || visited[r_idx][c_idx]) continue;
+
+            ++islands;
+            visited[r_idx][c_idx] = true;
+            q.emplace(r, c);
+
+            while (!q.empty()) {
+                const auto [cr, cc] = q.front();
+                q.pop();
+                for (std::size_t k = 0; k < 4; ++k) {
+                    const int nr = cr + dr[k];
+                    const int nc = cc + dc[k];
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                        const auto ur = static_cast<std::size_t>(nr);
+                        const auto uc = static_cast<std::size_t>(nc);
+                        if (grid[ur][uc] == 1 && !visited[ur][uc]) {
+                            visited[ur][uc] = true;
+                            q.emplace(nr, nc);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return islands;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5: label_connected_components ([M4], [M12])
+% Signature:
+%   [[nodiscard]] int label_connected_components(
+%       int vertex_count,
+%       const std::vector<std::vector<int>>& adj,
+%       std::vector<int>& component_id);
+% Preconditions: adj represents an undirected graph (symmetric lists) with
+%   adj.size() >= vertex_count.
+% Invariants: Iterative std::stack DFS marks component_id at push time so each
+%   vertex is pushed once; 100% stack-safe on 10^5-node path graphs.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Connected component labeling via stack-safe iterative DFS}]
+#include <cstddef>
+#include <stack>
+#include <vector>
+
+[[nodiscard]] int label_connected_components(
+    int vertex_count,
+    const std::vector<std::vector<int>>& adj,
+    std::vector<int>& component_id
+) {
+    if (vertex_count <= 0 ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        component_id.clear();
+        return 0;
+    }
+    component_id.assign(static_cast<std::size_t>(vertex_count), -1);
+    int component_count = 0;
+    std::stack<int> st;
+
+    for (int start = 0; start < vertex_count; ++start) {
+        const auto start_idx = static_cast<std::size_t>(start);
+        if (component_id[start_idx] != -1) continue;
+
+        component_id[start_idx] = component_count;
+        st.push(start);
+        while (!st.empty()) {
+            const int u = st.top();
+            st.pop();
+            for (int v : adj[static_cast<std::size_t>(u)]) {
+                const auto v_idx = static_cast<std::size_t>(v);
+                if (component_id[v_idx] == -1) {
+                    component_id[v_idx] = component_count;
+                    st.push(v);
+                }
+            }
+        }
+        ++component_count;
+    }
+    return component_count;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 6: has_directed_cycle ([M3], [M12])
+% Signature:
+%   [[nodiscard]] bool has_directed_cycle(
+%       int vertex_count,
+%       const std::vector<std::vector<int>>& adj);
+% Preconditions: adj.size() >= vertex_count; vertex IDs in [0, vertex_count).
+% Invariants: White = unvisited, Gray = active on call stack, Black = finished.
+%   A directed cycle exists iff DFS traverses an edge into a Gray vertex.
+%   Stack-depth warning: for paths of depth >= 10^5, use iterative Kahn's
+%   algorithm (Listing 7) to avoid OS call-stack overflow.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Directed cycle detection using 3-color recursive DFS}]
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+[[nodiscard]] bool has_directed_cycle(
+    int vertex_count,
+    const std::vector<std::vector<int>>& adj
+) {
+    if (vertex_count <= 0 ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return false;
+    }
+    enum class Color : std::uint8_t { White = 0, Gray = 1, Black = 2 };
+    std::vector<Color> color(static_cast<std::size_t>(vertex_count), Color::White);
+
+    // Generic self-passing lambda avoids std::function overhead (portable across GCC 13+;
+    // on GCC 14+/Clang 18+/MSVC, C++23 deducing 'this' allows '(this auto& self, int u)').
+    // Note: for directed chains of depth >= 10^5, prefer iterative Kahn's sort (Listing 7).
+    auto dfs = [&](auto& self, int u) -> bool {
+        const auto u_idx = static_cast<std::size_t>(u);
+        color[u_idx] = Color::Gray;
+        for (int v : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(v);
+            if (color[v_idx] == Color::Gray) return true; // Back-edge => cycle
+            if (color[v_idx] == Color::White && self(self, v)) return true;
+        }
+        color[u_idx] = Color::Black;
+        return false;
+    };
+
+    for (int i = 0; i < vertex_count; ++i) {
+        if (color[static_cast<std::size_t>(i)] == Color::White && dfs(dfs, i)) {
+            return true;
+        }
+    }
+    return false;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 7: kahn_topological_sort + dag_shortest_path ([M5], [E2])
+% Signature:
+%   struct WeightedEdge { int to; std::int64_t weight; };
+%   [[nodiscard]] std::optional<std::vector<int>> kahn_topological_sort(
+%       int vertex_count,
+%       const std::vector<std::vector<int>>& adj);
+%   [[nodiscard]] std::optional<std::vector<std::int64_t>> dag_shortest_path(
+%       int vertex_count,
+%       const std::vector<std::vector<WeightedEdge>>& adj,
+%       int source);
+% Preconditions: adj.size() >= vertex_count; vertex IDs in [0, vertex_count).
+% Invariants: kahn_topological_sort returns std::nullopt iff a cycle exists
+%   (or inputs are invalid); vertex_count == 0 returns empty order {}.
+%   dag_shortest_path handles arbitrary (including negative) weights in O(V + E)
+%   and returns std::nullopt if a cycle exists or inputs are invalid.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Kahn's topological sort and O(V + E) DAG shortest paths}]
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <queue>
+#include <vector>
+
+struct WeightedEdge {
+    int to;
+    std::int64_t weight;
+};
+
+[[nodiscard]] std::optional<std::vector<int>> kahn_topological_sort(
+    int vertex_count,
+    const std::vector<std::vector<int>>& adj
+) {
+    if (vertex_count < 0 ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return std::nullopt;
+    }
+    const auto n = static_cast<std::size_t>(vertex_count);
+    std::vector<int> in_degree(n, 0);
+    for (int u = 0; u < vertex_count; ++u) {
+        for (int v : adj[static_cast<std::size_t>(u)]) {
+            ++in_degree[static_cast<std::size_t>(v)];
+        }
+    }
+
+    std::queue<int> q;
+    for (int i = 0; i < vertex_count; ++i) {
+        if (in_degree[static_cast<std::size_t>(i)] == 0) q.push(i);
+    }
+
+    std::vector<int> order;
+    order.reserve(n);
+    while (!q.empty()) {
+        const int u = q.front();
+        q.pop();
+        order.push_back(u);
+        for (int v : adj[static_cast<std::size_t>(u)]) {
+            const auto v_idx = static_cast<std::size_t>(v);
+            if (--in_degree[v_idx] == 0) q.push(v);
+        }
+    }
+
+    if (static_cast<int>(order.size()) != vertex_count) return std::nullopt;
+    return order;
+}
+
+[[nodiscard]] std::optional<std::vector<std::int64_t>> dag_shortest_path(
+    int vertex_count,
+    const std::vector<std::vector<WeightedEdge>>& adj,
+    int source
+) {
+    if (vertex_count <= 0 || source < 0 || source >= vertex_count ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return std::nullopt;
+    }
+    const auto n = static_cast<std::size_t>(vertex_count);
+    std::vector<std::vector<int>> unweighted(n);
+    for (std::size_t u = 0; u < n; ++u) {
+        unweighted[u].reserve(adj[u].size());
+        for (const auto& edge : adj[u]) unweighted[u].push_back(edge.to);
+    }
+
+    const auto order = kahn_topological_sort(vertex_count, unweighted);
+    if (!order) return std::nullopt; // Cycle detected
+
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 2;
+    std::vector<std::int64_t> dist(n, INF);
+    dist[static_cast<std::size_t>(source)] = 0;
+
+    for (int u : *order) {
+        const auto u_idx = static_cast<std::size_t>(u);
+        if (dist[u_idx] == INF) continue;
+        for (const auto& edge : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(edge.to);
+            if (dist[u_idx] + edge.weight < dist[v_idx]) {
+                dist[v_idx] = dist[u_idx] + edge.weight;
+            }
+        }
+    }
+    return dist;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 8: dijkstra ([B3], [M6])
+% Signature:
+%   struct WeightedEdge { int to; std::int64_t weight; };
+%   struct DijkstraResult {
+%       std::vector<std::int64_t> dist;
+%       std::vector<int> parent;
+%   };
+%   [[nodiscard]] DijkstraResult dijkstra(
+%       int vertex_count,
+%       const std::vector<std::vector<WeightedEdge>>& adj,
+%       int source);
+% Preconditions: All edge weights >= 0; adj.size() >= vertex_count.
+% Invariants: Lazy-deletion min-heap discards stale entries via
+%   if (d > dist[u_idx]) continue;. Unreachable vertices have dist[v] == INF
+%   (INT64_MAX / 2) and parent[v] == -1. Pairs with reconstruct_path (Listing 1).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Overflow-safe lazy-deletion Dijkstra with predecessor tracking}]
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <limits>
+#include <queue>
+#include <utility>
+#include <vector>
+
+struct WeightedEdge {
+    int to;
+    std::int64_t weight; // Precondition: weight >= 0
+};
+
+struct DijkstraResult {
+    std::vector<std::int64_t> dist;
+    std::vector<int> parent;
+};
+
+[[nodiscard]] DijkstraResult dijkstra(
+    int vertex_count,
+    const std::vector<std::vector<WeightedEdge>>& adj,
+    int source
+) {
+    if (vertex_count <= 0 || source < 0 || source >= vertex_count ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return {};
+    }
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 2;
+    const auto n = static_cast<std::size_t>(vertex_count);
+    DijkstraResult result{std::vector<std::int64_t>(n, INF), std::vector<int>(n, -1)};
+
+    using Entry = std::pair<std::int64_t, int>;
+    std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> pq;
+
+    result.dist[static_cast<std::size_t>(source)] = 0;
+    pq.emplace(0, source);
+
+    while (!pq.empty()) {
+        const auto [d, u] = pq.top();
+        pq.pop();
+        const auto u_idx = static_cast<std::size_t>(u);
+        if (d > result.dist[u_idx]) continue; // Discard stale heap entry
+
+        for (const auto& edge : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(edge.to);
+            if (result.dist[u_idx] + edge.weight < result.dist[v_idx]) {
+                result.dist[v_idx] = result.dist[u_idx] + edge.weight;
+                result.parent[v_idx] = u;
+                pq.emplace(result.dist[v_idx], edge.to);
+            }
+        }
+    }
+    return result;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 9: shortest_path_with_k_skips / Layered Dijkstra ([B2])
+% Signature:
+%   struct WeightedEdge { int to; std::int64_t weight; };
+%   [[nodiscard]] std::int64_t shortest_path_with_k_skips(
+%       int vertex_count,
+%       const std::vector<std::vector<WeightedEdge>>& adj,
+%       int source,
+%       int target,
+%       int max_skips);
+% Preconditions: All edge weights >= 0; max_skips >= 0; adj.size() >= vertex_count.
+% Invariants: Models (node, skips_used) on max_skips + 1 layers; first pop of
+%   target in any layer is globally optimal. Returns -1 if unreachable/invalid.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={State-space layered Dijkstra with up to K free edge skips}]
+#include <compare>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <limits>
+#include <queue>
+#include <vector>
+
+struct WeightedEdge {
+    int to;
+    std::int64_t weight; // Precondition: weight >= 0
+};
+
+[[nodiscard]] std::int64_t shortest_path_with_k_skips(
+    int vertex_count,
+    const std::vector<std::vector<WeightedEdge>>& adj,
+    int source,
+    int target,
+    int max_skips
+) {
+    if (vertex_count <= 0 || source < 0 || source >= vertex_count ||
+        target < 0 || target >= vertex_count || max_skips < 0 ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return -1;
+    }
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 2;
+    const auto n = static_cast<std::size_t>(vertex_count);
+    const auto layers = static_cast<std::size_t>(max_skips) + 1;
+    std::vector<std::vector<std::int64_t>> dist(n, std::vector<std::int64_t>(layers, INF));
+
+    struct State {
+        std::int64_t cost;
+        int node;
+        int skips_used;
+        auto operator<=>(const State&) const = default;
+    };
+    std::priority_queue<State, std::vector<State>, std::greater<State>> pq;
+
+    dist[static_cast<std::size_t>(source)][0] = 0;
+    pq.push(State{0, source, 0});
+
+    while (!pq.empty()) {
+        const auto [d, u, used] = pq.top();
+        pq.pop();
+        const auto u_idx = static_cast<std::size_t>(u);
+        const auto k_idx = static_cast<std::size_t>(used);
+        if (d > dist[u_idx][k_idx]) continue;
+        if (u == target) return d;
+
+        for (const auto& edge : adj[u_idx]) {
+            const auto v_idx = static_cast<std::size_t>(edge.to);
+            // Option 1: pay full edge weight, stay in current layer
+            if (d + edge.weight < dist[v_idx][k_idx]) {
+                dist[v_idx][k_idx] = d + edge.weight;
+                pq.push(State{dist[v_idx][k_idx], edge.to, used});
+            }
+            // Option 2: spend one skip (cost 0), step down to layer used + 1
+            if (used < max_skips && d < dist[v_idx][k_idx + 1]) {
+                dist[v_idx][k_idx + 1] = d;
+                pq.push(State{d, edge.to, used + 1});
+            }
+        }
+    }
+    return -1;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 10: is_bipartite
+% Signature:
+%   [[nodiscard]] std::optional<std::vector<int>> is_bipartite(
+%       int vertex_count,
+%       const std::vector<std::vector<int>>& adj);
+% Preconditions: adj represents an undirected graph with adj.size() >= vertex_count.
+% Invariants: Checks every connected component; returns a valid 0/1 coloring
+%   vector iff no odd cycle exists, or std::nullopt on conflict / invalid input.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Bipartite 2-coloring across all components returning the partition}]
+#include <cstddef>
+#include <optional>
+#include <queue>
+#include <vector>
+
+[[nodiscard]] std::optional<std::vector<int>> is_bipartite(
+    int vertex_count,
+    const std::vector<std::vector<int>>& adj
+) {
+    if (vertex_count < 0 ||
+        adj.size() < static_cast<std::size_t>(vertex_count)) {
+        return std::nullopt;
+    }
+    std::vector<int> color(static_cast<std::size_t>(vertex_count), -1);
+    std::queue<int> q;
+
+    for (int start = 0; start < vertex_count; ++start) {
+        const auto start_idx = static_cast<std::size_t>(start);
+        if (color[start_idx] != -1) continue;
+        color[start_idx] = 0;
+        q.push(start);
+
+        while (!q.empty()) {
+            const int u = q.front();
+            q.pop();
+            const int u_color = color[static_cast<std::size_t>(u)];
+            for (int v : adj[static_cast<std::size_t>(u)]) {
+                const auto v_idx = static_cast<std::size_t>(v);
+                if (color[v_idx] == -1) {
+                    color[v_idx] = 1 - u_color;
+                    q.push(v);
+                } else if (color[v_idx] == u_color) {
+                    return std::nullopt; // Odd-cycle color conflict
+                }
+            }
+        }
+    }
+    return color;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 11: DisjointSetUnion ([M8], [M12])
+% Signature:
+%   class DisjointSetUnion {
+%       explicit DisjointSetUnion(int n);
+%       [[nodiscard]] int find(int x) noexcept;
+%       bool unite(int x, int y) noexcept;
+%       [[nodiscard]] bool connected(int x, int y) noexcept;
+%       [[nodiscard]] int component_size(int x) noexcept;
+%       [[nodiscard]] int component_count() const noexcept;
+%   };
+% Preconditions: Element indices x, y in [0, n) for n > 0.
+% Invariants: Path compression + Union by Size (always attaches smaller tree
+%   under larger root) => amortized O(alpha(V)) per operation and tree depth
+%   <= floor(log2(V)) (stack-safe).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Disjoint Set Union with path compression and union by size}]
+#include <cstddef>
+#include <numeric>
+#include <utility>
+#include <vector>
+
+class DisjointSetUnion {
+public:
+    explicit DisjointSetUnion(int n)
+        : parent_(static_cast<std::size_t>(n > 0 ? n : 0)),
+          size_(static_cast<std::size_t>(n > 0 ? n : 0), 1),
+          component_count_(n > 0 ? n : 0) {
+        std::iota(parent_.begin(), parent_.end(), 0);
+    }
+
+    [[nodiscard]] int find(int x) noexcept {
+        const auto idx = static_cast<std::size_t>(x);
+        if (parent_[idx] == x) return x;
+        return parent_[idx] = find(parent_[idx]);
+    }
+
+    bool unite(int x, int y) noexcept {
+        int rx = find(x);
+        int ry = find(y);
+        if (rx == ry) return false;
+
+        if (size_[static_cast<std::size_t>(rx)] < size_[static_cast<std::size_t>(ry)]) {
+            std::swap(rx, ry);
+        }
+        parent_[static_cast<std::size_t>(ry)] = rx;
+        size_[static_cast<std::size_t>(rx)] += size_[static_cast<std::size_t>(ry)];
+        --component_count_;
+        return true;
+    }
+
+    [[nodiscard]] bool connected(int x, int y) noexcept { return find(x) == find(y); }
+
+    [[nodiscard]] int component_size(int x) noexcept {
+        return size_[static_cast<std::size_t>(find(x))];
+    }
+
+    [[nodiscard]] int component_count() const noexcept { return component_count_; }
+
+private:
+    std::vector<int> parent_;
+    std::vector<int> size_;
+    int component_count_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 12: kruskal_mst ([M8])
+% Signature:
+%   struct UndirectedEdge { int u; int v; std::int64_t weight; };
+%   [[nodiscard]] std::optional<std::int64_t> kruskal_mst(
+%       int vertex_count,
+%       std::vector<UndirectedEdge> edges);
+% Preconditions: Edge endpoints u, v in [0, vertex_count).
+% Invariants: Returns std::nullopt for vertex_count <= 0 or disconnected graphs;
+%   returns 0 for vertex_count == 1. Uses union-by-size DSU matching Listing 11.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Kruskal's Minimum Spanning Tree using std::ranges::sort and union by size}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <optional>
+#include <utility>
+#include <vector>
+
+struct UndirectedEdge {
+    int u;
+    int v;
+    std::int64_t weight;
+};
+
+[[nodiscard]] std::optional<std::int64_t> kruskal_mst(
+    int vertex_count,
+    std::vector<UndirectedEdge> edges
+) {
+    if (vertex_count <= 0) return std::nullopt;
+    if (vertex_count == 1) return 0;
+
+    std::ranges::sort(edges, {}, &UndirectedEdge::weight);
+
+    const auto n = static_cast<std::size_t>(vertex_count);
+    std::vector<int> parent(n);
+    std::vector<int> size(n, 1);
+    std::iota(parent.begin(), parent.end(), 0);
+
+    auto find = [&](auto& self, int x) -> int {
+        const auto idx = static_cast<std::size_t>(x);
+        return (parent[idx] == x) ? x : (parent[idx] = self(self, parent[idx]));
+    };
+
+    std::int64_t total_weight = 0;
+    int edges_used = 0;
+    for (const auto& e : edges) {
+        int ru = find(find, e.u);
+        int rv = find(find, e.v);
+        if (ru == rv) continue;
+        if (size[static_cast<std::size_t>(ru)] < size[static_cast<std::size_t>(rv)]) {
+            std::swap(ru, rv);
+        }
+        parent[static_cast<std::size_t>(rv)] = ru;
+        size[static_cast<std::size_t>(ru)] += size[static_cast<std::size_t>(rv)];
+        total_weight += e.weight;
+        if (++edges_used == vertex_count - 1) return total_weight;
+    }
+    return std::nullopt; // Graph is disconnected
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 13: bellman_ford ([B5], [E4])
+% Signature:
+%   struct DirectedEdge { int u; int v; std::int64_t weight; };
+%   [[nodiscard]] std::optional<std::vector<std::int64_t>> bellman_ford(
+%       int vertex_count,
+%       std::span<const DirectedEdge> edges,
+%       int source);
+% Preconditions: Edge endpoints u, v in [0, vertex_count); |weight| <= INF.
+% Invariants: Clamps negative relaxations with std::max(-INF, ...) during the
+%   V - 1 sweeps to prevent signed underflow UB on negative cycles; V-th sweep
+%   checks unclamped dist[u] + e.weight < dist[v] so negative cycles are still
+%   detected even when clamped at -INF. To detect ANY negative cycle globally
+%   (virtual super-source), initialize every dist[i] = 0 instead of INF.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Bellman-Ford shortest paths with underflow-safe negative-cycle detection}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <vector>
+
+struct DirectedEdge {
+    int u;
+    int v;
+    std::int64_t weight;
+};
+
+[[nodiscard]] std::optional<std::vector<std::int64_t>> bellman_ford(
+    int vertex_count,
+    std::span<const DirectedEdge> edges,
+    int source
+) {
+    if (vertex_count <= 0 || source < 0 || source >= vertex_count) return std::nullopt;
+    constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 2;
+    // Tip: for global negative-cycle detection (virtual super-source),
+    // initialize every entry of dist to 0 instead of INF.
+    std::vector<std::int64_t> dist(static_cast<std::size_t>(vertex_count), INF);
+    dist[static_cast<std::size_t>(source)] = 0;
+
+    for (int iter = 0; iter < vertex_count - 1; ++iter) {
+        bool updated = false;
+        for (const auto& e : edges) {
+            const auto u = static_cast<std::size_t>(e.u);
+            const auto v = static_cast<std::size_t>(e.v);
+            if (dist[u] == INF) continue;
+            const std::int64_t cand = std::max(-INF, dist[u] + e.weight);
+            if (cand < dist[v]) {
+                dist[v] = cand;
+                updated = true;
+            }
+        }
+        if (!updated) break; // Converged early
+    }
+
+    for (const auto& e : edges) {
+        const auto u = static_cast<std::size_t>(e.u);
+        const auto v = static_cast<std::size_t>(e.v);
+        if (dist[u] != INF && dist[u] + e.weight < dist[v]) {
+            return std::nullopt; // Reachable negative-weight cycle detected
+        }
+    }
+    return dist;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 14: floyd_warshall ([B5], [B6])
+% Signature:
+%   [[nodiscard]] bool floyd_warshall(
+%       std::vector<std::vector<std::int64_t>>& dist,
+%       std::int64_t inf = std::numeric_limits<std::int64_t>::max() / 2);
+% Preconditions: dist is an n x n matrix initialized with dist[i][i] = 0,
+%   dist[i][j] = min edge weight (|w| <= inf), and dist[i][j] = inf if absent,
+%   where 0 < inf <= INT64_MAX / 2.
+% Invariants: k-outermost loop; clamps relaxations with std::max(-inf, ...) to
+%   prevent exponential INT64_MIN underflow on negative cycles (even for n >= 64);
+%   returns false iff any negative cycle exists (dist[i][i] < 0) or invalid input.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Floyd-Warshall all-pairs shortest paths with custom INF and cycle check}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <vector>
+
+[[nodiscard]] bool floyd_warshall(
+    std::vector<std::vector<std::int64_t>>& dist,
+    std::int64_t inf = std::numeric_limits<std::int64_t>::max() / 2
+) {
+    if (inf <= 0) return false;
+    const std::size_t n = dist.size();
+    for (const auto& row : dist) {
+        if (row.size() != n) return false;
+    }
+
+    for (std::size_t k = 0; k < n; ++k) {
+        for (std::size_t i = 0; i < n; ++i) {
+            if (dist[i][k] == inf) continue;
+            for (std::size_t j = 0; j < n; ++j) {
+                if (dist[k][j] == inf) continue;
+                const std::int64_t via_k = std::max(-inf, dist[i][k] + dist[k][j]);
+                if (via_k < dist[i][j]) {
+                    dist[i][j] = via_k;
+                }
+            }
+        }
+    }
+
+    for (std::size_t i = 0; i < n; ++i) {
+        if (dist[i][i] < 0) return false; // Negative-weight cycle detected
+    }
+    return true;
+}
+\end{lstlisting}
