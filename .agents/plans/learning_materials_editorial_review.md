@@ -648,6 +648,11 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"split sequence into k contiguous blocks minimizing total or max block cost"` $\to$ Prefix-Partition DP `dp[i][k]` (`\modlink{m06}{Mod.~06}`).
   - `"partition N <= 15 tasks into fewest bounded-capacity groups"` / `"sparse forward transitions"` $\to$ $O(3^N)$ Submask Enumeration (`sub = (sub - 1) & mask`) / Push DP (`\modlink{m06}{Mod.~06}`).
   - `"maximum-weight subset of non-overlapping intervals (N <= 10^5)"` $\to$ Weighted Interval Scheduling (sort by finish time + `upper_bound` predecessor, $O(N \log N)$, `\modlink{m06}{Mod.~06}`).
+- *(From E3.1 `07.graph_algorithms.tex`):* Add symptom rows routing to `\modlink{m07}{Mod.~07}`:
+  - `"nearest exit / spreading fire / simultaneous distance from K starting sources"` $\to$ Multi-Source BFS (seed all $K$ sources at `dist = 0` in one FIFO queue, $O(V + E)$, `\modlink{m07}{Mod.~07}`).
+  - `"shortest path with edge weights strictly 0 or 1"` $\to$ 0-1 BFS via `std::deque` (`push_front` on $w = 0$, `push_back` on $w = 1$, $O(V + E)$, `\modlink{m07}{Mod.~07}`).
+  - `"shortest path with at most K free coupons / wall breaks / keys"` $\to$ State-Space / Layered Graph BFS & Dijkstra (`dist[u][k]`, `\modlink{m07}{Mod.~07}`).
+  - `"shortest or longest (critical) path on a weighted DAG (even with negative weights)"` $\to$ DAG Topological DP (relax edges in Kahn's order, $O(V + E)$, `\modlink{m07}{Mod.~07}`).
 
 ---
 
