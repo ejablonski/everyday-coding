@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/07.graph_algorithms.tex`
 - **Module ID:** `m07`
 - **Baseline Pages:** 39
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **Diagram Work Needed:** `YES`
 - **C++ Work Needed:** `YES`
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-18)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-18)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E3.1 (m07)`
+- **Next Prompt to Resume:** `Run Stage 3A for E3.1 (m07)`
