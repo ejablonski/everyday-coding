@@ -66,6 +66,7 @@ if(NOT HAVE_STD_ADJACENT_TRANSFORM)
         STATUS
         "std::views::adjacent_transform not available — fetching range-v3 fallback"
     )
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
     FetchContent_Declare(
         range-v3
         GIT_REPOSITORY https://github.com/ericniebler/range-v3.git
@@ -75,6 +76,7 @@ if(NOT HAVE_STD_ADJACENT_TRANSFORM)
         SYSTEM
     )
     FetchContent_MakeAvailable(range-v3)
+    unset(CMAKE_POLICY_VERSION_MINIMUM)
 endif()
 
 find_program(CLANG_TIDY_EXE NAMES "clang-tidy")
