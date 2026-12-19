@@ -22,6 +22,20 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(catch2)
 
+set(FASTFLOAT_INSTALL OFF CACHE BOOL "" FORCE)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
+FetchContent_Declare(
+    fast_float
+    GIT_REPOSITORY https://github.com/fastfloat/fast_float.git
+    GIT_TAG v6.1.6
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+    SYSTEM
+)
+FetchContent_MakeAvailable(fast_float)
+unset(CMAKE_POLICY_VERSION_MINIMUM)
+
+set(SCN_USE_EXTERNAL_FAST_FLOAT ON CACHE BOOL "" FORCE)
 FetchContent_Declare(
     scn
     GIT_REPOSITORY https://github.com/eliaskosunen/scnlib.git
