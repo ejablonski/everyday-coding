@@ -22,12 +22,12 @@ struct Solution
         // trees)
         for (int i = 0; i <= forest.rows() - 1; i++) {
             for (int j = 0; j <= forest.cols() - 1; j++) {
-                if (forest[i][j] == TREE_CHAR) {
+                if (forest.at(i, j) == TREE_CHAR) {
                     // Find all indexes of trees in this row
                     auto trees_idxes =
                         std::views::iota(std::min(j + 1, static_cast<int>(forest[i].size())),
                                          static_cast<int>(forest[i].size())) |
-                        std::views::filter([&](auto idx) { return forest[i][idx] == TREE_CHAR; }) |
+                        std::views::filter([&](auto idx) { return forest.at(i, idx) == TREE_CHAR; }) |
                         std::ranges::to<std::vector>();
 
                     for (const auto idx : trees_idxes) {
@@ -37,8 +37,8 @@ struct Solution
                             continue;
                         }
 
-                        if (forest[i + side_len][j] == TREE_CHAR &&
-                            forest[i + side_len][j + side_len] == TREE_CHAR) {
+                        if (forest.at(i + side_len, j) == TREE_CHAR &&
+                            forest.at(i + side_len, j + side_len) == TREE_CHAR) {
                             answer++;
                         }
                     }
@@ -59,7 +59,7 @@ struct Solution
         // trees)
         for (int i = 0; i <= forest.rows() - 2; i++) {
             for (int j = 0; j <= forest.cols() - 2; j++) {
-                if (forest[i][j] == TREE_CHAR) {
+                if (forest.at(i, j) == TREE_CHAR) {
                     int potential_max_side_len =
                         std::max(std::abs(i - forest.rows()), std::abs(j - forest.cols()));
 
@@ -119,9 +119,9 @@ struct Solution
                                 continue;
                             }
 
-                            bool vb = (forest[vbx][vby] == TREE_CHAR);
-                            bool vc = (forest[vcx][vcy] == TREE_CHAR);
-                            bool vd = (forest[vdx][vdy] == TREE_CHAR);
+                            bool vb = (forest.at(vbx, vby) == TREE_CHAR);
+                            bool vc = (forest.at(vcx, vcy) == TREE_CHAR);
+                            bool vd = (forest.at(vdx, vdy) == TREE_CHAR);
 
                             if (vb && vc && vd) {
                                 answer++;

@@ -3,9 +3,9 @@
 struct Solution
 {
     [[nodiscard]]
-    static long sum(int t, int d)
+    static long sum(long t, long d)
     {
-        long n = std::floor((t - 1) / d);
+        long n = (t - 1) / d;
         return d * (n * (n + 1)) / 2;
     }
 

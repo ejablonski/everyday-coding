@@ -40,7 +40,8 @@ TEST_CASE("LeetCode 22 - Generate Parentheses", "[LeetCode][22][backtracking][st
     {
         const std::vector<size_t> expected_catalan = {1, 2, 5, 14, 42, 132, 429, 1430};
         for (int n = 1; n <= 8; ++n) {
-            REQUIRE(Solution::generateParenthesis(n).size() == expected_catalan[n - 1]);
+            REQUIRE(Solution::generateParenthesis(n).size() ==
+                    expected_catalan[static_cast<std::size_t>(n - 1)]);
         }
     }
 

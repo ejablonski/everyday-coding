@@ -116,7 +116,8 @@ struct Solution
         // deltas (like `-value`) when canceling the effect past `right + 1`.
         value = (value % MOD + MOD) % MOD;
         while (index <= N) {
-            tree[index] = (tree[index] + value) % MOD;
+            const auto u = static_cast<std::size_t>(index);
+            tree[u] = (tree[u] + value) % MOD;
             int lowest_bit = index & (-index);
             index = index + lowest_bit;
         }
@@ -135,7 +136,7 @@ struct Solution
     {
         long long total = 0;
         while (index > 0) {
-            total = (total + tree[index]) % MOD;
+            total = (total + tree[static_cast<std::size_t>(index)]) % MOD;
             int lowest_bit = index & (-index);
             index = index - lowest_bit;
         }
@@ -198,11 +199,11 @@ struct Solution
 
     static int sumCounts(vector<int>& nums)
     {
-        int N = nums.size();
+        int N = static_cast<int>(nums.size());
 
         // 1-based indexing requires size N + 2 to safely handle `right + 1` when right == N
-        vector<long long> bit1(N + 2, 0);
-        vector<long long> bit2(N + 2, 0);
+        vector<long long> bit1(nums.size() + 2, 0);
+        vector<long long> bit2(nums.size() + 2, 0);
 
         // Stores the most recent 1-based index where each value appeared (0 if never seen).
         // Constraints guarantee 1 <= nums[i] <= 10^5.
@@ -215,7 +216,7 @@ struct Solution
         long long grand_total = 0;
 
         for (int j = 1; j <= N; ++j) {
-            int x = nums[j - 1];
+            const auto x = static_cast<std::size_t>(nums[static_cast<std::size_t>(j - 1)]);
 
             // Subarrays starting after `last_seen[x]` (from `left` to `right = j`)
             // see `x` as a brand-new distinct element, so their D[i] increases by +1.
@@ -237,7 +238,7 @@ struct Solution
             last_seen[x] = j;
         }
 
-        return grand_total;
+        return static_cast<int>(grand_total);
     }
 };
 } // namespace LC2916

@@ -19,7 +19,7 @@ struct Solution
         // Vector initialiased to zeros so there is no need for dp[i] = 0 for some cases.
         std::vector<int> dp(_s.size(), 0);
 
-        for (int i = 0; i < _s.size(); i++) {
+        for (std::size_t i = 0; i < _s.size(); i++) {
             /**
              * If we find closing bracket and previous bracket was bracket opening then it is a
              * valid parentheses.
@@ -32,9 +32,10 @@ struct Solution
              * check for nested parenthesis.
              */
             if (i > 0 && _s[i] == ')' && _s[i - 1] == ')') {
-                int match_idx = i - dp[i - 1] - 1;
-                if (match_idx >= 0 && _s[match_idx] == '(') {
-                    dp[i] = 2 + dp[i - 1] + (match_idx > 1 ? dp[match_idx - 1] : 0);
+                int match_idx = static_cast<int>(i) - dp[i - 1] - 1;
+                if (match_idx >= 0 && _s[static_cast<std::size_t>(match_idx)] == '(') {
+                    dp[i] = 2 + dp[i - 1] +
+                            (match_idx > 1 ? dp[static_cast<std::size_t>(match_idx - 1)] : 0);
                 }
             }
 

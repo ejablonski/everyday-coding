@@ -29,9 +29,9 @@ struct Solution
 {
     static std::vector<int> finalPrices(std::vector<int>& _prices)
     {
-        std::stack<int> price_stack{};
+        std::stack<std::size_t> price_stack{};
 
-        for (int i = 0; i < _prices.size(); i++) {
+        for (std::size_t i = 0; i < _prices.size(); i++) {
             while (!price_stack.empty() && _prices[price_stack.top()] >= _prices[i]) {
                 _prices[price_stack.top()] -= _prices[i];
                 price_stack.pop();

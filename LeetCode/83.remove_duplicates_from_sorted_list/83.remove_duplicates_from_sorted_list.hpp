@@ -24,6 +24,7 @@ struct Solution
 
             if (curr_node->val == next_node->val) {
                 curr_node->next = next_node->next;
+                delete next_node;
             } else {
                 curr_node = curr_node->next;
             }

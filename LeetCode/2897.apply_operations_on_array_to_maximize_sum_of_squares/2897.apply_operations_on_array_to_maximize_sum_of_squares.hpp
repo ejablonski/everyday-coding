@@ -22,10 +22,10 @@ struct Solution
     static int maxSum(std::vector<int>& _nums, int _k)
     {
         std::vector<int> bit_counts(32, 0);
-        int ans = 0;
+        long long ans = 0;
 
         for (const auto n : _nums) {
-            for (int i = 0; i < bit_counts.size(); i++) {
+            for (std::size_t i = 0; i < bit_counts.size(); i++) {
                 if (((n >> i) & 1) == 1) {
                     bit_counts[i]++;
                 }
@@ -35,7 +35,7 @@ struct Solution
         for (int i = 0; i < _k; i++) {
             long long val = 0;
 
-            for (int j = 0; j < bit_counts.size(); j++) {
+            for (std::size_t j = 0; j < bit_counts.size(); j++) {
                 if (bit_counts[j] > 0) {
                     val |= (1LL << j);
                     bit_counts[j]--;
@@ -45,7 +45,7 @@ struct Solution
             ans = (ans + (val * val) % MOD) % MOD;
         }
 
-        return ans;
+        return static_cast<int>(ans);
     }
 };
 

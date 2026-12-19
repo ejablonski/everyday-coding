@@ -9,7 +9,7 @@ struct Solution
         int open_bracket = 0;
         int insertions = 0;
 
-        for (int i = 0; i < _s.size(); i++) {
+        for (std::size_t i = 0; i < _s.size(); i++) {
             if (_s[i] == '(') {
                 open_bracket++;
             }

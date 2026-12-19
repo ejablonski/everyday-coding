@@ -18,7 +18,7 @@ struct Solution
 
             if (country_code_size > 0) {
                 std::string prefix;
-                prefix.resize(country_code_size + 2);
+                prefix.resize(static_cast<std::size_t>(country_code_size + 2));
                 std::ranges::fill(prefix, '*');
                 prefix[0] = '+';
                 prefix[prefix.size() - 1] = '-';
@@ -31,7 +31,7 @@ struct Solution
 
             auto at_idx = std::distance(_s.begin(), std::ranges::find(_s, '@'));
             if (at_idx > 1) {
-                _s.replace(1, at_idx - 2, "*****");
+                _s.replace(1, static_cast<std::size_t>(at_idx - 2), "*****");
             }
         }
 

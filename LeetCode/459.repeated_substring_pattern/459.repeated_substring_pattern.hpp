@@ -13,9 +13,9 @@ struct Solution
     [[nodiscard]] static bool repeatedSubstringPattern(std::string _s) noexcept
     {
 
-        for (int i = 1; i < _s.size(); i++) {
+        for (std::ptrdiff_t i = 1; i < std::ssize(_s); i++) {
             bool ans = true;
-            if (_s.size() % i != 0) {
+            if (std::ssize(_s) % i != 0) {
                 continue;
             }
 

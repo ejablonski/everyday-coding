@@ -9,9 +9,9 @@ struct Solution
     [[nodiscard]]
     static int sortableIntegers(std::vector<int>& _nums)
     {
-        std::vector<int> ks{};
+        std::vector<std::size_t> ks{};
         int sum_of_ks = 0;
-        for (int i = 1; i <= _nums.size(); i++) {
+        for (std::size_t i = 1; i <= _nums.size(); i++) {
             if (_nums.size() % i == 0) {
                 ks.push_back(i);
             }
@@ -21,12 +21,13 @@ struct Solution
             bool k_invalid = false;
             std::vector<std::pair<int, int>> min_max{};
 
-            for (int i = 0; i < _nums.size() / k; i++) {
-                const auto subarray{_nums | std::views::drop(i * k) | std::views::take(k) |
+            for (std::size_t i = 0; i < _nums.size() / k; i++) {
+                const auto subarray{_nums | std::views::drop(static_cast<std::ptrdiff_t>(i * k)) |
+                                    std::views::take(static_cast<std::ptrdiff_t>(k)) |
                                     std::ranges::to<std::vector>()};
 
                 int drops = subarray.back() > subarray.front() ? 1 : 0;
-                for (int j = 1; j < subarray.size(); j++) {
+                for (std::size_t j = 1; j < subarray.size(); j++) {
                     if (subarray[j] < subarray[j - 1]) {
                         drops++;
                     }
@@ -46,7 +47,7 @@ struct Solution
 
             if (!k_invalid) {
                 bool is_sorted = true;
-                for (int m = 0; m < min_max.size() - 1; m++) {
+                for (std::size_t m = 0; m + 1 < min_max.size(); m++) {
                     if (min_max[m].second > min_max[m + 1].first) {
                         is_sorted = false;
                         break;
@@ -54,7 +55,7 @@ struct Solution
                 }
 
                 if (is_sorted) {
-                    sum_of_ks += k;
+                    sum_of_ks += static_cast<int>(k);
                 }
             }
         }

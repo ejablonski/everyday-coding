@@ -19,7 +19,7 @@ struct Solution
         /*
          * Algorithm explanation: Sum Formula (Gauss's Formula)
          */
-        long long n = _nums.size() + 1;
+        long long n = std::ssize(_nums) + 1;
         long long expectedSum = (n * (n + 1)) / 2;
         long long actualSum = std::accumulate(_nums.begin(), _nums.end(), 0LL);
 

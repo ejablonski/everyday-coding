@@ -51,7 +51,8 @@ struct Solution
         std::int64_t answer = 0;
         char prev_pos_key = FIRST_KEY;
 
-        std::vector<char> moves_sorted(std::from_range, aoc::trim(input));
+        const auto trimmed = aoc::trim(input);
+        std::vector<char> moves_sorted(trimmed.begin(), trimmed.end());
         std::ranges::sort(moves_sorted, std::greater{},
                           [&](const char& ch) { return std::pair{ch == FIRST_KEY, moves.at(ch)}; });
 

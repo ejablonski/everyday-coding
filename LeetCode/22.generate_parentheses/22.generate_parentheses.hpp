@@ -8,7 +8,7 @@ struct Solution
     static void explore(std::string& _buffer, int _open, int _closed, int _size,
                         std::vector<std::string>& _ans)
     {
-        if (_buffer.size() == 2 * _size) {
+        if (std::ssize(_buffer) == 2 * _size) {
             _ans.push_back(_buffer);
             return;
         }

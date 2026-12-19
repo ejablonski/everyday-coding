@@ -21,11 +21,11 @@ struct Solution
     static std::vector<int> dailyTemperatures(std::vector<int>& _temperatures)
     {
         std::vector<int> warmer(_temperatures.size(), 0);
-        std::stack<int> day_indexes{};
+        std::stack<std::size_t> day_indexes{};
 
-        for (int i = 0; i < _temperatures.size(); i++) {
+        for (std::size_t i = 0; i < _temperatures.size(); i++) {
             while (!day_indexes.empty() && _temperatures[day_indexes.top()] < _temperatures[i]) {
-                warmer[day_indexes.top()] = i - day_indexes.top();
+                warmer[day_indexes.top()] = static_cast<int>(i - day_indexes.top());
                 day_indexes.pop();
             }
 

@@ -71,6 +71,7 @@ target_include_directories(LeetCodeSolutions
 target_link_libraries(LeetCodeSolutions
   PRIVATE
     Catch2::Catch2WithMain
+    everyday_coding_hardening
 )
 
 if(TARGET range-v3::range-v3)

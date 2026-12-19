@@ -27,7 +27,7 @@ struct Solution
             }
         }
 
-        return s0 + s1;
+        return static_cast<int>(s0 + s1);
     }
 };
 

@@ -258,7 +258,8 @@ struct Grid
     [[nodiscard]]
     bool in_bounds(int r, int c) const noexcept
     {
-        return r >= 0 && r < rows() && c >= 0 && c < static_cast<int>(data[r].size());
+        return r >= 0 && r < rows() && c >= 0 &&
+               c < static_cast<int>(data[static_cast<std::size_t>(r)].size());
     }
 
     [[nodiscard]]
@@ -270,26 +271,26 @@ struct Grid
     [[nodiscard]]
     char at(int r, int c) const
     {
-        return data[r][c];
+        return data[static_cast<std::size_t>(r)][static_cast<std::size_t>(c)];
     }
 
     [[nodiscard]]
     char at(Point p) const
     {
-        return data[p.r][p.c];
+        return data[static_cast<std::size_t>(p.r)][static_cast<std::size_t>(p.c)];
     }
 
     [[nodiscard]]
     std::string_view operator[](int r) const
     {
-        return data[r];
+        return data[static_cast<std::size_t>(r)];
     }
 
     [[nodiscard]]
     std::optional<Point> find(char target) const noexcept
     {
         for (int r = 0; r < rows(); ++r) {
-            const auto pos = data[r].find(target);
+            const auto pos = data[static_cast<std::size_t>(r)].find(target);
             if (pos != std::string_view::npos) {
                 return Point{r, static_cast<int>(pos)};
             }
@@ -302,8 +303,9 @@ struct Grid
     {
         std::vector<Point> points;
         for (int r = 0; r < rows(); ++r) {
-            for (int c = 0; c < static_cast<int>(data[r].size()); ++c) {
-                if (data[r][c] == target) {
+            const auto row = data[static_cast<std::size_t>(r)];
+            for (int c = 0; c < static_cast<int>(row.size()); ++c) {
+                if (row[static_cast<std::size_t>(c)] == target) {
                     points.push_back(Point{r, c});
                 }
             }

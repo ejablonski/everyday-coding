@@ -71,6 +71,72 @@ else()
     message(WARNING "clang-tidy not found! Disabling clang-tidy integration.")
 endif()
 
+# --- Compiler warnings, hardening & sanitizers (Linux Clang + Termux Clang) ---
+# Based on OpenSSF Compiler Options Hardening Guide, scoped to project targets
+# via an INTERFACE library so FetchContent dependencies are unaffected.
+option(WARNINGS_AS_ERRORS "Treat compiler warnings as errors (-Werror)" ON)
+
+if(ANDROID)
+    # Termux/Android does not support ASan reliably out of the box
+    set(_DEFAULT_SANITIZERS OFF)
+else()
+    set(_DEFAULT_SANITIZERS ON)
+endif()
+option(
+    ENABLE_SANITIZERS
+    "Enable AddressSanitizer and UndefinedBehaviorSanitizer"
+    ${_DEFAULT_SANITIZERS}
+)
+
+# Support custom "Development" build type (-O2 -g) alongside standard "Debug"
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    set(
+        CMAKE_CXX_FLAGS_DEVELOPMENT
+        "-O2 -g"
+        CACHE STRING
+        "Flags used by the C++ compiler during Development builds."
+    )
+endif()
+
+add_library(everyday_coding_hardening INTERFACE)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(
+        everyday_coding_hardening
+        INTERFACE
+            -Wall
+            -Wextra
+            -Wpedantic
+            -Wshadow
+            -Wconversion
+            -Wsign-conversion
+            -Wimplicit-fallthrough
+            -ftrivial-auto-var-init=pattern
+            -fstack-protector-strong
+            $<$<CXX_COMPILER_ID:Clang>:-Wtautological-undefined-compare>
+            $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>
+    )
+
+    # Enable STL bounds checks on both libstdc++ (Linux) and libc++ (Termux/Clang)
+    target_compile_definitions(
+        everyday_coding_hardening
+        INTERFACE
+            _GLIBCXX_ASSERTIONS
+            _LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE
+    )
+
+    if(ENABLE_SANITIZERS)
+        target_compile_options(
+            everyday_coding_hardening
+            INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(
+            everyday_coding_hardening
+            INTERFACE -fsanitize=address,undefined
+        )
+    endif()
+endif()
+
 add_subdirectory(./AdventOfCode)
 add_subdirectory(./LeetCode)
 add_subdirectory(./ProjectEuler)
