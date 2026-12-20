@@ -381,9 +381,9 @@ Could a cleverer comparison-based algorithm beat $O(\log N)$? Surprisingly, no--
     \item \textbf{Signed Difference Overflow Across Zero:} The classic textbook workaround \texttt{L + (R - L) / 2} fixes positive ranges, yet still blows up when $L$ is negative and $R$ is positive! On $L = -1.5 \times 10^9$ and $R = +1.5 \times 10^9$, the subtraction \texttt{R - L} equals $3.0 \times 10^9 > 2^{31} - 1$, triggering signed overflow UB all over again.
 \end{enumerate}
 
-\ahabeat First, why does $L + (R - L) / 2$ match $(L + R) / 2$ cleanly whenever $0 \le L \le R$? Check the two-step algebra:
-$$L + \frac{R - L}{2} = \frac{2L}{2} + \frac{R - L}{2} = \frac{2L + R - L}{2} = \frac{L + R}{2}.$$
-Sanity-check on our positive overflow case $L = 1.5 \times 10^9,\; R = 1.8 \times 10^9$: instead of summing to $3.3 \times 10^9$, we first subtract $R - L = 3 \times 10^8$, halve it to $1.5 \times 10^8$, and add $L + 1.5 \times 10^8 = \mathbf{1.65 \times 10^9}$---every intermediate value fits comfortably inside 32-bit \texttt{int}.
+\ahabeat First, why does integer division \texttt{L + (R - L) / 2} match the exact floor midpoint $\lfloor (L + R) / 2 \rfloor$ whenever $0 \le L \le R$? Because any integer $L \in \mathbb{Z}$ slides cleanly across the floor brackets without altering the fractional part:
+$$L + \left\lfloor \frac{R - L}{2} \right\rfloor = \left\lfloor L + \frac{R - L}{2} \right\rfloor = \left\lfloor \frac{2L + R - L}{2} \right\rfloor = \left\lfloor \frac{L + R}{2} \right\rfloor.$$
+For $0 \le L \le R$, both $R - L \ge 0$ and $L + R \ge 0$, so C++ integer division \texttt{/} matches $\lfloor \cdot \rfloor$ on both sides (whereas on negative ranges, C++ \texttt{/} truncates toward zero, which is why \texttt{std::midpoint} matters). Sanity-check on $L = 1.5 \times 10^9,\; R = 1.8 \times 10^9$: subtracting first gives $R - L = 3 \times 10^8$, halving yields $1.5 \times 10^8$, and adding $L$ gives $\mathbf{1.65 \times 10^9}$---safely inside 32-bit \texttt{int}.
 
 Even better, C++20 gave us \texttt{std::midpoint(a, b)} in \texttt{<numeric>} (see \modlink{m00b}{Module~00B}), which eliminates \emph{all three} landmines permanently! Internally, it computes the distance in unsigned arithmetic, never overflows even across $[\texttt{INT\_MIN},\; \texttt{INT\_MAX}]$, and follows one unforgettable rounding rule: \textbf{\texttt{std::midpoint(a, b)} always rounds toward its first argument \texttt{a}.}
 
@@ -740,6 +740,7 @@ How do you pick safe initial bounds $[L_0, R_0]$ for package shipping? The ship 
 \end{enumerate}
 The walls collide at $L = R = \mathbf{6}$, verified in $O(N \log(\sum w))$ time.
 
+\Needspace*{10\baselineskip}
 Before you fall in love with Binary Search on the Answer and try to apply it everywhere, burn these counterexamples into memory---monotonicity is a strict contract, never a free assumption!
 
 \begin{watchoutbox}[Watch Out --- Non-Monotonic False Friends]
@@ -747,10 +748,12 @@ Binary search silently returns garbage if $P(x)$ flips back and forth instead of
 \begin{itemize}
     \item \textbf{Divisors \& Periodic Conditions (\texttt{T $\to$ F $\to$ T}):} Asking ``Does $x$ evenly divide $12$?'' produces \texttt{T, T, T, T, F, T, F, F, F, F, F, T}. Use modular arithmetic or number theory (\modlink{m02}{Module~02}, \modlink{m03}{Module~03}), never binary search.
     \item \textbf{Parity-Dependent Feasibility (\texttt{T, F, T, F, ...}):} Asking whether you can land on coordinate $x$ in exactly $k$ unit moves alternates every integer; check parity directly.
-    \item \textbf{Negative Weights in Contiguous Partitioning:} Adding negative numbers like $[5, -10, 5]$ breaks greedy packing monotonicity because taking an extra element can \emph{shrink} a subarray sum! That is why our \texttt{split\_array\_min\_max} function (Section~5.4) explicitly requires \texttt{nums[i] >= 0}.
+    \item \textbf{Negative Weights in Contiguous Partitioning:} Negative entries break both the $[\max, \sum]$ bracket and greedy packing monotonicity because taking an extra element can \emph{shrink} a subarray sum! On $[3, 3, -5, 6, 1]$ with $k = 2$, greedy packing \emph{succeeds} at limit $5$ ($[3],\; [3, -5, 6, 1]$ gives $2 \le 2$ parts $\implies \texttt{True}$) yet \emph{fails} at the larger limit $6$ ($[3, 3, -5],\; [6],\; [1]$ needs $3 > 2$ parts $\implies \texttt{False}$)---a literal \texttt{T $\to$ F} violation! That is why \texttt{split\_array\_min\_max} (Section~5.4) explicitly requires \texttt{nums[i] >= 0}.
     \item \textbf{Non-Threshold Optimization:} When subproblems interact without a single monotonic threshold, reach for Greedy Algorithms (\modlink{m10}{Module~10}) or Dynamic Programming (\modlink{m06}{Module~06}) instead.
 \end{itemize}
 \end{watchoutbox}
+
+Now that you know both when monotonicity holds and where false friends break it, build the shipping predicate from scratch on paper before turning to rotated arrays.
 
 \begin{tryitbox}{Derive}{Designing the Package-Shipping Feasibility Predicate}{ex4}
 You must ship packages with positive weights \texttt{w} in order within $D$ days using a ship of capacity $C$.
@@ -906,6 +909,8 @@ Look at $[1, 0, 1, 1, 1]$ versus $[1, 1, 1, 0, 1]$. Both have $A[L] = A[\text{mi
 \end{itemize}
 \end{watchoutbox}
 
+Before moving on from rotated arrays, lock in the right-endpoint comparison rule by hand on our seven-element deck so the \texttt{A[mid] > A[R]} branch feels second nature.
+
 \begin{tryitbox}{Twist}{Finding the Minimum Element in a Rotated Array}{ex6}
 Using the converging \texttt{while (L < R)} loop on the closed interval $[0, N - 1]$ comparing $A[\text{mid}]$ with $A[R]$, explain the exact branching rule to find the \textbf{minimum element} in a rotated sorted array of unique values, and trace every step on $[4, 5, 6, 7, 0, 1, 2]$.
 \end{tryitbox}
@@ -1040,17 +1045,24 @@ Terminates at $L = R = \mathbf{5}$ ($A[5] = 6$, strictly taller than $5$ and $4$
 Slope analysis requires $A[i] \neq A[i + 1]$. On $A = [2, 2, 2, 2, 3]$, $\text{mid} = 2$ sees $A[2] = 2$ equal to $A[3] = 2$---zero slope information! Treating ties as falling sends \texttt{find\_peak\_element} left into $[2, 2, 2]$ and returns index $0$ ($2$), which is \emph{not} a strict peak ($2 \not> 2$). Without adjacent distinctness, no sublinear algorithm can find the hidden $3$.
 \end{watchoutbox}
 
-\textbf{Unimodal Optimization (Discrete Slope BS \& Continuous Ternary Search):} Suppose your cost function $f(x)$ is \textbf{strictly unimodal}---a single U-shaped bowl (strictly decreasing to a unique minimum $x^*$, then strictly increasing) or a single mountain peak (strictly rising then strictly falling).
+\textbf{From Jagged Ridges to Unimodal Bowls (Discrete Slope BS \& Continuous Ternary Search):} Now imagine a cleaner optimization landscape: you are tuning a server cache size or choosing a warehouse coordinate $x$ to minimize a \textbf{strictly unimodal} cost function $f(x)$---a single U-shaped bowl that strictly decreases down to one unique minimum $x^*$ and strictly increases afterward (or flipped upside down, a single mountain peak).
+
+\painbeat Your first reflex is ordinary binary search: probe the single midpoint $f(\text{mid})$. Suppose you measure cost $f(\text{mid}) = 10$. Now stare at that single number---should you move left or right?! You have no idea! A single height measurement cannot tell whether you are standing on the \emph{downhill} left wall (so the bottom lies to your right) or already climbing the \emph{uphill} right wall (so you overshot the bottom).
+
+\ahabeat \textbf{One probe measures height; two probes measure direction!} As soon as you sample two points inside $[L, R]$, comparing their heights tells you which outer piece can never hold the bottom of the bowl:
 \begin{itemize}
-    \item \textbf{Integer Domain (Discrete Slope BS):} You do not even need a special algorithm! Comparing $f(\text{mid})$ against $f(\text{mid} + 1)$ gives the exact discrete derivative sign in $O(\log N)$ evaluations: to minimize a U-shaped $f$ on $[L, R]$, if $f(\text{mid}) < f(\text{mid} + 1)$ you are on the rising right wall ($R = \text{mid}$), else step right ($L = \text{mid} + 1$).
-    \item \textbf{Real Domain (Continuous Ternary Search):} On a real interval $[L, R]$, there is no ``next integer $\text{mid} + 1$''. Instead, place \textbf{two} interior trisection points:
+    \item \textbf{Integer Domain (Adjacent Slope Comparison):} On discrete integers $[L, R]$, the closest pair of probes is simply $\text{mid}$ and $\text{mid} + 1$. Comparing $f(\text{mid})$ against $f(\text{mid} + 1)$ reveals the local direction directly in $O(\log N)$ evaluations: to minimize a U-shaped $f$, if $f(\text{mid}) < f(\text{mid} + 1)$ you are already on the rising right wall ($R = \text{mid}$), otherwise you are still heading downhill ($L = \text{mid} + 1$).
+    \item \textbf{Real Domain (Continuous Ternary Search):} On a continuous interval $[L, R]$, there is no ``next integer $\text{mid} + 1$''. Instead, split $[L, R]$ into three equal segments with \textbf{two} interior trisection points:
     $$m_1 = L + \frac{R - L}{3}, \qquad m_2 = R - \frac{R - L}{3}.$$
-    To minimize a strictly U-shaped $f$: if $f(m_1) < f(m_2)$, the minimum cannot lie past $m_2$ (if it did, $f$ would have to drop from $m_1$ to $m_2$ or climb and dip again, violating unimodality!), so discard $[m_2, R]$ (\texttt{R = m2}). Otherwise discard $[L, m_1]$ (\texttt{L = m1}).
 \end{itemize}
 
-Each iteration shrinks the bracket width to $\frac{2}{3}$ of its previous size. Running $100$ fixed iterations shrinks the width by $(2/3)^{100} \approx 2.46 \times 10^{-18}$! One subtle numerical caveat: near a smooth rounded minimum where $f'(x^*) = 0$ (like $x^2$), $f(x)$ flattens out so \texttt{double} precision caps $x$-accuracy near $\sqrt{\epsilon_{\text{mach}}} \approx 10^{-8}$, whereas sharp V-shaped minima (like $|x - c|$) converge all the way to full ULP precision.
+Watch why comparing $f(m_1)$ and $f(m_2)$ safely chops off a full third of the bowl on every turn. If $f(m_1) < f(m_2)$, the unique minimum $x^*$ cannot sit anywhere in $[m_2, R]$---if it did, the curve would still be falling all the way to $m_2$, forcing $f(m_1) > f(m_2)$, a contradiction! So discarding $[m_2, R]$ (\texttt{R = m2}) is guaranteed safe. By the exact mirror argument, if $f(m_1) > f(m_2)$, the minimum cannot sit in $[L, m_1]$, so discarding $[L, m_1]$ (\texttt{L = m1}) is safe.
 
-\examplebeat \textbf{Minimizing $f(x) = (x - 3)^2 + 1$ on $[0, 9]$:} Iteration~1 tests $m_1 = 3,\; m_2 = 6$: $f(3) = 1 < f(6) = 10 \implies R = 6$ ($[0, 6]$). Iteration~2 tests $m_1 = 2,\; m_2 = 4$: $f(2) = 2$ equals $f(4) = 2$, taking the else branch $L = 2$ ($[2, 6]$). Iteration~3 tests $m_1 = 10/3 \approx 3.33,\; m_2 = 14/3 \approx 4.67$: $f(10/3) \approx 1.11 < f(14/3) \approx 3.78 \implies R = 14/3$, rapidly boxing in $x^* = 3$.
+What if the two probes tie exactly, $f(m_1) = f(m_2)$? Because a strictly unimodal bowl falls strictly before $x^*$ and rises strictly after $x^*$, two distinct points can share the same height only if one sits to the left of $x^*$ and the other to the right---trapping $x^*$ strictly inside $(m_1, m_2)$! Discarding \emph{either} outer third ($[L, m_1]$ or $[m_2, R]$) therefore preserves $x^*$, so folding ties into the \texttt{else} branch (\texttt{L = m1}) is completely exact.
+
+Each iteration keeps $\frac{2}{3}$ of the bracket width, so $100$ fixed iterations shrink the interval by $(2/3)^{100} \approx 2.46 \times 10^{-18}$. Keep one floating-point caveat in mind: near a flat-bottomed valley like $(x - 3)^2$, nudging $x$ by $\delta \approx 10^{-8}$ shifts $f(x)$ by only $\delta^2 \approx 10^{-16}$---smaller than \texttt{double}'s $15$--$17$ decimal digits of resolution (derived in Section~2.6)---so $f(m_1)$ and $f(m_2)$ round identically and cap $x$-accuracy near $10^{-8}$, whereas sharp V-shaped valleys like $|x - 3|$ stay distinguishable down to \texttt{double}'s finest resolution.
+
+\examplebeat \textbf{Minimizing $f(x) = (x - 3)^2 + 1$ on $[0, 9]$:} Iteration~1 tests $m_1 = 3,\; m_2 = 6$: $f(3) = 1 < f(6) = 10 \implies R = 6$ ($[0, 6]$). Iteration~2 tests $m_1 = 2,\; m_2 = 4$: $f(2) = 2$ ties $f(4) = 2$, trapping $x^*$ strictly inside $(2, 4)$ so the \texttt{else} branch safely sets $L = 2$ ($[2, 6]$). Iteration~3 tests $m_1 = 10/3 \approx 3.33,\; m_2 = 14/3 \approx 4.67$: $f(10/3) \approx 1.11 < f(14/3) \approx 3.78 \implies R = 14/3$, rapidly boxing in $x^* = 3$.
 
 \begin{tryitbox}{Trace}{Peak Finding and Continuous Ternary Search}{ex7}
 \textbf{(a)} Trace \texttt{find\_peak\_element} on $A = [3, 8, 6, 4, 7, 9, 5]$ ($[0, 6]$), recording $(L, R, \text{mid})$ and the slope at each step. Notice there are two valid peaks---which one does it return? \textbf{(b)} Trace the first two iterations of \texttt{ternary\_search\_min} minimizing $f(x) = (x - 4)^2$ on $[0, 9]$.
@@ -1108,6 +1120,8 @@ $$\text{Exact bracket width after } k \text{ halvings: } \quad \text{width}_k = 
     \item \textbf{Hardware precision floor:} Actual IEEE~754 \texttt{double} accuracy can never beat $1\text{ ULP}(x^*)$! Near $x^* = 10^9$ ($e = 29$), $1\text{ ULP} = 2^{29 - 52} = 2^{-23} \approx 1.19 \times 10^{-7}$. Running $100$ iterations guarantees you hit that exact hardware floor with zero risk of stalling.
 \end{itemize}
 \end{formulabox}
+
+Let us put that IEEE~754 ULP arithmetic to work right away by diagnosing a real epsilon-loop freeze at a scale that catches almost every programmer off guard once.
 
 \begin{tryitbox}{Debug}{Why Epsilon Loops Hang on Large Doubles}{ex8}
 An engineer searches for $\sqrt{10^9} \approx 31{,}622.78$ on $[0, 10^9]$ using \texttt{while (right - left > 1e-12)}. Using IEEE~754 \texttt{double}'s 53-bit significand precision, compute $1\text{ ULP}$ at this scale, explain why the loop can hang forever, and write the safe replacement loop header.
@@ -1183,20 +1197,20 @@ Think of the matrix as a book with $M$ lines and $N$ words per line. You do not 
     \node[anchor=north west, font=\footnotesize\bfseries, text=primaryblue] at (8.00, 4.46) {$O(1)$ Virtual Index Mapping (Zero Copy)};
 
     \node[anchor=north west, font=\scriptsize, align=left, text width=6.90cm] at (8.00, 3.98) {
-        For virtual index $\text{mid} \in [0, M \cdot N)$ with $N = 4$ columns:\\[3pt]
-        \quad $r = \lfloor \text{mid} / N \rfloor$ \quad {\color{codegray}(full rows skipped)}\\[2pt]
+        For virtual index $\text{mid} \in [0, M \cdot N)$ with $N = 4$ columns:\\[1.5pt]
+        \quad $r = \lfloor \text{mid} / N \rfloor$ \quad {\color{codegray}(full rows skipped)}\\[1.5pt]
         \quad $c = \text{mid} \bmod N$ \quad {\color{codegray}(offset inside row $r$)}
     };
 
     % Highlighted worked mapping card (symmetrical top/bottom padding)
-    \draw[draw=accentteal, fill=accentteal!10, rounded corners=3pt, thick] (8.00, 1.32) rectangle (14.90, 2.74);
-    \node[anchor=north west, font=\scriptsize, align=left, text width=6.65cm] at (8.18, 2.64) {
-        \textbf{\color{accentteal}Mapping $\text{mid} = 6$ ($N = 4$):}\\[2pt]
-        $r = \lfloor 6 / 4 \rfloor = \mathbf{1}$, \quad $c = 6 \bmod 4 = \mathbf{2}$\\[2pt]
+    \draw[draw=accentteal, fill=accentteal!10, rounded corners=3pt, thick] (8.00, 1.24) rectangle (14.90, 2.56);
+    \node[anchor=west, font=\scriptsize, align=left, text width=6.65cm] at (8.16, 1.90) {
+        \textbf{\color{accentteal}Mapping $\text{mid} = 6$ ($N = 4$):}\\[1.5pt]
+        $r = \lfloor 6 / 4 \rfloor = \mathbf{1}$, \quad $c = 6 \bmod 4 = \mathbf{2}$\\[1.5pt]
         $\implies \texttt{mat[1][2]} = \mathbf{16}$
     };
 
-    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (8.00, 1.14) {
+    \node[anchor=west, font=\scriptsize\bfseries, text=primaryblue] at (8.00, 0.96) {
         Search $[0, 12)$ directly: $O(\log(M \cdot N))$ time, $O(1)$ space.
     };
 
@@ -1283,7 +1297,7 @@ Whenever an optimization or selection problem feels too large for brute force, r
     \item \textbf{Flip Optimization into Yes/No:} Freeze the target quantity at a candidate value $x$ and ask whether a valid solution exists under threshold $x$ (defining $P(x)$).
     \item \textbf{Verify Monotonicity:} Prove whether $P(x)$ transitions at most once---either \texttt{FFFTTT} (larger $x$ gets easier) or \texttt{TTTFFF} (smaller $x$ gets easier)---and check our False Friends list (Section~2.3) before writing a single line of code.
     \item \textbf{Bracket Safe Bounds:} Derive $[L_0, R_0]$ and ask whether feasibility at the boundary ($P(R_0)$ for \texttt{FFFTTT}, $P(L_0)$ for \texttt{TTTFFF}) is guaranteed. If infeasibility is possible, use half-open $[L_0, R_0 + 1)$ or check $P(L)$ after termination.
-    \item \textbf{Budget the Check Cost:} Multiply $O(\log(R_0 - L_0))$ iterations ($\le 60$ for 64-bit integers, $100$ for \texttt{double}) by the cost $O(C)$ of one \texttt{P(mid)} call. If $60 \cdot C \le 10^8$, you have a winning solution!
+    \item \textbf{Budget the Check Cost:} Multiply $O(\log(R_0 - L_0))$ iterations ($\le 64$ for full 64-bit integers, or $\le 60$ for ranges up to $10^{18}$; $100$ for \texttt{double}) by the cost $O(C)$ of one \texttt{P(mid)} call. If $64 \cdot C \le 10^8$, you have a winning solution!
 \end{enumerate}
 
 \Needspace*{7\baselineskip}
@@ -1338,9 +1352,17 @@ $$\lceil A / B \rceil = \lfloor (A + B - 1) / B \rfloor, \qquad \text{or for } A
 
 Now flip the objective! You are given $N$ candidate mileposts along a highway (often in \emph{unsorted} order) and must install $C \ge 2$ cell towers so that the \textbf{closest pair of towers is as far apart as possible}.
 
-Step~1 is non-negotiable: \textbf{sort the positions first} in $O(N \log N)$ time! Once sorted, test whether minimum separation $D$ is achievable using a linear greedy scan: always place tower~1 at the leftmost spot \texttt{sorted[0]}, then place each subsequent tower at the earliest spot $\ge \text{last} + D$. Why can this greedy scan never miss a valid placement? Any valid arrangement of $C$ towers with gaps $\ge D$ can be shifted left one tower at a time onto the greedy positions without ever shrinking a gap (see \modlink{m10}{Module~10}).
+\painbeat Suppose you sort the mileposts first and try the obvious shortcut: pick evenly spaced array \emph{indices} to spread the towers out. Watch that shortcut implode on clustered mileposts $[1, 2, 3, 10, 20]$ with $C = 3$: picking evenly spaced indices $0, 2, 4$ installs towers at $1, 3, 20$, leaving a dismal minimum gap of $3 - 1 = \mathbf{2}$, even though placing towers at $1, 10, 20$ achieves a minimum gap of $\mathbf{9}$! Testing all $\binom{N}{C}$ subsets directly explodes exponentially.
 
-Because a feasible gap $D$ implies every smaller gap $D' < D$ is also feasible, $P(D)$ is strictly \texttt{TTTFFF}. Set closed bounds $[0,\; \texttt{sorted.back()} - \texttt{sorted.front()}]$ (starting at $0$ guarantees $P(0) = \text{true}$ even when the input contains duplicate coordinates!), and run \texttt{while (L < R)} with upper-biased \texttt{std::midpoint(R, L)}: \texttt{can\_place(mid) ? L = mid : R = mid - 1}. Example~4.3 and Listing~5 trace and implement this exact loop.
+\ahabeat \textbf{Sort the mileposts first} in $O(N \log N)$ time, then flip to a yes/no check \texttt{can\_place(D)}: \emph{``Can we install $C$ towers with every gap $\ge D$?''} One linear greedy scan answers this exactly: place tower~1 at \texttt{sorted[0]}, then place each next tower at the earliest milepost $\ge \text{last} + D$. This greedy scan never misses a valid layout because any valid $C$-tower placement can be slid left onto the greedy slots without ever shrinking a gap (see \modlink{m10}{Module~10}).
+
+\examplebeat \textbf{Checking \texttt{can\_place(D)} on $[1, 2, 3, 10, 20]$ ($C = 3$):}
+\begin{itemize}
+    \item \texttt{can\_place(9)}: place tower~1 at $1$; next spot $\ge 1 + 9 = 10$ picks $10$; next spot $\ge 10 + 9 = 19$ picks $20$. All $3$ towers fit ($1, 10, 20$) $\implies$ \textbf{\texttt{T}}.
+    \item \texttt{can\_place(10)}: place tower~1 at $1$; next spot $\ge 1 + 10 = 11$ skips $2, 3, 10$ and picks $20$. Only $2 < 3$ towers fit ($1, 20$) $\implies$ \textbf{\texttt{F}}.
+\end{itemize}
+
+Because any feasible gap $D$ implies every smaller gap $D' < D$ is also feasible, $P(D)$ is strictly \texttt{TTTFFF}. Set closed bounds $[0,\; \texttt{sorted.back()} - \texttt{sorted.front()}]$ (starting at $0$ guarantees $P(0) = \text{true}$ even when the input contains duplicate coordinates!), and run \texttt{while (L < R)} with upper-biased \texttt{std::midpoint(R, L)}: \texttt{can\_place(mid) ? L = mid : R = mid - 1}. Example~4.3 and Listing~5 trace and implement this exact loop.
 
 \subsection{Value-Space Counting \& \texorpdfstring{$k$}{k}-th Order Statistics}
 \label{sec:m08_order_stat}
@@ -1357,7 +1379,7 @@ Instead, binary search the \textbf{value range} $[\text{min\_val}, \text{max\_va
 \label{sec:m08_parametric}
 \idxterm{Parametric Binary Search}
 
-\painbeat Suppose you have $N$ engineering projects, each with profit $v_i$ and positive cost $w_i > 0$, and must choose $K$ projects to \textbf{maximize the combined ratio} $\frac{\sum v_i}{\sum w_i}$. Your first instinct is greedy: sort by individual ratio $v_i / w_i$ and pick the top $K$.
+\painbeat Suppose you have $N$ engineering projects, each with profit $v_i$ and strictly positive cost $w_i > 0$, and must choose $K$ projects ($1 \le K \le N$) to \textbf{maximize the combined ratio} $\frac{\sum v_i}{\sum w_i}$. Your first instinct is greedy: sort by individual ratio $v_i / w_i$ and pick the top $K$.
 
 Watch greedy crash on $K = 2$ with three projects: $A = (10, 1)$ [ratio $10$], $B = (20, 10)$ [ratio $2.0$], and $C = (1, 1)$ [ratio $1.0$]. Greedy picks $A$ and $B$, achieving $(10 + 20)/(1 + 10) = 30/11 \approx 2.73$; yet picking $A$ and $C$ achieves $(10 + 1)/(1 + 1) = \mathbf{5.50}$! Because $B$'s huge denominator dilutes $A$'s stellar ratio, items interact nonlinearly.
 
@@ -1368,7 +1390,9 @@ $$\frac{\sum_{i \in S} v_i}{\sum_{i \in S} w_i} \ge \lambda \iff \sum_{i \in S} 
 \textbf{Read this as:} Once $\lambda$ is frozen, every item $i$ receives an independent shifted score $s_i(\lambda) = v_i - \lambda w_i$. Ratio $\lambda$ is achievable if and only if the \textbf{$K$ largest} shifted scores sum to at least $0$!
 \end{formulabox}
 
-Wait---why is this predicate monotonic? Because every $w_i > 0$, raising $\lambda$ strictly lowers every shifted score $v_i - \lambda w_i$, so the top-$K$ sum only decreases as $\lambda$ grows! Thus $P(\lambda)$ is strictly \texttt{TTTFFF} on $[0,\; \max_i (v_i / w_i)]$. Running $100$ iterations of continuous bisection---computing the top-$K$ sum in $O(N)$ via \texttt{std::ranges::nth\_element} (or $O(N \log N)$ via sorting)---solves the entire nonlinear problem cleanly! Example~4.6 works this exact puzzle out step by step.
+Wait---why is this predicate monotonic? Because every $w_i > 0$, raising $\lambda$ strictly lowers every shifted score $v_i - \lambda w_i$, so the top-$K$ sum only decreases as $\lambda$ grows! Thus $P(\lambda)$ is strictly \texttt{TTTFFF} on the universal bracket $[\min_i (v_i / w_i),\; \max_i (v_i / w_i)]$ (when all $v_i \ge 0$, \texttt{0.0} is a convenient safe lower bound).
+
+Running $100$ iterations of continuous bisection---computing the top-$K$ sum in $O(N)$ via \texttt{std::ranges::nth\_element} (or $O(N \log N)$ via sorting)---solves the entire nonlinear problem cleanly! Note one bridge to Listing~8: because \texttt{continuous\_first\_true} (Section~5.8) expects \texttt{FFFTTT}, to maximize a \texttt{TTTFFF} continuous predicate either negate it (\texttt{!P(lambda)}---exact Section~1.3 duality, with no \texttt{- 1} needed on the continuum!) or swap the update branches (\texttt{if (P(mid)) left = mid; else right = mid;}). Example~4.6 works this exact puzzle out step by step.
 
 \subsection{Exponential (Galloping) Search for Unknown Upper Bounds}
 \label{sec:m08_exponential}
@@ -1466,7 +1490,7 @@ Loop stops at $L = R = \mathbf{8}$! Notice how both phantom gap numbers $6$ and 
 
 \Needspace*{8\baselineskip}
 \begin{example}[Parametric Ratio Optimization --- Best-$K$ Average via Continuous Bisection]
-Choose $K = 2$ projects from $(v_1, w_1) = (10, 1)$, $(v_2, w_2) = (20, 10)$, and $(v_3, w_3) = (1, 1)$ to maximize $\frac{\sum v_i}{\sum w_i}$. Using Section~3.5's linearization, $P(\lambda)$ is \texttt{true} iff the sum of the $K = 2$ largest values of $s_i(\lambda) = v_i - \lambda w_i$ is $\ge 0$. Search bracket: $[0.0,\; \max_i(v_i / w_i)] = [0.0, 10.0]$ (\texttt{TTTFFF}):
+Choose $K = 2$ projects from $(v_1, w_1) = (10, 1)$, $(v_2, w_2) = (20, 10)$, and $(v_3, w_3) = (1, 1)$ to maximize $\frac{\sum v_i}{\sum w_i}$. Using Section~3.5's linearization, $P(\lambda)$ is \texttt{true} if and only if the sum of the $K = 2$ largest values of $s_i(\lambda) = v_i - \lambda w_i$ is $\ge 0$. Because all $v_i \ge 0$, $[0.0,\; \max_i(v_i / w_i)] = [0.0, 10.0]$ is a safe \texttt{TTTFFF} bracket:
 \begin{enumerate}
     \item $[0.0, 10.0],\; \lambda = 5.0$: scores $[+5.0, -30.0, -4.0]$; top-$2$ sum $= +5.0 + (-4.0) = +1.0 \ge 0$ (\texttt{T}) $\implies L = 5.0$.
     \item $[5.0, 10.0],\; \lambda = 7.5$: scores $[+2.5, -55.0, -6.5]$; top-$2$ sum $= -4.0 < 0$ (\texttt{F}) $\implies R = 7.5$.
@@ -1474,7 +1498,7 @@ Choose $K = 2$ projects from $(v_1, w_1) = (10, 1)$, $(v_2, w_2) = (20, 10)$, an
     \item $[5.0, 6.25],\; \lambda = 5.625$: scores $[+4.375, -36.25, -4.625]$; top-$2$ sum $= -0.25 < 0$ (\texttt{F}) $\implies R = 5.625$.
     \item $[5.0, 5.625],\; \lambda = 5.3125$: scores $[+4.6875, -33.125, -4.3125]$; top-$2$ sum $= +0.375 \ge 0$ (\texttt{T}) $\implies L = 5.3125$.
 \end{enumerate}
-Continuing for $100$ fixed iterations pins $\lambda^* = \mathbf{5.50000000}$, corresponding to Projects~1 and~3: $(10 + 1)/(1 + 1) = 11 / 2 = 5.5$---defeating greedy-by-ratio ($30/11 \approx 2.73$)!
+Continuing for $100$ fixed iterations pins $\lambda^* = \mathbf{5.50000000}$, corresponding to Projects~1 and~3: $(10 + 1)/(1 + 1) = 11 / 2 = 5.5$---defeating greedy-by-ratio ($30/11 \approx 2.73$)! To run this \texttt{TTTFFF} search directly with Section~5.8's \texttt{continuous\_first\_true}, pass the negated predicate \texttt{[](double lam) \{ return !P(lam); \}} (or swap the \texttt{left}/\texttt{right} update lines directly).
 \end{example}
 
 % ============================================================================
@@ -1925,6 +1949,8 @@ template <std::invocable<double> Fn>
 
 Both functions below run $100$ fixed halvings with \texttt{std::midpoint}---zero epsilon stalls, zero \texttt{std::function} heap overhead. Notice how \texttt{bisect\_root} guards invalid brackets, \texttt{NaN} outputs, and non-bracketing endpoints using sign equality \texttt{(f\_left > 0.0) == (f\_right > 0.0)} (avoiding \texttt{f\_left * f\_right} underflow), handling both increasing and decreasing continuous functions automatically!
 
+Watch the predicate direction when calling \texttt{continuous\_first\_true}: it expects a \texttt{FFFTTT} predicate (pulling \texttt{right = mid} on \texttt{true}). For \texttt{TTTFFF} continuous maximization such as Section~3.5's parametric ratio search (Example~4.6), either negate the predicate (\texttt{!P(lambda)}---using Section~1.3's exact \texttt{!P} duality with no \texttt{- 1} needed on the continuum) or swap the two update lines (\texttt{if (P(mid)) left = mid; else right = mid;}). Passing a \texttt{TTTFFF} predicate un-negated would push \texttt{right} all the way down to \texttt{left}!
+
 \begin{lstlisting}[caption={100-iteration continuous bisection for monotonic predicates and roots}]
 #include <cmath>
 #include <concepts>
@@ -2319,7 +2345,7 @@ For any array size $N \ge 1$, write the exact recurrence for the worst-case numb
 
     \item \label{sol:ex11}\textbf{Exercise 11 (Triage) --- Does Binary Search Apply?:}
     \textbf{(1)} First-True Binary Search (\texttt{FFFTTT}) in $O(\log N)$ ($\le 24$ checks for $10^7$).
-    \textbf{(2)} Last-True Binary Search on the Answer (\texttt{TTTFFF}, using \texttt{std::midpoint(R, L)}) over beam length $[0, \max L_i]$ with check $\sum \lfloor L_i / d \rfloor \ge K$ in $O(N \log(\max L_i))$.
+    \textbf{(2)} Last-True Binary Search on the Answer (\texttt{TTTFFF}, using \texttt{std::midpoint(R, L)}) over beam length $[0, \max L_i]$ in $O(N \log(\max L_i))$, evaluating $\sum \lfloor L_i / d \rfloor \ge K$ only for $d \ge 1$. Here $d = 0$ serves as the ``impossible'' sentinel ($P(0) \equiv \text{true}$ by convention, never divided by inside \texttt{while (L < R)} because \texttt{std::midpoint(R, L) >= 1} whenever $R \ge 1$; if $L$ finishes at $0$, no positive beam length yields $K$ beams).
     \textbf{(3)} \textbf{No binary search}---divisibility is non-monotonic (\texttt{T, F, T}); find the smallest prime factor $p \le \sqrt{N}$ and return $N / p$ in $O(\sqrt{N})$ (see \modlink{m03}{Module~03}).
     \textbf{(4)} \textbf{No binary search}---use a single $O(N)$ linear scan (sorting costs $O(N \log N)$, slower than scanning once).
     \trapnote{Trying to binary search a divisor property or sorting an unsorted array just for a single lookup.}

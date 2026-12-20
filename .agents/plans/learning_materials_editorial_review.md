@@ -566,7 +566,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 
 ### Phase E3: Core Problem-Solving Workhorses (Stage-Gated: 1 Stage / User Prompt)
 - [x] **E3.1** `learning_materials/07.graph_algorithms.tex` *(Completed 2026-12-18 — 39 → 61 pages, 0 errors, 0 warnings, `cpp_checked=14`, 24/24 Python math suites, 2 new + 7 upgraded/fixed TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E3.2** `learning_materials/08.binary_search.tex`
+- [x] **E3.2** `learning_materials/08.binary_search.tex` *(Completed 2026-12-20 — 28 → 53 pages, 0 errors, 0 warnings, `cpp_checked=9`, 56/56 Python math checks, 2 new + 4 updated/renamed TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [ ] **E3.3** `learning_materials/09.string_algorithms.tex`
 - [ ] **E3.4** `learning_materials/10.greedy_algorithms.tex`
 - [ ] **E3.5** `learning_materials/11.monotonic_stacks_and_queues.tex`
@@ -679,8 +679,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E2.4:** `05.recursion_and_backtracking.tex` | `DONE (2026-12-14)` | `DONE (2026-12-14)` | `DONE (2026-12-14)` | `DONE (2026-12-14)` |
 | **E2.5:** `06.dynamic_programming.tex` | `DONE (2026-12-17)` | `DONE (2026-12-17)` | `DONE (2026-12-17)` | `DONE (2026-12-17)` |
 | **E3.1:** `07.graph_algorithms.tex` | `DONE (2026-12-18)` | `DONE (2026-12-18)` | `DONE (2026-12-18)` | `DONE (2026-12-18)` |
-| **E3.2 (NEXT):** `08.binary_search.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E3.3:** `09.string_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E3.2:** `08.binary_search.tex` | `DONE (2026-12-20)` | `DONE (2026-12-20)` | `DONE (2026-12-20)` | `DONE (2026-12-20)` |
+| **E3.3 (NEXT):** `09.string_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E3.4:** `10.greedy_algorithms.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E3.5:** `11.monotonic_stacks_and_queues.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E3.6:** `13.two_pointers_and_sliding_window.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
