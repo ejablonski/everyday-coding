@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/08.binary_search.tex`
 - **Module ID:** `m08`
 - **Baseline Pages:** 28
-- **Diagram Work Needed:** `YES` *(6 visually verified TikZ figures in `stage3/diagrams.tex`)*
-- **C++ Work Needed:** `YES` *(9 standalone C++23 listings compiled & live ASan/UBSan unit-tested in `stage3/sec5_code.tex`)*
+- **Diagram Work Needed:** `YES` *(6 visually verified TikZ figures embedded verbatim from `stage3/diagrams.tex`)*
+- **C++ Work Needed:** `YES` *(9 standalone C++23 listings embedded verbatim from `stage3/sec5_code.tex`)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-20)`
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-20)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2026-12-20)`
-- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2026-12-20)`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 3B for E3.2 (m08)`
+- **Next Prompt to Resume:** `Run Stage 4 for E3.2 (m08)`

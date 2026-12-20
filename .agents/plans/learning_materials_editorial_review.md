@@ -653,6 +653,11 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"shortest path with edge weights strictly 0 or 1"` $\to$ 0-1 BFS via `std::deque` (`push_front` on $w = 0$, `push_back` on $w = 1$, $O(V + E)$, `\modlink{m07}{Mod.~07}`).
   - `"shortest path with at most K free coupons / wall breaks / keys"` $\to$ State-Space / Layered Graph BFS & Dijkstra (`dist[u][k]`, `\modlink{m07}{Mod.~07}`).
   - `"shortest or longest (critical) path on a weighted DAG (even with negative weights)"` $\to$ DAG Topological DP (relax edges in Kahn's order, $O(V + E)$, `\modlink{m07}{Mod.~07}`).
+- *(From E3.2 `08.binary_search.tex`):* Add symptom rows routing to `\modlink{m08}{Mod.~08}`:
+  - `"unknown upper bound / unbounded monotonic stream / target near front of huge range"` $\to$ Exponential (Galloping) Search (double probe step `1, 2, 4, ...` then bisect `[prev+1, hi]`, $O(C \log D)$, `\modlink{m08}{Mod.~08}`).
+  - `"maximize average or ratio \sum v_i / \sum w_i over K items"` $\to$ Parametric Binary Search (linearize $\sum(v_i - \lambda w_i) \ge 0$ + 100-iter continuous bisection, `\modlink{m08}{Mod.~08}`).
+  - `"minimize U-shaped cost curve / maximize single-peaked continuous or discrete function"` $\to$ Unimodal / Ternary Search (100-iter trisection on reals or discrete slope BS $f(\text{mid}) < f(\text{mid}+1)$, `\modlink{m08}{Mod.~08}`).
+  - `"k-th smallest in row-sorted matrix, multiplication table, or implicit pair set"` $\to$ Value-Space Counting Binary Search (smallest $v$ with $\text{count}(\le v) \ge k$, no phantom gap values, `\modlink{m08}{Mod.~08}`).
 
 ---
 
