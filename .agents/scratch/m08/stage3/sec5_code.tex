@@ -1,0 +1,679 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for Module 08 (Section 5: C++23 Implementations)
+% All 9 listings compile standalone under:
+%   g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror
+% and pass comprehensive edge-case + randomized brute-force runtime tests.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 1: Classic Binary Search & Guard-Free lower_bound Wrapper
+% Signatures:
+%   [[nodiscard]] std::optional<std::size_t> binary_search(
+%       std::span<const int> nums, int target) noexcept
+%   [[nodiscard]] std::optional<std::size_t> binary_search_via_lower_bound(
+%       std::span<const int> nums, int target) noexcept
+% Invariant: Closed [left, right] with while (left <= right), std::midpoint(left, right).
+% Preconditions: nums is sorted non-decreasing; empty span returns std::nullopt;
+%   mid == 0 guard prevents unsigned wraparound on right = mid - 1.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Classic closed-interval binary search and guard-free lower\_bound wrapper}]
+#include <algorithm>
+#include <cstddef>
+#include <numeric>
+#include <optional>
+#include <span>
+
+[[nodiscard]] std::optional<std::size_t> binary_search(
+    std::span<const int> nums,
+    int target
+) noexcept {
+    if (nums.empty()) return std::nullopt;
+    std::size_t left = 0;
+    std::size_t right = nums.size() - 1; // Closed [left, right]
+
+    while (left <= right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] == target) return mid;
+        if (nums[mid] < target) {
+            left = mid + 1;
+        } else {
+            if (mid == 0) break; // Prevent unsigned underflow
+            right = mid - 1;
+        }
+    }
+    return std::nullopt;
+}
+
+[[nodiscard]] std::optional<std::size_t> binary_search_via_lower_bound(
+    std::span<const int> nums,
+    int target
+) noexcept {
+    const auto it = std::ranges::lower_bound(nums, target);
+    if (it == nums.end() || *it != target) return std::nullopt;
+    return static_cast<std::size_t>(it - nums.begin());
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 2: Half-Open [L, R) Lower Bound & Upper Bound
+% Signatures:
+%   [[nodiscard]] std::size_t lower_bound_index(
+%       std::span<const int> nums, int target) noexcept
+%   [[nodiscard]] std::size_t upper_bound_index(
+%       std::span<const int> nums, int target) noexcept
+% Invariant: Half-open [left, right) starting at [0, N) with while (left < right),
+%   std::midpoint(left, right). All i in [0, left) are False; all i in [right, N) are True.
+%   Returns index in [0, N] (returns N sentinel when predicate is False everywhere).
+% Preconditions: nums is sorted non-decreasing; empty span returns 0.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Half-open [L, R) lower\_bound and upper\_bound templates using std::midpoint}]
+#include <cstddef>
+#include <numeric>
+#include <span>
+
+[[nodiscard]] std::size_t lower_bound_index(
+    std::span<const int> nums,
+    int target
+) noexcept {
+    std::size_t left = 0;
+    std::size_t right = nums.size(); // Half-open [left, right)
+
+    while (left < right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] >= target) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    return left; // In [0, N]; equals N if all elements < target
+}
+
+[[nodiscard]] std::size_t upper_bound_index(
+    std::span<const int> nums,
+    int target
+) noexcept {
+    std::size_t left = 0;
+    std::size_t right = nums.size(); // Half-open [left, right)
+
+    while (left < right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] > target) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    return left; // In [0, N]; equals N if all elements <= target
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 3: C++23 std::ranges Binary Search Idioms
+% Types & Signatures:
+%   struct Record { std::string_view name; int score; };
+%   [[nodiscard]] std::size_t count_occurrences(
+%       std::span<const int> nums, int target) noexcept
+%   [[nodiscard]] std::optional<std::size_t> find_first_record_by_score(
+%       std::span<const Record> records, int min_score) noexcept
+%   template <std::predicate<int> Pred>
+%   [[nodiscard]] std::size_t first_true_index(
+%       std::span<const int> nums, Pred&& pred)
+% Notes: Uses std::ranges::equal_range, std::ranges::lower_bound with projection
+%   &Record::score, and std::ranges::partition_point (inverting FFFTTT -> TTTFFF).
+%   Prose writer places the std::set / std::map O(N) watchoutbox alongside this listing.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={C++23 std::ranges idioms: equal\_range, projections, and partition\_point}]
+#include <algorithm>
+#include <concepts>
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <span>
+#include <string_view>
+
+struct Record {
+    std::string_view name;
+    int score;
+};
+
+[[nodiscard]] std::size_t count_occurrences(
+    std::span<const int> nums,
+    int target
+) noexcept {
+    const auto range = std::ranges::equal_range(nums, target);
+    return static_cast<std::size_t>(range.size());
+}
+
+[[nodiscard]] std::optional<std::size_t> find_first_record_by_score(
+    std::span<const Record> records,
+    int min_score
+) noexcept {
+    // Assumes records are sorted in non-decreasing order of Record::score
+    const auto it = std::ranges::lower_bound(
+        records, min_score, {}, &Record::score
+    );
+    if (it == records.end()) return std::nullopt;
+    return static_cast<std::size_t>(it - records.begin());
+}
+
+template <std::predicate<int> Pred>
+[[nodiscard]] std::size_t first_true_index(
+    std::span<const int> nums,
+    Pred&& pred
+) {
+    // partition_point expects TTT...FFF; negate FFF...TTT to find first True
+    const auto it = std::ranges::partition_point(
+        nums, [&](int x) { return !std::invoke(pred, x); }
+    );
+    return static_cast<std::size_t>(it - nums.begin());
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 4: First-True (FFFTTT) BS on Answer + Exponential (Galloping) Search
+% Signatures:
+%   [[nodiscard]] std::optional<std::int64_t> split_array_min_max(
+%       std::span<const int> nums, int k) noexcept
+%   template <std::predicate<std::int64_t> Pred>
+%   [[nodiscard]] std::optional<std::int64_t> exponential_first_true(
+%       std::int64_t lo, std::int64_t max_hi, Pred&& pred)
+% Invariants:
+%   - split_array_min_max: Rejects empty nums, k <= 0, or any nums[i] < 0.
+%     Guaranteed-feasible closed [max(nums), sum(nums)] with while (left < right)
+%     and std::midpoint(left, right). Partitions into at most k non-empty subarrays.
+%   - exponential_first_true: Doubles unsigned offset 1, 2, 4, ... capped at
+%     max_hi - lo (overflow-free even across [INT64_MIN, INT64_MAX]), then runs
+%     guaranteed-feasible closed [left, right] with pred(right) == true.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={First-True (FFFTTT) binary search on the answer and exponential search}]
+#include <algorithm>
+#include <concepts>
+#include <cstdint>
+#include <functional>
+#include <numeric>
+#include <optional>
+#include <span>
+
+[[nodiscard]] std::optional<std::int64_t> split_array_min_max(
+    std::span<const int> nums,
+    int k
+) noexcept {
+    if (nums.empty() || k <= 0) return std::nullopt;
+    if (std::ranges::any_of(nums, [](int x) { return x < 0; })) {
+        return std::nullopt; // Negative weights break partition monotonicity
+    }
+
+    auto can_partition = [&](std::int64_t limit) noexcept -> bool {
+        int parts = 1;
+        std::int64_t running = 0;
+        for (int x : nums) {
+            if (running <= limit - x) {
+                running += x;
+            } else {
+                ++parts;
+                running = x;
+                if (parts > k) return false;
+            }
+        }
+        return true;
+    };
+
+    // Guaranteed-feasible closed [max, sum]: can_partition(right) is always true
+    std::int64_t left = *std::ranges::max_element(nums);
+    std::int64_t right = std::ranges::fold_left(
+        nums, std::int64_t{0}, std::plus<>{}
+    );
+
+    while (left < right) {
+        const std::int64_t mid = std::midpoint(left, right);
+        if (can_partition(mid)) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    return left;
+}
+
+template <std::predicate<std::int64_t> Pred>
+[[nodiscard]] std::optional<std::int64_t> exponential_first_true(
+    std::int64_t lo,
+    std::int64_t max_hi,
+    Pred&& pred
+) {
+    if (lo > max_hi) return std::nullopt;
+    if (std::invoke(pred, lo)) return lo;
+    if (lo == max_hi) return std::nullopt;
+
+    auto at = [lo](std::uint64_t offset) noexcept -> std::int64_t {
+        return static_cast<std::int64_t>(
+            static_cast<std::uint64_t>(lo) + offset
+        );
+    };
+
+    const std::uint64_t max_off =
+        static_cast<std::uint64_t>(max_hi) - static_cast<std::uint64_t>(lo);
+    std::uint64_t prev_off = 0;
+    std::uint64_t step = 1;
+    std::uint64_t hi_off = 0;
+
+    while (true) {
+        hi_off = (step >= max_off) ? max_off : step;
+        if (std::invoke(pred, at(hi_off))) break;
+        if (hi_off == max_off) return std::nullopt;
+        prev_off = hi_off;
+        step = (step <= max_off / 2) ? (step * 2) : max_off;
+    }
+
+    // pred(at(prev_off)) is false and pred(at(hi_off)) is true
+    std::int64_t left = at(prev_off + 1);
+    std::int64_t right = at(hi_off);
+    while (left < right) {
+        const std::int64_t mid = std::midpoint(left, right);
+        if (std::invoke(pred, mid)) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    return left;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5: Last-True (TTTFFF) BS on Answer (Aggressive Placement)
+% Signature:
+%   [[nodiscard]] std::optional<std::int64_t> maximize_min_distance(
+%       std::span<const std::int64_t> positions, int c)
+% Invariant: Copies and sorts positions; rejects c < 2, ssize(positions) < c,
+%   or coordinate span > INT64_MAX. Closed [0, max - min] with while (left < right)
+%   and upper-biased std::midpoint(right, left) = ceil((left + right) / 2).
+%   can_place(0) is always true (even with duplicate positions).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Last-True (TTTFFF) maximization using upper-biased std::midpoint(right, left)}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <iterator>
+#include <limits>
+#include <numeric>
+#include <optional>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::optional<std::int64_t> maximize_min_distance(
+    std::span<const std::int64_t> positions,
+    int c
+) {
+    if (c < 2 || std::ssize(positions) < c) return std::nullopt;
+
+    std::vector<std::int64_t> sorted(positions.begin(), positions.end());
+    std::ranges::sort(sorted);
+
+    const std::uint64_t span =
+        static_cast<std::uint64_t>(sorted.back()) -
+        static_cast<std::uint64_t>(sorted.front());
+    if (span > static_cast<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max())) {
+        return std::nullopt; // Maximum distance exceeds int64_t range
+    }
+
+    auto can_place = [&](std::int64_t min_dist) noexcept -> bool {
+        int placed = 1;
+        std::int64_t last = sorted.front();
+        for (std::size_t i = 1; i < sorted.size(); ++i) {
+            if (sorted[i] - last >= min_dist) {
+                ++placed;
+                last = sorted[i];
+                if (placed == c) return true;
+            }
+        }
+        return false;
+    };
+
+    // Closed [0, span] with can_place(0) == true; upper-biased midpoint
+    std::int64_t left = 0;
+    std::int64_t right = static_cast<std::int64_t>(span);
+    while (left < right) {
+        const std::int64_t mid = std::midpoint(right, left); // ceil((L+R)/2)
+        if (can_place(mid)) {
+            left = mid;      // Feasible: keep mid and try larger gaps
+        } else {
+            right = mid - 1; // Infeasible: discard mid and everything above
+        }
+    }
+    return left;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 6: Rotated Sorted Array Search & Minimum (Unique + Duplicates)
+% Signatures:
+%   [[nodiscard]] std::optional<std::size_t> search_rotated_array(
+%       std::span<const int> nums, int target) noexcept
+%   [[nodiscard]] std::optional<std::size_t> find_min_rotated(
+%       std::span<const int> nums) noexcept
+%   [[nodiscard]] std::optional<std::size_t> find_min_rotated_duplicates(
+%       std::span<const int> nums) noexcept
+% Invariants:
+%   - search_rotated_array: Distinct elements, closed [0, N-1] with while (left <= right).
+%     Zero dead mid == 0 branches (both right = mid - 1 paths prove mid >= 1).
+%   - find_min_rotated: Distinct elements, closed [0, N-1] with while (left < right),
+%     comparing nums[mid] > nums[right] (works on unrotated arrays too).
+%   - find_min_rotated_duplicates: Same closed [0, N-1], shrinking --right only on
+%     tie nums[mid] == nums[right] (O(N) worst case; returns an index of the min value).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Rotated sorted array lookup, unique minimum, and duplicate-safe minimum}]
+#include <cstddef>
+#include <numeric>
+#include <optional>
+#include <span>
+
+[[nodiscard]] std::optional<std::size_t> search_rotated_array(
+    std::span<const int> nums,
+    int target
+) noexcept {
+    if (nums.empty()) return std::nullopt;
+    std::size_t left = 0;
+    std::size_t right = nums.size() - 1; // Closed [left, right]
+
+    while (left <= right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] == target) return mid;
+
+        if (nums[left] <= nums[mid]) { // Left half [left..mid] is sorted
+            if (nums[left] <= target && target < nums[mid]) {
+                right = mid - 1; // Safe: nums[left] < nums[mid] => mid >= 1
+            } else {
+                left = mid + 1;
+            }
+        } else { // Right half [mid..right] is sorted (nums[left] > nums[mid])
+            if (nums[mid] < target && target <= nums[right]) {
+                left = mid + 1;
+            } else {
+                right = mid - 1; // Safe: left < mid => mid >= 1
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+[[nodiscard]] std::optional<std::size_t> find_min_rotated(
+    std::span<const int> nums
+) noexcept {
+    if (nums.empty()) return std::nullopt;
+    std::size_t left = 0;
+    std::size_t right = nums.size() - 1; // Closed [left, right]
+
+    while (left < right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] > nums[right]) {
+            left = mid + 1; // Cliff lies strictly to the right of mid
+        } else {
+            right = mid;    // mid itself may be the minimum
+        }
+    }
+    return left;
+}
+
+[[nodiscard]] std::optional<std::size_t> find_min_rotated_duplicates(
+    std::span<const int> nums
+) noexcept {
+    if (nums.empty()) return std::nullopt;
+    std::size_t left = 0;
+    std::size_t right = nums.size() - 1;
+
+    while (left < right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] > nums[right]) {
+            left = mid + 1;
+        } else if (nums[mid] < nums[right]) {
+            right = mid;
+        } else {
+            --right; // Safe: right > left >= 0 and nums[mid] keeps the tie value
+        }
+    }
+    return left; // Returns an index attaining the minimum value
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 7: Peak Element Search & Continuous Ternary Search
+% Signatures:
+%   [[nodiscard]] std::optional<std::size_t> find_peak_element(
+%       std::span<const int> nums) noexcept
+%   template <std::invocable<double> Fn>
+%       requires std::convertible_to<std::invoke_result_t<Fn, double>, double>
+%   [[nodiscard]] double ternary_search_min(double left, double right, Fn&& f)
+% Invariants:
+%   - find_peak_element: Closed [0, N-1], while (left < right), assumes
+%     nums[i] != nums[i + 1]; maintains nums[left - 1] < nums[left] and
+%     nums[right] > nums[right + 1] with virtual -infinity sentinels.
+%   - ternary_search_min: Assumes f is strictly unimodal (U-shaped) on [left, right]
+%     with left <= right; 100 iterations shrink width by (2/3)^100 (~2.46e-18).
+%     Note for prose: smooth minima (f'(x*) = 0) hit double ULP flattening around
+%     sqrt(eps_mach) ~ 1e-8 on x, whereas V-shaped minima reach full ULP precision.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Slope-based peak search and 100-iteration continuous ternary search}]
+#include <concepts>
+#include <cstddef>
+#include <functional>
+#include <numeric>
+#include <optional>
+#include <span>
+#include <type_traits>
+
+[[nodiscard]] std::optional<std::size_t> find_peak_element(
+    std::span<const int> nums
+) noexcept {
+    if (nums.empty()) return std::nullopt;
+    std::size_t left = 0;
+    std::size_t right = nums.size() - 1;
+
+    // Assumes nums[i] != nums[i + 1]. Maintains virtual -infinity walls:
+    // nums[left - 1] < nums[left] and nums[right] > nums[right + 1].
+    while (left < right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (nums[mid] < nums[mid + 1]) {
+            left = mid + 1;
+        } else {
+            right = mid;
+        }
+    }
+    return left;
+}
+
+template <std::invocable<double> Fn>
+    requires std::convertible_to<std::invoke_result_t<Fn, double>, double>
+[[nodiscard]] double ternary_search_min(
+    double left,
+    double right,
+    Fn&& f
+) {
+    // Assumes f is strictly unimodal (U-shaped) on [left, right], left <= right.
+    // 100 iterations shrink width by (2/3)^100 (~2.46e-18).
+    for (int iter = 0; iter < 100; ++iter) {
+        const double third = (right - left) / 3.0;
+        const double m1 = left + third;
+        const double m2 = right - third;
+        if (static_cast<double>(std::invoke(f, m1)) <
+            static_cast<double>(std::invoke(f, m2))) {
+            right = m2;
+        } else {
+            left = m1;
+        }
+    }
+    return std::midpoint(left, right);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 8: Continuous Floating-Point Bisection (Predicate + Sign-Safe Root)
+% Signatures:
+%   template <std::predicate<double> Pred>
+%   [[nodiscard]] double continuous_first_true(
+%       double left, double right, Pred&& pred)
+%   template <std::invocable<double> Fn>
+%       requires std::convertible_to<std::invoke_result_t<Fn, double>, double>
+%   [[nodiscard]] std::optional<double> bisect_root(
+%       double left, double right, Fn&& f)
+% Invariants:
+%   - continuous_first_true: 100 fixed halvings (width * 2^-100, below double ULP)
+%     using std::midpoint and std::invoke; assumes left <= right and FFF...TTT.
+%   - bisect_root: Rejects !(left <= right), NaN values, or non-bracketing endpoints
+%     without multiplying f_left * f_right (avoids underflow false positives);
+%     handles both increasing and decreasing continuous f via 100 iterations.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={100-iteration continuous bisection for monotonic predicates and roots}]
+#include <cmath>
+#include <concepts>
+#include <functional>
+#include <numeric>
+#include <optional>
+#include <type_traits>
+
+template <std::predicate<double> Pred>
+[[nodiscard]] double continuous_first_true(
+    double left,
+    double right,
+    Pred&& pred
+) {
+    // Assumes pred is False..True on [left, right] with left <= right.
+    // 100 halvings shrink width by 2^-100 (~7.89e-31).
+    for (int iter = 0; iter < 100; ++iter) {
+        const double mid = std::midpoint(left, right);
+        if (std::invoke(pred, mid)) {
+            right = mid;
+        } else {
+            left = mid;
+        }
+    }
+    return std::midpoint(left, right);
+}
+
+template <std::invocable<double> Fn>
+    requires std::convertible_to<std::invoke_result_t<Fn, double>, double>
+[[nodiscard]] std::optional<double> bisect_root(
+    double left,
+    double right,
+    Fn&& f
+) {
+    if (!(left <= right)) return std::nullopt;
+    const double f_left = static_cast<double>(std::invoke(f, left));
+    const double f_right = static_cast<double>(std::invoke(f, right));
+    if (std::isnan(f_left) || std::isnan(f_right)) return std::nullopt;
+    if (f_left == 0.0) return left;
+    if (f_right == 0.0) return right;
+    if ((f_left > 0.0) == (f_right > 0.0)) return std::nullopt;
+
+    const bool increasing = (f_left < 0.0);
+    for (int iter = 0; iter < 100; ++iter) {
+        const double mid = std::midpoint(left, right);
+        const double f_mid = static_cast<double>(std::invoke(f, mid));
+        if (f_mid == 0.0) return mid;
+        if ((f_mid < 0.0) == increasing) {
+            left = mid;
+        } else {
+            right = mid;
+        }
+    }
+    return std::midpoint(left, right);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 9: 2D Matrix Binary Search (Flattened Lookup + Value-Range k-th Smallest)
+% Signatures:
+%   [[nodiscard]] std::optional<std::pair<std::size_t, std::size_t>>
+%   search_sorted_matrix(std::span<const std::vector<int>> matrix, int target) noexcept
+%   [[nodiscard]] std::optional<int> kth_smallest_row_sorted(
+%       std::span<const std::vector<int>> matrix, std::int64_t k) noexcept
+% Invariants:
+%   - search_sorted_matrix: Rejects empty or ragged matrices; flattens M x N into
+%     half-open [0, M * N) using r = mid / cols, c = mid % cols (matches fig:m08_matrix_flatten).
+%   - kth_smallest_row_sorted: Rejects empty/ragged matrices and k outside [1, M * N].
+%     Guaranteed-feasible closed [min_val, max_val] over std::int64_t using
+%     std::midpoint(left, right) and per-row std::ranges::upper_bound.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={2D matrix search: flattened global lookup and value-range k-th smallest}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <optional>
+#include <span>
+#include <utility>
+#include <vector>
+
+[[nodiscard]] std::optional<std::pair<std::size_t, std::size_t>>
+search_sorted_matrix(
+    std::span<const std::vector<int>> matrix,
+    int target
+) noexcept {
+    if (matrix.empty() || matrix.front().empty()) return std::nullopt;
+    const std::size_t rows = matrix.size();
+    const std::size_t cols = matrix.front().size();
+    for (const auto& row : matrix) {
+        if (row.size() != cols) return std::nullopt; // Reject ragged matrix
+    }
+
+    std::size_t left = 0;
+    std::size_t right = rows * cols; // Half-open [0, M * N)
+    while (left < right) {
+        const std::size_t mid = std::midpoint(left, right);
+        if (matrix[mid / cols][mid % cols] >= target) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    if (left < rows * cols && matrix[left / cols][left % cols] == target) {
+        return std::pair{left / cols, left % cols};
+    }
+    return std::nullopt;
+}
+
+[[nodiscard]] std::optional<int> kth_smallest_row_sorted(
+    std::span<const std::vector<int>> matrix,
+    std::int64_t k
+) noexcept {
+    if (matrix.empty() || matrix.front().empty()) return std::nullopt;
+    const std::size_t cols = matrix.front().size();
+    for (const auto& row : matrix) {
+        if (row.size() != cols) return std::nullopt; // Reject ragged matrix
+    }
+
+    const std::int64_t total =
+        static_cast<std::int64_t>(matrix.size()) *
+        static_cast<std::int64_t>(cols);
+    if (k < 1 || k > total) return std::nullopt;
+
+    std::int64_t left = matrix.front().front();
+    std::int64_t right = matrix.front().back();
+    for (const auto& row : matrix) {
+        left = std::min<std::int64_t>(left, row.front());
+        right = std::max<std::int64_t>(right, row.back());
+    }
+
+    auto count_le = [&](int val) noexcept -> std::int64_t {
+        std::int64_t count = 0;
+        for (const auto& row : matrix) {
+            const auto it = std::ranges::upper_bound(row, val);
+            count += static_cast<std::int64_t>(it - row.begin());
+        }
+        return count;
+    };
+
+    // Guaranteed-feasible closed [min_val, max_val]; left converges to matrix element
+    while (left < right) {
+        const std::int64_t mid = std::midpoint(left, right);
+        if (count_le(static_cast<int>(mid)) >= k) {
+            right = mid;
+        } else {
+            left = mid + 1;
+        }
+    }
+    return static_cast<int>(left);
+}
+\end{lstlisting}
