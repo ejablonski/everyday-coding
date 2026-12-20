@@ -123,6 +123,7 @@ pdflatex <filename>.tex
 - [1541. Minimum Insertions to Balance a Parentheses String](./LeetCode/1541.minimum_insertions_to_balance_a_parentheses_string)
 - [1569. Number of Ways to Reorder Array to Get Same BST](./LeetCode/1569.number_of_ways_to_reorder_array_to_get_same_bst)
 - [1700. Number of Students Unable to Eat Lunch](./LeetCode/1700.number_of_students_unable_to_eat_lunch)
+- [1732. Find the Highest Altitude](./LeetCode/1732.find_the_highest_altitude)
 - [1866. Number Of Ways To Rearrange Sticks With K Sticks Visible](./LeetCode/1866.number_of_ways_to_rearrange_sticks_with_k_sticks_visible)
 - [1929. Concatenation Of Array](./LeetCode/1929.concatenation_of_array)
 - [2073. Time Needed to Buy Tickets](./LeetCode/2073.time_needed_to_buy_tickets)
