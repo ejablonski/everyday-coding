@@ -118,9 +118,9 @@ git branch -D lc-373
 - [x] **Q3.** [206. Reverse Linked List](https://leetcode.com/problems/reverse-linked-list) (`Easy`) — `LeetCode/206.reverse_linked_list`
 
 ### Hash
-- [ ] **Q1.** [1. Two Sum](https://leetcode.com/problems/two-sum) (`Easy`) — `LeetCode/1.two_sum`
-- [ ] **Q2.** [138. Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer) (`Medium`) — `LeetCode/138.copy_list_with_random_pointer`
-- [ ] **Q3.** [41. First Missing Positive](https://leetcode.com/problems/first-missing-positive) (`Hard`) — `LeetCode/41.first_missing_positive`
+- [x] **Q1.** [1. Two Sum](https://leetcode.com/problems/two-sum) (`Easy`) — `LeetCode/1.two_sum`
+- [x] **Q2.** [138. Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer) (`Medium`) — `LeetCode/138.copy_list_with_random_pointer`
+- [x] **Q3.** [41. First Missing Positive](https://leetcode.com/problems/first-missing-positive) (`Hard`) — `LeetCode/41.first_missing_positive`
 
 ### Prefix Sum
 - [ ] **Q1.** [1732. Find the Highest Altitude](https://leetcode.com/problems/find-the-highest-altitude) (`Easy`) — `LeetCode/1732.find_the_highest_altitude`
