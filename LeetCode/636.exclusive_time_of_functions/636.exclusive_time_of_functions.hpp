@@ -46,7 +46,7 @@ struct Solution
     [[nodiscard]]
     static std::vector<int> exclusiveTime(int _n, std::vector<std::string>& _logs)
     {
-        std::vector<int> timestamps(_n, 0);
+        std::vector<int> timestamps(static_cast<std::size_t>(_n), 0);
         std::stack<int> call_stack{};
         int previous_timestamp = 0;
 
@@ -54,7 +54,7 @@ struct Solution
             LogData ld = parseLog(log);
 
             if (!call_stack.empty()) {
-                timestamps[call_stack.top()] +=
+                timestamps[static_cast<std::size_t>(call_stack.top())] +=
                     (ld.timestamp - previous_timestamp) + (ld.operation == OP::END ? 1 : 0);
             }
 

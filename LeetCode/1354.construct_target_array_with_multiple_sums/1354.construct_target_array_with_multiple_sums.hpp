@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <queue>
 #include <vector>
 
@@ -38,7 +39,7 @@ struct Solution
 
             auto reminder = max_val % rest_sum;
             total_sum = rest_sum + reminder;
-            pq.emplace(reminder);
+            pq.emplace(static_cast<int>(reminder));
         }
 
         return true;

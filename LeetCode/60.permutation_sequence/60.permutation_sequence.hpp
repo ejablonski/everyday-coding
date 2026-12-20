@@ -9,9 +9,9 @@ struct Solution
     [[nodiscard]]
     static std::vector<int> factorials(int _n)
     {
-        std::vector<int> fact(_n, 1);
-        for (int i = 1; i < _n; i++) {
-            fact[i] = fact[i - 1] * i;
+        std::vector<int> fact(static_cast<std::size_t>(_n), 1);
+        for (std::size_t i = 1; i < static_cast<std::size_t>(_n); i++) {
+            fact[i] = fact[i - 1] * static_cast<int>(i);
         }
 
         return fact;
@@ -35,7 +35,7 @@ struct Solution
 
         for (auto f : factorials(_n) | std::views::reverse) {
             int idx = reminder / f;
-            result += nums[idx];
+            result += nums[static_cast<std::size_t>(idx)];
             nums.erase(nums.begin() + idx);
             reminder %= f;
         }

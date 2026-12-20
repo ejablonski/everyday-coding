@@ -8,10 +8,11 @@ struct Solution
     static int timeRequiredToBuy(std::vector<int>& _tickets, int _k)
     {
         int time_passed = 0;
-        int idx = 0;
-        int max_idx = _tickets.size() - 1;
+        std::size_t idx = 0;
+        std::size_t max_idx = _tickets.size() - 1;
+        const auto k = static_cast<std::size_t>(_k);
 
-        while (_tickets[_k] > 0) {
+        while (_tickets[k] > 0) {
             if (_tickets[idx] != 0) {
                 _tickets[idx]--;
                 time_passed++;

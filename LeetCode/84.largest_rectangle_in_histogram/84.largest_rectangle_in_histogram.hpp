@@ -18,14 +18,14 @@ struct Solution
     [[nodiscard]]
     static int largestRectangleArea(std::vector<int>& _heights)
     {
-        std::stack<int> h_idx{};
+        std::stack<std::size_t> h_idx{};
         int max_area = 0;
 
-        for (int i = 0; i < _heights.size(); i++) {
+        for (std::size_t i = 0; i < _heights.size(); i++) {
             while (!h_idx.empty() && _heights[i] <= _heights[h_idx.top()]) {
                 int height = _heights[h_idx.top()];
                 h_idx.pop();
-                int width = h_idx.empty() ? i : i - h_idx.top() - 1;
+                int width = static_cast<int>(h_idx.empty() ? i : i - h_idx.top() - 1);
                 max_area = std::max(max_area, width * height);
             }
             h_idx.push(i);
@@ -34,7 +34,8 @@ struct Solution
         while (!h_idx.empty()) {
             int height = _heights[h_idx.top()];
             h_idx.pop();
-            int width = h_idx.empty() ? _heights.size() : _heights.size() - 1 - h_idx.top();
+            int width = static_cast<int>(
+                h_idx.empty() ? _heights.size() : _heights.size() - 1 - h_idx.top());
             max_area = std::max(max_area, width * height);
         }
 

@@ -22,8 +22,8 @@ struct Solution
     static std::vector<std::string> buildArray(std::vector<int>& _target, int _n)
     {
         std::vector<std::string> operations = {};
-        int target_size = _target.size();
-        int idx = 0;
+        std::size_t target_size = _target.size();
+        std::size_t idx = 0;
 
         for (const auto n : std::views::iota(1, _n + 1)) {
             operations.emplace_back("Push");

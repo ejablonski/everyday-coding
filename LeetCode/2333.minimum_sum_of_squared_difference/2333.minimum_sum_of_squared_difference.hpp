@@ -24,11 +24,11 @@ struct Solution
         long long reductions = _k1 + _k2;
         long long ans = 0;
 
-        for (uint i = 0; i < _nums1.size(); i++) {
-            tally[std::abs(_nums1[i] - _nums2[i])]++;
+        for (std::size_t i = 0; i < _nums1.size(); i++) {
+            tally[static_cast<std::size_t>(std::abs(_nums1[i] - _nums2[i]))]++;
         }
 
-        for (uint i = tally.size() - 1; i > 0; --i) {
+        for (std::size_t i = tally.size() - 1; i > 0; --i) {
             if (reductions == 0) {
                 break;
             }
@@ -47,8 +47,9 @@ struct Solution
             }
         }
 
-        for (long long i = 1; i < tally.size(); i++) {
-            ans += tally[i] > 0 ? tally[i] * (i * i) : 0;
+        for (std::size_t i = 1; i < tally.size(); i++) {
+            const auto diff = static_cast<long long>(i);
+            ans += tally[i] > 0 ? tally[i] * (diff * diff) : 0;
         }
 
         return ans;

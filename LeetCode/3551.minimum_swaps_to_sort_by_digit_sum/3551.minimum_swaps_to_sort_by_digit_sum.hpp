@@ -81,10 +81,10 @@ struct Solution
         // Step 1: Pair each original index with its computed digit sum.
         // idx_of_sums[i] = (original_index, digit_sum)
         // --------------------------------------------------------------------
-        std::vector<std::pair<int, int>> idx_of_sums{};
+        std::vector<std::pair<std::size_t, int>> idx_of_sums{};
         idx_of_sums.reserve(_nums.size());
 
-        for (int i = 0; i < _nums.size(); i++) {
+        for (std::size_t i = 0; i < _nums.size(); i++) {
             idx_of_sums.emplace_back(std::make_pair(i, digitSum(_nums[i])));
         }
 
@@ -97,9 +97,11 @@ struct Solution
         // Index `k` in `idx_of_sums` represents the TARGET position.
         // `idx_of_sums[k].first` is the ORIGINAL index of the number that belongs at `k`.
         // --------------------------------------------------------------------
-        std::ranges::sort(idx_of_sums, [_nums](std::pair<int, int> a, std::pair<int, int> b) {
-            return a.second != b.second ? a.second < b.second : _nums[a.first] < _nums[b.first];
-        });
+        std::ranges::sort(idx_of_sums,
+                          [_nums](std::pair<std::size_t, int> a, std::pair<std::size_t, int> b) {
+                              return a.second != b.second ? a.second < b.second
+                                                          : _nums[a.first] < _nums[b.first];
+                          });
 
         // Tracks which indices have already been processed into a resolved cycle.
         std::vector<bool> swapped(_nums.size(), false);
@@ -108,7 +110,7 @@ struct Solution
         // --------------------------------------------------------------------
         // Step 3: Decompose the permutation into disjoint cycles.
         // --------------------------------------------------------------------
-        for (int i = 0; i < swapped.size(); i++) {
+        for (std::size_t i = 0; i < swapped.size(); i++) {
             // If already visited, or already in its correct position (cycle of length 1),
             // no swaps are needed for this element.
             if (swapped[i] || idx_of_sums[i].first == i) {
@@ -116,7 +118,7 @@ struct Solution
             }
 
             int jumps = 0;
-            int curr = i;
+            std::size_t curr = i;
 
             // Follow the chain of directed edges: jump from index to target index
             // until returning to the starting index `i`, marking each index visited.

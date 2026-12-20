@@ -28,8 +28,9 @@ struct Solution
         int reminder = _sum % 9;
         int zeros = _num - nines - (reminder > 0 ? 1 : 0);
 
-        return std::string(nines, '9') + (reminder > 0 ? std::to_string(reminder) : "") +
-               (zeros > 0 ? std::string(zeros, '0') : "");
+        return std::string(static_cast<std::size_t>(nines), '9') +
+               (reminder > 0 ? std::to_string(reminder) : "") +
+               (zeros > 0 ? std::string(static_cast<std::size_t>(zeros), '0') : "");
     }
 };
 

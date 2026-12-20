@@ -11,9 +11,9 @@ struct Solution
         std::ranges::sort(_nums);
         std::vector<int> indices{};
 
-        for (int i = 0; i < _nums.size(); i++) {
+        for (std::size_t i = 0; i < _nums.size(); i++) {
             if (_nums[i] == _target) {
-                indices.push_back(i);
+                indices.push_back(static_cast<int>(i));
             }
 
             if (_nums[i] > _target) {

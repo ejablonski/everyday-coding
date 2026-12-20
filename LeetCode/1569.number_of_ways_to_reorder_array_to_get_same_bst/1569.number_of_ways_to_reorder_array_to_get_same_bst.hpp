@@ -53,7 +53,7 @@ namespace LC1569 {
  */
 struct Solution
 {
-    static constexpr long long MOD = 1e9 + 7;
+    static constexpr long long MOD = 1'000'000'007;
 
     /**
      * Precomputes binomial coefficients C(n, k) modulo 10^9 + 7 using Pascal's Triangle:
@@ -61,16 +61,17 @@ struct Solution
      * This avoids costly factorials and modular inverse divisions.
      */
     [[nodiscard]]
-    static std::vector<std::vector<int>> buildPascalsTriangle(int _n)
+    static std::vector<std::vector<int>> buildPascalsTriangle(std::size_t _n)
     {
         std::vector<std::vector<int>> triangle(_n + 1);
 
-        for (int i = 0; i < _n + 1; i++) {
+        for (std::size_t i = 0; i < _n + 1; i++) {
             // Boundaries C(i, 0) and C(i, i) are always 1
             triangle[i].resize(i + 1, 1);
 
-            for (int j = 1; j < i; j++) {
-                triangle[i][j] = (triangle[i - 1][j - 1] + triangle[i - 1][j]) % MOD;
+            for (std::size_t j = 1; j < i; j++) {
+                triangle[i][j] =
+                    static_cast<int>((triangle[i - 1][j - 1] + triangle[i - 1][j]) % MOD);
             }
         }
 
@@ -106,8 +107,8 @@ struct Solution
         long long left_ways = buildBranch(left, _triangle);
         long long right_ways = buildBranch(right, _triangle);
 
-        int left_length = left.size();
-        int right_length = right.size();
+        std::size_t left_length = left.size();
+        std::size_t right_length = right.size();
 
         // Interleave left and right elements: choose left_length slots out of (left_length +
         // right_length) Note: 64-bit 'total' prevents 32-bit integer overflow during multiplication
@@ -125,7 +126,7 @@ struct Solution
     [[nodiscard]]
     static int numOfWays(std::vector<int>& _nums)
     {
-        return buildBranch(_nums, buildPascalsTriangle(_nums.size())) - 1;
+        return static_cast<int>(buildBranch(_nums, buildPascalsTriangle(_nums.size())) - 1);
     }
 };
 

@@ -12,19 +12,21 @@ struct Solution
     [[nodiscard]]
     static int rearrangeSticks(int _n, int _k)
     {
-        std::vector<std::vector<long long>> dp(_n + 1, std::vector<long long>(_k + 1, 0));
+        const auto n = static_cast<std::size_t>(_n);
+        const auto k = static_cast<std::size_t>(_k);
+        std::vector<std::vector<long long>> dp(n + 1, std::vector<long long>(k + 1, 0));
 
-        int MOD = 1e9 + 7;
+        constexpr long long MOD = 1'000'000'007;
 
         dp[1][1] = 1;
 
-        for (int i = 2; i <= _n; ++i) {
-            for (int j = 1; j <= _k; ++j) {
-                dp[i][j] = (dp[i - 1][j - 1] + (i - 1) * dp[i - 1][j]) % MOD;
+        for (std::size_t i = 2; i <= n; ++i) {
+            for (std::size_t j = 1; j <= k; ++j) {
+                dp[i][j] = (dp[i - 1][j - 1] + static_cast<long long>(i - 1) * dp[i - 1][j]) % MOD;
             }
         }
 
-        return dp[_n][_k];
+        return static_cast<int>(dp[n][k]);
     }
 };
 

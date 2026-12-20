@@ -51,15 +51,16 @@ struct Solution
 
   private:
     [[nodiscard]]
-    static bool solve(std::string& _s, int _idx, int _open_count,
+    static bool solve(std::string& _s, std::size_t _idx, int _open_count,
                       std::vector<std::vector<int>>& _memo)
     {
         if (_open_count < 0) {
             return false;
         }
 
-        if (_memo[_idx][_open_count] != -1) {
-            return _memo[_idx][_open_count];
+        const auto open_idx = static_cast<std::size_t>(_open_count);
+        if (_memo[_idx][open_idx] != -1) {
+            return _memo[_idx][open_idx];
         }
 
         if (_idx == _s.size() && _open_count == 0) {
@@ -67,17 +68,17 @@ struct Solution
         }
 
         if (_s[_idx] == '(') {
-            return _memo[_idx][_open_count] = solve(_s, _idx + 1, _open_count + 1, _memo);
+            return _memo[_idx][open_idx] = solve(_s, _idx + 1, _open_count + 1, _memo);
         }
 
         if (_s[_idx] == ')') {
-            return _memo[_idx][_open_count] = solve(_s, _idx + 1, _open_count - 1, _memo);
+            return _memo[_idx][open_idx] = solve(_s, _idx + 1, _open_count - 1, _memo);
         }
 
         if (_s[_idx] == '*') {
-            return _memo[_idx][_open_count] = solve(_s, _idx + 1, _open_count + 1, _memo) ||
-                                              solve(_s, _idx + 1, _open_count - 1, _memo) ||
-                                              solve(_s, _idx + 1, _open_count, _memo);
+            return _memo[_idx][open_idx] = solve(_s, _idx + 1, _open_count + 1, _memo) ||
+                                           solve(_s, _idx + 1, _open_count - 1, _memo) ||
+                                           solve(_s, _idx + 1, _open_count, _memo);
         }
 
         return false;
