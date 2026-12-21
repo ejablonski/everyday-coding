@@ -139,3 +139,9 @@ pdflatex <filename>.tex
 - [3863. Minimum Operations to Sort a String](./LeetCode/3863.minimum_operations_to_sort_a_string)
 - [3886. Sum of Sortable Integers](./LeetCode/3886.sum_of_sortable_integers)
 - [3942. Minimum Operations to Sort a Permutation](./LeetCode/3942.minimum_operations_to_sort_a_permutation)
+
+### Project Euler
+
+- [1. Multiples of 3 and 5](./ProjectEuler/1.multiples_of_3_and_5)
+- [2. Even Fibonacci Numbers](./ProjectEuler/2.even_fibonacci_numbers)
+

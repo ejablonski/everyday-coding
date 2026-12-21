@@ -1,5 +1,6 @@
 add_executable(ProjectEulerSolutions
-  1.multiples-of-3-and-5/1.multiples_of_3_and_5_test.cpp
+  1.multiples_of_3_and_5/1.multiples_of_3_and_5_test.cpp
+  2.even_fibonacci_numbers/2.even_fibonacci_numbers_test.cpp
 )
 
 target_include_directories(ProjectEulerSolutions
