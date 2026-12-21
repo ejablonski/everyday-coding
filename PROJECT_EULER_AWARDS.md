@@ -68,22 +68,22 @@ git branch -D pe-14
 
 *(Snapshot taken 2026-12-21 from Archives sorted by Level ascending. Difficulty rankings can shift over time.)*
 
-- [x] **1.** [6. Sum Square Difference](https://projecteuler.net/problem=6) — `ProjectEuler/sum-square-difference`
+- [x] **1.** [6. Sum Square Difference](https://projecteuler.net/problem=6) — `ProjectEuler/6.sum_square_difference`
 - [x] **2.** [2. Even Fibonacci Numbers](https://projecteuler.net/problem=2) — `ProjectEuler/2.even_fibonacci_numbers`
 - [ ] **3.** [16. Power Digit Sum](https://projecteuler.net/problem=16) — `ProjectEuler/16.power_digit_sum`
 - [ ] **4.** [20. Factorial Digit Sum](https://projecteuler.net/problem=20) — `ProjectEuler/20.factorial_digit_sum`
-- [x] **5.** [9. Special Pythagorean Triplet](https://projecteuler.net/problem=9) — `ProjectEuler/special-pythagorean-triplet`
-- [x] **6.** [7. 10 001st Prime](https://projecteuler.net/problem=7) — `ProjectEuler/nth-prime`
+- [x] **5.** [9. Special Pythagorean Triplet](https://projecteuler.net/problem=9) — `ProjectEuler/9.special_pythagorean_triplet`
+- [x] **6.** [7. 10 001st Prime](https://projecteuler.net/problem=7) — `ProjectEuler/7.10_001st_prime`
 - [x] **7.** [1. Multiples of 3 or 5](https://projecteuler.net/problem=1) — `ProjectEuler/1.multiples_of_3_and_5`
-- [x] **8.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/largest-prime-factor`
-- [x] **9.** [5. Smallest Multiple](https://projecteuler.net/problem=5) — `ProjectEuler/smallest-multiple`
+- [x] **8.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/3.largest_prime_factor`
+- [x] **9.** [5. Smallest Multiple](https://projecteuler.net/problem=5) — `ProjectEuler/5.smallest_multiple`
 - [ ] **10.** [36. Double-base Palindromes](https://projecteuler.net/problem=36) — `ProjectEuler/36.double_base_palindromes`
 - [ ] **11.** [52. Permuted Multiples](https://projecteuler.net/problem=52) — `ProjectEuler/52.permuted_multiples`
-- [x] **12.** [4. Largest Palindrome Product](https://projecteuler.net/problem=4) — `ProjectEuler/largest-palidrome-product`
+- [x] **12.** [4. Largest Palindrome Product](https://projecteuler.net/problem=4) — `ProjectEuler/4.largest_palindrome_product`
 - [ ] **13.** [42. Coded Triangle Numbers](https://projecteuler.net/problem=42) — `ProjectEuler/42.coded_triangle_numbers`
 - [ ] **14.** [48. Self Powers](https://projecteuler.net/problem=48) — `ProjectEuler/48.self_powers`
 - [ ] **15.** [34. Digit Factorials](https://projecteuler.net/problem=34) — `ProjectEuler/34.digit_factorials`
-- [x] **16.** [10. Summation of Primes](https://projecteuler.net/problem=10) — `ProjectEuler/summation-of-primes`
+- [x] **16.** [10. Summation of Primes](https://projecteuler.net/problem=10) — `ProjectEuler/10.summation_of_primes`
 - [ ] **17.** [22. Names Scores](https://projecteuler.net/problem=22) — `ProjectEuler/22.names_scores`
 - [ ] **18.** [30. Digit Fifth Powers](https://projecteuler.net/problem=30) — `ProjectEuler/30.digit_fifth_powers`
 - [ ] **19.** [37. Truncatable Primes](https://projecteuler.net/problem=37) — `ProjectEuler/37.truncatable_primes`
@@ -95,7 +95,7 @@ git branch -D pe-14
 - [ ] **25.** [43. Sub-string Divisibility](https://projecteuler.net/problem=43) — `ProjectEuler/43.sub_string_divisibility`
 - [ ] **26.** [39. Integer Right Triangles](https://projecteuler.net/problem=39) — `ProjectEuler/39.integer_right_triangles`
 - [ ] **27.** [56. Powerful Digit Sum](https://projecteuler.net/problem=56) — `ProjectEuler/56.powerful_digit_sum`
-- [x] **28.** [8. Largest Product in a Series](https://projecteuler.net/problem=8) — `ProjectEuler/largest-product-in-a-series`
+- [x] **28.** [8. Largest Product in a Series](https://projecteuler.net/problem=8) — `ProjectEuler/8.largest_product_in_a_series`
 - [ ] **29.** [46. Goldbach's Other Conjecture](https://projecteuler.net/problem=46) — `ProjectEuler/46.goldbachs_other_conjecture`
 - [ ] **30.** [40. Champernowne's Constant](https://projecteuler.net/problem=40) — `ProjectEuler/40.champernownes_constant`
 - [ ] **31.** [35. Circular Primes](https://projecteuler.net/problem=35) — `ProjectEuler/35.circular_primes`
@@ -107,10 +107,10 @@ git branch -D pe-14
 - [ ] **37.** [27. Quadratic Primes](https://projecteuler.net/problem=27) — `ProjectEuler/27.quadratic_primes`
 - [ ] **38.** [47. Distinct Primes Factors](https://projecteuler.net/problem=47) — `ProjectEuler/47.distinct_primes_factors`
 - [ ] **39.** [12. Highly Divisible Triangular Number](https://projecteuler.net/problem=12) — `ProjectEuler/12.highly_divisible_triangular_number`
-- [x] **40.** [13. Large Sum](https://projecteuler.net/problem=13) — `ProjectEuler/large-sum`
+- [x] **40.** [13. Large Sum](https://projecteuler.net/problem=13) — `ProjectEuler/13.large_sum`
 - [ ] **41.** [41. Pandigital Prime](https://projecteuler.net/problem=41) — `ProjectEuler/41.pandigital_prime`
 - [ ] **42.** [49. Prime Permutations](https://projecteuler.net/problem=49) — `ProjectEuler/49.prime_permutations`
-- [x] **43.** [25. $1000$-digit Fibonacci Number](https://projecteuler.net/problem=25) — `ProjectEuler/thousand-digit-fibonacci-number`
+- [x] **43.** [25. $1000$-digit Fibonacci Number](https://projecteuler.net/problem=25) — `ProjectEuler/25.1000_digit_fibonacci_number`
 - [ ] **44.** [73. Counting Fractions in a Range](https://projecteuler.net/problem=73) — `ProjectEuler/73.counting_fractions_in_a_range`
 - [ ] **45.** [99. Largest Exponential](https://projecteuler.net/problem=99) — `ProjectEuler/99.largest_exponential`
 - [ ] **46.** [62. Cubic Permutations](https://projecteuler.net/problem=62) — `ProjectEuler/62.cubic_permutations`
@@ -125,7 +125,7 @@ git branch -D pe-14
 
 *(Digits of $\pi$: `3 . 14 15 92 65 35 89 79 32 38 46`.)*
 
-- [x] **1.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/largest-prime-factor`
+- [x] **1.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/3.largest_prime_factor`
 - [ ] **2.** [14. Longest Collatz Sequence](https://projecteuler.net/problem=14) — `ProjectEuler/14.longest_collatz_sequence`
 - [ ] **3.** [15. Lattice Paths](https://projecteuler.net/problem=15) — `ProjectEuler/15.lattice_paths`
 - [ ] **4.** [92. Square Digit Chains](https://projecteuler.net/problem=92) — `ProjectEuler/92.square_digit_chains`
@@ -145,10 +145,10 @@ git branch -D pe-14
 
 - [x] **1.** [1. Multiples of 3 or 5](https://projecteuler.net/problem=1) — `ProjectEuler/1.multiples_of_3_and_5`
 - [x] **2.** [2. Even Fibonacci Numbers](https://projecteuler.net/problem=2) — `ProjectEuler/2.even_fibonacci_numbers`
-- [x] **3.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/largest-prime-factor`
-- [x] **4.** [5. Smallest Multiple](https://projecteuler.net/problem=5) — `ProjectEuler/smallest-multiple`
-- [x] **5.** [8. Largest Product in a Series](https://projecteuler.net/problem=8) — `ProjectEuler/largest-product-in-a-series`
-- [x] **6.** [13. Large Sum](https://projecteuler.net/problem=13) — `ProjectEuler/large-sum`
+- [x] **3.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/3.largest_prime_factor`
+- [x] **4.** [5. Smallest Multiple](https://projecteuler.net/problem=5) — `ProjectEuler/5.smallest_multiple`
+- [x] **5.** [8. Largest Product in a Series](https://projecteuler.net/problem=8) — `ProjectEuler/8.largest_product_in_a_series`
+- [x] **6.** [13. Large Sum](https://projecteuler.net/problem=13) — `ProjectEuler/13.large_sum`
 - [ ] **7.** [21. Amicable Numbers](https://projecteuler.net/problem=21) — `ProjectEuler/21.amicable_numbers`
 - [ ] **8.** [34. Digit Factorials](https://projecteuler.net/problem=34) — `ProjectEuler/34.digit_factorials`
 - [ ] **9.** [55. Lychrel Numbers](https://projecteuler.net/problem=55) — `ProjectEuler/55.lychrel_numbers`
@@ -164,11 +164,11 @@ git branch -D pe-14
 *(First 50 prime problem IDs. On Project Euler, any 50 prime-numbered problems qualify.)*
 
 - [x] **1.** [2. Even Fibonacci Numbers](https://projecteuler.net/problem=2) — `ProjectEuler/2.even_fibonacci_numbers`
-- [x] **2.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/largest-prime-factor`
-- [x] **3.** [5. Smallest Multiple](https://projecteuler.net/problem=5) — `ProjectEuler/smallest-multiple`
-- [x] **4.** [7. 10 001st Prime](https://projecteuler.net/problem=7) — `ProjectEuler/nth-prime`
+- [x] **2.** [3. Largest Prime Factor](https://projecteuler.net/problem=3) — `ProjectEuler/3.largest_prime_factor`
+- [x] **3.** [5. Smallest Multiple](https://projecteuler.net/problem=5) — `ProjectEuler/5.smallest_multiple`
+- [x] **4.** [7. 10 001st Prime](https://projecteuler.net/problem=7) — `ProjectEuler/7.10_001st_prime`
 - [ ] **5.** [11. Largest Product in a Grid](https://projecteuler.net/problem=11) — `ProjectEuler/11.largest_product_in_a_grid`
-- [x] **6.** [13. Large Sum](https://projecteuler.net/problem=13) — `ProjectEuler/large-sum`
+- [x] **6.** [13. Large Sum](https://projecteuler.net/problem=13) — `ProjectEuler/13.large_sum`
 - [ ] **7.** [17. Number Letter Counts](https://projecteuler.net/problem=17) — `ProjectEuler/17.number_letter_counts`
 - [ ] **8.** [19. Counting Sundays](https://projecteuler.net/problem=19) — `ProjectEuler/19.counting_sundays`
 - [ ] **9.** [23. Non-Abundant Sums](https://projecteuler.net/problem=23) — `ProjectEuler/23.non_abundant_sums`
