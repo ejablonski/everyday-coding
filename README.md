@@ -144,4 +144,5 @@ pdflatex <filename>.tex
 
 - [1. Multiples of 3 and 5](./ProjectEuler/1.multiples_of_3_and_5)
 - [2. Even Fibonacci Numbers](./ProjectEuler/2.even_fibonacci_numbers)
+- [3. Largest Prime Factor](./ProjectEuler/3.largest_prime_factor)
 

@@ -1,6 +1,7 @@
 add_executable(ProjectEulerSolutions
-  1.multiples_of_3_and_5/1.multiples_of_3_and_5_test.cpp
-  2.even_fibonacci_numbers/2.even_fibonacci_numbers_test.cpp
+  1.multiples_of_3_and_5/1.multiples_of_3_and_5_tests.cpp
+  2.even_fibonacci_numbers/2.even_fibonacci_numbers_tests.cpp
+  3.largest_prime_factor/3.largest_prime_factor_tests.cpp
 )
 
 target_include_directories(ProjectEulerSolutions
