@@ -665,6 +665,15 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"O(1) arbitrary palindrome slice query / O(N) total palindrome count"` $\to$ Manacher radii (`P[l+r+1] >= r-l+1`, $\sum \lfloor(P[i]+1)/2\rfloor$) or Forward + Reverse Double Hash (`\modlink{m09}{Mod.~09}`).
   - `"all borders / count occurrences of every prefix in O(N) / pattern-avoiding string DP"` $\to$ KMP border chain (`k = pi[k-1]`), reverse accumulation (`cnt[pi[i-1]] += cnt[i]`), and KMP Prefix Automaton ($\operatorname{aut}[i][c]$, `\modlink{m09}{Mod.~09}`).
   - `"multi-pattern search (K patterns, total length S)"` $\to$ Length-Bucketed Double Hash ($O(N\sqrt{S} + S)$) or Aho-Corasick Automaton horizon note (`\modlink{m09}{Mod.~09}`).
+- *(From E3.4 `10.greedy_algorithms.tex`):* Add symptom rows & complexity updates routing to `\modlink{m10}{Mod.~10}`:
+  - `"minimum arrows / points to hit every closed interval"` $\to$ Interval Piercing (sort closed $[s, f]$ by $f_i$, shoot at $f_i$ on strict $s_i > x_{\text{arrow}}$, $O(N \log N)$, `\modlink{m10}{Mod.~10}`).
+  - `"peak simultaneous bandwidth / load across windows"` / `"merge overlapping busy blocks"` $\to$ 1D Weighted Sweep-Line (`-w` before `+w` on half-open ties) & Interval Merging ($O(N \log N)$, `\modlink{m10}{Mod.~10}`).
+  - `"merge K files/ropes at a time with additive cost"` $\to$ $K$-ary Huffman / Min-Heap with dummy-zero padding until $(N - 1) \equiv 0 \pmod{K - 1}$ ($O(N \log N)$, `\modlink{m10}{Mod.~10}`).
+  - `"minimum pairs / boats holding at most 2 items under cap L"` $\to$ Opposite-Direction Heavy+Light Two-Pointer Pairing ($O(N \log N)$, `\modlink{m10}{Mod.~10}`).
+  - `"fewest intervals / clips / cameras covering [0, L]"` $\to$ Minimum Interval Cover (sort by start $s_i$, greedily extend furthest end from $s_i \le \text{covered}$, $O(N \log N)$ vs. $O(N)$ Jump Horizon, `\modlink{m10}{Mod.~10}`).
+  - `"maximum courses / jobs before deadlines"` / `"minimum highway refueling stops"` $\to$ Regret-Heap ("Undo Button") Greedy (sort by deadline + max-heap eviction when over budget, $O(N \log N)$, `\modlink{m10}{Mod.~10}` + `\modlink{m14}{Mod.~14}`).
+  - `"minimize weighted completion time sum(w_i C_i)"` / `"minimize max lateness"` / `"largest concatenated integer"` / `"minimum initial disk/energy buffer"` $\to$ Adjacent-Swap Comparator Derivation (Smith's Rule $w_a t_b > w_b t_a$, EDF, `a + b > b + a`, descending $r_i - c_i$, $O(N \log N)$, `\modlink{m10}{Mod.~10}`).
+  - `"higher rating than left or right neighbor must receive more"` $\to$ Two-Pass Bidirectional Local Greedy (forward + backward `std::max` passes, $O(N)$, `\modlink{m10}{Mod.~10}`).
 
 ---
 
