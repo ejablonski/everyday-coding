@@ -447,7 +447,9 @@ You will see rolling hashes presented in two slightly different ways, and they a
 
 By contrast, when a problem asks for \emph{arbitrary} slice queries $[l, r)$ of varying lengths---or binary searches over substring lengths in Section~3.4---spending $O(N)$ space on the prefix array $H[]$ and power table $\mathrm{pow}_B[]$ (the \texttt{DoubleHash} class in Section~5.1) unlocks $O(1)$ queries for \emph{every} substring at once.
 
-Notice one more practical choice when searching for a pattern $P$ in text $T$. If every hash match is double-checked character by character (\texttt{text.substr(i, m) == pattern}), Rabin-Karp becomes a \textbf{Las Vegas} algorithm: $0\%$ chance of wrong answers, $O(N + M)$ expected time, and $O(N \cdot M)$ only on a freak collision flood. Skipping the character check gives a \textbf{Monte Carlo} algorithm: strictly $O(N + M)$ guaranteed time with a tiny collision probability that Double Hashing makes astronomically small.
+Notice one more practical choice when searching for a pattern $P$ in text $T$. If every hash match is double-checked character by character (\texttt{text.substr(i, m) == pattern}), Rabin-Karp becomes a \textbf{Las Vegas} algorithm: $0\%$ chance of wrong answers, running in $O(N + M + k \cdot M)$ expected time for $k$ true matches (reducing to $O(N + M)$ when $k = O(1)$ or when stopping at the first match).
+
+Even with zero hash collisions, verifying many overlapping true matches (such as $T = \text{``a''}^N$ and $P = \text{``a''}^{N/2}$) or hitting a freak collision flood pushes Las Vegas Rabin-Karp to $O(N \cdot M)$ worst-case time. Skipping the character check gives a \textbf{Monte Carlo} algorithm: strictly $O(N + M)$ guaranteed time with a tiny collision probability that Double Hashing makes astronomically small.
 
 \begin{figure}[htbp]
 \centering
@@ -931,10 +933,11 @@ Think about the autocomplete bar in your code editor or shell. A dictionary hold
 
 \painbeat Checking a prefix against a list of $W$ words scans $O(W \cdot L)$ characters per keystroke. A standard hash set (\texttt{std::unordered\_set<std::string>}) can answer \emph{exact} whole-word queries in $O(L)$ expected time, yet it is completely blind to prefixes unless you waste massive memory hashing every prefix of every word.
 
-\ahabeat Merge words that share a beginning into one rooted tree where every downward edge carries a single character! Walk through inserting \texttt{"car"}, \texttt{"cat"}, and \texttt{"cart"} into an empty root (node $0$):
+\ahabeat Merge words that share a beginning into one rooted tree where every downward edge carries a single character! Walk through inserting \texttt{"car"}, \texttt{"cat"}, \texttt{"dog"}, \texttt{"dot"}, and \texttt{"cart"} into an empty root (node $0$), assigning each fresh node the next sequential ID (Figure~\ref{fig:m09_trie_vector_pool}):
 \begin{itemize}
     \item Insert \texttt{"car"}: create edges $0 \xrightarrow{\texttt{'c'}} 1 \xrightarrow{\texttt{'a'}} 2 \xrightarrow{\texttt{'r'}} 3$, and mark node $3$ as a word ending.
     \item Insert \texttt{"cat"}: follow existing nodes $0 \to 1 \to 2$ for \texttt{"ca"} (zero new nodes!), then branch $2 \xrightarrow{\texttt{'t'}} 4$ and mark node $4$.
+    \item Insert \texttt{"dog"} and \texttt{"dot"}: branch from the root along $0 \xrightarrow{\texttt{'d'}} 5 \xrightarrow{\texttt{'o'}} 6 \xrightarrow{\texttt{'g'}} 7$ for \texttt{"dog"}, then reuse $0 \to 5 \to 6$ and add $6 \xrightarrow{\texttt{'t'}} 8$ for \texttt{"dot"}.
     \item Insert \texttt{"cart"}: reuse $0 \to 1 \to 2 \to 3$, then add one more edge $3 \xrightarrow{\texttt{'t'}} 9$ below \texttt{"car"}. Notice why node $3$ needs an end marker even though it is not a leaf!
 \end{itemize}
 Now testing \texttt{"xzq"} starts at root $0$, checks \texttt{next['x' - 'a']}, hits \texttt{-1} on the very first letter, and rejects in $O(1)$! Even successful queries only walk $L$ edges---completely independent of whether the dictionary holds $10$ words or $10{,}000{,}000$.
@@ -964,7 +967,7 @@ Now \texttt{count\_prefix(q)} simply walks $q$ and returns \texttt{pass\_count} 
     % Outer Container Frame (width 15.6cm, zero scaling)
     \draw[card] (0.0, -5.20) rectangle (15.6, 5.45);
     \node[anchor=north west, font=\bfseries\normalsize, text=primaryblue] at (0.35, 5.18)
-        {Trie Architecture: \{\texttt{"car"}, \texttt{"cat"}, \texttt{"cart"}, \texttt{"dog"}, \texttt{"dot"}\} in a Contiguous Vector Pool};
+        {Trie Architecture: \{\texttt{"car"}, \texttt{"cat"}, \texttt{"dog"}, \texttt{"dot"}, \texttt{"cart"}\} in a Contiguous Vector Pool};
 
     % --- Left Panel: Tree Graph ---
     \node[troot] (R) at (4.75, 4.10) {0};
@@ -1046,7 +1049,13 @@ Now \texttt{count\_prefix(q)} simply walks $q$ and returns \texttt{pass\_count} 
 \paragraph{Alphabet Memory Trade-Offs and Wildcard DFS.}
 Keep an eye on the hidden constant $\Sigma$ in Trie memory and insertion cost. Each \texttt{Node} with \texttt{std::array<int, 26>} plus two counters occupies $28 \times 4 = 112$ bytes, so $5 \times 10^5$ total characters across a dictionary need up to $\approx 56\text{ MB}$, and initializing a fresh node fills $\Sigma$ slots---making \texttt{insert} $O(L)$ for constant $\Sigma$ (and $O(L \cdot \Sigma)$ for general $\Sigma$). When $\Sigma$ grows large (full 128-ASCII, Unicode code points, or integer tokens), replace the fixed array with \texttt{std::unordered\_map<int, int>} or a small sorted \texttt{std::vector<std::pair<int, int>>} per node.
 
-Finally, what if queries include a single-character wildcard like \texttt{"c.t"} where \texttt{'.'} matches any letter? A tiny recursive DFS on \texttt{(node, pos)} handles it naturally: on a normal letter \texttt{c}, step to \texttt{next[c - 'a']} (if active); on \texttt{'.'}, loop over all $26$ children whose \texttt{pass\_count > 0} and return \texttt{true} if any recursive branch reaches \texttt{pos == word.size()} with \texttt{end\_count > 0}.
+Finally, what if queries include a single-character wildcard like \texttt{"c.t"} where \texttt{'.'} matches any letter? A tiny recursive DFS on \texttt{(node, pos)} handles it naturally: on a normal letter \texttt{c}, step to \texttt{next[c - 'a']} (if active with \texttt{pass\_count > 0}); on \texttt{'.'}, loop over all $26$ children whose \texttt{pass\_count > 0} and return \texttt{true} if any recursive branch reaches \texttt{pos == word.size()} with \texttt{end\_count > 0}.
+
+Trace both a hit and a miss on Figure~\ref{fig:m09_trie_vector_pool}'s Trie:
+\begin{itemize}
+    \item \textbf{Query \texttt{"c.t"} (hit):} Root $0 \xrightarrow{\texttt{'c'}} 1$; at \texttt{'.'}, only child \texttt{'a'} (node $2$, \texttt{pass\_count = 3}) is active; from node $2$, \texttt{'t'} reaches node $4$ at \texttt{pos = 3} with \texttt{end\_count = 1} $\implies$ returns \texttt{true} (matching \texttt{"cat"}).
+    \item \textbf{Query \texttt{"c.x"} (miss):} Walks $0 \xrightarrow{\texttt{'c'}} 1 \xrightarrow{\texttt{'.'}=\texttt{'a'}} 2$, then sees \texttt{nodes\_[2].next['x' - 'a'] = -1}---no active branch survives, so the DFS backtracks and returns \texttt{false}.
+\end{itemize}
 
 \begin{tryitbox}{Edge Cases}{Augmented Trie Boundary Checks}{ex5}
 Starting from an empty lowercase \texttt{Trie}, execute \texttt{insert("cat")}, \texttt{insert("cart")}, \texttt{insert("cat")}, \texttt{erase("car")}, and \texttt{erase("cat")} in that exact order.
@@ -1131,7 +1140,7 @@ That gives exactly $2N - 1$ centers total. Starting two pointers \texttt{l} and 
 \end{itemize}
 Total: $4 + 2 = \mathbf{6}$ palindromic substrings, with longest \texttt{"abba"} (length $4$).
 
-When $N \le 3{,}000$, Expand Around Center is ten lines of bug-free code with zero memory allocation---often the smartest tool to reach for. \breaksbeat On $S = \text{``aaaa\dots a''}$ with $N = 10^5$, almost every center expands all the way to the edge of the string, costing $\approx N^2 / 4 = 2.5 \times 10^9$ comparisons and timing out badly. To crack $N = 10^5$ in linear time, we need to stop re-expanding centers whose symmetry we already proved.
+When $N \le 3{,}000$, Expand Around Center is ten lines of bug-free code with zero memory allocation---often the smartest tool to reach for. \breaksbeat On $S = \text{``aaaa\dots a''}$ with $N = 10^5$, every single one of the $2N - 1$ centers expands all the way to the edge of the string, performing $N(N + 1) / 2 \approx N^2 / 2 = 5 \times 10^9$ character comparisons (one per palindromic substring) and timing out badly. To crack $N = 10^5$ in linear time, we need to stop re-expanding centers whose symmetry we already proved.
 
 % ----------------------------------------------------------------------------
 \subsection{Manacher's Algorithm: Linear-Time Palindromes}
@@ -1303,7 +1312,7 @@ Most people learn Manacher only for ``longest palindromic substring,'' missing t
     \[
         P[l + r + 1] \ge r - l + 1.
     \]
-    \item \textbf{At Most $N$ Distinct Palindromic Substrings:} Wait---a string has $O(N^2)$ palindrome \emph{occurrences}, yet how many \emph{distinct} palindromes can exist? At most $N$! Proof in two lines: as you append $S[i]$ one character at a time, consider all palindromic suffixes ending at $i$. Any palindromic suffix \emph{shorter} than the longest one already sits reflected inside the left half of that longest palindromic suffix---so it appeared earlier! Therefore each new character can introduce at most \textbf{one} brand-new distinct palindrome, capping the total at $N$.
+    \item \textbf{At Most $N$ Distinct Palindromic Substrings:} Wait---a string has $O(N^2)$ palindrome \emph{occurrences}, yet how many \emph{distinct} palindromes can exist? At most $N$! Proof in two lines: as you append $S[i]$ one character at a time, consider all palindromic suffixes ending at $i$. Any palindromic suffix $V$ \emph{shorter} than the longest one $U$ ($1 \le |V| < |U|$) reflects across the center of $U$ to $\operatorname{rev}(V) = V$, sitting as a proper prefix of that longest palindromic suffix (ending strictly before index $i$)---so it already appeared earlier! Therefore each new character can introduce at most \textbf{one} brand-new distinct palindrome, capping the total at $N$.
 \end{enumerate}
 
 \begin{calloutbox}{Pause \& Marvel: One Trick, Two Symmetries}
@@ -1377,13 +1386,27 @@ A programmer runs the Z-Algorithm on $P + T$ \emph{without} a separator \texttt{
 \subsection{Exact Periodicity (KMP / Z) vs.\ The Wildcard False-Friend}
 \label{sec:m09_periodicity_pattern}
 
-We already proved in Section~2.2 that KMP hands us the shortest period $p = N - \pi[N - 1]$ for any non-empty string $S$. You can spot the same property directly from the Z-array too: a positive integer $p < N$ is a period of $S$ if and only if $p + Z[p] = N$ (the suffix starting at $p$ matches the prefix all the way to the end!). Testing $N \bmod p = 0$ then distinguishes exact repetitions from partial tails in $O(N)$.
+We already proved in Section~2.2 that KMP hands us the shortest period $p = N - \pi[N - 1]$ for any non-empty string $S$. The Z-array gives an equally visual test that lists \emph{every} period $p < N$ in a single pass: a shift $p$ is a period of $S$ if and only if $p + Z[p] = N$---meaning the suffix starting at index $p$ matches the prefix all the way to the very end of the string!
 
-Now watch out for a classic cold-problem trap that looks identical on the surface yet silently destroys both KMP and Z.
+Once you find a period $p < N$, one modulo check separates full tilings from partial tails: $S$ is an exact repetition of a length-$p$ block if and only if $N \bmod p = 0$.
+
+\examplebeat \textbf{Listing All Periods via $Z$ on \texttt{"ABABAB"} vs.\ \texttt{"ABABA"}:}
+\begin{itemize}
+    \item On \texttt{"ABABAB"} ($N = 6$), $Z = [0, 0, 4, 0, 2, 0]$. Two indices satisfy $p + Z[p] = 6$: $p = 2$ ($2 + 4 = 6$) and $p = 4$ ($4 + 2 = 6$). Because $6 \bmod 2 = 0$, \texttt{"ABABAB"} tiles cleanly as \texttt{"AB"} $\times 3$ (whereas $p = 4$ leaves a partial tail \texttt{"AB"} since $6 \bmod 4 = 2 \neq 0$).
+    \item On \texttt{"ABABA"} ($N = 5$), $Z = [0, 0, 3, 0, 1]$. Again $p = 2$ ($2 + 3 = 5$) and $p = 4$ ($4 + 1 = 5$) are valid periods, yet neither divides $N = 5$ ($5 \bmod 2 = 1$, $5 \bmod 4 = 1$)---so no smaller block tiles \texttt{"ABABA"} cleanly.
+\end{itemize}
+
+Now watch out for a classic cold-problem trap that looks identical on the surface yet silently destroys both KMP and Z: adding a wildcard character \texttt{'?'} that can stand in for any letter.
 
 \begin{watchoutbox}[Watch Out --- The Wildcard / Residue-Class False-Friend]
-Suppose a problem gives a length-$10^5$ string containing wildcards \texttt{'?'} (which match any letter) and asks whether the string can be filled so it repeats with period $k$. \textbf{Do not reach for KMP or Z!} Both algorithms rely on \emph{transitivity} of equality ($a = b$ and $b = c \implies a = c$), which wildcards break (\texttt{'a'} matches \texttt{'?'} and \texttt{'?'} matches \texttt{'b'}, yet \texttt{'a'} $\neq$ \texttt{'b'}). Whenever a problem asks about periodic positions modulo $k$ (with wildcards, costs, or swaps), bucket indices into $k$ independent residue classes by \texttt{i \% k} instead---turn to \modlink{m02}{Module~02 (Modular Arithmetic)}.
+Suppose a problem gives a length-$10^5$ string containing wildcards \texttt{'?'} (which match any letter) and asks whether the string can be filled so it repeats with period $k$ ($S[i] = S[i + k]$ for all $0 \le i < N - k$). \textbf{Do not reach for KMP or Z!} Both algorithms rely on \emph{transitivity} of equality ($a = b$ and $b = c \implies a = c$), which wildcards break (\texttt{'a'} matches \texttt{'?'} and \texttt{'?'} matches \texttt{'b'}, yet \texttt{'a'} $\neq$ \texttt{'b'}). Whenever a problem asks about periodic positions modulo $k$ (with wildcards, costs, or swaps), bucket indices into $k$ independent residue classes by \texttt{i \% k} instead---turn to \modlink{m02}{Module~02 (Modular Arithmetic)}.
 \end{watchoutbox}
+
+\examplebeat \textbf{Residue-Class Bucketing on $S = \text{``a?b?a''}$ ($N = 5$, indices $0 \dots 4$):} To test period $k$, group all positions sharing the same remainder \texttt{i \% k} and verify that every residue class holds at most one fixed (non-\texttt{'?'}) letter:
+\begin{itemize}
+    \item \textbf{Test $k = 2$ (fails):} Class $0 \bmod 2$ collects indices $\{0, 2, 4\} \to \{\texttt{'a'}, \texttt{'b'}, \texttt{'a'}\}$, forcing index $0$ and index $2$ to equal both \texttt{'a'} and \texttt{'b'}---instant conflict!
+    \item \textbf{Test $k = 3$ (succeeds):} Class $0 \bmod 3$ collects $\{0, 3\} \to \{\texttt{'a'}, \texttt{'?'}\}$ (fill \texttt{'a'}); class $1 \bmod 3$ collects $\{1, 4\} \to \{\texttt{'?'}, \texttt{'a'}\}$ (fill \texttt{'a'}); class $2 \bmod 3$ collects $\{2\} \to \{\texttt{'b'}\}$ (fill \texttt{'b'}). Reassembling indices $0 \dots 4$ produces \texttt{"aabaa"}, which repeats cleanly with period $k = 3$!
+\end{itemize}
 
 % ----------------------------------------------------------------------------
 \subsection{KMP Border Chains, Prefix Counting, and the Prefix Automaton}
@@ -1395,23 +1418,23 @@ Many readers think $\pi[N - 1]$ only tells you the \emph{single} longest border 
 \paragraph{Counting Every Prefix's Occurrences in $O(N)$.}
 Now push that border chain one step further: for every length $\text{len} \in \{1, \dots, N\}$, how many times does the prefix $S[0 \dots \text{len})$ appear as a substring anywhere inside $S$? Running KMP separately for each of the $N$ prefixes would cost $O(N^2)$!
 
-\ahabeat Look at what $\pi[i]$ tells us: at index $i$, the longest proper prefix ending at $i$ has length $\pi[i]$, and every \emph{shorter} prefix ending at $i$ sits directly down its border chain $\pi[\pi[i] - 1]$, and so on! So instead of walking every chain separately, count how often each length appears in $\pi$ (\texttt{++cnt[pi[i]]}), then sweep $i$ \emph{backward} from $N$ down to $1$ propagating counts to each parent border:
+\ahabeat Look at what $\pi[i]$ tells us: at 0-indexed position $i$, the longest proper prefix ending at $i$ has length $\pi[i]$, and every \emph{shorter} prefix ending at $i$ sits directly down its border chain. So instead of walking every chain separately, count how often each length appears in $\pi$ (\texttt{++cnt[pi[i]]}), then sweep prefix length \texttt{len} \emph{backward} from $N$ down to $1$. Because the prefix of length \texttt{len} is $S[0 \dots \text{len} - 1]$ (ending at 0-indexed position $\text{len} - 1$), its longest proper border has length $\pi[\text{len} - 1]$, so one line propagates all counts down the border tree:
 \[
-    \texttt{cnt[pi[i - 1]] += cnt[i];}
+    \texttt{cnt[pi[len - 1]] += cnt[len];}
 \]
 Finally add $+1$ to every \texttt{cnt[len]} ($1 \le \text{len} \le N$) to include each prefix's own occurrence starting at index $0$!
 
 \examplebeat \textbf{Prefix Counts on \texttt{"abacaba"} ($N = 7$):} Here $\pi = [0, 0, 1, 0, 1, 2, 3]$.
 \begin{enumerate}
     \item Initial histogram of $\pi$ for lengths $1 \dots 7$: $\texttt{cnt}[1..7] = [2, 1, 1, 0, 0, 0, 0]$.
-    \item Reverse sweep $i = 7$ down to $1$: at $i = 3$ ($\pi[2] = 1$), $\texttt{cnt}[1] \mathrel{+}= \texttt{cnt}[3] = 1 \implies \texttt{cnt}[1] = 3$ (since every \texttt{"aba"} also ends in \texttt{"a"}!). All other non-zero entries have $\pi[i - 1] = 0$.
-    \item Add $+1$ for each prefix itself: $\texttt{cnt}[1..7] = \mathbf{[4, 2, 2, 1, 1, 1, 1]}$. Check by eye: \texttt{"a"} appears $4$ times, \texttt{"ab"} twice, \texttt{"aba"} twice, and longer prefixes once each! (Coded verbatim in Section~5.2.)
+    \item Reverse sweep $\text{len} = 7$ down to $1$: at $\text{len} = 3$, the prefix \texttt{"aba"} ends at index $3 - 1 = 2$ with border $\pi[2] = 1$ (\texttt{"a"}), so $\texttt{cnt}[1] \mathrel{+}= \texttt{cnt}[3] = 1 \implies \texttt{cnt}[1] = 3$ (every \texttt{"aba"} also ends in \texttt{"a"}!). All other non-zero entries have $\pi[\text{len} - 1] = 0$.
+    \item Add $+1$ for each prefix itself: $\texttt{cnt}[1..7] = \mathbf{[4, 2, 2, 1, 1, 1, 1]}$. Check by eye: \texttt{"a"} appears $4$ times, \texttt{"ab"} twice, \texttt{"aba"} twice, and longer prefixes once each! (Coded in Section~5.2's \texttt{countPrefixOccurrences}, which names the length variable \texttt{i}.)
 \end{enumerate}
 
 \paragraph{Bridge to DP: The KMP Prefix Automaton ($\operatorname{aut}[i][c]$).}
-What if a counting problem asks: ``How many lowercase strings of length $L = 1{,}000$ do \emph{not} contain forbidden pattern $P$ (length $M = 50$)?'' This is a classic state-machine DP from \modlink{m06}{Module~06 (Dynamic Programming)} where your DP state tracks \texttt{(position, matched\_prefix\_len)}.
+What if a counting problem asks: ``How many strings of length $L = 1{,}000$ over alphabet $\Sigma$ do \emph{not} contain forbidden pattern $P$ (length $M = 50$)?'' This is a classic state-machine DP from \modlink{m06}{Module~06 (Dynamic Programming)} where your DP state \texttt{(pos, matched)} tracks how many characters of $P$ currently match the suffix of the string built so far.
 
-Precompute a tiny $M \times \Sigma$ transition table $\operatorname{aut}[i][c]$ giving the new matched length when you are at state $i$ and append character $c$:
+Running KMP's \texttt{while} fallback loop inside every DP transition wastes time re-walking the same border chains over and over. Instead, precompute an $M \times \Sigma$ transition table $\operatorname{aut}[i][c]$ giving the new matched length when you are at state $i \in \{0, \dots, M - 1\}$ and append character $c$:
 \[
     \operatorname{aut}[i][c] = \begin{cases}
         i + 1 & \text{if } c = P[i], \\
@@ -1419,7 +1442,15 @@ Precompute a tiny $M \times \Sigma$ transition table $\operatorname{aut}[i][c]$ 
         \operatorname{aut}[\pi[i - 1]][c] & \text{if } i > 0 \text{ and } c \neq P[i].
     \end{cases}
 \]
-Building this table takes just $O(M \cdot \Sigma)$ time (since $\pi[i - 1] < i$ is already computed!), letting each DP transition step in $O(1)$ without ever running a \texttt{while} loop inside your DP.
+
+Why does that single lookup $\operatorname{aut}[\pi[i - 1]][c]$ magically collapse KMP's entire \texttt{while} loop into $O(1)$? Think about what KMP does on a mismatch $c \neq P[i]$: it hops from state $i$ down to its longest border $\pi[i - 1]$, then asks ``where does state $\pi[i - 1]$ go when character $c$ arrives?'' Because $\pi[i - 1] < i$, row $\pi[i - 1]$ was \emph{already} computed and memoizes the entire remaining fallback chain! Filling the table top-down from $i = 0$ to $M - 1$ therefore takes just $O(M \cdot \Sigma)$ time.
+
+\examplebeat \textbf{Building $\operatorname{aut}[i][c]$ on $P = \text{``AB''}$ ($M = 2$, $\pi = [0, 0]$) Over $\{\texttt{'A'}, \texttt{'B'}, \texttt{'C'}\}$:}
+\begin{itemize}
+    \item \textbf{State $i = 0$ (matched \texttt{""}):} $P[0] = \text{'A'}$, so $\operatorname{aut}[0][\text{'A'}] = 1$, $\operatorname{aut}[0][\text{'B'}] = 0$, and $\operatorname{aut}[0][\text{'C'}] = 0$.
+    \item \textbf{State $i = 1$ (matched \texttt{"A"}):} $P[1] = \text{'B'}$, so $\operatorname{aut}[1][\text{'B'}] = 2$ (full match!). On \texttt{'A'} $\neq \text{'B'}$, reuse $\operatorname{aut}[\pi[0]][\text{'A'}] = \operatorname{aut}[0][\text{'A'}] = \mathbf{1}$ (appending \texttt{'A'} to \texttt{"A"} keeps prefix \texttt{"A"}). On \texttt{'C'} $\neq \text{'B'}$, reuse $\operatorname{aut}[\pi[0]][\text{'C'}] = \operatorname{aut}[0][\text{'C'}] = \mathbf{0}$.
+\end{itemize}
+Inside your pattern-avoiding DP, each transition reads \texttt{nxt = aut[state][c]} in $O(1)$ and \textbf{forbids entering absorbing state $M$} (only transitioning when \texttt{nxt < M}). On $P = \text{``AB''}$ above, state $1$ rejects \texttt{'B'} (which hits $2 = M$) and only advances on \texttt{'A'} $\to 1$ and \texttt{'C'} $\to 0$.
 
 % ----------------------------------------------------------------------------
 \subsection{Binary Search + Double Rolling Hash: LRS, $O(\log N)$ LCP, Minimal Cyclic Shift, and $O(1)$ Palindromes}
@@ -1431,7 +1462,9 @@ Pair \texttt{DoubleHash} (Section~2.1) with monotonic binary search (\modlink{m0
 \paragraph{1. Longest Repeated Substring (LRS) and Longest Common Substring (LCS).}
 Suppose you need the longest substring appearing at least twice inside a length-$10^5$ string $S$. Checking all $O(N^2)$ substrings is hopeless. Notice, however, that existence is \textbf{monotonic in length $L$}: if a repeated substring of length $L$ exists, chopping off its last character immediately gives a repeated substring of length $L - 1$!
 
-So binary search $L \in [0, N - 1]$. For each candidate $L$, slide across all $N - L + 1$ slices, call \texttt{dh.queryPacked(i, i + L)} to obtain the 64-bit packed double hash, and detect any duplicate using \texttt{std::unordered\_set<std::uint64\_t>} ($O(N \log N)$ expected) or by sorting a vector of packed hashes via \texttt{std::ranges::sort} ($O(N \log^2 N)$ worst-case, often faster in practice thanks to cache locality!). The exact same template finds the Longest Common Substring of two strings $A$ and $B$: store all length-$L$ hashes of $A$, then test whether any length-$L$ hash of $B$ matches.
+So binary search $L \in [0, N - 1]$. For each candidate $L$, slide across all $N - L + 1$ valid slices and unwrap \texttt{*dh.queryPacked(i, i + L)}. Because \texttt{queryPacked} (Section~5.1) returns an optional value of type \texttt{std::optional<std::uint64\_t>}, dereferencing is safe whenever the range is in bounds.
+
+Detect any duplicate with a hash set (\texttt{std::unordered\_set<std::uint64\_t>}, $O(N \log N)$ expected) or by sorting a vector of packed hashes via \texttt{std::ranges::sort} ($O(N \log^2 N)$ worst-case, often faster in practice thanks to cache locality!). The exact same template finds the Longest Common Substring of two strings $A$ and $B$: store all length-$L$ hashes of $A$, then test whether any length-$L$ hash of $B$ matches.
 
 \paragraph{2. $O(\log N)$ Arbitrary-Slice LCP and Lexicographical Comparison.}
 How do you compare two arbitrary slices $S[l_1 \dots r_1)$ and $S[l_2 \dots r_2)$ alphabetically (lexicographically) in $O(\log N)$ without scanning every matching character? Binary search their \textbf{Longest Common Prefix (LCP)} length \texttt{len} $\in [0, \min(r_1 - l_1, r_2 - l_2)]$! At each step \texttt{mid}, a single $O(1)$ hash check \texttt{dh.query(l1, l1 + mid) == dh.query(l2, l2 + mid)} tells you whether the first \texttt{mid} characters match.
@@ -1439,14 +1472,14 @@ How do you compare two arbitrary slices $S[l_1 \dots r_1)$ and $S[l_2 \dots r_2)
 Once binary search pinpoints the exact LCP length \texttt{len}, if \texttt{len} equals either slice's length, the shorter slice comes first; otherwise the outcome is decided instantly by the very first differing character: \texttt{S[l1 + len]} vs.\ \texttt{S[l2 + len]}! (Coded verbatim in Section~5.1's \texttt{longestCommonPrefix} and \texttt{compareSubstrings}.)
 
 \paragraph{3. $O(N \log N)$ Minimal Cyclic Shift.}
-Want the alphabetically smallest cyclic rotation of $S$? Build \texttt{DoubleHash} on $U = S + S$ (length $2N$), start with \texttt{best = 0}, and scan $i = 1 \dots N - 1$: whenever \texttt{compareSubstrings(dh, U, i, i + N, best, best + N) < 0}, set \texttt{best = i}. Each comparison takes $O(\log N)$, finding the minimal rotation in $O(N \log N)$ total!
+Want the alphabetically smallest cyclic rotation of $S$? Build \texttt{DoubleHash} on $U = S + S$ (length $2N$), start with \texttt{best = 0}, and scan $i = 1 \dots N - 1$: whenever \texttt{compareSubstrings(dh, U, i, i + N, best, best + N) < 0}, set \texttt{best = i}. Each comparison takes $O(\log N)$, finding the minimal rotation in $O(N \log N)$ total! For a quick sanity check on $S = \text{``baca''}$ ($U = \text{``bacabaca''}$), starting from \texttt{best = 0} (\texttt{"baca"}), $i = 1$ (\texttt{"acab"}) beats \texttt{"baca"} ($\texttt{best} \leftarrow 1$), $i = 2$ (\texttt{"caba"}) loses, and $i = 3$ (\texttt{"abac"}) beats \texttt{"acab"} at LCP $1$ (\texttt{'b'} $<$ \texttt{'c'}) $\implies \texttt{best = 3}$ (\texttt{"abac"}).
 
 \paragraph{4. $O(1)$ Palindrome Checks via Forward + Reverse Double Hash.}
-Build one \texttt{DoubleHash} on $S$ and a second \texttt{DoubleHash} on $\operatorname{rev}(S)$ (using the same bases). Index $k$ in $S$ sits at index $N - 1 - k$ in $\operatorname{rev}(S)$, so the inclusive slice $S[l \dots r]$ (half-open $[l, r + 1)$) maps to $[N - 1 - r,\; N - l)$ in $\operatorname{rev}(S)$. Therefore $S[l \dots r]$ is a palindrome if and only if
+Build one \texttt{DoubleHash} on $S$ and a second \texttt{DoubleHash} on $\operatorname{rev}(S)$ (using the same bases). Index $k$ in $S$ sits at index $N - 1 - k$ in $\operatorname{rev}(S)$, so reversing the inclusive slice $S[l \dots r]$ flips its endpoints to the closed range $[N - 1 - r \dots N - 1 - l]$ in $\operatorname{rev}(S)$. Adding $+1$ to the right endpoint converts that closed range to the half-open slice $[N - 1 - r,\; (N - 1 - l) + 1) = [N - 1 - r,\; N - l)$. Therefore $S[l \dots r]$ is a palindrome if and only if
 \[
     \operatorname{hash}_S(l, r + 1) = \operatorname{hash}_{\operatorname{rev}(S)}(N - 1 - r,\; N - l).
 \]
-While Manacher is deterministic and $O(N)$ for static strings, Forward + Reverse Double Hashing shines whenever you already have hashes built---or when characters mutate dynamically using a Fenwick or Segment Tree (\modlink{m16}{Module~16}).
+Quick 4-letter check on $S = \text{``abcb''}$ ($N = 4$, $\operatorname{rev}(S) = \text{``bcba''}$): inclusive slice $S[1 \dots 3] = \text{``bcb''}$ (half-open $[1, 4)$) maps in $\operatorname{rev}(S)$ to half-open $[4 - 1 - 3,\; 4 - 1) = [0, 3) = \text{``bcb''}$---matching hashes! While Manacher is deterministic and $O(N)$ for static strings, Forward + Reverse Double Hashing shines whenever you already have hashes built---or when characters mutate dynamically using a Fenwick or Segment Tree (\modlink{m16}{Module~16}).
 
 \begin{tryitbox}{Twist}{Binary Search + Double Hash on Slices}{ex8}
 Consider $S = \text{``mississippi''}$ ($N = 11$).
@@ -1467,7 +1500,7 @@ Here is a surprisingly elementary trick using nothing beyond \texttt{DoubleHash}
 \[
     \frac{d(d + 1)}{2} \le S \implies d < \sqrt{2S}.
 \]
-For $S = 2 \times 10^5$, there are at most $632$ distinct lengths! Scanning $T$ once per distinct length $L$ with $O(1)$ \texttt{queryPacked(i, i + L)} lookups matches \emph{all} $K$ patterns simultaneously in $O(N\sqrt{S} + S)$ expected time.
+For $S = 2 \times 10^5$, there are at most $631$ distinct lengths (since $631 \cdot 632 / 2 = 199{,}396 \le 2 \times 10^5 < 200{,}028 = 632 \cdot 633 / 2$)! Scanning $T$ once per distinct length $L$ with $O(1)$ \texttt{*dh.queryPacked(i, i + L)} lookups (unwrapping the \texttt{std::optional<std::uint64\_t>} returned by Section~5.1 for valid in-bounds slices) matches \emph{all} $K$ patterns simultaneously in $O(N\sqrt{S} + S)$ expected time.
 
 \begin{calloutbox}{Horizon Note: Beyond Module 09}
 When a string problem pushes past $O(N\sqrt{S})$ multi-pattern search or asks deep global questions over \emph{all} $O(N^2)$ substrings at once, three advanced structures extend the exact tools you learned here:
@@ -2312,6 +2345,7 @@ Before typing a single line of string code, run through this five-point sanity c
 \end{enumerate}
 \end{calloutbox}
 
+\clearpage
 \subsection*{Complexity Reference Table}
 
 \begingroup\small\rowcolors{2}{codebg}{white}
@@ -2321,7 +2355,7 @@ Before typing a single line of string code, run through this five-point sanity c
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 Prefix Double Hash build / query & $O(N)$ / $O(1)$ & $O(N)$ & Many arbitrary-slice equality or palindrome checks \\
-Rabin-Karp (Las Vegas / Monte Carlo) & $O(N + M)$ exp.\ ($O(NM)$ LV wc) & $O(N + M)$ ($O(1)$ rolling) & Multi-pattern buckets or fixed-window scanning \\
+Rabin-Karp (Las Vegas / Monte Carlo) & $O(N{+}M{+}kM)$ LV exp., $O(N{+}M)$ MC ($O(NM)$ wc) & $O(N + M)$ ($O(1)$ rolling) & Multi-pattern buckets or fixed-window scan ($k$ true matches; $O(N{+}M)$ if $k{=}O(1)$) \\
 Binary Search + Double Hash (LRS) & $O(N \log N)$ exp.\ ($O(N \log^2 N)$ sort) & $O(N)$ & Longest repeated or longest common substring \\
 Binary Search + Double Hash (LCP / Lex) & $O(\log N)$ / query & $O(N)$ build & Arbitrary-slice lex compare, minimal cyclic shift \\
 KMP $\pi$-array / Prefix Counting & $O(M)$ / $O(N)$ & $O(M)$ / $O(N)$ & Borders, periodicity, prefix counts, shortest palin. \\
@@ -2348,7 +2382,7 @@ Manacher build / count / slice query & $O(N)$ / $O(N)$ / $O(1)$ & $O(N)$ & Linea
     \item \textbf{Border \& Border Chain:} A \emph{proper} prefix of $S$ that is also a suffix of $S$; iterating $k \leftarrow \pi[k - 1]$ lists all borders in strictly decreasing length.
     \item \textbf{Double Hashing:} Computing two independent polynomial hashes with distinct bases ($B > 256$) and prime moduli to expand the bucket space to $M_1 M_2 \approx 10^{18}$.
     \item \textbf{KMP (Knuth-Morris-Pratt):} Deterministic $O(N + M)$ pattern matching using the $\pi$ border table so the text pointer never rewinds.
-    \item \textbf{Las Vegas vs.\ Monte Carlo Hashing:} Las Vegas verifies character equality on hash hits ($0\%$ error, $O(N + M)$ expected); Monte Carlo trusts double hashes directly ($O(N + M)$ guaranteed, negligible error).
+    \item \textbf{Las Vegas vs.\ Monte Carlo Hashing:} Las Vegas verifies character equality on hash hits ($0\%$ error, $O(N + M + kM)$ expected for $k$ true matches---reducing to $O(N + M)$ when $k = O(1)$ or stopping at the first match---and $O(NM)$ worst-case on many true matches or collisions); Monte Carlo trusts double hashes directly ($O(N + M)$ guaranteed, negligible error).
     \item \textbf{Longest Common Prefix (LCP):} The number of leading characters shared by two strings or slices before their first mismatch (or until one ends).
     \item \textbf{Manacher's Algorithm:} Linear-time $O(N)$ algorithm computing palindrome radii around every character and gap via \texttt{'\#'} interleaving and mirror symmetry.
     \item \textbf{Prefix Automaton ($\operatorname{aut}[i][c]$):} Precomputed $O(M \cdot \Sigma)$ KMP state-transition table enabling $O(1)$ DP transitions when counting strings avoiding a pattern.
