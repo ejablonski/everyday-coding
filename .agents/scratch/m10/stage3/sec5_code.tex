@@ -1,0 +1,638 @@
+% ============================================================================
+% Stage 3A Verified C++23 Implementations for Module 10 (Greedy Algorithms)
+% Drop-in lstlisting blocks for Section 5 of learning_materials/10.greedy_algorithms.tex
+% Verified with: g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror
+%                g++ -std=c++23 -Wall -Wextra -Werror -O2 (live unit + stress tests)
+% Strict hygiene: pure 7-bit ASCII, explicit #include headers, explicit std:: qualification,
+% unified struct Interval { int start; int end; };, zero '[' or ']' inside lstlisting options.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% LISTING 5.1: Interval Scheduling & Interval Piercing
+% Signatures:
+%   struct Interval { int start; int end; };
+%   [[nodiscard]] std::size_t max_events(std::vector<Interval> events)
+%   [[nodiscard]] std::size_t min_piercing_arrows(std::vector<Interval> intervals)
+% Preconditions & Invariants:
+%   - max_events uses half-open [start, end): rejects start >= end (eliminates
+%     degenerate zero-length sort instability); touching endpoints do NOT overlap
+%     (ev.start >= *current_end); std::optional<int> sentinel is safe at INT_MIN.
+%   - min_piercing_arrows uses closed [start, end]: rejects start > end (point
+%     intervals [x, x] are valid); arrow at *arrow_pos pierces iv iff iv.start <= *arrow_pos;
+%     needs new arrow iff iv.start > *arrow_pos (strict inequality).
+%   - std::ranges::sort(v, {}, &Interval::end): {} selects default std::ranges::less
+%     and &Interval::end is a pointer-to-member projection.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Interval Scheduling and Interval Piercing in $O(N \log N)$ time}]
+#include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <vector>
+
+struct Interval {
+    int start;
+    int end;
+};
+
+// Half-open [start, end): valid requires start < end; touching endpoints do not conflict.
+[[nodiscard]] std::size_t max_events(std::vector<Interval> events) {
+    // {} uses default std::ranges::less; &Interval::end projects the sort key
+    std::ranges::sort(events, {}, &Interval::end);
+
+    std::size_t count = 0;
+    std::optional<int> current_end; // Safe even when start == INT_MIN
+
+    for (const auto& ev : events) {
+        if (ev.start >= ev.end) continue; // Reject empty or reversed half-open intervals
+        if (!current_end || ev.start >= *current_end) {
+            ++count;
+            current_end = ev.end;
+        }
+    }
+    return count;
+}
+
+// Closed [start, end]: valid requires start <= end; arrow at x pierces start <= x <= end.
+[[nodiscard]] std::size_t min_piercing_arrows(std::vector<Interval> intervals) {
+    std::ranges::sort(intervals, {}, &Interval::end);
+
+    std::size_t arrows = 0;
+    std::optional<int> arrow_pos;
+
+    for (const auto& iv : intervals) {
+        if (iv.start > iv.end) continue; // Reject reversed closed intervals
+        if (!arrow_pos || iv.start > *arrow_pos) {
+            ++arrows;
+            arrow_pos = iv.end; // Shoot at the rightmost point of this interval
+        }
+    }
+    return arrows;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.2: Interval Partitioning, 1D Weighted Sweep-Line & Interval Merging
+% Signatures:
+%   struct Interval { int start; int end; };
+%   struct WeightedInterval { int start; int end; std::int64_t weight; };
+%   [[nodiscard]] std::size_t min_meeting_rooms(std::vector<Interval> meetings)
+%   [[nodiscard]] std::int64_t max_weighted_overlap(std::span<const WeightedInterval> intervals)
+%   [[nodiscard]] std::vector<Interval> merge_intervals(std::vector<Interval> intervals)
+% Preconditions & Invariants:
+%   - All three functions use half-open [start, end) and skip start >= end.
+%   - min_meeting_rooms sorts by &Interval::start; min-heap room_ends stores the
+%     last finish time of EVERY room ever allocated (active or currently idle).
+%     Reusing at most one room (if, not while) keeps room_ends.size() monotonically
+%     non-decreasing so its final size equals peak simultaneous overlap K_min.
+%   - max_weighted_overlap skips start >= end or weight <= 0; emits (start, +weight)
+%     and (end, -weight); sorting (time asc, delta asc) guarantees all departures
+%     (-w < 0) execute before arrivals (+w > 0) at equal timestamps. Uses int64_t.
+%   - merge_intervals sorts by &Interval::start and merges whenever
+%     iv.start <= merged.back().end (so touching [1, 4) and [4, 7) coalesce to [1, 7)).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Interval Partitioning, 1D Weighted Sweep-Line, and Merging in $O(N \log N)$ time}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <queue>
+#include <span>
+#include <vector>
+
+struct Interval {
+    int start;
+    int end;
+};
+
+struct WeightedInterval {
+    int start;
+    int end;
+    std::int64_t weight;
+};
+
+[[nodiscard]] std::size_t min_meeting_rooms(std::vector<Interval> meetings) {
+    std::ranges::sort(meetings, {}, &Interval::start);
+
+    // Min-heap of the last finish time of every room ever allocated (active or idle)
+    std::priority_queue<int, std::vector<int>, std::greater<>> room_ends;
+
+    for (const auto& m : meetings) {
+        if (m.start >= m.end) continue; // Ignore empty or reversed half-open intervals
+        if (!room_ends.empty() && room_ends.top() <= m.start) {
+            room_ends.pop(); // Reuse the room that freed up earliest (at most one pop)
+        }
+        room_ends.push(m.end);
+    }
+    return room_ends.size();
+}
+
+[[nodiscard]] std::int64_t max_weighted_overlap(
+    std::span<const WeightedInterval> intervals) {
+    struct SweepEvent {
+        int time;
+        std::int64_t delta;
+    };
+
+    std::vector<SweepEvent> events;
+    events.reserve(intervals.size() * 2);
+    for (const auto& iv : intervals) {
+        if (iv.start >= iv.end || iv.weight <= 0) continue;
+        events.push_back({iv.start, +iv.weight});
+        events.push_back({iv.end, -iv.weight});
+    }
+
+    // At equal timestamps, negative deltas (-w) run before positive deltas (+w)
+    std::ranges::sort(events, [](const SweepEvent& a, const SweepEvent& b) {
+        if (a.time != b.time) return a.time < b.time;
+        return a.delta < b.delta;
+    });
+
+    std::int64_t active = 0;
+    std::int64_t peak = 0;
+    for (const auto& ev : events) {
+        active += ev.delta;
+        peak = std::max(peak, active);
+    }
+    return peak;
+}
+
+[[nodiscard]] std::vector<Interval> merge_intervals(std::vector<Interval> intervals) {
+    std::ranges::sort(intervals, {}, &Interval::start);
+
+    std::vector<Interval> merged;
+    for (const auto& iv : intervals) {
+        if (iv.start >= iv.end) continue;
+        if (merged.empty() || iv.start > merged.back().end) {
+            merged.push_back(iv);
+        } else {
+            merged.back().end = std::max(merged.back().end, iv.end);
+        }
+    }
+    return merged;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.3: Fractional Knapsack (Finite & Zero-Weight Safe)
+% Signatures:
+%   struct Item { double value; double weight; };
+%   [[nodiscard]] double max_knapsack_value(double capacity, std::span<const Item> input)
+% Preconditions & Invariants:
+%   - Returns 0.0 if capacity is non-finite (NaN/Inf) or strictly negative (< 0.0).
+%   - When capacity == 0.0, still collects all finite free items (weight == 0.0 && value > 0.0).
+%   - Filters non-finite value/weight via std::isfinite, non-positive values, and negative weights.
+%   - Every item entering std::ranges::sort has finite value > 0 and finite weight > 0,
+%     guaranteeing no 0.0/0.0 NaN and a valid strict weak ordering.
+%   - Note in code: for integer (v, w), exact cross-multiplication
+%     int64_t(a.v) * b.w > int64_t(b.v) * a.w avoids floating-point tie rounding.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Finite and Zero-Weight Safe Fractional Knapsack in $O(N \log N)$ time}]
+#include <algorithm>
+#include <cmath>
+#include <span>
+#include <vector>
+
+struct Item {
+    double value;
+    double weight;
+};
+
+[[nodiscard]] double max_knapsack_value(double capacity, std::span<const Item> input) {
+    if (!std::isfinite(capacity) || capacity < 0.0) return 0.0;
+
+    double total_value = 0.0;
+    std::vector<Item> positive_items;
+    positive_items.reserve(input.size());
+
+    // Peel off free zero-weight items first so division never produces 0.0 / 0.0 (NaN)
+    for (const auto& item : input) {
+        if (!std::isfinite(item.value) || !std::isfinite(item.weight)) continue;
+        if (item.value <= 0.0 || item.weight < 0.0) continue;
+        if (item.weight == 0.0) {
+            total_value += item.value; // Free value collected even when capacity == 0.0
+        } else {
+            positive_items.push_back(item);
+        }
+    }
+
+    if (capacity == 0.0) return total_value;
+
+    // Strict weak ordering holds: every value and weight is finite and strictly > 0.
+    // For integer inputs, prefer exact int64_t cross-multiplication: a.v * b.w > b.v * a.w.
+    std::ranges::sort(positive_items, [](const Item& a, const Item& b) {
+        return (a.value / a.weight) > (b.value / b.weight);
+    });
+
+    for (const auto& item : positive_items) {
+        if (capacity >= item.weight) {
+            total_value += item.value;
+            capacity -= item.weight;
+            if (capacity == 0.0) break;
+        } else {
+            total_value += item.value * (capacity / item.weight);
+            break; // Knapsack is now 100% full
+        }
+    }
+    return total_value;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.4: Huffman / Minimum-Cost Rope Merging (Binary & K-ary)
+% Signatures:
+%   [[nodiscard]] std::optional<std::int64_t> min_merge_cost(
+%       std::span<const std::int64_t> lengths)
+%   [[nodiscard]] std::optional<std::int64_t> min_kary_merge_cost(
+%       std::span<const std::int64_t> lengths, std::size_t k)
+% Preconditions & Invariants:
+%   - Rejects any negative length (returns std::nullopt); L_i == 0 is allowed.
+%   - Returns 0 for 0 or 1 non-negative lengths (zero merges needed).
+%   - min_kary_merge_cost rejects k < 2 and pads with dummy zeros until
+%     (n - 1) % (k - 1) == 0 so every merge pops exactly k elements and the
+%     shallowest (root) merge is never under-filled.
+%   - All heap elements and total_cost use std::int64_t (handles N = 10^5 ropes
+%     of length 10^5 -> total cost 166,892,800,000 without 32-bit overflow).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Binary and K-ary Minimum-Cost Rope Merging (Huffman Cost) in $O(N \log N)$ time}]
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <queue>
+#include <span>
+#include <utility>
+#include <vector>
+
+[[nodiscard]] std::optional<std::int64_t> min_merge_cost(
+    std::span<const std::int64_t> lengths) {
+    for (const std::int64_t len : lengths) {
+        if (len < 0) return std::nullopt; // Precondition: non-negative lengths
+    }
+    if (lengths.size() <= 1) return 0; // Zero merges needed for 0 or 1 item
+
+    std::priority_queue<std::int64_t, std::vector<std::int64_t>, std::greater<>>
+        min_heap(std::greater<>{},
+                 std::vector<std::int64_t>(lengths.begin(), lengths.end()));
+
+    std::int64_t total_cost = 0;
+    while (min_heap.size() > 1) {
+        const std::int64_t first = min_heap.top();
+        min_heap.pop();
+        const std::int64_t second = min_heap.top();
+        min_heap.pop();
+
+        const std::int64_t merged = first + second;
+        total_cost += merged;
+        min_heap.push(merged);
+    }
+    return total_cost;
+}
+
+[[nodiscard]] std::optional<std::int64_t> min_kary_merge_cost(
+    std::span<const std::int64_t> lengths, std::size_t k) {
+    if (k < 2) return std::nullopt;
+    for (const std::int64_t len : lengths) {
+        if (len < 0) return std::nullopt;
+    }
+    if (lengths.size() <= 1) return 0;
+
+    std::vector<std::int64_t> data(lengths.begin(), lengths.end());
+    // Pad with dummy zeros so (n - 1) is divisible by (k - 1)
+    const std::size_t rem = (data.size() - 1) % (k - 1);
+    if (rem != 0) {
+        data.insert(data.end(), (k - 1) - rem, 0);
+    }
+
+    std::priority_queue<std::int64_t, std::vector<std::int64_t>, std::greater<>>
+        min_heap(std::greater<>{}, std::move(data));
+
+    std::int64_t total_cost = 0;
+    while (min_heap.size() > 1) {
+        std::int64_t merged = 0;
+        for (std::size_t i = 0; i < k; ++i) {
+            merged += min_heap.top();
+            min_heap.pop();
+        }
+        total_cost += merged;
+        min_heap.push(merged);
+    }
+    return total_cost;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.5: Two-Pointer Greedy Matching & Opposite-Direction Boat Pairing
+% Signatures:
+%   [[nodiscard]] std::size_t max_matched_tasks(
+%       std::vector<int> demands, std::vector<int> supplies)
+%   [[nodiscard]] std::optional<std::size_t> min_boats(
+%       std::vector<int> weights, int limit)
+% Preconditions & Invariants:
+%   - max_matched_tasks sorts both arrays ascending and runs same-direction two
+%     pointers in O(m log m + n log n) time.
+%   - min_boats rejects limit < 0 or any weight w < 0 or w > limit (std::nullopt).
+%     Uses half-open slice [left, right) with right = weights.size() so --right
+%     never underflows unsigned std::size_t even on single-element inputs, and
+%     checks weights[left] <= limit - weights[right] to avoid signed int overflow.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Two-Pointer Greedy Matching and Opposite-Direction Boat Pairing}]
+#include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <vector>
+
+[[nodiscard]] std::size_t max_matched_tasks(std::vector<int> demands,
+                                            std::vector<int> supplies) {
+    std::ranges::sort(demands);
+    std::ranges::sort(supplies);
+
+    std::size_t i = 0; // Demand pointer
+    std::size_t j = 0; // Supply pointer
+
+    while (i < demands.size() && j < supplies.size()) {
+        if (supplies[j] >= demands[i]) {
+            ++i; // Demand satisfied
+        }
+        ++j; // Supply either matched or too small for all remaining demands
+    }
+    return i;
+}
+
+[[nodiscard]] std::optional<std::size_t> min_boats(std::vector<int> weights,
+                                                   int limit) {
+    if (limit < 0) return std::nullopt;
+    for (const int w : weights) {
+        if (w < 0 || w > limit) return std::nullopt; // Impossible weight
+    }
+
+    std::ranges::sort(weights);
+
+    std::size_t left = 0;
+    std::size_t right = weights.size(); // Active slice is half-open [left, right)
+    std::size_t boats = 0;
+
+    while (left < right) {
+        --right; // Seat the heaviest remaining person (no unsigned underflow)
+        if (left < right && weights[left] <= limit - weights[right]) {
+            ++left; // Pair with the lightest remaining person if both fit
+        }
+        ++boats;
+    }
+    return boats;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.6: Furthest-Reach Jump Horizon & Minimum Interval Cover
+% Signatures:
+%   struct Interval { int start; int end; };
+%   [[nodiscard]] bool can_reach_end(std::span<const int> jumps)
+%   [[nodiscard]] std::optional<std::size_t> min_jumps(std::span<const int> jumps)
+%   [[nodiscard]] std::optional<std::size_t> min_interval_cover(
+%       std::vector<Interval> intervals, int target_len)
+% Preconditions & Invariants:
+%   - can_reach_end: empty or 1-element spans vacuously return true; compares
+%     max_reach >= target (target = jumps.size() - 1) to avoid max_reach + 1 wrap.
+%   - min_jumps: empty or 1-element spans return 0; loop invariant
+%     i <= current_end <= max_reach holds at every step because max_reach <= current_end
+%     returns std::nullopt immediately whenever a wave stalls (no dead i > max_reach check).
+%   - min_interval_cover: covers [0, target_len] with minimum closed intervals in
+%     O(N log N) time; target_len < 0 returns std::nullopt; target_len == 0 returns 0;
+%     rejects non-extending intervals (start >= end) and returns std::nullopt on any gap.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Furthest-Reach Jump Horizon ($O(N)$) and Minimum Interval Cover ($O(N \log N)$)}]
+#include <algorithm>
+#include <cstddef>
+#include <optional>
+#include <span>
+#include <vector>
+
+struct Interval {
+    int start;
+    int end;
+};
+
+// Empty and single-element spans are vacuously already at the end (returns true).
+[[nodiscard]] bool can_reach_end(std::span<const int> jumps) {
+    if (jumps.size() <= 1) return true;
+
+    const std::size_t target = jumps.size() - 1;
+    std::size_t max_reach = 0;
+
+    for (std::size_t i = 0; i < jumps.size(); ++i) {
+        if (i > max_reach) return false; // Stranded before reaching index i
+        if (jumps[i] > 0) {
+            max_reach = std::max(max_reach, i + static_cast<std::size_t>(jumps[i]));
+        }
+        if (max_reach >= target) return true;
+    }
+    return true;
+}
+
+[[nodiscard]] std::optional<std::size_t> min_jumps(std::span<const int> jumps) {
+    if (jumps.size() <= 1) return 0;
+
+    const std::size_t target = jumps.size() - 1;
+    std::size_t count = 0;
+    std::size_t current_end = 0;
+    std::size_t max_reach = 0;
+
+    // Loop invariant: i <= current_end <= max_reach holds on entry because any
+    // stalled wave (max_reach <= current_end) exits immediately below.
+    for (std::size_t i = 0; i < target; ++i) {
+        if (jumps[i] > 0) {
+            max_reach = std::max(max_reach, i + static_cast<std::size_t>(jumps[i]));
+        }
+        if (i == current_end) {
+            if (max_reach <= current_end) return std::nullopt; // Horizon stalled
+            ++count;
+            current_end = max_reach;
+            if (current_end >= target) return count;
+        }
+    }
+    return std::nullopt;
+}
+
+// Minimum intervals needed to cover [0, target_len] (target_len == 0 needs 0).
+[[nodiscard]] std::optional<std::size_t> min_interval_cover(
+    std::vector<Interval> intervals, int target_len) {
+    if (target_len < 0) return std::nullopt;
+    if (target_len == 0) return 0;
+
+    std::ranges::sort(intervals, {}, &Interval::start);
+
+    int covered = 0;
+    std::size_t chosen = 0;
+    std::size_t idx = 0;
+
+    while (covered < target_len) {
+        int best_end = covered;
+        while (idx < intervals.size() && intervals[idx].start <= covered) {
+            if (intervals[idx].start < intervals[idx].end) {
+                best_end = std::max(best_end, intervals[idx].end);
+            }
+            ++idx;
+        }
+        if (best_end <= covered) return std::nullopt; // Uncoverable gap
+        covered = best_end;
+        ++chosen;
+    }
+    return chosen;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.7: Circular Gas-Station Tour (Prefix-Minimum Greedy Reset)
+% Signatures:
+%   [[nodiscard]] std::optional<std::size_t> circular_tour_start(
+%       std::span<const int> gas, std::span<const int> cost)
+% Preconditions & Invariants:
+%   - Empty or mismatched-length spans return std::nullopt.
+%   - Uses std::int64_t for delta, tank, and total_surplus to avoid 32-bit overflow.
+%   - Every reset strictly lowers the prefix sum P_start, so under total_surplus >= 0
+%     the final start is guaranteed in [0, N - 1] and equals the leftmost prefix-sum
+%     minimizer argmin_{0 <= k < N} P_k.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Circular Gas-Station Tour via Prefix-Minimum Greedy Reset in $O(N)$ time}]
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+
+[[nodiscard]] std::optional<std::size_t> circular_tour_start(
+    std::span<const int> gas, std::span<const int> cost) {
+    if (gas.empty() || gas.size() != cost.size()) return std::nullopt;
+
+    std::int64_t total_surplus = 0;
+    std::int64_t tank = 0;
+    std::size_t start = 0;
+
+    for (std::size_t i = 0; i < gas.size(); ++i) {
+        const std::int64_t delta =
+            static_cast<std::int64_t>(gas[i]) - static_cast<std::int64_t>(cost[i]);
+        total_surplus += delta;
+        tank += delta;
+
+        // Tank < 0 means P_{i+1} < P_start: no station in [start, i] can survive past i
+        if (tank < 0) {
+            start = i + 1;
+            tank = 0;
+        }
+    }
+
+    if (total_surplus < 0) return std::nullopt;
+    return start;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% LISTING 5.8: Regret-Heap Deadlined Jobs & Adjacent-Swap Comparators
+% Signatures:
+%   struct DeadlinedJob { int duration; int deadline; };
+%   struct WeightedJob { int weight; int duration; };
+%   [[nodiscard]] std::size_t max_deadlined_jobs(std::vector<DeadlinedJob> jobs)
+%   [[nodiscard]] std::int64_t min_weighted_completion_time(
+%       std::span<const WeightedJob> input)
+%   [[nodiscard]] std::string largest_concatenated_number(std::span<const int> nums)
+% Preconditions & Invariants:
+%   - max_deadlined_jobs sorts by &DeadlinedJob::deadline; skips duration < 0 or
+%     duration > deadline; uses std::int64_t elapsed_time and a max-heap of chosen
+%     durations. One eviction always restores elapsed_time <= job.deadline.
+%   - min_weighted_completion_time implements Smith's Rule (w_a / t_a > w_b / t_b)
+%     using exact int64_t cross-multiplication (no float rounding, no int overflow).
+%     Skips weight < 0 or duration <= 0 (zero-duration jobs finish at t = 0 with 0
+%     contribution and filtering them preserves strict weak ordering).
+%   - largest_concatenated_number filters x < 0, returns "" on empty input, sorts
+%     decimal strings by (a + b) > (b + a), and normalizes all-zero inputs to "0".
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Regret-Heap Deadlined Jobs and Adjacent-Swap Comparator Scheduling}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <queue>
+#include <span>
+#include <string>
+#include <vector>
+
+struct DeadlinedJob {
+    int duration;
+    int deadline;
+};
+
+struct WeightedJob {
+    int weight;
+    int duration;
+};
+
+[[nodiscard]] std::size_t max_deadlined_jobs(std::vector<DeadlinedJob> jobs) {
+    // Earliest deadline first guarantees elapsed_time <= job.deadline before pushing
+    std::ranges::sort(jobs, {}, &DeadlinedJob::deadline);
+
+    std::priority_queue<int> chosen_durations; // Max-heap for regret eviction
+    std::int64_t elapsed_time = 0;
+
+    for (const auto& job : jobs) {
+        if (job.duration < 0 || job.duration > job.deadline) continue;
+        elapsed_time += job.duration;
+        chosen_durations.push(job.duration);
+
+        // Over deadline: evict the single longest job committed so far
+        if (elapsed_time > job.deadline) {
+            elapsed_time -= chosen_durations.top();
+            chosen_durations.pop();
+        }
+    }
+    return chosen_durations.size();
+}
+
+// Smith's Rule: minimize sum(weight_k * C_k) via exact int64_t cross-multiplication.
+[[nodiscard]] std::int64_t min_weighted_completion_time(
+    std::span<const WeightedJob> input) {
+    std::vector<WeightedJob> jobs;
+    jobs.reserve(input.size());
+    for (const auto& j : input) {
+        if (j.weight >= 0 && j.duration > 0) {
+            jobs.push_back(j);
+        }
+    }
+
+    // Strict weak ordering holds because every duration is strictly > 0
+    std::ranges::sort(jobs, [](const WeightedJob& a, const WeightedJob& b) {
+        return static_cast<std::int64_t>(a.weight) * b.duration >
+               static_cast<std::int64_t>(b.weight) * a.duration;
+    });
+
+    std::int64_t elapsed = 0;
+    std::int64_t total_cost = 0;
+    for (const auto& j : jobs) {
+        elapsed += j.duration;
+        total_cost += static_cast<std::int64_t>(j.weight) * elapsed;
+    }
+    return total_cost;
+}
+
+[[nodiscard]] std::string largest_concatenated_number(std::span<const int> nums) {
+    std::vector<std::string> parts;
+    parts.reserve(nums.size());
+    std::size_t total_len = 0;
+    for (const int x : nums) {
+        if (x < 0) continue; // Precondition: non-negative integers
+        parts.push_back(std::to_string(x));
+        total_len += parts.back().size();
+    }
+    if (parts.empty()) return "";
+
+    std::ranges::sort(parts, [](const std::string& a, const std::string& b) {
+        return (a + b) > (b + a);
+    });
+
+    if (parts.front() == "0") return "0"; // Normalize all-zero inputs like {0, 0}
+
+    std::string result;
+    result.reserve(total_len);
+    for (const auto& s : parts) {
+        result += s;
+    }
+    return result;
+}
+\end{lstlisting}

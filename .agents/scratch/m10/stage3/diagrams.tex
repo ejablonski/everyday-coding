@@ -1,0 +1,563 @@
+% ============================================================================
+% Module 10 (Greedy Algorithms) -- Verified TikZ Figure Suite (Stage 3A)
+% ============================================================================
+% Compendium-compatible: uses ONLY active TikZ libraries from
+% canonical_preamble.tex / complete_study_guide.tex:
+%   arrows.meta, positioning, decorations.pathreplacing
+% All figures fit natively within 0..15.6 cm (zero resizebox / zero double-scaling),
+% use canonical palette colors (red strictly for pruned/error/conflict states),
+% use ASCII-safe LaTeX punctuation, and carry m10_-prefixed labels.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% FIGURE 1 (Upgraded): Placement -- Section 1.1 (Replacement Exchange Argument)
+% Label: fig:m10_exchange_argument
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    optcell/.style={draw=accentamber, fill=accentamber!12, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=accentamber, align=center},
+    keepcell/.style={draw=primaryblue, fill=primaryblue!10, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=primaryblue, align=center},
+    gcell/.style={draw=codegreen, fill=codegreen!14, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=codegreen, align=center},
+    slackcell/.style={draw=codegreen!70, fill=codegreen!5, thick, dashed, rounded corners=2pt, font=\scriptsize, text=codegreen!80!black, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Axis: t = 0..12 mapped to x = 2.8 .. 14.8 (1.0 cm per unit)
+    \draw[->, line width=1.1pt, color=codeink] (2.6, 0.0) -- (15.15, 0.0) node[right, font=\scriptsize\bfseries, text=codeink] {$t$};
+    \foreach \t in {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12} {
+        \pgfmathsetmacro{\tx}{2.8 + \t * 1.0}
+        \draw[thick, color=codeink] (\tx, 0.08) -- (\tx, -0.08) node[below, font=\tiny\bfseries, color=codeink] {\t};
+    }
+
+    % Row labels inside [0.0, 2.55]
+    \node[anchor=west, font=\scriptsize\bfseries, text=accentamber] at (0.0, 3.05) {Optimal $O^*$ (before):};
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen] at (0.0, 1.15) {Swapped $O'$ (after):};
+
+    % Top Row: O* = o1 [2, 6), o2 [6, 9), o3 [9, 12)
+    \draw[optcell] (4.82, 2.65) rectangle (8.78, 3.45) node[midway] {$o_1 = [2, 6)$\\[-1pt]\tiny finishes at $6$};
+    \draw[keepcell] (8.82, 2.65) rectangle (11.78, 3.45) node[midway] {$o_2 = [6, 9)$};
+    \draw[keepcell] (11.82, 2.65) rectangle (14.78, 3.45) node[midway] {$o_3 = [9, 12)$};
+
+    % Bottom Row: O' = g1 [1, 4), slack [4, 6), o2 [6, 9), o3 [9, 12)
+    \draw[gcell] (3.82, 0.75) rectangle (6.78, 1.55) node[midway] {$g_1 = [1, 4)$\\[-1pt]\tiny finishes at $4$};
+    \draw[slackcell] (6.82, 0.75) rectangle (8.78, 1.55) node[midway] {\tiny $+2$ free\\[-1pt]\tiny slack};
+    \draw[keepcell] (8.82, 0.75) rectangle (11.78, 1.55) node[midway] {$o_2 = [6, 9)$};
+    \draw[keepcell] (11.82, 0.75) rectangle (14.78, 1.55) node[midway] {$o_3 = [9, 12)$};
+
+    % Swap Arrow & vertical boundary check at t = 6 (x = 8.8)
+    \draw[lmarrow, bend right=16] (6.6, 2.60) to node[pos=0.48, left=6pt, font=\scriptsize\bfseries, text=primaryblue, align=right] {Swap $o_1 \to g_1$\\[-1pt]\tiny $f(g_1) \le f(o_1)$} (5.4, 1.60);
+    \draw[dotted, thick, primaryblue] (8.8, 2.62) -- (8.8, 0.08);
+    \node[anchor=west, font=\tiny\bfseries, text=primaryblue] at (8.9, 2.10) {$f(o_1) = s(o_2) = 6$ (safe)};
+
+    % Bottom summary card
+    \draw[card] (0.0, -3.10) rectangle (15.3, -0.75);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, -0.90) {Why the Exchange Argument Guarantees Optimality:};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=14.7cm] at (0.3, -1.32) {
+        $\bullet$ \textbf{No new conflicts:} Because $g_1$ has the earliest finish time, $f(g_1) = 4 \le 6 = f(o_1) \le s(o_2)$, so $o_2$ and $o_3$ remain untouched.\\[2pt]
+        $\bullet$ \textbf{Same or better size:} Swapping $o_1 \to g_1$ keeps $|O'| = |O^*| = 3$ while only \emph{increasing} free space for remaining events.\\[2pt]
+        $\bullet$ \textbf{Repeat by induction:} Transforming every mismatch one by one turns $O^*$ into $G$ with zero loss in quality.
+    };
+\end{tikzpicture}
+\caption{The Exchange Argument visualized on a half-open timeline: replacing $O^*$'s first interval $o_1 = [2, 6)$ with the earliest-finishing greedy choice $g_1 = [1, 4)$ creates $+2$ units of extra slack and cannot break any downstream interval.}
+\label{fig:m10_exchange_argument}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 2 (Upgraded): Placement -- Section 1.2 (When Greedy Fails)
+% Label: fig:m10_greedy_failure
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    badcard/.style={draw=red!70!black!50, fill=red!70!black!3, rounded corners=4pt, thick},
+    goodcard/.style={draw=codegreen!55, fill=codegreen!4, rounded corners=4pt, thick},
+    notecard/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Left Panel: Greedy (Suboptimal) x: 0.0 .. 7.4, y: 0.0 .. 3.5
+    \draw[badcard] (0.0, 0.0) rectangle (7.4, 3.5);
+    \node[anchor=north west, font=\small\bfseries, text=red!70!black] at (0.25, 3.30) {Greedy (Largest First)};
+    \node[anchor=north east, draw=red!70!black, fill=red!70!black!12, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=red!70!black] at (7.15, 3.30) {3 coins --- WRONG};
+
+    % Target 6 bar: width 6.6 cm (1.1 cm per unit) from x=0.4 to 7.0
+    \draw[draw=primaryblue, fill=primaryblue!14, thick, rounded corners=2pt] (0.4, 1.65) rectangle (4.78, 2.45) node[midway, font=\small\bfseries, text=primaryblue] {Coin $4$};
+    \draw[draw=red!70!black, fill=red!70!black!12, thick, dashed, rounded corners=2pt] (4.84, 1.65) rectangle (5.89, 2.45) node[midway, font=\small\bfseries, text=red!70!black] {$1$};
+    \draw[draw=red!70!black, fill=red!70!black!12, thick, dashed, rounded corners=2pt] (5.95, 1.65) rectangle (7.00, 2.45) node[midway, font=\small\bfseries, text=red!70!black] {$1$};
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, codegray, thick] (0.4, 1.54) -- (7.00, 1.54) node[midway, below=4pt, font=\tiny\bfseries, text=codegray] {Target amount $= 6$};
+
+    \node[anchor=west, font=\scriptsize, text=codeink, align=left, text width=6.8cm] at (0.3, 0.62) {
+        Step 1: Take $4$ (rem $= 2$). Now coin $3$ no longer fits!\\
+        Steps 2--3: Forced into $1 + 1 \implies 4 + 1 + 1 = 6$ ($3$ coins).
+    };
+
+    % Right Panel: Optimal DP x: 7.9 .. 15.3, y: 0.0 .. 3.5
+    \draw[goodcard] (7.9, 0.0) rectangle (15.3, 3.5);
+    \node[anchor=north west, font=\small\bfseries, text=codegreen] at (8.15, 3.30) {Optimal DP (All Choices)};
+    \node[anchor=north east, draw=codegreen, fill=codegreen!14, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=codegreen] at (15.05, 3.30) {2 coins --- OPTIMAL};
+
+    % Target 6 bar: x=8.3 to 14.9 (each 3 is 3.26 cm)
+    \draw[draw=codegreen, fill=codegreen!16, thick, rounded corners=2pt] (8.3, 1.65) rectangle (11.56, 2.45) node[midway, font=\small\bfseries, text=codegreen] {Coin $3$};
+    \draw[draw=codegreen, fill=codegreen!16, thick, rounded corners=2pt] (11.64, 1.65) rectangle (14.90, 2.45) node[midway, font=\small\bfseries, text=codegreen] {Coin $3$};
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, codegray, thick] (8.3, 1.54) -- (14.90, 1.54) node[midway, below=4pt, font=\tiny\bfseries, text=codegray] {Target amount $= 6$};
+
+    \node[anchor=west, font=\scriptsize, text=codeink, align=left, text width=6.8cm] at (8.2, 0.62) {
+        Evaluates every first coin instead of locking in $4$.\\
+        \textbf{\color{codegreen}DP optimal:} $3 + 3 = 2$ coins (strictly beats greedy).
+    };
+
+    % Bottom Lesson Bar
+    \draw[notecard] (0.0, -1.60) rectangle (15.3, -0.25);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.8cm] at (0.25, -0.92) {
+        \textbf{\color{primaryblue}Diagnostic Lesson:} With coins $\{1, 3, 4\}$ and target $6$, you \emph{cannot} swap a $3$ out of $\{3, 3\}$ and plug in $4$ without leaving an awkward remainder of $2$. Whenever the Exchange Argument fails to preserve validity or cost, switch from Greedy to Dynamic Programming.
+    };
+\end{tikzpicture}
+\caption{Greedy failure counterexample on coin set $\{1, 3, 4\}$ for target $6$: locally grabbing the largest coin ($4$) blocks the globally optimal pair ($3 + 3$).}
+\label{fig:m10_greedy_failure}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 3 (NEW): Placement -- Section 2.2 (Interval Partitioning & Min Rooms)
+% Label: fig:m10_interval_partitioning
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    r1cell/.style={draw=primaryblue, fill=primaryblue!12, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=primaryblue, align=center},
+    r2cell/.style={draw=accentteal, fill=accentteal!12, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=accentteal, align=center},
+    r3cell/.style={draw=codegreen, fill=codegreen!14, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=codegreen, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Subtle lane backgrounds: x = 2.45 .. 14.95
+    % Time t = 0..35 mapped to x = 2.6 + t * 0.35 (t=15 -> 7.85, t=35 -> 14.85)
+    \fill[codebg] (2.45, 3.05) rectangle (14.95, 3.95);
+    \fill[white]  (2.45, 1.95) rectangle (14.95, 2.85);
+    \fill[codebg] (2.45, 0.85) rectangle (14.95, 1.75);
+
+    % Lane labels inside [0.0, 2.25]
+    \node[anchor=west, font=\scriptsize\bfseries, text=primaryblue] at (0.0, 3.50) {Room 1:};
+    \node[anchor=west, font=\scriptsize\bfseries, text=accentteal]  at (0.0, 2.40) {Room 2:};
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen]   at (0.0, 1.30) {Room 3:};
+
+    % Timeline axis at y = 0.0
+    \draw[->, line width=1.1pt, color=codeink] (2.4, 0.0) -- (15.15, 0.0) node[right, font=\scriptsize\bfseries, text=codeink] {$t$};
+    \foreach \t in {0, 5, 10, 15, 20, 25, 30, 35} {
+        \pgfmathsetmacro{\tx}{2.6 + \t * 0.35}
+        \draw[thick, color=codeink] (\tx, 0.08) -- (\tx, -0.08) node[below, font=\tiny\bfseries, color=codeink] {\t};
+        \draw[dotted, codeframe] (\tx, 0.12) -- (\tx, 4.02);
+    }
+
+    % Room 1: [0, 30) -> x = 2.60 .. 13.10 (labels placed cleanly clear of t = 15 at x = 7.85)
+    \draw[r1cell] (2.62, 3.15) rectangle (13.08, 3.85);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (5.20, 3.50) {$[0, 30)$};
+    \node[font=\tiny\bfseries, text=primaryblue] at (10.55, 3.50) {(opens Room 1; heap: $\{30\}$)};
+
+    % Room 2: [5, 10) -> x = 4.35 .. 6.10; [10, 25) -> x = 6.10 .. 11.35 (label placed right of x = 7.85)
+    \draw[r2cell] (4.37, 2.05) rectangle (6.08, 2.75) node[midway] {$[5, 10)$};
+    \draw[r2cell] (6.12, 2.05) rectangle (11.33, 2.75);
+    \node[font=\scriptsize\bfseries, text=accentteal, align=center] at (9.65, 2.40) {$[10, 25)$\\[-1pt]\tiny reuses Room 2 ($10 \le 10$)};
+
+    % Room 3: [15, 20) -> x = 7.85 .. 9.60; [22, 35) -> x = 10.30 .. 14.85
+    \draw[r3cell] (7.87, 0.95) rectangle (9.58, 1.65) node[midway] {$[15, 20)$};
+    \draw[r3cell] (10.32, 0.95) rectangle (14.83, 1.65) node[midway] {$[22, 35)$\\[-1pt]\tiny reuses Room 3 ($20 \le 22$)};
+
+    % Reuse handoff arrow on Room 3 idle gap [20, 22) -> x = 9.60 .. 10.30
+    \draw[-{Stealth[length=4pt]}, thick, codegreen] (9.62, 1.30) -- (10.28, 1.30);
+    \node[anchor=south, font=\tiny\bfseries, text=codegreen] at (9.95, 1.34) {idle};
+
+    % Touching reuse marker at t = 10 (x = 6.10) on Room 2
+    \fill[accentteal] (6.10, 2.05) circle (1.6pt);
+    \node[anchor=north, font=\tiny\bfseries, text=accentteal] at (6.10, 1.98) {reuse at $10$};
+
+    % Vertical dashed conflict bottleneck line at t = 15 (x = 7.85)
+    \draw[very thick, dashed, accentred] (7.85, 0.10) -- (7.85, 4.30);
+    \node[anchor=south, draw=accentred, fill=accentred!8, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=accentred] at (7.85, 4.30) {Peak overlap bottleneck at $t = 15$ ($K_{\min} = 3$ conflicts)};
+
+    % Conflict dots where t = 15 pierces all 3 rooms (clear of all text)
+    \fill[accentred] (7.85, 3.50) circle (2.4pt);
+    \fill[accentred] (7.85, 2.40) circle (2.4pt);
+    \fill[accentred] (7.85, 1.30) circle (2.4pt);
+
+    % Bottom summary card
+    \draw[card] (0.0, -2.90) rectangle (15.3, -0.72);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, -0.88) {Why Peak Overlap Equals Minimum Rooms ($K_{\min} = 3$):};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=14.7cm] at (0.3, -1.30) {
+        $\bullet$ \textbf{Start-time scan + min-heap of every room's last finish time:} Reuse Room~2 at $t = 10$ ($10 \le 10$) and Room~3 at $t = 22$ ($20 \le 22$).\\[2pt]
+        $\bullet$ \textbf{Unavoidable lower bound:} When $[15, 20)$ arrives, the earliest free room finishes at $25 > 15$, so $[0, 30)$, $[10, 25)$, and $[15, 20)$ all overlap at $t = 15$---forcing at least $3$ distinct rooms.
+    };
+\end{tikzpicture}
+\caption{Interval Partitioning across three lanes for $\{[0, 30), [5, 10), [10, 25), [15, 20), [22, 35)\}$. Half-open touching lets $[10, 25)$ reuse Room~2 immediately at $t = 10$, while the dashed conflict line at $t = 15$ pierces three active meetings, proving $K_{\min} = 3$.}
+\label{fig:m10_interval_partitioning}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 4 (Upgraded): Placement -- Section 2.3 (Fractional Knapsack)
+% Label: fig:m10_fractional_knapsack
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    itemcard/.style={draw=codeframe, fill=codebg, thick, rounded corners=3pt, align=center, font=\scriptsize},
+    badge/.style={draw=primaryblue, fill=primaryblue, text=white, rounded corners=2pt, inner sep=2pt, font=\tiny\bfseries}
+]
+    % Top Sorted Item Cards across x: 0.1 .. 15.1
+    \node[itemcard, minimum width=4.6cm, minimum height=1.25cm] (cA) at (2.4, 3.45) {\textbf{\color{codegreen}Item A}: $v = 60,\; w = 10\text{ kg}$\\[2pt]\textbf{Density $\rho_A = 6.0 / \text{kg}$}};
+    \node[badge] at (0.42, 3.96) {\#1};
+
+    \node[itemcard, minimum width=4.6cm, minimum height=1.25cm] (cB) at (7.6, 3.45) {\textbf{\color{primaryblue}Item B}: $v = 100,\; w = 20\text{ kg}$\\[2pt]\textbf{Density $\rho_B = 5.0 / \text{kg}$}};
+    \node[badge] at (5.62, 3.96) {\#2};
+
+    \node[itemcard, minimum width=4.6cm, minimum height=1.25cm] (cC) at (12.8, 3.45) {\textbf{\color{accentteal}Item C}: $v = 120,\; w = 30\text{ kg}$\\[2pt]\textbf{Density $\rho_C = 4.0 / \text{kg}$}};
+    \node[badge] at (10.82, 3.96) {\#3};
+
+    % Knapsack Capacity Bar: 1 kg = 0.25 cm, 0..60 kg maps to x = 0.2 .. 15.2
+    % Capacity W = 50 kg is at x = 12.7
+    \draw[draw=codegreen, fill=codegreen!14, thick] (0.2, 0.75) rectangle (2.7, 1.75) node[midway, align=center, font=\scriptsize\bfseries, text=codegreen] {Item A (100\%)\\[-1pt]\tiny $10\text{ kg} \to +60$};
+    \draw[draw=primaryblue, fill=primaryblue!12, thick] (2.7, 0.75) rectangle (7.7, 1.75) node[midway, align=center, font=\scriptsize\bfseries, text=primaryblue] {Item B (100\%)\\[-1pt]\tiny $20\text{ kg} \to +100$};
+    \draw[draw=accentteal, fill=accentteal!14, thick] (7.7, 0.75) rectangle (12.7, 1.75) node[midway, align=center, font=\scriptsize\bfseries, text=accentteal] {Item C ($\tfrac{2}{3}$ taken)\\[-1pt]\tiny $20\text{ kg} \to +80$};
+    \draw[draw=red!70!black, fill=red!70!black!6, thick, dashed] (12.7, 0.75) rectangle (15.2, 1.75) node[midway, align=center, font=\scriptsize, text=red!70!black] {Left behind\\[-1pt]\tiny $10\text{ kg}$ of C};
+
+    % Connecting arrows from cards down to bar (clear of Cap W = 50 kg label)
+    \draw[lmmuted] (cA.south) -- (1.45, 1.82);
+    \draw[lmmuted] (cB.south) -- (5.20, 1.82);
+    \draw[lmmuted] ([xshift=-1.6cm]cC.south) -- (10.20, 1.82);
+
+    % Weight ticks & capacity wall
+    \foreach \w/\wx in {0/0.2, 10/2.7, 30/7.7, 50/12.7, 60/15.2} {
+        \draw[thick, codegray] (\wx, 0.72) -- (\wx, 0.52) node[below, font=\tiny\bfseries, text=codegray] {\w\ kg};
+    }
+    \draw[very thick, dashed, accentamber] (12.7, 0.50) -- (12.7, 2.08);
+    \node[anchor=south, font=\scriptsize\bfseries, text=accentamber] at (13.35, 2.08) {Cap $W = 50\text{ kg}$};
+
+    % Bottom Comparison Strip
+    \draw[draw=codeframe, fill=codebg, thick, rounded corners=4pt] (0.2, -0.95) rectangle (15.2, -0.10);
+    \node[anchor=center, font=\scriptsize, align=center, text width=14.6cm] at (7.7, -0.52) {
+        \textbf{\color{codegreen}Fractional:} $60 + 100 + \tfrac{20}{30}(120) = \mathbf{240}$ (0\,kg wasted) \;\,$|$\;\,
+        \textbf{\color{red!70!black}0/1 Greedy:} $A{+}B = \mathbf{160}$ (20\,kg wasted) \;\,$|$\;\,
+        \textbf{\color{primaryblue}0/1 DP:} $B{+}C = \mathbf{220}$.
+    };
+\end{tikzpicture}
+\caption{Fractional Knapsack density fill for $W = 50\text{ kg}$: sorting by value per kilogram ($\rho_i = v_i / w_i$) and slicing Item~C achieves the optimal value $240$ with zero wasted capacity.}
+\label{fig:m10_fractional_knapsack}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 5 (NEW): Placement -- Section 2.4 (Huffman Coding & Rope Merging)
+% Label: fig:m10_huffman_trees
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    badcard/.style={draw=red!70!black!50, fill=red!70!black!3, rounded corners=4pt, thick},
+    goodcard/.style={draw=codegreen!55, fill=codegreen!4, rounded corners=4pt, thick},
+    notecard/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick},
+    linnode/.style={circle, draw=red!70!black, fill=white, thick, minimum size=0.68cm, inner sep=1pt, font=\scriptsize\bfseries, text=red!70!black},
+    linleaf/.style={draw=accentamber, fill=accentamber!12, thick, rounded corners=2pt, minimum width=0.72cm, minimum height=0.56cm, font=\scriptsize\bfseries, text=accentamber},
+    hufnode/.style={circle, draw=primaryblue, fill=primaryblue!10, thick, minimum size=0.68cm, inner sep=1pt, font=\scriptsize\bfseries, text=primaryblue},
+    hufleaf/.style={draw=codegreen, fill=codegreen!14, thick, rounded corners=2pt, minimum width=0.72cm, minimum height=0.56cm, font=\scriptsize\bfseries, text=codegreen},
+    bitlbl/.style={font=\tiny\bfseries, text=primaryblue, fill=white, inner sep=1pt}
+]
+    % Left Panel: Suboptimal Linear Merge Tree (x: 0.0 .. 7.45, y: 0.0 .. 5.8)
+    \draw[badcard] (0.0, 0.0) rectangle (7.45, 5.8);
+    \node[anchor=north west, font=\small\bfseries, text=red!70!black] at (0.22, 5.62) {Linear Merge};
+    \node[anchor=north east, draw=red!70!black, fill=red!70!black!12, rounded corners=2pt, inner sep=2.2pt, font=\scriptsize\bfseries, text=red!70!black] at (7.22, 5.62) {Cost 37 --- SUBOPTIMAL};
+
+    % Left Tree Nodes (depths 0, 1, 2, 3)
+    \node[linnode] (l18) at (4.70, 4.55) {18};
+    \node[linnode] (l12) at (3.30, 3.45) {12};
+    \node[linleaf] (l6)  at (6.00, 3.45) {6};
+    \node[linnode] (l7)  at (2.05, 2.35) {7};
+    \node[linleaf] (l5)  at (4.55, 2.35) {5};
+    \node[linleaf] (l3)  at (1.15, 1.25) {3};
+    \node[linleaf] (l4)  at (2.95, 1.25) {4};
+
+    % Left Tree Edges
+    \draw[thick, red!70!black!70] (l18) -- (l12);
+    \draw[thick, red!70!black!70] (l18) -- (l6);
+    \draw[thick, red!70!black!70] (l12) -- (l7);
+    \draw[thick, red!70!black!70] (l12) -- (l5);
+    \draw[thick, red!70!black!70] (l7)  -- (l3);
+    \draw[thick, red!70!black!70] (l7)  -- (l4);
+
+    % Left depth annotations under leaves
+    \node[below=2pt of l6, font=\tiny\bfseries, text=codegray] {$d = 1$};
+    \node[below=2pt of l5, font=\tiny\bfseries, text=codegray] {$d = 2$};
+    \node[below=2pt of l3, font=\tiny\bfseries, text=red!70!black] {$d = 3$};
+    \node[below=2pt of l4, font=\tiny\bfseries, text=red!70!black] {$d = 3$};
+
+    % Left panel footer note
+    \node[anchor=south, font=\scriptsize, text=codeink, align=center, text width=7.0cm] at (3.72, 0.14) {
+        Merges $7 \to 12 \to 18$: \textbf{\color{red!70!black}$7 + 12 + 18 = 37$}
+    };
+
+    % Right Panel: Optimal Huffman Min-Heap Tree (x: 7.85 .. 15.30, y: 0.0 .. 5.8)
+    \draw[goodcard] (7.85, 0.0) rectangle (15.30, 5.8);
+    \node[anchor=north west, font=\small\bfseries, text=codegreen] at (8.07, 5.62) {Huffman Min-Heap Tree};
+    \node[anchor=north east, draw=codegreen, fill=codegreen!14, rounded corners=2pt, inner sep=2.2pt, font=\scriptsize\bfseries, text=codegreen] at (15.08, 5.62) {Cost 36 --- OPTIMAL};
+
+    % Right Tree Nodes (balanced, all leaves at depth 2)
+    \node[hufnode] (r18) at (11.58, 4.55) {18};
+    \node[hufnode] (r7)  at (9.75, 3.25)  {7};
+    \node[hufnode] (r11) at (13.40, 3.25) {11};
+    \node[hufleaf] (r3)  at (8.80, 1.75)  {3};
+    \node[hufleaf] (r4)  at (10.70, 1.75) {4};
+    \node[hufleaf] (r5)  at (12.45, 1.75) {5};
+    \node[hufleaf] (r6)  at (14.35, 1.75) {6};
+
+    % Right Tree Edges with 0/1 prefix-code bits
+    \draw[thick, primaryblue] (r18) -- node[bitlbl, pos=0.48] {0} (r7);
+    \draw[thick, primaryblue] (r18) -- node[bitlbl, pos=0.48] {1} (r11);
+    \draw[thick, primaryblue] (r7)  -- node[bitlbl, pos=0.50] {0} (r3);
+    \draw[thick, primaryblue] (r7)  -- node[bitlbl, pos=0.50] {1} (r4);
+    \draw[thick, primaryblue] (r11) -- node[bitlbl, pos=0.50] {0} (r5);
+    \draw[thick, primaryblue] (r11) -- node[bitlbl, pos=0.50] {1} (r6);
+
+    % Right leaf codes and depths
+    \node[below=2pt of r3, font=\tiny\bfseries, text=codegreen, align=center] {\texttt{00}\\[-1pt]\color{codegray}$d=2$};
+    \node[below=2pt of r4, font=\tiny\bfseries, text=codegreen, align=center] {\texttt{01}\\[-1pt]\color{codegray}$d=2$};
+    \node[below=2pt of r5, font=\tiny\bfseries, text=codegreen, align=center] {\texttt{10}\\[-1pt]\color{codegray}$d=2$};
+    \node[below=2pt of r6, font=\tiny\bfseries, text=codegreen, align=center] {\texttt{11}\\[-1pt]\color{codegray}$d=2$};
+
+    % Right panel footer note
+    \node[anchor=south, font=\scriptsize, text=codeink, align=center, text width=7.0cm] at (11.58, 0.14) {
+        Merges $7,\; 11 \to 18$: \textbf{\color{codegreen}$7 + 11 + 18 = 36$}
+    };
+
+    % Bottom Weighted Path Length Verification Card
+    \draw[notecard] (0.0, -1.80) rectangle (15.30, -0.25);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.8cm] at (0.25, -1.02) {
+        \textbf{\color{primaryblue}Weighted Path Length Identity ($\sum L_i d_i$):}
+        Left linear tree pays $3(3) + 4(3) + 5(2) + 6(1) = \mathbf{37}$ because the already-merged $7$ is re-merged before $5$ and $6$.
+        Re-inserting $7$ into a min-heap merges $5 + 6 = 11$ next, flattening all four leaves to depth $2$: $(3 + 4 + 5 + 6) \cdot 2 = \mathbf{36}$, with prefix-free codes \texttt{00}, \texttt{01}, \texttt{10}, \texttt{11}.
+    };
+\end{tikzpicture}
+\caption{Linear merging vs.\ optimal Huffman min-heap merging on weights $[3, 4, 5, 6]$. Re-inserting merged sums into a min-heap avoids deep skewed chains ($37 \to 36$) and assigns prefix-free binary codes along root-to-leaf edges.}
+\label{fig:m10_huffman_trees}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 6 (NEW): Placement -- Section 2.6 (Furthest-Reach Jump Horizon)
+% Label: fig:m10_jump_horizon
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    w0cell/.style={draw=primaryblue, fill=primaryblue!12, thick, rounded corners=2pt, minimum width=1.62cm, minimum height=0.92cm, font=\normalsize\bfseries, text=primaryblue},
+    w1cell/.style={draw=accentteal, fill=accentteal!12, thick, rounded corners=2pt, minimum width=1.62cm, minimum height=0.92cm, font=\normalsize\bfseries, text=accentteal},
+    w2cell/.style={draw=accentamber, fill=accentamber!12, thick, rounded corners=2pt, minimum width=1.62cm, minimum height=0.92cm, font=\normalsize\bfseries, text=accentamber},
+    deadcell/.style={draw=red!70!black, fill=red!70!black!8, thick, dashed, rounded corners=2pt, minimum width=1.62cm, minimum height=0.92cm, font=\normalsize\bfseries, text=red!70!black},
+    goalcell/.style={draw=codegreen, fill=codegreen!16, very thick, rounded corners=2pt, minimum width=1.62cm, minimum height=0.92cm, font=\normalsize\bfseries, text=codegreen},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % 7 array slots centered at x = 1.65, 3.65, 5.65, 7.65, 9.65, 11.65, 13.65 (2.0 cm pitch)
+    % Wave backdrop panels (y = 0.05 .. 2.70) -- headers sit cleanly at the BOTTOM so reach arcs have open sky above cells
+    \fill[primaryblue!5, rounded corners=3pt] (0.72, 0.05) rectangle (2.58, 2.70);
+    \fill[accentteal!5, rounded corners=3pt]  (2.72, 0.05) rectangle (6.58, 2.70);
+    \fill[accentamber!5, rounded corners=3pt] (6.72, 0.05) rectangle (12.58, 2.70);
+    \fill[codegreen!7, rounded corners=3pt]   (12.72, 0.05) rectangle (14.58, 2.70);
+
+    % Array cells at y = 2.05 (near top of wave panels)
+    \node[w0cell]   (a0) at (1.65, 2.05) {2};
+    \node[w1cell]   (a1) at (3.65, 2.05) {1};
+    \node[w1cell]   (a2) at (5.65, 2.05) {3};
+    \node[deadcell] (a3) at (7.65, 2.05) {0};
+    \node[w2cell]   (a4) at (9.65, 2.05) {2};
+    \node[w2cell]   (a5) at (11.65, 2.05) {1};
+    \node[goalcell] (a6) at (13.65, 2.05) {1};
+
+    % Index labels & individual reach annotations below each cell
+    \foreach \idx/\rx/\rtxt/\rcol in {%
+        0/1.65/{reach: 2}/primaryblue,%
+        1/3.65/{reach: 2}/codegray,%
+        2/5.65/{reach: 5}/accentteal,%
+        3/7.65/{skipped (0)}/{red!70!black},%
+        4/9.65/{reach: 6}/accentamber,%
+        5/11.65/{reach: 6}/codegray,%
+        6/13.65/{TARGET}/codegreen%
+    } {
+        \node[font=\tiny\bfseries, text=codeink] at (\rx, 1.32) {$i = \idx$};
+        \node[font=\tiny\bfseries, text=\rcol]   at (\rx, 0.96) {\rtxt};
+    }
+
+    % Wave footers cleanly inside the bottom of each backdrop panel
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (1.65, 0.36) {Wave 0};
+    \node[font=\scriptsize\bfseries, text=accentteal]  at (4.65, 0.36) {Wave 1 (1 jump)};
+    \node[font=\scriptsize\bfseries, text=accentamber] at (9.65, 0.36) {Wave 2 (2 jumps)};
+    \node[font=\scriptsize\bfseries, text=codegreen]   at (13.65, 0.36) {Wave 3};
+
+    % Vertical E_cur runway boundaries
+    \draw[very thick, dashed, primaryblue] (2.65, -0.45) -- (2.65, 2.85);
+    \node[anchor=north, draw=primaryblue!50, fill=white, rounded corners=2pt, inner sep=2pt, font=\tiny\bfseries, text=primaryblue, align=center] at (2.65, -0.45) {$E_{\text{cur}} = 0 \to 2$\\[-1pt]jumps $= 1$};
+
+    \draw[very thick, dashed, accentteal] (6.65, -0.45) -- (6.65, 2.85);
+    \node[anchor=north, draw=accentteal!50, fill=white, rounded corners=2pt, inner sep=2pt, font=\tiny\bfseries, text=accentteal, align=center] at (6.65, -0.45) {$E_{\text{cur}} = 2 \to 5$\\[-1pt]jumps $= 2$};
+
+    \draw[very thick, dashed, codegreen] (12.65, -0.45) -- (12.65, 2.85);
+    \node[anchor=north, draw=codegreen!60, fill=white, rounded corners=2pt, inner sep=2pt, font=\tiny\bfseries, text=codegreen, align=center] at (12.65, -0.45) {$E_{\text{cur}} = 5 \to 6$\\[-1pt]jumps $= 3$ (done!)};
+
+    % Curved forward horizon-expanding reach arcs in completely clear sky ABOVE cells
+    \draw[-{Stealth[length=5pt]}, very thick, primaryblue] (a0.north) .. controls (2.40, 3.80) and (4.85, 3.80) .. ([xshift=-6pt]a2.north)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=primaryblue] {$0 + 2 = 2$ ($R_{\max} \leftarrow 2$)};
+
+    \draw[-{Stealth[length=5pt]}, very thick, accentteal] ([xshift=6pt]a2.north) .. controls (6.80, 4.70) and (10.50, 4.70) .. (a5.north)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=accentteal] {$2 + 3 = 5$ ($R_{\max} \leftarrow 5$)};
+
+    \draw[-{Stealth[length=5pt]}, very thick, accentamber] (a4.north) .. controls (10.55, 3.80) and (12.80, 3.80) .. (a6.north)
+        node[pos=0.62, above=3pt, xshift=16pt, font=\scriptsize\bfseries, text=accentamber] {$4 + 2 = 6$ ($R_{\max} \leftarrow 6$)};
+
+    % Bottom Summary Card (generous height so all bullets have crisp bottom padding)
+    \draw[card] (0.0, -3.70) rectangle (15.30, -1.42);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, -1.58) {Scouting Launchpads Inside Each Wave ($A = [2, 1, 3, 0, 2, 1, 1] \implies 3$ jumps):};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=14.7cm] at (0.3, -2.00) {
+        $\bullet$ \textbf{Lazy commitment:} While scanning $i$ inside a wave ($i \le E_{\text{cur}}$), update only $R_{\max} = \max(R_{\max}, i + A[i])$. Commit $+1$ jump only when $i$ hits the runway boundary $E_{\text{cur}}$.\\[2pt]
+        $\bullet$ \textbf{Harmless zero at $i = 3$:} $A[3] = 0$ is skipped without stalling because Wave~2's runway continues to $E_{\text{cur}} = 5$, where launchpad $i = 4$ pushes $R_{\max} = 6$ to reach the target.
+    };
+\end{tikzpicture}
+\caption{BFS-wave jump horizon trace on $A = [2, 1, 3, 0, 2, 1, 1]$. Each dashed vertical line marks a runway boundary $E_{\text{cur}}$ where one jump commits the furthest horizon $R_{\max}$ scouted across the current wave; the dead-end $0$ at index $3$ is harmlessly bypassed.}
+\label{fig:m10_jump_horizon}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 7 (NEW): Placement -- Section 2.7 (Circular Gas-Station Tour)
+% Label: fig:m10_gas_station_curve
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    leftcard/.style={draw=codeframe, fill=white, rounded corners=4pt, thick},
+    rightcard/.style={draw=codegreen!55, fill=codegreen!3, rounded corners=4pt, thick},
+    notecard/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Y-axis scale shared across both panels:
+    % fuel y_val in [-3, +5] -> canvas y = 1.95 + 0.44 * y_val
+    %   y_val = -3 -> 0.63
+    %   y_val =  0 -> 1.95
+    %   y_val = +5 -> 4.15
+
+    % ========================================================================
+    % LEFT PANEL: Raw Prefix Curve P = [0, +1, -2, -3, 0, +1] (x: 0.0 .. 7.45)
+    % ========================================================================
+    \draw[leftcard] (0.0, 0.0) rectangle (7.45, 5.35);
+    \node[anchor=north west, font=\small\bfseries, text=primaryblue] at (0.22, 5.18) {Raw Prefix Curve (Start at 0)};
+    \node[anchor=north east, draw=red!70!black, fill=red!70!black!10, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=red!70!black] at (7.22, 5.18) {Valley $P_3 = -3$};
+
+    % Negative debt zone shading (y_val in [-3, 0] -> y in [0.63, 1.95])
+    \fill[red!70!black!6] (0.95, 0.63) rectangle (7.05, 1.95);
+    \node[anchor=south east, font=\tiny\bfseries, text=red!70!black!80] at (7.00, 0.67) {Debt zone ($< 0$)};
+
+    % Horizontal grid & y-axis ticks (x = 0.95)
+    \foreach \yv in {-3, -2, -1, 0, 1, 2, 3, 4, 5} {
+        \pgfmathsetmacro{\yc}{1.95 + 0.44 * \yv}
+        \draw[codeframe!60, thin] (0.95, \yc) -- (7.05, \yc);
+    }
+    \foreach \yv in {-3, -1, 0, 1, 3, 5} {
+        \pgfmathsetmacro{\yc}{1.95 + 0.44 * \yv}
+        \node[anchor=east, font=\tiny\bfseries, text=codegray] at (0.90, \yc) {\yv};
+    }
+    % Axes
+    \draw[->, thick, codeink] (0.95, 0.55) -- (0.95, 4.45);
+    \draw[thick, codeink] (0.95, 1.95) -- (7.05, 1.95); % zero line
+
+    % Left plot x coordinates for k = 0..5: x = 1.15 + k * 1.12
+    % k=0: 1.15, k=1: 2.27, k=2: 3.39, k=3: 4.51, k=4: 5.63, k=5: 6.75
+    \foreach \k/\lbl in {0/0, 1/1, 2/2, 3/3, 4/4, 5/{0*}} {
+        \pgfmathsetmacro{\xk}{1.15 + \k * 1.12}
+        \draw[thick, codeink] (\xk, 1.95) -- (\xk, 1.87);
+        \node[font=\tiny\bfseries, text=codeink] at (\xk, 0.30) {st.\,\lbl};
+    }
+
+    % Raw polyline: (0,0) -> (1,+1) -> (2,-2) -> (3,-3) -> (4,0) -> (5,+1)
+    % y coords: 0->1.95, +1->2.39, -2->1.07, -3->0.63, 0->1.95, +1->2.39
+    \draw[very thick, primaryblue]
+        (1.15, 1.95) -- (2.27, 2.39) -- (3.39, 1.07) -- (4.51, 0.63) -- (5.63, 1.95) -- (6.75, 2.39);
+
+    % Segment delta labels on left panel (positioned clear of lift arrow)
+    \node[font=\tiny\bfseries, text=primaryblue, fill=white, inner sep=1pt] at (1.68, 2.36) {$+1$};
+    \node[font=\tiny\bfseries, text=red!70!black, fill=white, inner sep=1pt] at (2.98, 1.65) {$-3$};
+    \node[font=\tiny\bfseries, text=red!70!black, fill=red!70!black!6, inner sep=1pt] at (4.00, 1.04) {$-1$};
+    \node[font=\tiny\bfseries, text=primaryblue, fill=red!70!black!6, inner sep=1pt] at (5.34, 1.24) {$+3$};
+    \node[font=\tiny\bfseries, text=primaryblue, fill=white, inner sep=1pt] at (6.19, 2.38) {$+1$};
+
+    % Points on raw polyline
+    \fill[primaryblue] (1.15, 1.95) circle (2.2pt);
+    \fill[primaryblue] (2.27, 2.39) circle (2.2pt);
+    \fill[red!70!black] (3.39, 1.07) circle (2.2pt);
+    \fill[red!70!black] (4.51, 0.63) circle (3.0pt);
+    \draw[red!70!black, thick] (4.51, 0.63) circle (5.0pt);
+    \fill[primaryblue] (5.63, 1.95) circle (2.2pt);
+    \fill[primaryblue] (6.75, 2.39) circle (2.2pt);
+
+    % Key endpoint label
+    \node[above=3pt, font=\tiny\bfseries, text=primaryblue] at (6.70, 2.40) {$P_5 = +1$};
+
+    % Lift +3 vertical arrow at k = 3, label placed cleanly to the LEFT in open space
+    \draw[{Stealth[length=4pt]}-{Stealth[length=4pt]}, thick, accentamber] (4.51, 0.80) -- (4.51, 1.91);
+    \node[anchor=east, font=\tiny\bfseries, text=accentamber, fill=red!70!black!6, inner sep=1pt] at (4.42, 1.50) {lift $+3$};
+
+    % ========================================================================
+    % RIGHT PANEL: Lifted Real Tour Starting at Station 3 (x: 7.85 .. 15.30)
+    % Sequence: st.3(0) -> st.4(3) -> st.0(4) -> st.1(5) -> st.2(2) -> st.3(1)
+    % ========================================================================
+    \draw[rightcard] (7.85, 0.0) rectangle (15.30, 5.35);
+    \node[anchor=north west, font=\small\bfseries, text=codegreen] at (8.07, 5.18) {Lifted Tour (Start at Station 3)};
+    \node[anchor=north east, draw=codegreen, fill=codegreen!14, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=codegreen] at (15.08, 5.18) {Always $\ge 0$};
+
+    % Horizontal grid & y-axis ticks (x = 8.80)
+    \foreach \yv in {-3, -2, -1, 0, 1, 2, 3, 4, 5} {
+        \pgfmathsetmacro{\yc}{1.95 + 0.44 * \yv}
+        \draw[codeframe!60, thin] (8.80, \yc) -- (14.90, \yc);
+    }
+    \foreach \yv in {-3, -1, 0, 1, 3, 5} {
+        \pgfmathsetmacro{\yc}{1.95 + 0.44 * \yv}
+        \node[anchor=east, font=\tiny\bfseries, text=codegray] at (8.75, \yc) {\yv};
+    }
+    % Axes
+    \draw[->, thick, codeink] (8.80, 0.55) -- (8.80, 4.45);
+    \draw[thick, codeink] (8.80, 1.95) -- (14.90, 1.95); % zero line
+
+    % Right plot x coordinates for tour steps 0..5: x = 9.00 + s * 1.12
+    % s=0(st.3): 9.00, s=1(st.4): 10.12, s=2(st.0): 11.24, s=3(st.1): 12.36, s=4(st.2): 13.48, s=5(st.3): 14.60
+    \foreach \s/\lbl in {0/3, 1/4, 2/0, 3/1, 4/2, 5/{3*}} {
+        \pgfmathsetmacro{\xs}{9.00 + \s * 1.12}
+        \draw[thick, codeink] (\xs, 1.95) -- (\xs, 1.87);
+        \node[font=\tiny\bfseries, text=codeink] at (\xs, 0.30) {st.\,\lbl};
+    }
+
+    % Wrap-around vertical guide at s = 2 (station 0, x = 11.24) with clean background mask on label
+    \draw[dotted, thick, accentteal] (11.24, 0.65) -- (11.24, 4.30);
+    \node[anchor=center, font=\tiny\bfseries, text=accentteal, fill=codegreen!3, inner sep=2pt] at (11.24, 1.05) {wrap past st.\,4};
+
+    % Positive fill under lifted curve: [0, 3, 4, 5, 2, 1]
+    % y coords: 0->1.95, 3->3.27, 4->3.71, 5->4.15, 2->2.83, 1->2.39
+    \fill[codegreen!12]
+        (9.00, 1.95) -- (10.12, 3.27) -- (11.24, 3.71) -- (12.36, 4.15) -- (13.48, 2.83) -- (14.60, 2.39) -- (14.60, 1.95) -- cycle;
+
+    % Lifted polyline
+    \draw[very thick, codegreen]
+        (9.00, 1.95) -- (10.12, 3.27) -- (11.24, 3.71) -- (12.36, 4.15) -- (13.48, 2.83) -- (14.60, 2.39);
+
+    % Points and tank values on lifted curve
+    \fill[codegreen] (9.00,  1.95) circle (2.6pt);
+    \fill[codegreen] (10.12, 3.27) circle (2.4pt);
+    \fill[codegreen] (11.24, 3.71) circle (2.4pt);
+    \fill[codegreen] (12.36, 4.15) circle (2.4pt);
+    \fill[codegreen] (13.48, 2.83) circle (2.4pt);
+    \fill[codegreen] (14.60, 2.39) circle (2.6pt);
+
+    \node[below right=1pt, font=\tiny\bfseries, text=codegreen] at (8.98, 1.92) {$0$};
+    \node[above left=1pt,  font=\tiny\bfseries, text=codegreen] at (10.12, 3.27) {$3$};
+    \node[above left=1pt,  font=\tiny\bfseries, text=codegreen] at (11.24, 3.71) {$4$};
+    \node[above=2pt,       font=\tiny\bfseries, text=codegreen] at (12.36, 4.15) {$5$};
+    \node[above right=1pt, font=\tiny\bfseries, text=codegreen] at (13.48, 2.83) {$2$};
+    \node[above=2pt,       font=\tiny\bfseries, text=codegreen] at (14.60, 2.39) {$1$};
+
+    % Bottom Summary Card (generous height for all 3 bullets)
+    \draw[notecard] (0.0, -2.55) rectangle (15.30, -0.25);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.28, -0.40) {Why Starting Right at the Deepest Valley ($s = 3$) Always Works:};
+    \node[anchor=north west, font=\scriptsize, align=left, text width=14.75cm] at (0.28, -0.82) {
+        $\bullet$ \textbf{Before wrap ($j \ge 3$):} Lifting by $-P_3 = +3$ places station $j$ at $P_j - P_3 \ge 0$ because $P_3 = -3$ is the global minimum.\\[2pt]
+        $\bullet$ \textbf{After wrap ($j < 3$):} Carrying the loop surplus $P_5 = \sum d_i = +1 \ge 0$ yields $P_j + (P_5 - P_3) \ge P_j - P_3 \ge 0$.\\[2pt]
+        $\bullet$ \textbf{Greedy Reset equivalence:} Failing at $i = 1$ ($P_2 = -2$) and $i = 2$ ($P_3 = -3$) resets \texttt{start} strictly downward to the leftmost minimum $s = 3$.
+    };
+\end{tikzpicture}
+\caption{Prefix-sum fuel curve for net deltas $d = [+1, -3, -1, +3, +1]$. Left: starting at station $0$ hits its deepest valley $P_3 = -3$ before station $3$ while ending with total surplus $P_5 = +1 \ge 0$. Right: starting at station $3$ lifts the entire ring by at least $+3$, yielding tanks $[0, 3, 4, 5, 2, 1]$ that never dip below $0$.}
+\label{fig:m10_gas_station_curve}
+\end{figure}
