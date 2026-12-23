@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/10.greedy_algorithms.tex`
 - **Module ID:** `m10`
 - **Baseline Pages:** 32
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
-- **C++ Work Needed:** `YES`
+- **Diagram Work Needed:** `YES` *(7 TikZ figures: 3 upgraded + 4 new)*
+- **C++ Work Needed:** `YES` *(8 standalone C++23 listings)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-23)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-23)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E3.4 (m10)`
+- **Next Prompt to Resume:** `Run Stage 3A for E3.4 (m10)`

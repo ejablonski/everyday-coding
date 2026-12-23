@@ -1,0 +1,19 @@
+# Pre-Rewrite Python Verification Audit — `m10` (`learning_materials/10.greedy_algorithms.tex`)
+
+- **Date:** `2026-12-23`
+- **Scope:** Independently verified all 11 baseline suites from Scholar's `[VERIFY-IN-PYTHON]` Appendix (`reviews/03_scholar.md`) plus 7 candidate Stage-3 traces (`S12.1`–`S12.7`). Temporary script was executed outside the repository and deleted immediately afterward.
+- **Overall Result:** **40 / 40 checks PASS** (confirming 3 Section-5 code bugs, 1 understated overflow bound, and 2 exercise design flaws to fix in Stage 3).
+
+## Summary of Results
+
+| Suite | Target / Claim Checked | Result | Exact Verified Numbers / Findings |
+|---|---|---|---|
+| **S1.1–S1.2** | Sec 1.1 Exchange Argument & Stays-Ahead examples + Fig. 1 | **PASS** | $O' = \{[1,4), [6,9), [9,12)\}$ gives $+2$ slack; earliest-finish picks $\{[1,3), [3,6), [6,9)\}$ ($3$ == brute-force max). |
+| **S2.1–S2.3** | Sec 1.2 & Fig. 2 Coin Change & Knapsack counterexamples | **PASS** | US coins $\{1,5,10,25\}$ canonical for all $T \in [0, 200]$ ($41 \to 4$ coins); $\{1,3,4\}$ at $T = 6$: greedy $3$ vs. DP $2$; $W = 50$ knapsack: 0/1 greedy $160$, 0/1 DP $220$, fractional $240$. |
+| **S3.1–S3.2** | Sec 2.1 Interval Scheduling & Partitioning mini-examples | **PASS** | Scheduling max $= 2$; Partitioning heap trace `[[30], [10,30], [20,30]]`, $K_{\min} = 2$ == sweep-line peak overlap. |
+| **S4.1–S4.3** | Sec 2.3 Rope Merging traces & **CONFIRMED OVERFLOW UNDERSTATEMENT** | **PASS + CATCH** | `[3,4,5,6]`: linear $37$ vs. heap $36$; `[2,3,5]`: opt $15$ vs. swap $18$ ($\Delta = -3$). **Catch:** $N = 10^5$ ropes of length $10^5$ give final rope $10^{10}$ and exact total Huffman cost **`166,892,800,000`** ($\approx 1.67 \times 10^{11}$, not $10^{10}$!). |
+| **S5.1–S8.1** | Sec 2.4 Two-Pointer, Sec 2.5 Jump, Sec 2.6 Gas Station, Fig. 4 | **PASS** | Two-Pointer matched $= 2$; Jump `[2,3,1,1,4]` $= 2$, `[3,2,1,0,4]` unreachable; Gas Station `d=[+1,-3,-1,+3,+1]` $\implies P=[0,1,-2,-3,0,1]$, `start=3`, tank `[0,3,4,5,2,1]`; Watch-Out `[-5,+1]` $\to$ `None`; Fig. 4 picks $3$. |
+| **S9.1–S9.4** | Worked Examples 4.1–4.4 | **PASS** | Ex 4.1 max $= 4$ (`[1,4),[5,7),[8,11),[12,16)`); Ex 4.2 $K_{\min} = 3$ (heap trace exact); Ex 4.3 fractional $= 133.0$; Ex 4.4 `[4,3,2,6,8]` merges `[5,9,14,23]`, total $= 51 = \sum L_i d_i$. |
+| **S10.1–S10.3** | **CONFIRMED SECTION 5 CODE BUGS** | **3 BUGS CONFIRMED** | (1) `max_events` on `{[4,4), [1,4)}` without start tie-breaking returns `1` vs. `2`; (2) closed-interval `>` with `INT_MIN` sentinel drops `[INT_MIN, 0]` (`INT_MIN > INT_MIN` is `false`); (3) `max_knapsack_value(0.0, {(15.0, 0.0)})` returns `0.0` vs. LP optimum `15.0`. |
+| **S11.1–S11.14** | All 14 Existing Exercises + **CONFIRMED EX 5 & EX 11 FLAWS** | **PASS + 2 FLAWS** | All arithmetic matches Solutions 1–14. **Ex 5 Flaw:** `[1,2,2,3]` (limit 3) gives `3` boats under *both* opposite-direction and adjacent-light pairing; `[1,2,3,4]` (limit 5) cleanly separates `2` vs. `3`. **Ex 11 Note:** `[1,1,1,1]` (linear `9` vs. heap `8`) has smaller elements than `[2,2,3,3]` (`21` vs. `20`) at minimum failing length $N = 4$. |
+| **S12.1–S12.7** | **Candidate Stage-3 New Examples & Algorithms** | **ALL PASS** | **S12.1** Huffman 3-symbol (`'A':5,'B':3,'C':2`) $= 15$ bits; **S12.2** Regret Greedy `[(5,5),(3,6),(3,6)] -> 2` and `[(4,5),(3,7),(2,7),(5,9),(2,9)] -> 3` (matches brute force, triggers 2 heap evictions); **S12.3** Smith's Rule `(10,3),(4,1)`: `44 < 46` & concat `[3,30,34,9] -> "934330"`; **S12.4** Min Interval Cover `[0,10]` clips `[(0,2),(1,5),(4,6),(4,9),(8,10)] -> 4` and sprinklers `-> 3`; **S12.5** Weighted Sweep-Line `[(0,4,5),(2,6,3),(4,8,4),(5,7,6)]` peak $= 13$ on `[5,6)`; **S12.6** Two-Pass Candies `[1,3,5,3,2,1]` $\to$ `[1,2,4,3,2,1]` (sum `13`); **S12.7** Fresh Jump Horizon `[2,1,3,0,2,1,1]` $\to$ `3` jumps (matches BFS). |
