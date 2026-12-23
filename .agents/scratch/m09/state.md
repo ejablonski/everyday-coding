@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/09.string_algorithms.tex`
 - **Module ID:** `m09`
 - **Baseline Pages:** 32
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
-- **C++ Work Needed:** `YES`
+- **Diagram Work Needed:** `YES` *(fix 2 + rename 1 + add 2 new TikZ figures)*
+- **C++ Work Needed:** `YES` *(6 verified standalone C++23 listings)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-22)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-23)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E3.3 (m09)`
+- **Next Prompt to Resume:** `Run Stage 3A for E3.3 (m09)`
