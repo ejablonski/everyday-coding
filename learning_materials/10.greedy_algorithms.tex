@@ -304,8 +304,8 @@
 How can a shortsighted algorithm that commits to the best-looking choice \emph{right now}---with zero lookahead---ever beat an exhaustive search, and why does one tiny tweak turn a ten-line triumph into a silent disaster? You will learn to cross-examine greedy rules until they break in thirty seconds or stand up to airtight proof, mastering intervals, divisible packing, Huffman merging, two-pointer pairing, horizons, circular tours, regret-heap undo tricks, and custom sorting comparators.
 \end{overviewbox}
 
-\vspace{-6pt}
-{\setlength{\parskip}{0pt}\linespread{0.96}\small\tableofcontents}
+\vspace{2pt}
+{\setlength{\parskip}{0pt}\linespread{0.96}\selectfont\small\tableofcontents}
 
 \begin{prereqbox}[Before You Start: Basics \& Stuff to Know]
 Greedy code is famously short, which means almost every bug hides in the math of intervals, comparator axioms, or integer bounds. Make sure these building blocks feel second nature before diving in:
@@ -544,7 +544,7 @@ How do experienced solvers invent a killer counterexample in thirty seconds flat
     \item \textbf{The Bridge Blocker:} Place one enticing item right across the seam of two valid neighbors (e.g., interval $[4, 6)$ straddling $[1, 5)$ and $[5, 9)$ kills shortest-duration-first).
     \item \textbf{The Indivisible Capacity Gap:} Make your greedy pick use slightly over half the budget so the next-best item no longer fits (kills $\{1, 3, 4\}$ coin change for $6$ and 0/1 Knapsack for $W = 50$).
     \item \textbf{The Weighted Ambush:} Give two tiny greedy picks profit $2$ each, and hide one medium conflicting item with profit $10$ right between them (kills unweighted rules once arbitrary profits appear).
-    \item \textbf{The Early-Lock Trap:} Make a greedy choice look cheap on the first two items, then force an ugly collision on items $3$ and $4$ (kills static linear rope merging on $[3, 4, 5, 6]$ and adjacent boat pairing on $[1, 2, 3, 4]$ with limit $5$).
+    \item \textbf{The Early-Lock Trap:} Make a greedy choice look cheap on the first two items, then force an ugly collision on items $3$ and $4$ (kills static linear rope merging on $[3, 4, 5, 6]$ and adjacent boat pairing on $[2, 3, 4, 5]$ with limit $7$).
 \end{enumerate}
 \end{calloutbox}
 
@@ -722,7 +722,15 @@ Figure~\ref{fig:m10_interval_partitioning} traces this exact mechanism on five m
 
 \textbf{Interval Merging (Coalescing Busy Blocks).}
 
-The same start-time sort solves \textbf{Interval Merging}: given scattered busy windows, collapse all overlapping or touching intervals into disjoint blocks. Walk the sorted intervals maintaining a \texttt{merged} list. If \texttt{iv.start > merged.back().end}, start a new block; otherwise extend \texttt{merged.back().end = std::max(merged.back().end, iv.end)}. For example, $[1, 4)$, $[2, 6)$, $[6, 9)$, $[11, 14)$ collapses cleanly into $[1, 9)$ and $[11, 14)$ in $O(N \log N)$ time and $O(N)$ space.
+The same start-time sort solves \textbf{Interval Merging}: given scattered half-open busy windows $[s_i, f_i)$ ($s_i < f_i$), collapse all overlapping or touching spans into maximal disjoint blocks. Walk the start-sorted intervals maintaining a \texttt{merged} list. Whenever \texttt{merged} is empty or the next window starts strictly after the current block ends (\texttt{iv.start > merged.back().end}), push a fresh block; otherwise fold it into the current block by setting \texttt{merged.back().end = std::max(merged.back().end, iv.end)}.
+
+Pause on those two tiny details---they catch programmers every day:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+    \item \textbf{Touching half-open windows coalesce (strict \texttt{>}):} Why do $[1, 6)$ and $[6, 9)$ merge into $[1, 9)$ even though two meetings $[1, 6)$ and $[6, 9)$ never conflict for a room? Because \emph{union} asks whether any idle gap separates them! Since $[1, 6) \cup [6, 9) = [1, 9)$ leaves zero gap at $t = 6$, we open a new block only on strict \texttt{iv.start > merged.back().end}.
+    \item \textbf{Nested intervals make \texttt{std::max} mandatory:} Suppose $[1, 10)$ arrives before $[2, 4)$. Because $2 \le 10$, they overlap---yet blindly overwriting \texttt{merged.back().end = iv.end} would \emph{shrink} $[1, 10)$ down to $[1, 4)$ and silently erase $[4, 10)$! Taking \texttt{std::max(10, 4) = 10} preserves the full outer span.
+\end{itemize}
+
+\examplebeat Start-sorted spans $[1, 10)$, $[2, 4)$, $[10, 12)$, and $[15, 18)$ first keep $[1, 10)$ intact across nested $[2, 4)$, coalesce touching $[10, 12)$ into $[1, 12)$ (strict $10 > 10$ is false), and finally open $[15, 18)$ since $15 > 12$. Sorting dominates at $O(N \log N)$ time with $O(N)$ space for the output list.
 
 Step back and see all four interval families side by side (including Interval Covering, which we will build in Section~\ref{sec:m10_jump_horizon}):
 
@@ -749,6 +757,7 @@ Given five half-open events $[1, 5), [2, 3), [3, 6), [5, 8), [6, 7)$:
 \end{enumerate}
 \end{tryitbox}
 
+\Needspace*{15\baselineskip}
 \subsection{Fractional Knapsack}
 \label{sec:m10_fractional_knapsack}
 \idxterm{Knapsack!Fractional}
@@ -829,7 +838,7 @@ Figure~\ref{fig:m10_fractional_knapsack} shows the density fill for $W = 50\text
 When all values and weights are integers, notice one bonus trick: comparing densities via exact 64-bit cross-multiplication ($v_a \cdot w_b > v_b \cdot w_a$ in \texttt{std::int64\_t}) avoids floating-point rounding noise on near-ties (valid because $w_a, w_b > 0$ preserves inequality direction).
 
 \begin{watchoutbox}[Watch Out --- Free Zero-Weight Items and \texttt{NaN} Comparator UB]
-Three edge cases routinely break naive Fractional Knapsack code:
+Two edge-case traps routinely break naive Fractional Knapsack code:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item \textbf{Zero capacity ($W = 0.0$):} Do \emph{not} return \texttt{0.0} immediately when \texttt{capacity == 0.0}! An item with \texttt{weight == 0.0} and \texttt{value > 0.0} occupies zero space and must still be collected. Only reject non-finite or strictly negative capacity (\texttt{!std::isfinite(capacity) || capacity < 0.0}).
     \item \textbf{Non-finite inputs and \texttt{0.0 / 0.0}:} Filter every item with \texttt{!std::isfinite} (via \texttt{<cmath>}), \texttt{value <= 0.0}, or \texttt{weight < 0.0}, and peel off \texttt{weight == 0.0} \emph{before} sorting. Otherwise \texttt{0.0 / 0.0} injects \texttt{NaN} into \texttt{std::ranges::sort} and triggers Undefined Behavior!
@@ -984,11 +993,13 @@ Let $a \le b$ be the two lightest weights overall (assuming $L_i \ge 0$), and in
 
 \textbf{Generalizing to $K$-ary Merging (Dummy-Zero Padding).}
 
-What if a machine merges $K \ge 2$ ropes (or builds a $K$-ary code) at every step? Each $K$-way merge reduces the number of active items by $K - 1$. If $(N - 1)$ is not divisible by $(K - 1)$, blindly allowing one under-filled merge at the very end wastes slots at the \emph{root} (depth $1$---the cheapest, shallowest level!). Instead, force the under-filled merge to happen at the deepest level by padding the input with dummy $0$-weight items until $(n - 1) \bmod (K - 1) = 0$.
+What if a machine merges $K \ge 2$ ropes (or builds a $K$-ary code) at every step? First handle the large-arity case: if $K \ge N$ (with $N \ge 2$), all $N$ items collapse into one root in a single merge of cost $\sum L_i$, so clamp $K \leftarrow \min(K, N)$ right away. Without that clamp, padding to a multiple of $K - 1$ would inject $K - N$ unnecessary zeros and waste $O(K)$ memory and time!
 
-\examplebeat Merge $[2, 3, 4, 5]$ with $K = 3$. Here $(4 - 1) \bmod 2 = 1 \neq 0$, so pad with $(3 - 1) - 1 = 1$ dummy zero: $\{0, 2, 3, 4, 5\}$. Merge $0 + 2 + 3 = 5$ (cost $5$, heap $\{4, 5, 5\}$), then merge $4 + 5 + 5 = 14$ (cost $14$), for total cost \textbf{19}---strictly beating naive unpadded merging ($2 + 3 + 4 = 9$, then $9 + 5 = 14$, total $23$)!
+For $2 \le K \le N$, each $K$-way merge reduces the number of active items by $K - 1$. If $(N - 1)$ is not divisible by $(K - 1)$, blindly allowing one under-filled merge at the very end wastes slots at the \emph{root} (depth $1$---the cheapest, shallowest level!). Instead, force the under-filled merge to happen at the deepest level by padding the input with at most $K - 2 < N$ dummy $0$-weight items until $(n - 1) \bmod (K - 1) = 0$.
 
-Building the min-heap bottom-up takes $O(N)$, and $O(N)$ merge iterations each perform $O(\log N)$ heap operations, yielding $O(N \log N)$ time and $O(N)$ space.
+\examplebeat Merge $[2, 3, 4, 5]$ with $K = 3$. Here $K \le N$ and $(4 - 1) \bmod 2 = 1 \neq 0$, so pad with $(3 - 1) - 1 = 1$ dummy zero: $\{0, 2, 3, 4, 5\}$. Merge $0 + 2 + 3 = 5$ (cost $5$, heap $\{4, 5, 5\}$), then merge $4 + 5 + 5 = 14$ (cost $14$), for total cost \textbf{19}---strictly beating naive unpadded merging ($2 + 3 + 4 = 9$, then $9 + 5 = 14$, total $23$)!
+
+Because clamping $K \leftarrow \min(K, N)$ keeps the padded heap size at $n \le 2N - 2 = O(N)$, building the min-heap bottom-up takes $O(N)$ time, and all $\lceil (N - 1) / (K - 1) \rceil$ merges together perform $O(N)$ total heap operations (each initial or merged node is popped at most once) at $O(\log N)$ each, yielding $O(N \log N)$ time and $O(N)$ space for every $K \ge 2$.
 
 \begin{watchoutbox}[Watch Out --- Single-Item Edge Case and $1.67 \times 10^{11}$ Overflow]
 \begin{itemize}[itemsep=2pt, topsep=2pt]
@@ -1025,10 +1036,11 @@ You have $m$ tasks requiring minimum skill $D[i]$ and $n$ workers with skill $S[
 
 \ahabeat Sort both arrays ascending, then match the \textbf{easiest remaining task} $D[i]$ to the \textbf{weakest worker} $S[j]$ who can handle it ($S[j] \ge D[i]$). If $S[j] < D[i]$, worker $j$ is too weak for task $i$---and since $D$ is sorted ascending, too weak for every remaining task $k \ge i$---so discard worker $j$ (advance only $j$!).
 
-Why is matching $(D[i], S[j])$ never a mistake? Cross-examine an optimal matching $O^*$ using an \textbf{Uncrossing Exchange}:
+Why is matching $(D[i], S[j])$ never a mistake? Suppose $O^*$ already agrees with greedy on earlier matches and does not already pair $(D[i], S[j])$. Cross-examine $O^*$ using a three-case \textbf{Uncrossing Exchange}:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item If $O^*$ assigns task $D[i]$ to a stronger worker $S[j']$ ($j' > j$) and leaves $S[j]$ unused, simply replace $S[j']$ with $S[j]$---valid since $S[j] \ge D[i]$, same match count.
-    \item If $O^*$ assigns $(D[i], S[j'])$ \emph{and} assigns $S[j]$ to some harder task $D[i']$ ($i' > i$), \textbf{uncross the two pairs} into $(D[i], S[j])$ and $(D[i'], S[j'])$! Both stay valid because $S[j] \ge D[i]$ (greedy's check) and $S[j'] \ge S[j] \ge D[i']$ (since $S$ is sorted).
+    \item \textbf{$O^*$ pairs $D[i]$ with a stronger worker $S[j']$ ($j' > j$) and leaves $S[j]$ unused:} Simply replace $S[j']$ with $S[j]$---valid since $S[j] \ge D[i]$, with the exact same match count.
+    \item \textbf{$O^*$ pairs $(D[i], S[j'])$ and also pairs $S[j]$ with some harder task $D[i']$ ($i' > i$):} \textbf{Uncross the two pairs} into $(D[i], S[j])$ and $(D[i'], S[j'])$! Both stay valid because $S[j] \ge D[i]$ (greedy's check) and $S[j'] \ge S[j] \ge D[i']$ (since $S$ is sorted).
+    \item \textbf{$O^*$ leaves task $D[i]$ unmatched:} Worker $S[j]$ cannot also be unused (otherwise adding $(D[i], S[j])$ would strictly beat $O^*$), so $O^*$ must pair $S[j]$ with some harder remaining task $D[i']$ ($i' > i$). Replacing $(D[i'], S[j])$ with $(D[i], S[j])$ stays valid ($S[j] \ge D[i]$) and preserves the exact same match count.
 \end{itemize}
 
 \examplebeat With sorted tasks $D = [2, 4, 6]$ and workers $S = [1, 3, 5]$: $S[0]{=}1 < D[0]{=}2$ (discard $1$, $j \to 1$); $S[1]{=}3 \ge D[0]{=}2$ (match! $i \to 1, j \to 2$); $S[2]{=}5 \ge D[1]{=}4$ (match! $i \to 2, j \to 3$, loop ends). Total matched tasks: \textbf{2}.
@@ -1037,12 +1049,12 @@ Why is matching $(D[i], S[j])$ never a mistake? Cross-examine an optimal matchin
 
 Now suppose everyone sits in \emph{one} array of weights $w_0, \dots, w_{N-1}$ ($0 \le w_i \le L$), and each rescue boat holds \textbf{at most two people} with combined weight $\le L$. What is the minimum number of boats?
 
-Watch naive adjacent pairing fail on weights $[1, 2, 3, 4]$ with limit $L = 5$: pairing the two lightest people $(1, 2)$ first leaves $3$ and $4$ unable to share a boat ($3 + 4 = 7 > 5$), wasting \textbf{3 boats}.
+Watch naive adjacent pairing fail on weights $[2, 3, 4, 5]$ with limit $L = 7$: pairing the two lightest people $(2, 3)$ first leaves $4$ and $5$ unable to share a boat ($4 + 5 = 9 > 7$), wasting \textbf{3 boats}---whereas opposite-end pairing seats $(2, 5)$ and $(3, 4)$ in just \textbf{2 boats}.
 
 \ahabeat Sort weights ascending and focus on the \textbf{heaviest remaining person} $w[r]$---they must ride in \emph{some} boat. Test whether they can share with the \textbf{lightest remaining person} $w[l]$:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item If $w[l] + w[r] > L$, then $w[r]$ cannot fit with \emph{anyone} (everybody else is at least as heavy as $w[l]$), so seat $w[r]$ solo and move $r$ inward.
-    \item If $w[l] + w[r] \le L$, pair them together and move both $l$ and $r$ inward! By a one-step uncrossing swap, if $O^*$ paired $w[r]$ with some heavier partner $w[m] \ge w[l]$, swapping $w[l]$ into $w[r]$'s boat and $w[m]$ into $w[l]$'s boat keeps both boats $\le L$ without adding any boat!
+    \item If $w[l] + w[r] \le L$, pair them together and move both $l$ and $r$ inward! Why is this swap-safe against any optimal assignment $O^*$? If $O^*$ seated $w[r]$ solo, moving $w[l]$ into $w[r]$'s boat keeps that boat $\le L$ without adding a boat. Otherwise $O^*$ paired $w[r]$ with some partner $w[m]$ ($w[m] + w[r] \le L$). Swap $w[l]$ into $w[r]$'s boat (weight $w[l] + w[r] \le L$) and move $w[m]$ into $w[l]$'s old boat: if $w[l]$ rode solo, $w[m] \le L$ fits trivially; if $w[l]$ shared a boat with some partner $w[p]$, then because $w[r]$ is the heaviest remaining person ($w[p] \le w[r]$), the swapped boat weighs $w[m] + w[p] \le w[m] + w[r] \le L$---so neither boat sinks and the boat count stays unchanged!
 \end{itemize}
 
 In C++, when writing opposite-direction pointers with unsigned \texttt{std::size\_t}, represent the active slice as half-open \texttt{[left, right)} starting at \texttt{right = weights.size()} and decrement \texttt{--right} \emph{inside} \texttt{while (left < right)}. That completely prevents unsigned \texttt{0 - 1} underflow on single-element inputs! Also write \texttt{weights[left] <= limit - weights[right]} so summing two large weights never overflows signed \texttt{int}.
@@ -1353,7 +1365,7 @@ Find the station $s = \arg\min_{0 \le k < N} P_k$ where the curve hits its deepe
 
 \textbf{Proof 2: Why the One-Pass Greedy Reset Finds That Exact Same Station.}
 
-Now look at the famous one-pass code (Listing~5.7): maintain \texttt{start = 0} and \texttt{tank = 0}; at each station $i$, add $\delta_i$ to \texttt{tank}, and whenever \texttt{tank < 0}, reset \texttt{start = i + 1} and \texttt{tank = 0}. Why does this online reset land on the exact leftmost valley?
+Now look at the famous one-pass code (Section~\ref{sec:m10_cpp_gas}): maintain \texttt{start = 0} and \texttt{tank = 0}; at each station $i$, add $\delta_i$ to \texttt{tank}, and whenever \texttt{tank < 0}, reset \texttt{start = i + 1} and \texttt{tank = 0}. Why does this online reset land on the exact leftmost valley?
 
 \begin{formulabox}[Prefix-Minimum $\leftrightarrow$ Greedy-Reset Equivalence]
 $$\text{tank} = \sum_{t=\text{start}}^{i} \delta_t = P_{i+1} - P_{\text{start}} < 0 \quad \Longleftrightarrow \quad P_{i+1} < P_{\text{start}}.$$
@@ -1457,7 +1469,9 @@ Given non-negative integers such as $[3, 30, 34, 5, 9]$, arrange them to form th
 
 Wait---always check \textbf{transitivity} when a comparator mixes $a$ and $b$! Letting $|x|$ be the digit length of $x$, the decimal value of \texttt{a + b} is $a \cdot 10^{|b|} + b$:
 $$a \cdot 10^{|b|} + b > b \cdot 10^{|a|} + a \iff a(10^{|b|} - 1) > b(10^{|a|} - 1) \iff \frac{a}{10^{|a|} - 1} > \frac{b}{10^{|b|} - 1}.$$
-Because $10^{|x|} - 1 > 0$ for every non-empty numeric string $x$, \texttt{a + b > b + a} is mathematically identical to sorting by the single real number $f(x) = a / (10^{|a|} - 1) = 0.\overline{a}$ (e.g., $0.333\dots > 0.3030\dots$)! Any comparator equivalent to sorting by one real key is automatically transitive and guarantees Strict Weak Ordering. (And normalize all-zero results like \texttt{\{0, 0\}} to \texttt{"0"}.)
+Because $10^{|x|} - 1 > 0$ for every non-empty numeric string $x$, \texttt{a + b > b + a} is mathematically identical to sorting by the single real number $f(a) = a / (10^{|a|} - 1) = 0.\overline{a}$ (e.g., $0.333\dots > 0.3030\dots$)! Any comparator equivalent to sorting by one real key is automatically transitive and guarantees Strict Weak Ordering. (And normalize all-zero results like \texttt{\{0, 0\}} to \texttt{"0"}.)
+
+\textbf{Complexity.} Both Smith's Rule and Earliest Deadline First perform an $O(N)$ filter/copy, a single $O(N \log N)$ sort with an $O(1)$ integer comparator, and an $O(N)$ accumulation scan---taking $O(N \log N)$ time and $O(N)$ auxiliary space (or $O(\log N)$ stack space when sorting in place). For \texttt{largest\_concatenated\_number}, each of the $O(N \log N)$ comparator calls joins and compares strings of length at most $2D$ (where $D$ is the maximum decimal digit length), giving $O(N \log N \cdot D)$ time and $O(N \cdot D)$ space for the string buffer and output ($D \le 10$ is constant for 32-bit \texttt{int}).
 
 % ============================================================================
 \section{The Greedy Problem-Solver's Workbench}
@@ -1466,7 +1480,7 @@ Because $10^{|x|} - 1 > 0$ for every non-empty numeric string $x$, \texttt{a + b
 
 When you face an unfamiliar problem cold, your goal is not to recall a textbook chapter title---it is to see \emph{what bottleneck} naive brute force or DP is wasting time on, pick the right engine (sort, heap, horizon, or two-pass), and recognize when greedy stops and another module takes over.
 
-\subsection*{Master Speedup Map Across All Nine Patterns}
+\subsection*{Master Speedup Map Across All Ten Problem Families}
 
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.1cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.4cm}}
@@ -1483,6 +1497,7 @@ Two-Pointer / Boats & All-pairs scan $O(M N)$ & Sort + same-direction or opposit
 Jump vs.\ Cover & Reachability DP $O(N^2)$ & Furthest horizon $R_{\max}$ (array vs.\ unsorted intervals) & $O(N)$ / $O(N \log N)$ \\
 Circular Gas Tour & Try every start $O(N^2)$ & Reset start on negative tank + check total $\ge 0$ & $O(N)$ \\
 Regret Deadlines & 2D DP on $(i, \text{time})$ $O(N D_{\max})$ & Sort by deadline + max-heap duration eviction & $O(N \log N)$ \\
+Adjacent-Swap Comparators & Try all permutations $O(N!)$ & Derive pairwise swap key (Smith, EDF, \texttt{a+b > b+a}) & $O(N \log N)$ \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
@@ -1763,7 +1778,7 @@ struct Interval {
 \subsection{Interval Partitioning, 1D Weighted Sweep-Line, and Merging}
 \label{sec:m10_cpp_partitioning}
 
-\textbf{Reading the tricky lines:} Look at \texttt{return room\_ends.size();} in \texttt{min\_meeting\_rooms}---why is there no \texttt{max\_rooms} variable? Because \texttt{room\_ends} holds the last finish time of \emph{every room ever allocated} (active or idle) and pops at most once per meeting (\texttt{if}, not \texttt{while}), so its size is monotonically non-decreasing and equals peak overlap $K_{\min}$! In \texttt{max\_weighted\_overlap}, sorting \texttt{a.delta < b.delta} on timestamp ties guarantees every departure ($-w < 0$) runs before every arrival ($+w > 0$).
+\textbf{Reading the tricky lines:} Look at \texttt{return room\_ends.size();} in \texttt{min\_meeting\_rooms}---why is there no \texttt{max\_rooms} variable? Because \texttt{room\_ends} holds the last finish time of \emph{every room ever allocated} (active or idle) and pops at most once per meeting (\texttt{if}, not \texttt{while}), so its size is monotonically non-decreasing and equals peak overlap $K_{\min}$! In \texttt{max\_weighted\_overlap}, sorting \texttt{a.delta < b.delta} on timestamp ties guarantees every departure ($-w < 0$) runs before every arrival ($+w > 0$). Finally, in \texttt{merge\_intervals}, strict \texttt{iv.start > merged.back().end} coalesces touching half-open spans with zero idle gap, while \texttt{std::max} keeps a nested interval like $[2, 4)$ from shrinking an outer span like $[1, 10)$.
 
 \begin{lstlisting}[caption={Interval Partitioning, 1D Weighted Sweep-Line, and Merging in $O(N \log N)$ time}]
 #include <algorithm>
@@ -1906,9 +1921,10 @@ struct Item {
 \subsection{Binary and \texorpdfstring{$K$}{K}-ary Minimum-Cost Rope Merging (Huffman Cost)}
 \label{sec:m10_cpp_huffman}
 
-\textbf{Reading the tricky lines:} Passing a \texttt{std::vector} directly into the \texttt{priority\_queue} constructor builds the min-heap bottom-up in $O(N)$ time. Both functions return \texttt{std::optional<std::int64\_t>} so invalid inputs (negative lengths or $k < 2$) signal failure cleanly while $N \le 1$ returns \texttt{0}. Notice how \texttt{min\_kary\_merge\_cost} pads \texttt{(k - 1) - rem} dummy zeros before heapifying so the loop always pops exactly $k$ items with zero bounds checks inside the inner loop.
+\textbf{Reading the tricky lines:} Passing a \texttt{std::vector} directly into the \texttt{priority\_queue} constructor builds the min-heap bottom-up in $O(N)$ time. Both functions return \texttt{std::optional<std::int64\_t>} so invalid inputs (negative lengths or $k < 2$) signal failure cleanly while $N \le 1$ returns \texttt{0}. In \texttt{min\_kary\_merge\_cost}, clamping \texttt{k = std::min(k, lengths.size())} first collapses $K \ge N$ into one merge without padding $K - N$ unnecessary zeros, and padding \texttt{(k - 1) - rem} dummy zeros before heapifying guarantees the inner loop always pops exactly $k$ items with zero bounds checks.
 
 \begin{lstlisting}[caption={Binary and K-ary Minimum-Cost Rope Merging (Huffman Cost) in $O(N \log N)$ time}]
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -1950,6 +1966,8 @@ struct Item {
         if (len < 0) return std::nullopt;
     }
     if (lengths.size() <= 1) return 0;
+
+    k = std::min(k, lengths.size()); // Collapse K >= N into one merge without padding
 
     std::vector<std::int64_t> data(lengths.begin(), lengths.end());
     // Pad with dummy zeros so (n - 1) is divisible by (k - 1)
@@ -2320,12 +2338,12 @@ Jump Horizon (Reach / Min) & $O(N)$ & $O(1)$ & Furthest reach or min jumps on an
 Min Interval Cover $[0, L]$ & $O(N \log N)$ & $O(\log N)^*$ & Fewest unsorted intervals covering corridor $[0, L]$. \\
 Circular Gas-Station Tour & $O(N)$ & $O(1)$ & Valid circular start when total net surplus $\ge 0$. \\
 Regret-Heap Deadlined Jobs & $O(N \log N)$ & $O(N)$ & Maximize jobs completed before hard deadlines. \\
-Adjacent-Swap Scheduling & $O(N \log N)^\dagger$ & $O(N)$ & Custom ordering (Smith's Rule, EDF, concatenation). \\
+Adjacent-Swap Scheduling & $O(N \log N)^\dagger$ & $O(N)^\dagger$ & Custom ordering (Smith's Rule, EDF, concatenation). \\
 Two-Pass Neighbor Greedy & $O(N)$ & $O(N)$ & Left-and-right adjacent neighbor bonus constraints. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}\endgroup
 
-{\footnotesize\color{codegray}$^*$In-place sorting (\texttt{std::ranges::sort}) uses $O(\log N)$ internal stack space; passing a \texttt{std::vector} by value in Section~\ref{sec:m10_implementations} adds $O(N)$ copy space. $^\dagger$For \texttt{largest\_concatenated\_number}, string comparisons scale by maximum digit length $D$, giving $O(N \log N \cdot D)$ time.}
+{\footnotesize\color{codegray}$^*$In-place sorting (\texttt{std::ranges::sort}) uses $O(\log N)$ internal stack space; passing a \texttt{std::vector} by value in Section~\ref{sec:m10_implementations} adds $O(N)$ copy space. $^\dagger$For \texttt{largest\_concatenated\_number}, string comparisons and buffers scale by maximum digit length $D$, giving $O(N \log N \cdot D)$ time and $O(N \cdot D)$ space ($D \le 10$ is constant for 32-bit \texttt{int}).}
 
 % ============================================================================
 \section{Glossary}
