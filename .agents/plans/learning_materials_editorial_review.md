@@ -658,6 +658,13 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"maximize average or ratio \sum v_i / \sum w_i over K items"` $\to$ Parametric Binary Search (linearize $\sum(v_i - \lambda w_i) \ge 0$ + 100-iter continuous bisection, `\modlink{m08}{Mod.~08}`).
   - `"minimize U-shaped cost curve / maximize single-peaked continuous or discrete function"` $\to$ Unimodal / Ternary Search (100-iter trisection on reals or discrete slope BS $f(\text{mid}) < f(\text{mid}+1)$, `\modlink{m08}{Mod.~08}`).
   - `"k-th smallest in row-sorted matrix, multiplication table, or implicit pair set"` $\to$ Value-Space Counting Binary Search (smallest $v$ with $\text{count}(\le v) \ge k$, no phantom gap values, `\modlink{m08}{Mod.~08}`).
+- *(From E3.3 `09.string_algorithms.tex`):* Add symptom rows routing to `\modlink{m09}{Mod.~09}`:
+  - `"arbitrary-substring LCP / lexicographical comparison / minimal cyclic shift"` $\to$ Binary Search + Prefix Double Rolling Hash (`longestCommonPrefix` / `compareSubstrings`, $O(\log N)$ per query / $O(N \log N)$ minimal shift, `\modlink{m09}{Mod.~09}`).
+  - `"maximum XOR subarray"` $\to$ Prefix XOR (`\modlink{m12}{Mod.~12}`) + Bitwise Trie (`maxXorSubarray`, $O(N \cdot W)$, `\modlink{m09}{Mod.~09}`).
+  - `"prefix frequency counts / dynamic dictionary word deletion"` $\to$ Augmented Flat Vector-Pool Trie (`pass_count`, `end_count`, lazy `erase`, $O(L)$ per op, `\modlink{m09}{Mod.~09}`).
+  - `"O(1) arbitrary palindrome slice query / O(N) total palindrome count"` $\to$ Manacher radii (`P[l+r+1] >= r-l+1`, $\sum \lfloor(P[i]+1)/2\rfloor$) or Forward + Reverse Double Hash (`\modlink{m09}{Mod.~09}`).
+  - `"all borders / count occurrences of every prefix in O(N) / pattern-avoiding string DP"` $\to$ KMP border chain (`k = pi[k-1]`), reverse accumulation (`cnt[pi[i-1]] += cnt[i]`), and KMP Prefix Automaton ($\operatorname{aut}[i][c]$, `\modlink{m09}{Mod.~09}`).
+  - `"multi-pattern search (K patterns, total length S)"` $\to$ Length-Bucketed Double Hash ($O(N\sqrt{S} + S)$) or Aho-Corasick Automaton horizon note (`\modlink{m09}{Mod.~09}`).
 
 ---
 
