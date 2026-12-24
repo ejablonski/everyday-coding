@@ -5,6 +5,7 @@ add_executable(
     3.largest_prime_factor/3.largest_prime_factor_tests.cpp
     4.largest_palindrome_product/4.largest_palindrome_product_tests.cpp
     5.smallest_multiple/5.smallest_multiple_tests.cpp
+    6.sum_square_difference/6.sum_square_difference_tests.cpp
 )
 
 target_include_directories(
