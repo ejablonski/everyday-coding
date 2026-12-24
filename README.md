@@ -146,4 +146,5 @@ pdflatex <filename>.tex
 - [2. Even Fibonacci Numbers](./ProjectEuler/2.even_fibonacci_numbers)
 - [3. Largest Prime Factor](./ProjectEuler/3.largest_prime_factor)
 - [4. Largest Palindrome Product](./ProjectEuler/4.largest_palindrome_product)
+- [5. Smallest Multiple](./ProjectEuler/5.smallest_multiple)
 

@@ -5,7 +5,7 @@
 
 using namespace PE3;
 
-TEST_CASE("Project Euler 3 - Largest Prime Factor", "[ProjectEuler][3][primes]")
+TEST_CASE("ProjectEuler 3 - Largest Prime Factor", "[ProjectEuler][3][primes]")
 {
     SECTION("600851475143") { REQUIRE(Solution::largest_prime_factor(600851475143) == 6857); }
 }

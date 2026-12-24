@@ -5,7 +5,7 @@
 
 using namespace PE2;
 
-TEST_CASE("Project Euler 2 - Even Fibonacci Numbers", "[ProjectEuler][2][fibonacci][divisibility]")
+TEST_CASE("ProjectEuler 2 - Even Fibonacci Numbers", "[ProjectEuler][2][fibonacci][divisibility]")
 {
     SECTION("4000000") { REQUIRE(Solution::sumUpEven(4000000) == 4613732); }
 }
