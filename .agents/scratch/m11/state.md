@@ -1,0 +1,13 @@
+# Active Module State: m11
+- **Deliverable:** E3.5
+- **Target File:** `learning_materials/11.monotonic_stacks_and_queues.tex`
+- **Module ID:** `m11`
+- **Baseline Pages:** 36
+- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **C++ Work Needed:** `YES` *(set in Pre-Flight/Stage 2)*
+- **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-25)`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
+- **Next Prompt to Resume:** `Run Stage 2 for E3.5 (m11)`
