@@ -580,10 +580,10 @@ $\text{left}_i,\;\text{right}_i$ & Valid start choices ($i - \text{PLE}[i]$) and
 $\text{count}_i$ & Exact number of subarrays whose rightmost minimum is index $i$ & $\text{left}_i \times \text{right}_i$ \\
 \end{notationbox}
 
-Why does pairing strict $<$ on the left with non-strict $\le$ on the right guarantee a 100\% exact partition for \emph{every} array? Here is the complete four-line bijection proof:
+Why does pairing strict $<$ on the left with non-strict $\le$ on the right guarantee a 100\% exact partition for \emph{every} array? Here is the complete four-line \textbf{bijection} proof (a \emph{bijection} is an exact one-to-one pairing between two sets with zero overlaps and zero leftovers):
 
 \begin{enumerate}
-    \item Every contiguous subarray $A[l \dots r]$ has at least one minimum, so it has a \textbf{unique rightmost} minimum index $i^* = \max \arg\min_{k \in [l, r]} A[k]$.
+    \item Every contiguous subarray $A[l \dots r]$ has at least one minimum, so it has a \textbf{unique rightmost} minimum index $i^* = \max \arg\min_{k \in [l, r]} A[k]$ (here $\arg\min$ denotes the set of indices attaining the minimum value, so $\max \arg\min$ picks the rightmost such index).
     \item Because $A[i^*]$ is a minimum, every index $k \in [l, i^* - 1]$ to its left satisfies $A[k] \ge A[i^*]$ (ties are allowed on the left). That holds if and only if $l$ stays strictly to the right of $\text{PLE}[i^*]$, i.e., $\text{PLE}[i^*] + 1 \le l \le i^*$.
     \item Because $i^*$ is the \emph{rightmost} minimum, every index $k \in [i^* + 1, r]$ to its right must be \emph{strictly} larger ($A[k] > A[i^*]$). That holds if and only if $r$ stays strictly to the left of $\text{NLE}[i^*]$, i.e., $i^* \le r \le \text{NLE}[i^*] - 1$.
     \item Therefore, $(l, r)$ belongs to $i^*$ if and only if $l \in [\text{PLE}[i^*]+1, i^*]$ and $r \in [i^*, \text{NLE}[i^*]-1]$. Because every choice of $l$ pairs independently with every choice of $r$, the grids are disjoint and cover every subarray once:
@@ -664,7 +664,7 @@ Imagine mounting the largest possible rectangular billboard across the flat roof
 \begin{notationbox}[Symbols Used in This Subsection]
 $H[i]$ & Non-negative height of bar $i$ (width $1$) & \texttt{int}, $H[i] \ge 0$ \\
 $L$ & First bar to the left strictly shorter than $H[i]$ (blocking wall) & $\text{PSE}[i]$ ($-1$ if none) \\
-$R$ & First bar to the right blocking expansion & $\text{NSE}[i]$ (or $\text{NLE}[i]$ in 1-pass) \\
+$R$ & First bar to the right blocking expansion & $\text{NSE}[i]$ (or $\text{NLE}[i]$ in 1-pass; $N$ if none) \\
 $\text{Width}$ & Contiguous bars strictly between exclusive walls $L$ and $R$ & $R - L - 1$ \\
 \end{notationbox}
 
@@ -741,7 +741,7 @@ $\text{Width}$ & Contiguous bars strictly between exclusive walls $L$ and $R$ & 
 \label{fig:m11_histogram_expansion}
 \end{figure}
 
-You could easily compute $\text{PSE}$ in one pass and $\text{NSE}$ in a second pass, then multiply $H[i] \times (\text{NSE}[i] - \text{PSE}[i] - 1)$. Yet an increasing monotonic stack computes the exact global maximum in a \textbf{single pass}: scan $i$ from $0$ to $N$, popping whenever $i == N$ or $H[\text{top}] \ge H[i]$.
+You could easily compute $\text{PSE}$ in one pass and $\text{NSE}$ in a second pass, then multiply $H[i] \times (\text{NSE}[i] - \text{PSE}[i] - 1)$ (using right sentinel $N$ when no shorter bar exists to the right, rather than $-1$). Yet an increasing monotonic stack computes the exact global maximum in a \textbf{single pass}: scan $i$ from $0$ to $N$, popping whenever $i == N$ or $H[\text{top}] \ge H[i]$.
 
 Pause at the whiteboard right here and ask two completely natural skeptical questions!
 
@@ -1091,14 +1091,14 @@ Suppose a factory prints the serial number \texttt{"14390"} on a crate, and you 
 
 \ahabeat For equal-length strings of digits, numeric order is identical to \textbf{lexicographical} (dictionary, left-to-right) order: the first position where two strings differ decides the winner. Scan left to right looking for the very first ``downward cliff'' where $S[i] > S[i + 1]$ (in \texttt{"14390"}, that is \texttt{'4' > '3'}). Deleting $S[i]$ strictly shrinks position $i$ from $S[i]$ down to $S[i + 1]$.
 
-Why does an exchange argument (\modlink{m10}{Module~10}) prove that deleting the leftmost cliff is strictly optimal for one removal? Any deletion \emph{after} position $i$ leaves prefix $S[0 \dots i]$ untouched (strictly larger at index $i$), while any deletion \emph{before} position $i$ removes from a non-decreasing prefix where $S[j] \le S[j + 1]$, which can only raise or tie position $j$!
+Why does an exchange argument (\modlink{m10}{Module~10}) prove that deleting the leftmost cliff is optimal for one removal? Deleting $S[i]$ drops position $i$ strictly down to $S[i + 1] < S[i]$, whereas any deletion \emph{after} position $i$ leaves prefix $S[0 \dots i]$ untouched (strictly larger at index $i$). Conversely, deleting any earlier digit $S[j]$ ($j < i$) from the non-decreasing prefix shifts $S[m + 1] \ge S[m]$ into every position $m \in [j, i - 1]$ and matches identically at every index $\ge i$, so the resulting string is $\ge$ deleting $S[i]$ at every position---tying only across an equal plateau $S[j] = S[j + 1] = \dots = S[i]$.
 
 Repeating that exact rule for $K$ deletions is simply a \textbf{guarded non-decreasing stack}: push digits left-to-right, and whenever an incoming digit is strictly smaller than \texttt{stack.back()} \emph{and} budget $K > 0$ remains, pop the larger top digit and decrement $K$.
 
 Three subtle engineering details make this pattern bulletproof:
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
     \item \textbf{Why raw \texttt{char} storage works here:} Unlike temperature spans or histograms, digit removal never computes index distances $i - j$. Only the surviving characters in left-to-right order matter, so a plain \texttt{std::string} acts directly as our monotonic stack with zero extra arrays.
-    \item \textbf{Why leftover $K > 0$ trims from the right:} If the loop finishes with $K > 0$ unused, no downward cliffs exist anywhere in the stack---meaning the remaining digits are \emph{non-decreasing} (such as \texttt{"12345"}). The largest digits sit at the right end, so popping $K$ characters off the back is strictly optimal.
+    \item \textbf{Why leftover $K > 0$ trims from the right:} If the loop finishes with $K > 0$ unused, no downward cliffs exist anywhere in the stack---meaning the remaining digits are \emph{non-decreasing} (such as \texttt{"12345"}). The largest digits sit at the right end, so popping $K$ characters off the back is optimal.
     \item \textbf{Explicit preconditions \& cleanup:} Assume input consists of ASCII digits \texttt{'0'}--\texttt{'9'} and $0 \le K \le |S|$ (guarding $K \ge |S|$ or empty input to return \texttt{"0"}). Strip any leading \texttt{'0'}s from the final string, returning \texttt{"0"} if only zeros remain.
 \end{enumerate}
 
@@ -1337,22 +1337,36 @@ Maximum all-\texttt{1}s rectangle area $= \mathbf{6}$.
 \subsection{Dual-Deque Variable Sliding Window ($\max - \min \le L$)}
 \label{sec:m11_dual_deque}
 
-What happens when a sliding window does \emph{not} have a fixed width $K$, and instead expands and shrinks like a variable two-pointer window (\modlink{m13}{Module~13})? Consider finding the longest contiguous subarray whose spread $\max - \min$ stays within a non-negative tolerance $L \ge 0$.
+Imagine auditing a high-frequency voltage sensor on a power grid: you want the \textbf{longest stable telemetry burst}---the longest contiguous slice of readings whose peak-to-trough jitter $\max - \min$ stays within a non-negative tolerance $L \ge 0$. Unlike Section~\ref{sec:m11_sliding_window}'s fixed-$K$ window, this window grows whenever readings stay calm and shrinks dynamically whenever a sudden spike arrives (\modlink{m13}{Module~13}).
 
 \painbeat A single monotonic deque cannot keep both the window maximum and the window minimum at its front simultaneously---maximum needs decreasing order while minimum needs increasing order.
 
 \ahabeat Run \textbf{two} monotonic deques side-by-side over the same variable window $[\texttt{left}, \texttt{right}]$: \texttt{max\_dq} (strictly decreasing values) and \texttt{min\_dq} (strictly increasing values). As \texttt{right} advances by $1$, push \texttt{right} into both deques. Why is advancing \texttt{left} guaranteed to restore validity without missing any optimal window? Because dropping elements from the left can only lower (or maintain) the maximum and raise (or maintain) the minimum, so $\max - \min$ is \textbf{monotonically non-increasing} as \texttt{left} moves right (\modlink{m13}{Module~13})!
 
-Whenever \texttt{nums[max\_dq.front()] - nums[min\_dq.front()] > limit} (computed in 64-bit \texttt{std::int64\_t} so \texttt{INT\_MAX - INT\_MIN} never overflows!), increment \texttt{left} and call \texttt{pop\_front()} on whichever deque front fell below \texttt{left}.
+Notice the direct payoff of Section~\ref{sec:m11_sliding_window}'s earlier remark about fixed versus variable windows: a single voltage drop can force \texttt{left} to jump forward \emph{several} indices before $\max - \min \le L$ holds again. Therefore, Section~5.10 wraps the shrink step in a \texttt{while} loop---computing \texttt{nums[max\_dq.front()] - nums[min\_dq.front()] > limit} in 64-bit \texttt{std::int64\_t} so \texttt{INT\_MAX - INT\_MIN} never overflows---incrementing \texttt{left}, and calling \texttt{pop\_front()} on whichever deque front fell strictly below \texttt{left}.
 
-\examplebeat Trace $A = [10, 1, 2, 4, 7, 2]$ with $L = 5$:
-\begin{itemize}[itemsep=1pt, topsep=2pt]
-    \item $r = 0$ ($10$): window $[10]$, spread $0 \le 5$, best $= 1$.
-    \item $r = 1$ ($1$): spread $10 - 1 = 9 > 5 \implies$ advance $\texttt{left} = 1$, pop $0$ from \texttt{max\_dq}. Window $[1]$, spread $0$, best $= 1$.
-    \item $r = 2, 3$ ($2, 4$): windows $[1, 2]$ (spread $1$) and $[1, 2, 4]$ (spread $3 \le 5$), best $= 3$.
-    \item $r = 4$ ($7$): spread $7 - 1 = 6 > 5 \implies$ advance $\texttt{left} = 2$, pop $1$ from \texttt{min\_dq}. Now $\min = 2$, spread $7 - 2 = 5 \le 5$. Window $[2, 4, 7]$, best $= 3$.
-    \item $r = 5$ ($2$): spread $7 - 2 = 5 \le 5$. Window $[2, 4, 7, 2]$, best $= \mathbf{4}$.
-\end{itemize}
+\examplebeat Watch \texttt{max\_dq}, \texttt{min\_dq}, and \texttt{left} step-by-step on $A = [6, 4, 5, 1, 7]$ with tolerance $L = 3$. Pay special attention to $r = 3$ ($A[3] = 1$), where a single sharp drop triggers \textbf{three consecutive \texttt{while} iterations} (\texttt{left}: $0 \to 1 \to 2 \to 3$) expiring two separate fronts from \texttt{max\_dq}, and to $r = 4$ ($A[4] = 7$), which expires an old front from \texttt{min\_dq}:
+
+\begin{center}
+\begingroup
+\footnotesize
+\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{c c >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{2.0cm}}
+\arrayrulecolor{primaryblue}\toprule[1.2pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{$r$}} & \textcolor{primaryblue}{\textbf{$A[r]$}} & \textcolor{primaryblue}{\textbf{After Push}} & \textcolor{primaryblue}{\textbf{Multi-Step \texttt{while} Shrink (\texttt{max - min > 3})}} & \textcolor{primaryblue}{\textbf{Deques After}} & \textcolor{primaryblue}{\textbf{Window / Best}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+$0$ & $6$ & \texttt{max}: $[0]$\newline \texttt{min}: $[0]$ & Spread $6 - 6 = 0 \le 3$ (no shrink) & \texttt{max}: $[0]$\newline \texttt{min}: $[0]$ & $[0 \dots 0]$\newline $\text{best} = 1$ \\
+$1$ & $4$ & \texttt{max}: $[0, 1]$\newline \texttt{min}: $[1]$ & Spread $6 - 4 = 2 \le 3$ (no shrink) & \texttt{max}: $[0, 1]$\newline \texttt{min}: $[1]$ & $[0 \dots 1]$\newline $\text{best} = 2$ \\
+$2$ & $5$ & \texttt{max}: $[0, 2]$\newline \texttt{min}: $[1, 2]$ & Spread $6 - 4 = 2 \le 3$ (no shrink) & \texttt{max}: $[0, 2]$\newline \texttt{min}: $[1, 2]$ & $[0 \dots 2]$\newline $\text{best} = \mathbf{3}$ \\
+$3$ & $1$ & \texttt{max}: $[0, 2, 3]$\newline \texttt{min}: $[3]$ & \textbf{Iter 1}: $\texttt{left} \to 1$, pop $0$ from \texttt{max} ($5 - 1 = 4 > 3$)\newline \textbf{Iter 2}: $\texttt{left} \to 2$, no front $< 2$ ($5 - 1 = 4 > 3$)\newline \textbf{Iter 3}: $\texttt{left} \to 3$, pop $2$ from \texttt{max} ($1 - 1 = 0 \le 3$) & \texttt{max}: $[3]$\newline \texttt{min}: $[3]$ & $[3 \dots 3]$\newline $\text{best} = \mathbf{3}$ \\
+$4$ & $7$ & \texttt{max}: $[4]$\newline \texttt{min}: $[3, 4]$ & \textbf{Iter 1}: $\texttt{left} \to 4$, pop $3$ from \texttt{min} ($7 - 7 = 0 \le 3$) & \texttt{max}: $[4]$\newline \texttt{min}: $[4]$ & $[4 \dots 4]$\newline $\text{best} = \mathbf{3}$ \\
+\arrayrulecolor{primaryblue}\bottomrule[1.2pt]
+\end{tabularx}
+\endgroup
+\end{center}
+
+Look back at $r = 3$: after the first shrink popped index $0$ ($6$), the spread dropped from $5$ to $4$---still above $L = 3$! A single \texttt{if} would have stopped too early; Section~5.10's \texttt{while} loop keeps advancing \texttt{left} until both deques reflect the valid window $[3 \dots 3]$. Longest stable burst length $= \mathbf{3}$ (subarray $[6, 4, 5]$).
 
 \subsection{Prefix Sums + Monotonic Deque: Handling Negative Numbers}
 \label{sec:m11_prefix_deque}
@@ -1487,8 +1501,8 @@ Figure~\ref{fig:m11_prefix_deque} illustrates both eviction rules geometrically 
 \label{fig:m11_prefix_deque}
 \end{figure}
 
-\textbf{Bonus Variant --- Bounded-Length $[A, B]$ Maximum Subarray Sum:}
-The exact same prefix-deque insight maximizes $P[r] - P[l]$ subject to $A \le r - l \le B$ in $O(N)$ time! As $r$ advances from $A$ to $N$, push eligible start $l = r - A$ into an increasing prefix-sum deque (popping back while $P[\text{back}] \ge P[r - A]$), expire any front index $< r - B$, and take $\max(P[r] - P[\texttt{dq.front()}])$.
+\textbf{Bonus Variant --- Bounded-Length $[L_{\min}, L_{\max}]$ Maximum Subarray Sum:}
+The exact same prefix-deque insight maximizes $P[r] - P[l]$ subject to $L_{\min} \le r - l \le L_{\max}$ in $O(N)$ time! As $r$ advances from $L_{\min}$ to $N$, push eligible start $l = r - L_{\min}$ into an increasing prefix-sum deque (popping back while $P[\text{back}] \ge P[r - L_{\min}]$), expire any front index $< r - L_{\max}$, and take $\max(P[r] - P[\texttt{dq.front()}])$.
 
 \subsection{Monotonic Queue Optimization for Sliding-Window DP}
 \label{sec:m11_dp_opt}
@@ -1517,21 +1531,43 @@ Total DP time collapses from $O(NK)$ down to $O(N)$!
 \end{itemize}
 Cheapest path to stone $4$ costs $\mathbf{5}$ ($0 \to 2 \to 4$).
 
+More generally, monotonic queue optimization accelerates \emph{any} \textbf{separable} sliding-window DP recurrence of the form
+$$dp[i] = c(i) + \min_{\max(0,\, i - K) \le j < i} f(j),$$
+where $c(i)$ depends solely on the current index $i$ and $f(j)$ depends solely on the predecessor $j$. Because $c(i)$ sits outside the minimum, the deque stores candidate indices $j$ ordered strictly by $f(j)$ alone: for example, $dp[i] = \min_j (dp[j] + a[i] - b[j])$ separates cleanly into $c(i) = a[i]$ and $f(j) = dp[j] - b[j]$, so the deque orders candidates by $dp[j] - b[j]$.
+
+\breaksbeat If a transition mixes $i$ and $j$ inside a coupled cross-term such as $dp[j] + i \cdot b[j]$, static dominance collapses! For example, comparing $j = 0$ ($dp[0] = 0, b[0] = 3$) against $j = 1$ ($dp[1] = 5, b[1] = 1$) gives $0 + 2 \cdot 3 = 6 < 5 + 2 \cdot 1 = 7$ at $i = 2$ ($j = 0$ wins), yet $0 + 3 \cdot 3 = 9 > 5 + 3 \cdot 1 = 8$ at $i = 3$ ($j = 1$ wins)---both satisfying $j < i$. Because the winner flips as $i$ grows, you cannot discard candidates using a single $j$-only score---reach for the \textbf{Convex Hull Trick} instead.
+
 \subsection{Structural Unification: The Linear-Time Min-Cartesian Tree}
 \label{sec:m11_cartesian}
 \idxterm{Cartesian Tree}
 
-Step back for one minute and admire the deep structure uniting PSE/NSE, Histograms, Subarray Minimums, Trees (\modlink{m15}{Module~15}), and Range Minimum Queries (\modlink{m16}{Module~16}).
+Step back for one minute and admire the deep structure uniting PSE/NSE, Histograms, Subarray Minimums, Trees (\modlink{m15}{Module~15}), and \textbf{Range Minimum Queries} (\textbf{RMQ}---asking for the minimum value on any arbitrary index range $[l, r]$, covered in \modlink{m16}{Module~16}).
 
 A \textbf{min-Cartesian tree} of an array $A[0 \dots N-1]$ is the binary tree satisfying two properties simultaneously:
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
-    \item \textbf{In-order traversal} visits indices $0, 1, \dots, N - 1$ in original left-to-right array order.
+    \item \textbf{In-order traversal} (visiting left subtree $\to$ current node $\to$ right subtree) visits indices $0, 1, \dots, N - 1$ in original left-to-right array order.
     \item \textbf{Min-heap property}: every parent satisfies $A[\text{parent}] \le A[\text{child}]$.
 \end{enumerate}
 
-Here is the remarkable structural payoff: as you scan $A$ left-to-right with an increasing monotonic stack (popping \texttt{>=} to match our asymmetric $(\text{PLE}, \text{NLE})$ convention), \textbf{the active monotonic stack is literally the tree's right spine}---from the tree root at the stack base up to the rightmost node at the stack top!
+Here is the remarkable structural payoff: as you scan $A$ left-to-right with an increasing monotonic stack (popping \texttt{>=} to match our asymmetric $(\text{PLE}, \text{NLE})$ convention), \textbf{the active monotonic stack is literally the tree's right spine}---the chain of right-child links descending from the tree root at the stack base down to the rightmost node at the stack top!
 
-Whenever incoming index $i$ pops a chain of larger-or-equal nodes off the spine, the \textbf{last popped node} becomes $i$'s \textbf{left child}, and the surviving stack top becomes $i$'s \textbf{parent} (attaching $i$ as its new \textbf{right child}). Because every node $i$ sits directly above all elements inside its subtree, that subtree covers the exact open interval $(\text{PLE}[i], \text{NLE}[i])$---meaning the Histogram width, Subarray Minimum domain, and Range Minimum Query LCA structure are all views of the \emph{exact same tree}, built in $O(N)$ time! Figure~\ref{fig:m11_cartesian_spine} shows this equivalence on $A = [3, 1, 5, 2, 4]$.
+Whenever incoming index $i$ pops a chain of larger-or-equal nodes off the spine, track the final node popped in \texttt{last\_popped}. Attach \texttt{last\_popped} as $i$'s \textbf{left child}, and attach $i$ as the new \textbf{right child} of the surviving stack top (if any), exactly as coded in Section~5.13.
+
+\examplebeat Walk through all five steps on $A = [3, 1, 5, 2, 4]$ (pictured in Figure~\ref{fig:m11_cartesian_spine}), tracking \texttt{stack}, \texttt{last\_popped}, and every parent/child link:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item $i = 0$ ($3$): stack empty, \texttt{last\_popped = -1}; push $0$. \texttt{stack = [0]}.
+    \item $i = 1$ ($1$): pop $0$ ($3 \ge 1$) $\implies$ \texttt{last\_popped = 0}. Stack empty ($\texttt{parent[1]} = -1$); hang $\texttt{left[1]} = 0$ ($\texttt{parent[0]} = 1$). Push $1$. \texttt{stack = [1]}.
+    \item $i = 2$ ($5$): $1 \not\ge 5$ (no pop, \texttt{last\_popped = -1}); surviving top $1$ adopts $\texttt{right[1]} = 2$ ($\texttt{parent[2]} = 1$). Push $2$. \texttt{stack = [1, 2]}.
+    \item $i = 3$ ($2$): pop $2$ ($5 \ge 2$) $\implies$ \texttt{last\_popped = 2}; stop at $1$ ($1 < 2$). Surviving top $1$ re-points $\texttt{right[1]} = 3$ ($\texttt{parent[3]} = 1$), and $3$ adopts $\texttt{left[3]} = 2$ ($\texttt{parent[2]} = 3$). Push $3$. \texttt{stack = [1, 3]}.
+    \item $i = 4$ ($4$): $2 \not\ge 4$ (no pop); surviving top $3$ adopts $\texttt{right[3]} = 4$ ($\texttt{parent[4]} = 3$). Push $4$. \texttt{stack = [1, 3, 4]}.
+\end{enumerate}
+At the end of the pass, \texttt{tree.root = stack.front() = 1}, yielding \texttt{parent = [1, -1, 3, 1, 3]}, \texttt{left = [-1, 0, -1, 2, -1]}, and \texttt{right = [-1, 3, -1, 4, -1]}.
+
+Pause and ask two quick ``wait---why?'' questions that make Section~5.13 feel completely inevitable. First, \emph{why does re-hanging only \texttt{last\_popped} preserve an entire multi-node popped chain intact as $i$'s left child?} Because every popped node sat consecutively along the right spine below \texttt{last\_popped} (already wired together via \texttt{right} pointers, with all of their own left subtrees attached), and every node in that chain has index $< i$ and value $\ge A[i]$. Re-pointing a single link \texttt{left[i] = last\_popped} swings the entire chain beneath $i$ in $O(1)$ time without breaking either in-order indexing or the min-heap rule!
+
+Second, \emph{why is \texttt{stack.front()} always the tree root?} Because \texttt{stack[0]} is only ever displaced when an incoming element $i$ is $\le A[\texttt{stack[0]}]$, which pops the entire stack, sets \texttt{left[i]} to the old root, and installs $i$ as the new \texttt{stack[0]} with \texttt{parent[i] = -1}. No later element ever assigns a parent to the final survivor at \texttt{stack.front()}, so it is guaranteed to be the global root.
+
+Because every node $i$ sits directly above every element in its subtree, that subtree spans the exact open interval $(\text{PLE}[i], \text{NLE}[i])$---and the \textbf{Lowest Common Ancestor} (\textbf{LCA}, the deepest shared ancestor of two tree nodes) of indices $l$ and $r$ answers $\text{RMQ}(l, r)$! On distinct arrays like $A = [3, 1, 5, 2, 4]$ this interval coincides with $(\text{PSE}[i], \text{NSE}[i])$, whereas on duplicate arrays like $A = [2, 1, 2, 1]$, popping on \texttt{>=} at $i = 3$ pops the chain $2$ then $1$ and hangs \texttt{last\_popped = 1} (carrying both its left child $0$ and right child $2$ intact!) as \texttt{left[3]}, so node $1$'s subtree is $\{0, 1, 2\} = (-1, 3) = (\text{PLE}[1], \text{NLE}[1])$.
 
 \begin{figure}[htbp]
 \centering
@@ -1556,9 +1592,9 @@ Whenever incoming index $i$ pops a chain of larger-or-equal nodes off the spine,
         \node[above, font=\tiny\ttfamily, text=codegray] at (\x, 5.14) {[\i]};
     }
 
-    % Subtree span highlight around node 3's subtree {2, 3, 4} = (PSE[3], NSE[3]) = (1, 5)
+    % Subtree span highlight around node 3's subtree {2, 3, 4} = (PLE[3], NLE[3]) = (1, 5)
     \draw[draw=accentteal, fill=accentteal!6, thick, dashed, rounded corners=5pt] (3.32, 0.08) rectangle (8.08, 2.52);
-    \node[anchor=north, font=\tiny\bfseries, text=accentteal] at (5.70, -0.04) {Subtree of idx $3$: $\{2, 3, 4\} = (\text{PSE}[3], \text{NSE}[3]) = (1, 5)$};
+    \node[anchor=north, font=\tiny\bfseries, text=accentteal] at (5.70, -0.04) {Subtree of idx $3$: $\{2, 3, 4\} = (\text{PLE}[3], \text{NLE}[3]) = (1, 5)$};
 
     % Tree nodes (inorder x matches array column!)
     \node[tspine] (N1) at (2.5, 3.38) {idx $1$\\val $\mathbf{1}$};
@@ -1606,10 +1642,10 @@ Whenever incoming index $i$ pops a chain of larger-or-equal nodes off the spine,
         \textbf{Linear-Time Construction ($O(N)$):}\\
         $\bullet$ \textbf{Popped chain:} last popped node becomes the \textbf{left child} of incoming $i$ (e.g., $0$ under $1$, $2$ under $3$).\\[2pt]
         $\bullet$ \textbf{Surviving top:} becomes the \textbf{parent} of $i$, attaching $i$ as its new \textbf{right child}.\\[2pt]
-        $\bullet$ \textbf{Interval duality:} every node $i$'s subtree covers $(\text{PSE}[i], \text{NSE}[i])$---unifying histograms, subarray mins, and RMQ.
+        $\bullet$ \textbf{Interval duality:} every node $i$'s subtree covers $(\text{PLE}[i], \text{NLE}[i])$---unifying histograms, subarray mins, and RMQ.
     };
 \end{tikzpicture}
-\caption{Min-Cartesian tree for $A = [3, 1, 5, 2, 4]$ aligned with array indices. Highlighted in blue, the increasing monotonic stack $[1(\text{val }1),\, 3(\text{val }2),\, 4(\text{val }4)]$ is literally the tree's right spine, and every node $i$'s subtree spans its exact open interval $(\text{PSE}[i], \text{NSE}[i])$.}
+\caption{Min-Cartesian tree for $A = [3, 1, 5, 2, 4]$ aligned with array indices. Highlighted in blue, the increasing monotonic stack $[1(\text{val }1),\, 3(\text{val }2),\, 4(\text{val }4)]$ is literally the tree's right spine, and every node $i$'s subtree spans its exact open interval $(\text{PLE}[i], \text{NLE}[i])$.}
 \label{fig:m11_cartesian_spine}
 \end{figure}
 
@@ -2539,7 +2575,7 @@ Largest Histogram Rectangle & $O(N)$ & $O(N)$ & Widest axis-aligned rectangle bo
 Maximal All-1s Matrix Rectangle & $O(RC)$ & $O(C)$ aux. & Largest obstacle-free rectangle in an $R \times C$ binary grid. \\
 Trapping Rain Water (Basin Layers) & $O(N)$ & $O(N)$ & Total water held horizontally between taller enclosing walls. \\
 Subarray Extremum Contributions & $O(N)$ & $O(N)$ & Summing $\min(B)$ or $\max(B)$ across all $\binom{N+1}{2}$ subarrays. \\
-Guarded Lexicographical Stack & $O(N)$ & $O(N)$ & Remove $K$ digits, or smallest distinct subsequence ($O(|\Sigma|)$ aux.). \\
+Guarded Lexicographical Stack & $O(N)$ & $O(N)$ & Remove $K$ digits, or smallest distinct subsequence ($O(|\Sigma|)$ aux., where $|\Sigma|$ is alphabet size, e.g., $26$). \\
 Fixed Sliding Window Extremum & $O(N)$ & $O(K)$ aux.\newline $O(N{-}K{+}1)$ out & Running min or max over every consecutive $K$-element slice. \\
 Dual-Deque Variable Window & $O(N)$ & $O(N)$ & Longest subarray maintaining $\max - \min \le L$. \\
 Prefix Sums + Monotonic Deque & $O(N)$ & $O(N)$ & Shortest subarray with sum $\ge S$ when negative values exist. \\
@@ -2564,11 +2600,13 @@ Window DP \& Min-Cartesian Tree & $O(N)$ & $O(N)$ & Accelerating $O(NK)$ window 
     \item \textbf{Amortized $O(1)$}: Even if one step triggers a burst of pops, charging pushes and pops per element proves total work across $N$ steps is $O(N)$, averaging constant work per step.
     \item \textbf{Potential Function}: A non-negative accounting measure ($\Phi$, here the number of saved Coin-2 tokens on the stack or deque) that absorbs bursts of pops to prove linear total runtime.
     \item \textbf{Symmetry Breaking}: Pairing a strict comparison ($<$) on one boundary with a non-strict comparison ($\le$) on the opposite boundary so tied subarrays belong to one unique owner (rightmost or leftmost extremum).
+    \item \textbf{Bijection}: An exact one-to-one pairing between two sets with zero overlaps and zero leftovers, guaranteeing both sets have the same size.
     \item \textbf{Sentinel}: A boundary guard (such as virtual index $i == N$) that flushes remaining stacked elements cleanly at the end of a scan without duplicate post-loop code.
     \item \textbf{Lexicographical Order}: Dictionary (left-to-right) comparison where the first differing position decides which string or digit sequence is smaller.
     \item \textbf{Sliding Window}: A contiguous subarray $[l, r]$ (either fixed width $K$ or variable width) whose endpoints advance monotonically across an array.
     \item \textbf{Horizontal Basin Layering}: Summing trapped water in horizontal strips bounded by left wall $L = \text{new\_top}$, right wall $R = i$, and popped valley floor \texttt{mid}.
     \item \textbf{Cartesian Tree}: A binary tree on an array whose in-order traversal recovers indices $0 \dots N - 1$ and whose nodes obey the heap property; its right spine is literally the active monotonic stack.
+    \item \textbf{RMQ (Range Minimum Query) \& LCA (Lowest Common Ancestor)}: RMQ asks for the minimum value on an arbitrary index range $[l, r]$; LCA is the deepest node in a tree that is an ancestor of both $l$ and $r$ (in a min-Cartesian tree, $\text{LCA}(l, r)$ answers $\text{RMQ}(l, r)$).
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
@@ -2584,6 +2622,8 @@ Window DP \& Min-Cartesian Tree & $O(N)$ & $O(N)$ & Accelerating $O(NK)$ window 
     \item $\text{NSE}, \text{PSE}$: Next Smaller Element and Previous Smaller Element (strictly $<$).
     \item $\text{PLE}, \text{NLE}$: Previous Less Element (strict $<$, $\equiv \text{PSE}$) and Next Less or Equal Element (non-strict $\le$) for duplicate symmetry breaking.
     \item $\text{left}_i, \text{right}_i, \text{count}_i$: Subarray start choices ($i - \text{PLE}[i]$), end choices ($\text{NLE}[i] - i$), and total owned subarrays ($\text{left}_i \times \text{right}_i$).
+    \item $\arg\min_{k \in S} f(k)$: The index (or set of indices) $k \in S$ attaining the minimum value of $f(k)$, rather than the minimum value itself.
+    \item $|\Sigma|$: Alphabet size---the number of distinct symbols available (e.g., $|\Sigma| = 26$ for lowercase English letters \texttt{'a'}--\texttt{'z'}).
     \item $\Phi,\; \Delta\Phi$: Potential function ($|\text{stack}|$ or $|\text{deque}|$) and its single-step change $\Phi_{\text{after}} - \Phi_{\text{before}}$.
     \item $\text{MOD}$: Prime modulus ($10^9 + 7$) used to keep huge contribution sums inside 64-bit integers.
     \item $<, >$ vs.\ $\le, \ge$: Strict inequalities (exclude ties) versus non-strict inequalities (include ties).
@@ -2738,7 +2778,7 @@ You want the longest contiguous subarray whose spread $\max - \min$ stays within
     \trapnote{Assuming circular traversal is just ``loop to $2n$ and mod everything''---only first-pass indices should ever enter the waiting stack.}
 
     \item \label{sol:ex11}\textbf{Exercise 11 (Twist) --- Sum of Subarray Ranges on $A = [1, 3, 2]$:}
-    \textbf{(1)} Split the sum of differences into two independent sums: $\sum(\max(B) - \min(B)) = \sum \max(B) - \sum \min(B)$. Best UB-free approach: compute $\sum \max(B)$ directly by flipping the two stack comparisons to strict Previous Greater ($>$) and non-strict Next Greater-or-Equal ($\ge$), or widen elements to \texttt{std::int64\_t} \emph{before} negating (never negate a 32-bit \texttt{int} directly because \texttt{-INT\_MIN} overflows!). Concrete sign identity: $\max(1, 3, 2) = 3 = -\min(-1, -3, -2)$; under modulo $\text{MOD}$, normalize $-(\text{MOD} - 15) - 10 \equiv 5 \pmod{\text{MOD}}$.
+    \textbf{(1)} Split the sum of differences into two independent sums: $\sum(\max(B) - \min(B)) = \sum \max(B) - \sum \min(B)$. Best UB-free approach: compute $\sum \max(B)$ directly by flipping the two stack comparisons to strict Previous Greater ($>$) and non-strict Next Greater-or-Equal ($\ge$), or widen elements to \texttt{std::int64\_t} \emph{before} negating (never negate a 32-bit \texttt{int} directly because \texttt{-INT\_MIN} overflows!). Concrete sign identity: $\max(1, 3, 2) = 3 = -\min(-1, -3, -2)$; running \texttt{sum\_subarray\_mins} on the negated array $[-1, -3, -2]$ returns the normalized residue $\text{MOD} - 15 \equiv -15 \pmod{\text{MOD}}$, so negating and normalizing yields $-(\text{MOD} - 15) - 10 \equiv 15 - 10 = 5 \pmod{\text{MOD}}$.
     \textbf{(2)} $\sum \min = 1(3) + 3(1) + 2(2) = 10$; $\sum \max = 1(1) + 3(4) + 2(1) = 15$; answer $= 15 - 10 = \mathbf{5}$.
     \trapnote{Negating 32-bit \texttt{int} values in place (UB on \texttt{INT\_MIN}) or trying to maintain both $\max$ and $\min$ inside one stack.}
 
