@@ -674,6 +674,16 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"maximum courses / jobs before deadlines"` / `"minimum highway refueling stops"` $\to$ Regret-Heap ("Undo Button") Greedy (sort by deadline + max-heap eviction when over budget, $O(N \log N)$, `\modlink{m10}{Mod.~10}` + `\modlink{m14}{Mod.~14}`).
   - `"minimize weighted completion time sum(w_i C_i)"` / `"minimize max lateness"` / `"largest concatenated integer"` / `"minimum initial disk/energy buffer"` $\to$ Adjacent-Swap Comparator Derivation (Smith's Rule $w_a t_b > w_b t_a$, EDF, `a + b > b + a`, descending $r_i - c_i$, $O(N \log N)$, `\modlink{m10}{Mod.~10}`).
   - `"higher rating than left or right neighbor must receive more"` $\to$ Two-Pass Bidirectional Local Greedy (forward + backward `std::max` passes, $O(N)$, `\modlink{m10}{Mod.~10}`).
+- *(From E3.5 `11.monotonic_stacks_and_queues.tex`):* Add symptom rows, complexity updates & False-Friends notes routing to `\modlink{m11}{Mod.~11}`:
+  - `"puddle / trapped water volume between uneven elevation bars"` $\to$ Decreasing Monotonic Stack Horizontal Basin Layering (`(min(H[L], H[R]) - H[mid]) * (R - L - 1)`, $O(N)$, `\modlink{m11}{Mod.~11}`).
+  - `"largest all-1s / clear rectangle inside an R x C binary grid"` $\to$ 2D Binary Matrix $\to$ Histogram Reduction (rolling column heights + 1D histogram solver, $O(RC)$ time / $O(C)$ aux., `\modlink{m11}{Mod.~11}`).
+  - `"lexicographically smallest subsequence keeping every distinct character once"` $\to$ Availability-Guarded Lexicographical Monotonic Stack (`last_pos[top] > i` + `in_stack`, $O(N)$, `\modlink{m11}{Mod.~11}`).
+  - `"circular next greater/smaller"` / `"online stock span"` / `"duplicate-safe visible people in line"` $\to$ Circular `$2N$` Unrolling (`if (i < n)` push guard) / Online PGE Stack / Duplicate-Safe R-to-L Stack (`pop <`, `+1` blocker, `pop ==`), $O(N)$ (`\modlink{m11}{Mod.~11}`).
+  - `"longest subarray with max - min <= L"` $\to$ Dual Monotonic Deques (`max_dq` + `min_dq`) + Two Pointers ($O(N)$, `\modlink{m11}{Mod.~11}` + `\modlink{m13}{Mod.~13}`).
+  - `"shortest subarray with sum >= S allowing negative numbers"` / `"max subarray sum with length in [A, B]"` $\to$ 64-bit Prefix Sums + Increasing Monotonic Deque ($O(N)$, `\modlink{m11}{Mod.~11}`, contrasting plain two pointers in `\modlink{m13}{Mod.~13}`).
+  - `"DP recurrence dp[i] = c(i) + min/max over trailing window [i - K, i - 1]"` $\to$ Monotonic Queue DP Optimization ($O(NK) \to O(N)$, $O(K)$ aux., `\modlink{m11}{Mod.~11}` + `\modlink{m06}{Mod.~06}`).
+  - `"build min/max Cartesian tree (in-order = array order, heap property) in O(N)"` $\to$ Increasing Monotonic Stack Right-Spine Builder ($O(N)$, `\modlink{m11}{Mod.~11}`, bridging `\modlink{m15}{Mod.~15}` / `\modlink{m16}{Mod.~16}`).
+  - False-Friends Table: distinguish sliding-window min/max (`\modlink{m11}{Mod.~11}`) from sliding-window $K$-th largest/median (`\modlink{m14}{Mod.~14}` / `\modlink{m15}{Mod.~15}`) and 2nd-greater element to the right.
 
 ---
 
