@@ -148,4 +148,5 @@ pdflatex <filename>.tex
 - [4. Largest Palindrome Product](./ProjectEuler/4.largest_palindrome_product)
 - [5. Smallest Multiple](./ProjectEuler/5.smallest_multiple)
 - [6. Sum Square Difference](./ProjectEuler/6.sum_square_difference)
+- [7. 10001st Prime](./ProjectEuler/7.10_001st_prime)
 
