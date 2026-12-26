@@ -1,0 +1,598 @@
+% ============================================================================
+% Stage-3A Verified C++23 Listings for Module 13 Section 5
+% All 5 standalone listings verified with:
+%   g++ -std=c++23 -Wall -Wextra -Werror -Wpedantic -fsyntax-only
+%   and ASan+UBSan unit + randomized differential fuzz testing.
+% Strictly ASCII-only, zero `using namespace std;`, portable C++23.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Subsection 5.1: Opposite-Direction Converging Pointers
+% Signatures:
+%   std::vector<std::array<int, 3>> three_sum_zero(std::vector<int> nums)
+%   std::int64_t max_water_area(std::span<const int> height) noexcept
+%   std::int64_t trap_rain_water(std::span<const int> height) noexcept
+% Preconditions & Invariants:
+%   - three_sum_zero: takes a working copy (O(N) copy + O(log N) sort stack);
+%     uses 64-bit sum; skips duplicate anchors/pairs; general target T early
+%     stop is static_cast<std::int64_t>(nums[i]) * 3 > T.
+%   - max_water_area: height[i] >= 0; discards shorter wall each step.
+%   - trap_rain_water: height[i] >= 0; maintains left_max = max(height[0..left])
+%     and right_max = max(height[right..n-1]); when left_max <= right_max,
+%     column `left` traps exactly left_max - height[left] in O(1) space.
+% [PROSE BRIDGE PLACEHOLDER for prose-writer]
+% ----------------------------------------------------------------------------
+\subsection{Opposite-Direction Converging Pointers}
+
+\begin{lstlisting}[caption={Three-Sum (with duplicate skipping), Container With Most Water, and $O(1)$-space Trapping Rain Water.}]
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::vector<std::array<int, 3>>
+three_sum_zero(std::vector<int> nums) {
+    std::vector<std::array<int, 3>> result;
+    const std::size_t n = nums.size();
+    if (n < 3) return result;
+
+    std::ranges::sort(nums);
+
+    for (std::size_t i = 0; i + 2 < n; ++i) {
+        // Sorted: for general target T, use:
+        //   if (static_cast<std::int64_t>(nums[i]) * 3 > T) break;
+        if (nums[i] > 0) break;
+        if (i > 0 && nums[i] == nums[i - 1]) continue;
+
+        std::size_t left = i + 1;
+        std::size_t right = n - 1;
+        while (left < right) {
+            const std::int64_t sum = static_cast<std::int64_t>(nums[i])
+                                   + nums[left] + nums[right];
+            if (sum == 0) {
+                result.push_back({nums[i], nums[left], nums[right]});
+                ++left;
+                --right;
+                while (left < right && nums[left] == nums[left - 1]) ++left;
+                while (left < right && nums[right] == nums[right + 1]) --right;
+            } else if (sum < 0) {
+                ++left;
+            } else {
+                --right;
+            }
+        }
+    }
+    return result;
+}
+
+[[nodiscard]] std::int64_t
+max_water_area(std::span<const int> height) noexcept {
+    // Precondition: height[i] >= 0 for all i
+    if (height.size() < 2) return 0;
+
+    std::size_t left = 0;
+    std::size_t right = height.size() - 1;
+    std::int64_t best = 0;
+
+    while (left < right) {
+        const std::int64_t width = static_cast<std::int64_t>(right - left);
+        const std::int64_t h = std::min(height[left], height[right]);
+        best = std::max(best, width * h);
+
+        if (height[left] <= height[right]) {
+            ++left;
+        } else {
+            --right;
+        }
+    }
+    return best;
+}
+
+[[nodiscard]] std::int64_t
+trap_rain_water(std::span<const int> height) noexcept {
+    // Precondition: height[i] >= 0 for all i
+    if (height.size() < 3) return 0;
+
+    std::size_t left = 0;
+    std::size_t right = height.size() - 1;
+    std::int64_t left_max = height[left];
+    std::int64_t right_max = height[right];
+    std::int64_t water = 0;
+
+    while (left < right) {
+        left_max = std::max<std::int64_t>(left_max, height[left]);
+        right_max = std::max<std::int64_t>(right_max, height[right]);
+        if (left_max <= right_max) {
+            water += left_max - height[left];
+            ++left;
+        } else {
+            water += right_max - height[right];
+            --right;
+        }
+    }
+    return water;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Subsection 5.2: Fast/Slow and Two-Sequence Pointers
+% Signatures:
+%   std::size_t deduplicate_at_most_k(std::span<int> sorted_nums, std::size_t k) noexcept
+%   void dutch_national_flag(std::span<int> a, int pivot) noexcept
+%   struct CycleInfo { std::size_t entry; std::size_t mu; std::size_t lambda; };
+%   std::optional<CycleInfo> find_cycle_info(std::span<const std::size_t> next_node, std::size_t start = 0) noexcept
+%   std::optional<std::size_t> advance_k_steps(std::span<const std::size_t> next_node, std::size_t start, std::uint64_t k) noexcept
+%   std::vector<std::pair<std::int64_t, std::int64_t>> intersect_sorted_intervals(
+%       std::span<const std::pair<std::int64_t, std::int64_t>> a,
+%       std::span<const std::pair<std::int64_t, std::int64_t>> b)
+%   bool is_subsequence(std::string_view needle, std::string_view haystack) noexcept
+% Preconditions & Invariants:
+%   - deduplicate_at_most_k: sorted_nums is non-decreasing; k == 0 returns 0;
+%     valid prefix is sorted_nums.first(write).
+%   - dutch_national_flag: half-open right boundary high = a.size() prevents
+%     std::size_t underflow on all->pivot inputs (e.g., [2, 2, 2]).
+%     Invariant: [0, low) < pivot, [low, mid) == pivot,
+%                [mid, high) unclassified, [high, n) > pivot.
+%   - find_cycle_info: out-of-range next_node[u] >= n marks termination;
+%     runs Phase 1 (collision), Phase 2 (entry & mu), Phase 3 (period lambda).
+%   - advance_k_steps: handles k = 0, acyclic paths (O(L)), k < mu, and
+%     k >= mu via entry + (k - mu) % lambda in O(mu + lambda) for k up to 2^64-1.
+%   - intersect_sorted_intervals: a and b each hold sorted, pairwise-disjoint
+%     closed intervals [lo, hi]; advances whichever interval finishes earlier.
+%   - is_subsequence: O(|needle| + |haystack|) scan.
+% [PROSE BRIDGE PLACEHOLDER for prose-writer]
+% ----------------------------------------------------------------------------
+\subsection{Fast/Slow and Two-Sequence Pointers}
+
+\begin{lstlisting}[caption={In-place deduplication, Dutch National Flag, Floyd's cycle metrics + $K$-step jump, and two-sequence scans.}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+[[nodiscard]] std::size_t
+deduplicate_at_most_k(std::span<int> sorted_nums, std::size_t k) noexcept {
+    // Precondition: sorted_nums is sorted in non-decreasing order
+    if (k == 0) return 0;
+    std::size_t write = 0;
+    for (const int x : sorted_nums) {
+        if (write < k || x != sorted_nums[write - k]) {
+            sorted_nums[write++] = x;
+        }
+    }
+    return write;  // Valid prefix is sorted_nums.first(write)
+}
+
+void dutch_national_flag(std::span<int> a, int pivot) noexcept {
+    // Half-open right boundary high = a.size() prevents unsigned underflow
+    // when every element exceeds pivot (e.g., [2, 2, 2] with pivot 1).
+    // Invariant: [0, low) < pivot, [low, mid) == pivot,
+    //            [mid, high) unclassified, [high, n) > pivot.
+    std::size_t low = 0;
+    std::size_t mid = 0;
+    std::size_t high = a.size();
+
+    while (mid < high) {
+        if (a[mid] < pivot) {
+            std::swap(a[low++], a[mid++]);
+        } else if (a[mid] == pivot) {
+            ++mid;
+        } else {
+            // Do not advance mid: the element swapped from --high is unseen
+            std::swap(a[mid], a[--high]);
+        }
+    }
+}
+
+struct CycleInfo {
+    std::size_t entry;   // First node of the cycle
+    std::size_t mu;      // Tail length (steps from start to entry)
+    std::size_t lambda;  // Cycle period length (>= 1)
+};
+
+[[nodiscard]] std::optional<CycleInfo>
+find_cycle_info(std::span<const std::size_t> next_node,
+                std::size_t start = 0) noexcept {
+    const std::size_t n = next_node.size();
+    if (start >= n) return std::nullopt;
+
+    auto step = [&](std::size_t u) noexcept -> std::optional<std::size_t> {
+        const std::size_t v = next_node[u];
+        return (v < n) ? std::optional<std::size_t>{v} : std::nullopt;
+    };
+
+    std::size_t slow = start;
+    std::size_t fast = start;
+
+    // Phase 1: Advance slow by 1 and fast by 2 until collision or exit
+    while (true) {
+        const auto s1 = step(slow);
+        const auto f1 = step(fast);
+        if (!s1 || !f1) return std::nullopt;
+        const auto f2 = step(*f1);
+        if (!f2) return std::nullopt;
+
+        slow = *s1;
+        fast = *f2;
+        if (slow == fast) break;
+    }
+
+    // Phase 2: Reset p1 to start; both walk at speed 1 to locate entry and mu
+    std::size_t p1 = start;
+    std::size_t p2 = slow;
+    std::size_t mu = 0;
+    while (p1 != p2) {
+        p1 = next_node[p1];
+        p2 = next_node[p2];
+        ++mu;
+    }
+
+    // Phase 3: Freeze p1 at entry and walk one full revolution to measure lambda
+    std::size_t lambda = 1;
+    for (std::size_t cur = next_node[p1]; cur != p1; cur = next_node[cur]) {
+        ++lambda;
+    }
+    return CycleInfo{p1, mu, lambda};
+}
+
+[[nodiscard]] std::optional<std::size_t>
+advance_k_steps(std::span<const std::size_t> next_node,
+                std::size_t start,
+                std::uint64_t k) noexcept {
+    const std::size_t n = next_node.size();
+    if (start >= n) return std::nullopt;
+    if (k == 0) return start;
+
+    const auto info = find_cycle_info(next_node, start);
+    if (!info) {
+        // Acyclic path: terminates in at most n steps even if k is huge
+        std::size_t cur = start;
+        for (std::uint64_t s = 0; s < k; ++s) {
+            cur = next_node[cur];
+            if (cur >= n) return std::nullopt;
+        }
+        return cur;
+    }
+
+    const auto mu64 = static_cast<std::uint64_t>(info->mu);
+    if (k < mu64) {
+        std::size_t cur = start;
+        for (std::uint64_t s = 0; s < k; ++s) cur = next_node[cur];
+        return cur;
+    }
+
+    const std::uint64_t rem =
+        (k - mu64) % static_cast<std::uint64_t>(info->lambda);
+    std::size_t cur = info->entry;
+    for (std::uint64_t s = 0; s < rem; ++s) cur = next_node[cur];
+    return cur;
+}
+
+[[nodiscard]] std::vector<std::pair<std::int64_t, std::int64_t>>
+intersect_sorted_intervals(
+    std::span<const std::pair<std::int64_t, std::int64_t>> a,
+    std::span<const std::pair<std::int64_t, std::int64_t>> b) {
+    // Precondition: a and b each contain sorted, pairwise-disjoint [lo, hi]
+    std::vector<std::pair<std::int64_t, std::int64_t>> out;
+    std::size_t i = 0;
+    std::size_t j = 0;
+
+    while (i < a.size() && j < b.size()) {
+        const std::int64_t lo = std::max(a[i].first, b[j].first);
+        const std::int64_t hi = std::min(a[i].second, b[j].second);
+        if (lo <= hi) {
+            out.emplace_back(lo, hi);
+        }
+        if (a[i].second < b[j].second) {
+            ++i;
+        } else {
+            ++j;
+        }
+    }
+    return out;
+}
+
+[[nodiscard]] bool
+is_subsequence(std::string_view needle, std::string_view haystack) noexcept {
+    std::size_t i = 0;
+    for (const char ch : haystack) {
+        if (i == needle.size()) return true;
+        if (ch == needle[i]) ++i;
+    }
+    return i == needle.size();
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Subsection 5.3: Fixed-Size Sliding Window (Max Sum and O(1)-Step Anagrams)
+% Signatures:
+%   std::optional<std::int64_t> max_sum_window_k(std::span<const int> nums, std::size_t k) noexcept
+%   std::vector<std::size_t> find_anagram_starts(std::string_view text, std::string_view pattern)
+% Preconditions & Invariants:
+%   - max_sum_window_k: works with negative values; returns std::nullopt on
+%     k == 0 or k > nums.size(); uses 64-bit accumulator.
+%   - find_anagram_starts: uses 256-entry std::array<std::ptrdiff_t, 256>
+%     indexed by static_cast<unsigned char>(ch) and std::ptrdiff_t nonzero
+%     (safe on all byte values, uppercase, digits, spaces, and negative char).
+% [PROSE BRIDGE PLACEHOLDER for prose-writer]
+% ----------------------------------------------------------------------------
+\subsection{Fixed-Size Sliding Window (Max Sum and $O(1)$-Step Anagrams)}
+
+\begin{lstlisting}[caption={Fixed-size window maximum sum (works with negatives) and byte-safe $O(N + M + \Sigma)$ anagram search.}]
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <vector>
+
+[[nodiscard]] std::optional<std::int64_t>
+max_sum_window_k(std::span<const int> nums, std::size_t k) noexcept {
+    if (k == 0 || k > nums.size()) return std::nullopt;
+
+    std::int64_t window_sum = 0;
+    for (std::size_t i = 0; i < k; ++i) window_sum += nums[i];
+
+    std::int64_t best = window_sum;
+    for (std::size_t r = k; r < nums.size(); ++r) {
+        window_sum += nums[r];
+        window_sum -= nums[r - k];
+        best = std::max(best, window_sum);
+    }
+    return best;
+}
+
+[[nodiscard]] std::vector<std::size_t>
+find_anagram_starts(std::string_view text, std::string_view pattern) {
+    std::vector<std::size_t> starts;
+    const std::size_t k = pattern.size();
+    if (k == 0 || k > text.size()) return starts;
+
+    std::array<std::ptrdiff_t, 256> diff{};
+    std::ptrdiff_t nonzero = 0;
+
+    auto adjust = [&](char ch, std::ptrdiff_t delta) noexcept {
+        const auto idx = static_cast<unsigned char>(ch);
+        if (diff[idx] == 0) ++nonzero;
+        diff[idx] += delta;
+        if (diff[idx] == 0) --nonzero;
+    };
+
+    // diff[c] = count in window - count in pattern
+    for (const char ch : pattern) adjust(ch, -1);
+    for (std::size_t i = 0; i < k; ++i) adjust(text[i], +1);
+    if (nonzero == 0) starts.push_back(0);
+
+    for (std::size_t r = k; r < text.size(); ++r) {
+        adjust(text[r], +1);      // Entering byte
+        adjust(text[r - k], -1);  // Exiting byte
+        if (nonzero == 0) starts.push_back(r - k + 1);
+    }
+    return starts;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Subsection 5.4: Variable-Size Sliding Windows (Templates A, B, and Product)
+% Signatures:
+%   std::size_t longest_with_at_most_k_zeros(std::span<const int> bits, std::size_t k) noexcept
+%   std::size_t longest_unique_substring(std::string_view s) noexcept
+%   std::optional<std::size_t> min_subarray_len_at_least(std::span<const int> non_neg_nums, std::int64_t target) noexcept
+%   std::int64_t count_subarrays_product_less_than(std::span<const int> pos_nums, std::int64_t limit) noexcept
+% Preconditions & Invariants:
+%   - longest_with_at_most_k_zeros: canonical Template A (expand R ->
+%     while (zeros > k) shrink L -> record max); uses right + 1 - left so
+%     empty window (left == right + 1 when k == 0) never underflows size_t.
+%   - longest_unique_substring: last_plus_one jump table with std::max
+%     guard preventing backward left movement (e.g., on "abba").
+%   - min_subarray_len_at_least: Template B; Precondition: non_neg_nums[i] >= 0;
+%     post-while invariant is left = L*(right) + 1 (first invalid start).
+%   - count_subarrays_product_less_than: Precondition: pos_nums[i] >= 1;
+%     guards limit <= 1 -> 0; resets on x >= limit; checks
+%     prod > (limit - 1) / x before prod *= x so 64-bit multiplication can
+%     never overflow for any limit up to INT64_MAX and x up to INT_MAX.
+% [PROSE BRIDGE PLACEHOLDER for prose-writer]
+% ----------------------------------------------------------------------------
+\subsection{Variable-Size Sliding Windows (Templates A, B, and Product)}
+
+\begin{lstlisting}[caption={Variable-size windows: canonical Template~A, unique-substring jump, Template~B sum $\ge S$, and overflow-safe product $< P$.}]
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <string_view>
+
+[[nodiscard]] std::size_t
+longest_with_at_most_k_zeros(std::span<const int> bits,
+                             std::size_t k) noexcept {
+    // Canonical Template A: expand R, shrink L while invalid, record max
+    std::size_t left = 0;
+    std::size_t zeros = 0;
+    std::size_t best = 0;
+
+    for (std::size_t right = 0; right < bits.size(); ++right) {
+        if (bits[right] == 0) ++zeros;
+        while (zeros > k) {
+            if (bits[left++] == 0) --zeros;
+        }
+        best = std::max(best, right + 1 - left);
+    }
+    return best;
+}
+
+[[nodiscard]] std::size_t
+longest_unique_substring(std::string_view s) noexcept {
+    // Store last seen index + 1 (0 means "not seen yet")
+    std::array<std::size_t, 256> last_plus_one{};
+    std::size_t left = 0;
+    std::size_t best = 0;
+
+    for (std::size_t right = 0; right < s.size(); ++right) {
+        const auto byte = static_cast<unsigned char>(s[right]);
+        // Only jump left forward if the previous copy lies inside [left, right]
+        left = std::max(left, last_plus_one[byte]);
+        last_plus_one[byte] = right + 1;
+        best = std::max(best, right + 1 - left);
+    }
+    return best;
+}
+
+[[nodiscard]] std::optional<std::size_t>
+min_subarray_len_at_least(std::span<const int> non_neg_nums,
+                          std::int64_t target) noexcept {
+    // Precondition: non_neg_nums[i] >= 0 for all i (negatives break monotonicity)
+    if (non_neg_nums.empty()) return std::nullopt;
+    if (target <= 0) return 1;  // Any single non-negative element >= 0 >= target
+
+    constexpr std::size_t INF = std::numeric_limits<std::size_t>::max();
+    std::size_t best = INF;
+    std::size_t left = 0;
+    std::int64_t sum = 0;
+
+    for (std::size_t right = 0; right < non_neg_nums.size(); ++right) {
+        sum += non_neg_nums[right];
+        while (left <= right && sum >= target) {
+            best = std::min(best, right + 1 - left);
+            sum -= non_neg_nums[left++];
+        }
+    }
+    return (best == INF) ? std::nullopt : std::optional<std::size_t>{best};
+}
+
+[[nodiscard]] std::int64_t
+count_subarrays_product_less_than(std::span<const int> pos_nums,
+                                  std::int64_t limit) noexcept {
+    // Precondition: pos_nums[i] >= 1 for all i
+    if (limit <= 1) return 0;
+
+    std::size_t left = 0;
+    std::int64_t prod = 1;  // Product of pos_nums[left .. right - 1]
+    std::int64_t total = 0;
+
+    for (std::size_t right = 0; right < pos_nums.size(); ++right) {
+        const std::int64_t x = pos_nums[right];
+        if (x >= limit) {
+            // Single element already violates < limit: reset window past right
+            prod = 1;
+            left = right + 1;
+            continue;
+        }
+        // Safe overflow-free guard: prod * x >= limit  <=>  prod > (limit - 1) / x
+        const std::int64_t max_before_mul = (limit - 1) / x;
+        while (left < right && prod > max_before_mul) {
+            prod /= pos_nums[left++];
+        }
+        prod *= x;
+        total += static_cast<std::int64_t>(right + 1 - left);
+    }
+    return total;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Subsection 5.5: Minimum Window Substring and Exact-K Counting
+% Signatures:
+%   std::string_view min_window_substring(std::string_view s, std::string_view t) noexcept
+%   std::int64_t count_at_most_k_distinct(std::span<const int> nums, std::size_t k)
+%   std::int64_t count_exact_k_distinct(std::span<const int> nums, std::size_t k)
+% Preconditions & Invariants:
+%   - min_window_substring: std::array<std::ptrdiff_t, 256> need{};
+%     need[c] = count_t(c) - count_window(c) (negative values record surplus);
+%     missing = sum_c max(0, need[c]); returns zero-copy std::string_view.
+%   - count_at_most_k_distinct: explicit #include <algorithm>; wrap-safe
+%     freq.reserve(k < nums.size() ? k + 1 : nums.size()) prevents k + 1 wrap
+%     when k == SIZE_MAX; O(N) expected time (bounded domains can swap
+%     unordered_map for std::vector<std::size_t> + distinct counter for
+%     deterministic O(N) worst-case time).
+%   - count_exact_k_distinct: guards k == 0 -> 0; returns atMost(k) - atMost(k-1).
+% [PROSE BRIDGE PLACEHOLDER for prose-writer]
+% ----------------------------------------------------------------------------
+\subsection{Minimum Window Substring and Exact-$K$ Counting}
+
+\begin{lstlisting}[caption={Minimum Window Substring (deficit counter) and Exact-$K$ distinct subarrays.}]
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <span>
+#include <string_view>
+#include <unordered_map>
+
+[[nodiscard]] std::string_view
+min_window_substring(std::string_view s, std::string_view t) noexcept {
+    if (t.empty() || t.size() > s.size()) return {};
+
+    // need[c] = count in t - count in window (negative means surplus)
+    std::array<std::ptrdiff_t, 256> need{};
+    for (const char ch : t) {
+        ++need[static_cast<unsigned char>(ch)];
+    }
+
+    std::size_t missing = t.size();
+    std::size_t left = 0;
+    std::size_t best_start = 0;
+    std::size_t best_len = std::numeric_limits<std::size_t>::max();
+
+    for (std::size_t right = 0; right < s.size(); ++right) {
+        const auto rc = static_cast<unsigned char>(s[right]);
+        if (need[rc] > 0) --missing;
+        --need[rc];
+
+        while (missing == 0) {
+            const std::size_t len = right + 1 - left;
+            if (len < best_len) {
+                best_len = len;
+                best_start = left;
+            }
+            const auto lc = static_cast<unsigned char>(s[left++]);
+            ++need[lc];
+            if (need[lc] > 0) ++missing;
+        }
+    }
+    return (best_len == std::numeric_limits<std::size_t>::max())
+               ? std::string_view{}
+               : s.substr(best_start, best_len);
+}
+
+[[nodiscard]] std::int64_t
+count_at_most_k_distinct(std::span<const int> nums, std::size_t k) {
+    if (k == 0 || nums.empty()) return 0;
+
+    // Expected O(N) with unordered_map; for bounded values [0, V], a flat
+    // std::vector<std::size_t> + distinct counter gives deterministic O(N).
+    std::unordered_map<int, std::size_t> freq;
+    freq.reserve(k < nums.size() ? k + 1 : nums.size());
+
+    std::size_t left = 0;
+    std::int64_t total = 0;
+
+    for (std::size_t right = 0; right < nums.size(); ++right) {
+        ++freq[nums[right]];
+        while (freq.size() > k) {
+            auto it = freq.find(nums[left++]);
+            if (--it->second == 0) freq.erase(it);
+        }
+        total += static_cast<std::int64_t>(right + 1 - left);
+    }
+    return total;
+}
+
+[[nodiscard]] std::int64_t
+count_exact_k_distinct(std::span<const int> nums, std::size_t k) {
+    if (k == 0) return 0;
+    return count_at_most_k_distinct(nums, k)
+         - count_at_most_k_distinct(nums, k - 1);
+}
+\end{lstlisting}
