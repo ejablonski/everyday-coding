@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/14.heaps_and_priority_queues.tex`
 - **Module ID:** `m14`
 - **Baseline Pages:** 36
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
-- **C++ Work Needed:** `YES`
+- **Diagram Work Needed:** `YES` *(3 upgraded + 2 new TikZ figures)*
+- **C++ Work Needed:** `YES` *(8 verified C++23 listings)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-26)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-26)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E4.2 (m14)`
+- **Next Prompt to Resume:** `Run Stage 3A for E4.2 (m14)`
