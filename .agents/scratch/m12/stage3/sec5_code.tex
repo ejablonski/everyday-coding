@@ -1,0 +1,826 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for Module 12 (Bit Manipulation & Bitmasks)
+% Compiler gate: g++ -std=c++23 -Wall -Wextra -Werror -Wpedantic -Wshadow
+%                -Wconversion -Wsign-conversion (0 errors, 0 warnings)
+% Max line length inside every lstlisting: <= 84 characters (A4-safe).
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 5.1 -- Fundamental Bit Utilities & <bit> Wrappers (namespace bit_utils)
+%
+% Concept:
+%   bit_utils::BitUnsigned<T>
+%     Matches standard unsigned integer types only (unsigned char, unsigned short,
+%     unsigned int, unsigned long, unsigned long long); explicitly excludes bool
+%     and char8_t/char16_t/char32_t so <bit> operations never fail to compile.
+%
+% Signatures, Preconditions, Complexity & Invariants:
+%   - test_bit(T val, unsigned int k) -> bool                       [O(1)]
+%       Returns false safely if k >= digits(T) (zero shift UB).
+%   - set_bit(T val, unsigned int k) -> T                           [O(1)]
+%       Returns val unchanged if k >= digits(T); explicit static_cast<T> for narrow T.
+%   - clear_bit(T val, unsigned int k) -> T                         [O(1)]
+%       Returns val unchanged if k >= digits(T).
+%   - toggle_bit(T val, unsigned int k) -> T                        [O(1)]
+%       Returns val unchanged if k >= digits(T).
+%   - lowest_set_bit(T val) -> T                                    [O(1)]
+%       Computes val & (~val + 1) in unsigned arithmetic; returns 0 for val == 0.
+%   - clear_lowest_set_bit(T val) -> T                              [O(1)]
+%       Computes val & (val - 1); returns 0 for val == 0.
+%   - popcount(T val) -> int                                        [O(1)]
+%       Wraps std::popcount(val).
+%   - is_power_of_two(T val) -> bool                                [O(1)]
+%       Wraps std::has_single_bit(val); returns false for val == 0.
+%   - lowest_bit_index(T val) -> int                                [O(1)]
+%       Wraps std::countr_zero(val); returns digits(T) if val == 0.
+%   - highest_bit_index(T val) -> int                               [O(1)]
+%       Computes static_cast<int>(std::bit_width(val)) - 1; returns -1 if val == 0.
+%   - for_each_set_bit(T mask, invocable<int> action)               [O(popcount)]
+%       Visits set-bit indices in ascending order via countr_zero + Kernighan clear.
+%   - range_bitwise_and(T left, T right) -> T                       [O(1)]
+%       Bitwise AND of all integers in [left, right] via common binary prefix;
+%       returns 0 if left > right or highest bit (digits - 1) differs.
+%       (Equivalent to O(log R) Kernighan loop: while (right > left) right &= right-1.)
+%   - consecutive_xor_0_to_n(T n) -> T                              [O(1)]
+%       Period-4 closed form for 0 ^ 1 ^ ... ^ n: {n, 1, n+1, 0} by n & 3.
+%       Safe for n == max(T) since max(T) % 4 == 3.
+%   - gray_encode(T n) -> T                                         [O(1)]
+%       Binary-reflected Gray code G(n) = n ^ (n >> 1).
+%   - gray_decode(T g) -> T                                         [O(log g)]
+%       Telescoping inverse XOR of g, g >> 1, g >> 2, ... until 0.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={UB-free C++23 bit utilities wrapping \texttt{<bit>}, common-prefix AND, period-4 XOR, and Gray code}]
+#include <bit>
+#include <concepts>
+#include <cstdint>
+#include <limits>
+
+namespace bit_utils {
+
+// Strictly standard unsigned integer types (excludes bool and charN_t for <bit>).
+template <typename T>
+concept BitUnsigned =
+    std::same_as<T, unsigned char> ||
+    std::same_as<T, unsigned short> ||
+    std::same_as<T, unsigned int> ||
+    std::same_as<T, unsigned long> ||
+    std::same_as<T, unsigned long long>;
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr unsigned int bit_digits() noexcept {
+    return static_cast<unsigned int>(std::numeric_limits<T>::digits);
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr bool test_bit(T val, unsigned int k) noexcept {
+    if (k >= bit_digits<T>()) {
+        return false;
+    }
+    return ((val >> k) & T{1}) != T{0};
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr T set_bit(T val, unsigned int k) noexcept {
+    if (k >= bit_digits<T>()) {
+        return val;
+    }
+    const T mask = static_cast<T>(T{1} << k);
+    return static_cast<T>(val | mask);
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr T clear_bit(T val, unsigned int k) noexcept {
+    if (k >= bit_digits<T>()) {
+        return val;
+    }
+    const T mask = static_cast<T>(T{1} << k);
+    return static_cast<T>(val & static_cast<T>(~mask));
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr T toggle_bit(T val, unsigned int k) noexcept {
+    if (k >= bit_digits<T>()) {
+        return val;
+    }
+    const T mask = static_cast<T>(T{1} << k);
+    return static_cast<T>(val ^ mask);
+}
+
+// Unsigned-only: avoids signed INT_MIN negation UB; returns 0 for val == 0.
+template <BitUnsigned T>
+[[nodiscard]] constexpr T lowest_set_bit(T val) noexcept {
+    const T inv = static_cast<T>(~val);
+    return static_cast<T>(val & static_cast<T>(inv + T{1}));
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr T clear_lowest_set_bit(T val) noexcept {
+    return static_cast<T>(val & static_cast<T>(val - T{1}));
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr int popcount(T val) noexcept {
+    return std::popcount(val);
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr bool is_power_of_two(T val) noexcept {
+    return std::has_single_bit(val);
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr int lowest_bit_index(T val) noexcept {
+    return std::countr_zero(val); // Returns bit_digits<T>() if val == 0
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr int highest_bit_index(T val) noexcept {
+    return static_cast<int>(std::bit_width(val)) - 1; // -1 if val == 0
+}
+
+// Visits indices of set bits in ascending order in O(popcount(mask)) time.
+template <BitUnsigned T>
+constexpr void for_each_set_bit(T mask, std::invocable<int> auto&& action) {
+    while (mask != T{0}) {
+        action(std::countr_zero(mask));
+        mask = clear_lowest_set_bit(mask);
+    }
+}
+
+// Bitwise AND across [left, right] in O(1) via common binary prefix.
+// Equivalent to O(log R) Kernighan loop: while (r > l) r &= r - 1.
+template <BitUnsigned T>
+[[nodiscard]] constexpr T range_bitwise_and(T left, T right) noexcept {
+    if (left > right) {
+        return T{0};
+    }
+    const T diff = static_cast<T>(left ^ right);
+    const auto shift = static_cast<unsigned int>(std::bit_width(diff));
+    if (shift >= bit_digits<T>()) {
+        return T{0};
+    }
+    return static_cast<T>(static_cast<T>(left >> shift) << shift);
+}
+
+// Computes 0 ^ 1 ^ ... ^ n in O(1) via period-4 cancellation.
+template <BitUnsigned T>
+[[nodiscard]] constexpr T consecutive_xor_0_to_n(T n) noexcept {
+    switch (n & T{3}) {
+        case T{0}: return n;
+        case T{1}: return T{1};
+        case T{2}: return static_cast<T>(n + T{1});
+        default:   return T{0};
+    }
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr T gray_encode(T n) noexcept {
+    return static_cast<T>(n ^ static_cast<T>(n >> 1U));
+}
+
+template <BitUnsigned T>
+[[nodiscard]] constexpr T gray_decode(T g) noexcept {
+    T n = T{0};
+    for (; g != T{0}; g = static_cast<T>(g >> 1U)) {
+        n = static_cast<T>(n ^ g);
+    }
+    return n;
+}
+
+} // namespace bit_utils
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.2 -- XOR Toolkit
+%
+% Components, Signatures, Preconditions, Complexity & Invariants:
+%   - BitUnsigned<T>: strict standard unsigned integer concept.
+%   - PrefixXorQueryEngine<BitUnsigned T = std::uint64_t>
+%       * Constructor(std::span<const T> arr)                  [O(N) time/space]
+%         Invariant: prefix_[0] == 0; prefix_[i + 1] == arr[0] ^ ... ^ arr[i].
+%       * query(std::size_t left, std::size_t right) -> std::optional<T>  [O(1)]
+%         Wrap-free bounds check (right >= prefix_.size() - 1U) prevents
+%         SIZE_MAX + 1 overflow; returns std::nullopt on invalid bounds so valid
+%         zero-XOR ranges remain distinguishable.
+%   - find_two_uniques(std::span<const std::int32_t> nums)
+%       -> std::pair<std::int32_t, std::int32_t>               [O(N) time, O(1)]
+%       Precondition: every value appears twice except two distinct values a != b.
+%       Uses std::bit_cast<std::uint32_t> so INT32_MIN never triggers signed UB.
+%       Returns unordered pair {group_with_bit_set, group_with_bit_clear}.
+%   - count_subarrays_with_xor(std::span<const std::uint32_t> nums,
+%                              std::uint32_t target) -> std::int64_t  [O(N) exp.]
+%       Seeds freq[0] = 1 for empty prefix P[0] = 0; queries freq[pref ^ target]
+%       before incrementing freq[pref] so target == 0 never counts empty ranges.
+%   - longest_palindrome_rearrangeable(std::string_view s) -> std::size_t [O(26N)]
+%       26-bit parity bitmask over lowercase ASCII 'a'..'z'; returns 0 if any
+%       character falls outside 'a'..'z'. Checks exact parity match (0 odd chars)
+%       and all 26 single-bit flips (1 odd char).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={XOR toolkit: wrap-safe Prefix XOR, Two-Unique partitioning, Subarray XOR count, and 26-bit parity palindrome}]
+#include <algorithm>
+#include <bit>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+template <typename T>
+concept BitUnsigned =
+    std::same_as<T, unsigned char> ||
+    std::same_as<T, unsigned short> ||
+    std::same_as<T, unsigned int> ||
+    std::same_as<T, unsigned long> ||
+    std::same_as<T, unsigned long long>;
+
+template <BitUnsigned T = std::uint64_t>
+class PrefixXorQueryEngine {
+public:
+    explicit PrefixXorQueryEngine(std::span<const T> arr)
+        : prefix_(arr.size() + 1U, T{0}) {
+        for (std::size_t i = 0U; i < arr.size(); ++i) {
+            prefix_[i + 1U] = static_cast<T>(prefix_[i] ^ arr[i]);
+        }
+    }
+
+    // Cumulative XOR of closed range [left, right] in O(1).
+    // Returns std::nullopt on invalid bounds (wrap-safe for SIZE_MAX).
+    [[nodiscard]] std::optional<T> query(std::size_t left,
+                                         std::size_t right) const noexcept {
+        if (left > right || right >= prefix_.size() - 1U) {
+            return std::nullopt;
+        }
+        return static_cast<T>(prefix_[left] ^ prefix_[right + 1U]);
+    }
+
+private:
+    std::vector<T> prefix_;
+};
+
+// Precondition: every value appears twice except two distinct values.
+// Safe for INT32_MIN via unsigned bit-level manipulation.
+[[nodiscard]] std::pair<std::int32_t, std::int32_t>
+find_two_uniques(std::span<const std::int32_t> nums) noexcept {
+    std::uint32_t xor_all = 0U;
+    for (const std::int32_t x : nums) {
+        xor_all ^= std::bit_cast<std::uint32_t>(x);
+    }
+    const std::uint32_t diff_bit = xor_all & (~xor_all + 1U);
+
+    std::uint32_t group_a = 0U;
+    std::uint32_t group_b = 0U;
+    for (const std::int32_t x : nums) {
+        const auto bits = std::bit_cast<std::uint32_t>(x);
+        if ((bits & diff_bit) != 0U) {
+            group_a ^= bits;
+        } else {
+            group_b ^= bits;
+        }
+    }
+    return {std::bit_cast<std::int32_t>(group_a),
+            std::bit_cast<std::int32_t>(group_b)};
+}
+
+// Counts non-empty subarrays whose XOR equals target in O(N) expected time.
+[[nodiscard]] std::int64_t
+count_subarrays_with_xor(std::span<const std::uint32_t> nums,
+                         std::uint32_t target) {
+    std::unordered_map<std::uint32_t, std::int64_t> freq;
+    freq.reserve(nums.size() + 1U);
+    freq[0U] = 1; // Empty prefix P[0] = 0
+
+    std::uint32_t pref = 0U;
+    std::int64_t count = 0;
+    for (const std::uint32_t x : nums) {
+        pref ^= x;
+        if (const auto it = freq.find(pref ^ target); it != freq.end()) {
+            count += it->second;
+        }
+        ++freq[pref];
+    }
+    return count;
+}
+
+// Longest substring of lowercase ASCII 'a'..'z' rearrangeable into a
+// palindrome (at most one odd character frequency). Returns 0 on invalid chars.
+[[nodiscard]] std::size_t
+longest_palindrome_rearrangeable(std::string_view s) {
+    std::unordered_map<std::uint32_t, std::size_t> first_seen;
+    first_seen.reserve(s.size() + 1U);
+    first_seen[0U] = 0U;
+
+    std::uint32_t mask = 0U;
+    std::size_t best = 0U;
+    for (std::size_t i = 0U; i < s.size(); ++i) {
+        const char ch = s[i];
+        if (ch < 'a' || ch > 'z') {
+            return 0U;
+        }
+        mask ^= (std::uint32_t{1} << static_cast<unsigned int>(ch - 'a'));
+        const std::size_t pos = i + 1U;
+
+        if (const auto it = first_seen.find(mask); it != first_seen.end()) {
+            best = std::max(best, pos - it->second);
+        } else {
+            first_seen.emplace(mask, pos);
+        }
+        for (unsigned int b = 0U; b < 26U; ++b) {
+            const std::uint32_t flipped = mask ^ (std::uint32_t{1} << b);
+            if (const auto it = first_seen.find(flipped);
+                it != first_seen.end()) {
+                best = std::max(best, pos - it->second);
+            }
+        }
+    }
+    return best;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.3 -- Column Ledger, Bitwise Log-Trick & Linear XOR Basis
+%
+% Components, Signatures, Preconditions, Complexity & Invariants:
+%   - find_unique_among_k_copies(std::span<const std::int32_t> nums, int k)
+%       -> std::int32_t                                      [O(32 * N), O(1)]
+%       Precondition: k >= 2; all elements appear a multiple of k times except
+%       one unique element appearing once (1 mod k times). Returns 0 if k <= 1.
+%       Uses std::bit_cast<std::uint32_t> and unsigned bit-31 assembly so
+%       negative values (including INT32_MIN) have zero signed-shift UB.
+%   - max_sum_of_squares_after_bit_ops(std::span<const std::uint32_t> nums,
+%                                      std::size_t k) -> std::uint64_t
+%                                                            [O(32 * N), O(1)]
+%       Precondition: non-negative inputs (std::uint32_t). Counts set bits per
+%       column and greedily packs them into min(k, nums.size()) maximally skewed
+%       numbers. Returns sum of squares modulo 10^9 + 7 (overflow-free even for
+%       UINT32_MAX inputs; exact for small values < 10^9 + 7).
+%   - count_subarrays_with_or(std::span<const std::uint32_t> nums,
+%                             std::uint32_t target) -> std::int64_t
+%                                                            [O(32 * N), O(32)]
+%       Log-Trick: distinct suffix OR values ending at index i form a nested
+%       superset chain of length <= 33; merged in-place with two pre-reserved
+%       vectors (zero per-step heap allocations or inner hash maps).
+%   - XorBasis (over F_2, 64-bit)
+%       Invariant: basis_[b] is either 0 or has highest set bit exactly b.
+%       * insert(std::uint64_t x) -> bool                    [O(64)]
+%       * max_xor() -> std::uint64_t                         [O(64)]
+%       * can_form(std::uint64_t target) -> bool             [O(64)]
+%       * rank() -> int                                      [O(1)]
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Column Ledger (mod-$K$ and greedy bit migration), Log-Trick OR subarray count, and 64-bit Linear XOR Basis}]
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <utility>
+#include <vector>
+
+// Precondition: k >= 2; every element appears a multiple of k times except one.
+// Uses unsigned bit-31 assembly + bit_cast for UB-free negative reconstruction.
+[[nodiscard]] std::int32_t
+find_unique_among_k_copies(std::span<const std::int32_t> nums,
+                           int k) noexcept {
+    if (k <= 1) {
+        return 0;
+    }
+    std::uint32_t ans = 0U;
+    for (unsigned int bit = 0U; bit < 32U; ++bit) {
+        std::uint64_t col_sum = 0U;
+        for (const std::int32_t x : nums) {
+            const auto u = std::bit_cast<std::uint32_t>(x);
+            col_sum += (u >> bit) & 1U;
+        }
+        if (col_sum % static_cast<std::uint64_t>(k) != 0U) {
+            ans |= (std::uint32_t{1} << bit);
+        }
+    }
+    return std::bit_cast<std::int32_t>(ans);
+}
+
+// Greedy column repacking for non-negative integers under (a,b) -> (a&b, a|b).
+// Returns max sum of squares of k chosen values modulo 10^9 + 7 (overflow-safe).
+[[nodiscard]] std::uint64_t
+max_sum_of_squares_after_bit_ops(std::span<const std::uint32_t> nums,
+                                 std::size_t k) noexcept {
+    constexpr std::uint64_t kMod = 1'000'000'007ULL;
+    std::array<std::size_t, 32> bit_count{};
+    for (const std::uint32_t x : nums) {
+        for (unsigned int b = 0U; b < 32U; ++b) {
+            bit_count[b] += static_cast<std::size_t>((x >> b) & 1U);
+        }
+    }
+
+    const std::size_t picks = std::min(k, nums.size());
+    std::uint64_t ans = 0U;
+    for (std::size_t i = 0U; i < picks; ++i) {
+        std::uint64_t val = 0U;
+        for (unsigned int b = 0U; b < 32U; ++b) {
+            if (bit_count[b] > 0U) {
+                val |= (std::uint64_t{1} << b);
+                --bit_count[b];
+            }
+        }
+        const std::uint64_t rem = val % kMod;
+        ans = (ans + (rem * rem) % kMod) % kMod;
+    }
+    return ans;
+}
+
+// Log-Trick: counts non-empty subarrays with bitwise OR == target in O(32 * N).
+[[nodiscard]] std::int64_t
+count_subarrays_with_or(std::span<const std::uint32_t> nums,
+                        std::uint32_t target) {
+    std::vector<std::pair<std::uint32_t, std::int64_t>> cur;
+    std::vector<std::pair<std::uint32_t, std::int64_t>> next;
+    cur.reserve(33U);
+    next.reserve(33U);
+
+    std::int64_t total = 0;
+    for (const std::uint32_t x : nums) {
+        next.clear();
+        next.emplace_back(x, 1);
+        for (const auto& [prev_or, cnt] : cur) {
+            const std::uint32_t combined = prev_or | x;
+            if (next.back().first == combined) {
+                next.back().second += cnt;
+            } else {
+                next.emplace_back(combined, cnt);
+            }
+        }
+        for (const auto& [val, cnt] : next) {
+            if (val == target) {
+                total += cnt;
+            }
+        }
+        cur.swap(next);
+    }
+    return total;
+}
+
+// Linear XOR Basis over F_2: basis_[b] is 0 or has highest set bit b.
+class XorBasis {
+public:
+    bool insert(std::uint64_t x) noexcept {
+        for (std::size_t b = 64U; b-- > 0U;) {
+            if (((x >> b) & 1ULL) == 0ULL) {
+                continue;
+            }
+            if (basis_[b] == 0ULL) {
+                basis_[b] = x;
+                ++rank_;
+                return true;
+            }
+            x ^= basis_[b];
+        }
+        return false;
+    }
+
+    [[nodiscard]] std::uint64_t max_xor() const noexcept {
+        std::uint64_t best = 0ULL;
+        for (std::size_t b = 64U; b-- > 0U;) {
+            const std::uint64_t cand = best ^ basis_[b];
+            if (cand > best) {
+                best = cand;
+            }
+        }
+        return best;
+    }
+
+    [[nodiscard]] bool can_form(std::uint64_t target) const noexcept {
+        for (std::size_t b = 64U; b-- > 0U;) {
+            if (((target >> b) & 1ULL) == 0ULL) {
+                continue;
+            }
+            if (basis_[b] == 0ULL) {
+                return false;
+            }
+            target ^= basis_[b];
+        }
+        return true;
+    }
+
+    [[nodiscard]] int rank() const noexcept { return rank_; }
+
+private:
+    std::array<std::uint64_t, 64> basis_{};
+    int rank_ = 0;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.4 -- Submask Enumeration, Gosper's Hack & SOS DP
+%
+% Components, Signatures, Preconditions, Complexity & Invariants:
+%   - BitUnsigned<T>: strict standard unsigned integer concept.
+%   - for_each_submask<BitUnsigned T>(T mask, std::invocable<T> auto&& action)
+%       Visits all 2^popcount(mask) submasks (including 0) in descending order;
+%       breaks immediately after 0 to prevent unsigned wraparound.
+%   - for_each_k_combination(unsigned int n, unsigned int k,
+%                            std::invocable<std::uint64_t> auto&& action)
+%       Gosper's Hack visiting all C(n, k) bitmasks (0 <= k <= n <= 64) in
+%       ascending numerical (colexicographical) order in O(C(n, k)) time.
+%       Guards k > n, n > 64, k == 0, k == 64, and n == 64 carry wrap (r == 0).
+%       Replaces division / c with two UB-free shifts: (>> 2U) >> countr_zero.
+%   - sos_subset_sums(std::vector<std::int64_t> f, unsigned int n)
+%       -> std::optional<std::vector<std::int64_t>>         [O(n * 2^n), O(2^n)]
+%       Computes F[mask] = sum_{sub subseteq mask} f[sub] in-place.
+%       Guards n <= 20 and f.size() == (1ULL << n); returns std::nullopt otherwise.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Submask enumeration, 64-bit-safe Gosper's Hack, and in-place $O(N \cdot 2^N)$ SOS DP}]
+#include <bit>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+template <typename T>
+concept BitUnsigned =
+    std::same_as<T, unsigned char> ||
+    std::same_as<T, unsigned short> ||
+    std::same_as<T, unsigned int> ||
+    std::same_as<T, unsigned long> ||
+    std::same_as<T, unsigned long long>;
+
+// Visits every submask of 'mask' (including 0) in strictly descending order.
+template <BitUnsigned T>
+constexpr void for_each_submask(T mask, std::invocable<T> auto&& action) {
+    for (T sub = mask;;
+         sub = static_cast<T>(static_cast<T>(sub - T{1}) & mask)) {
+        action(sub);
+        if (sub == T{0}) {
+            break; // Stop after empty submask to prevent unsigned wrap
+        }
+    }
+}
+
+// Visits every n-bit mask with exactly k set bits (0 <= k <= n <= 64)
+// in ascending numerical (colexicographical) order.
+void for_each_k_combination(unsigned int n, unsigned int k,
+                            std::invocable<std::uint64_t> auto&& action) {
+    if (k > n || n > 64U) {
+        return;
+    }
+    if (k == 0U) {
+        action(std::uint64_t{0});
+        return;
+    }
+    if (k == 64U) {
+        action(~std::uint64_t{0});
+        return;
+    }
+
+    std::uint64_t set = (std::uint64_t{1} << k) - std::uint64_t{1};
+    const std::uint64_t limit =
+        (n == 64U) ? std::uint64_t{0} : (std::uint64_t{1} << n);
+
+    while (true) {
+        action(set);
+        const std::uint64_t c = set & (~set + std::uint64_t{1});
+        const std::uint64_t r = set + c;
+        if (r == std::uint64_t{0} || (n < 64U && r >= limit)) {
+            break; // Wrapped past bit 63 or reached 2^n
+        }
+        const auto tz = static_cast<unsigned int>(std::countr_zero(set));
+        set = (((r ^ set) >> 2U) >> tz) | r;
+    }
+}
+
+// In-place SOS DP: F[mask] = sum_{sub subseteq mask} f[sub] in O(n * 2^n).
+// Returns std::nullopt if n > 20 or f.size() != 2^n.
+[[nodiscard]] std::optional<std::vector<std::int64_t>>
+sos_subset_sums(std::vector<std::int64_t> f, unsigned int n) {
+    if (n > 20U || f.size() != (std::size_t{1} << n)) {
+        return std::nullopt;
+    }
+    const std::size_t total = f.size();
+    for (unsigned int bit = 0U; bit < n; ++bit) {
+        const std::size_t bit_mask = std::size_t{1} << bit;
+        for (std::size_t mask = 0U; mask < total; ++mask) {
+            if ((mask & bit_mask) != 0U) {
+                f[mask] += f[mask ^ bit_mask];
+            }
+        }
+    }
+    return f;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.5 -- Bitmask DP & std::bitset Word-Level Parallelism
+%
+% Components, Signatures, Preconditions, Complexity & Invariants:
+%   - min_assignment_cost(const std::vector<std::vector<std::int64_t>>& cost)
+%       -> std::optional<std::int64_t>                  [O(N * 2^N), O(2^N)]
+%       1D popcount-compressed Assignment DP (worker = popcount(mask)).
+%       Guards N <= 20 and square cost matrix; uses INF = max(int64_t) / 4.
+%       Entries >= INF denote forbidden assignments; returns std::nullopt if
+%       invalid or infeasible, and 0 if N == 0.
+%   - min_bins_submask_dp(std::span<const std::int64_t> weights,
+%                         std::int64_t capacity) -> std::optional<int>
+%                                                       [O(3^N), O(2^N)]
+%       Submask Partition DP iterating non-empty submasks (sub > 0 prevents
+%       self-loop). Guards N <= 15, capacity >= 0, and 0 <= weights[i] <= capacity.
+%       Precomputes subset fit with subtraction check (overflow-free up to
+%       INT64_MAX). Returns 0 if weights is empty, std::nullopt if infeasible.
+%   - TravellingSalesperson::solve(const std::vector<std::vector<std::int64_t>>&)
+%       -> std::optional<std::int64_t>                  [O(N^2 * 2^N), O(N*2^N)]
+%       Static INF = max(int64_t) / 4. Flattened 1D table dp[mask * n + u],
+%       steps mask += 2 (city 0 always visited), iterates visited u and
+%       unvisited v via std::countr_zero + m &= m - 1. Guards N <= 18 and square
+%       matrix; returns 0 for N <= 1 and std::nullopt if disconnected.
+%   - can_achieve_subset_sum<std::size_t MaxSum>(
+%       std::span<const std::size_t> weights, std::size_t target) -> bool
+%                                                       [O(N * MaxSum / 64)]
+%       Word-level parallel 0/1 Subset Sum using std::bitset<MaxSum + 1> via
+%       dp |= (dp << w). Returns false if target > MaxSum.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Bitmask DP (1D Assignment, $O(3^N)$ Bin Packing, 1D-flattened TSP) and \texttt{std::bitset} 0/1 Subset Sum}]
+#include <algorithm>
+#include <bit>
+#include <bitset>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <vector>
+
+inline constexpr std::int64_t kBitDpInf =
+    std::numeric_limits<std::int64_t>::max() / 4;
+
+// 1D popcount-compressed Assignment DP in O(N * 2^N) time (N <= 20).
+// Entries >= kBitDpInf are forbidden. Returns std::nullopt if invalid/infeasible.
+[[nodiscard]] std::optional<std::int64_t>
+min_assignment_cost(const std::vector<std::vector<std::int64_t>>& cost) {
+    const std::size_t n = cost.size();
+    if (n > 20U) {
+        return std::nullopt;
+    }
+    for (const auto& row : cost) {
+        if (row.size() != n) {
+            return std::nullopt;
+        }
+    }
+    if (n == 0U) {
+        return std::int64_t{0};
+    }
+
+    const std::size_t num_masks = std::size_t{1} << n;
+    const std::size_t full_mask = num_masks - 1U;
+    std::vector<std::int64_t> dp(num_masks, kBitDpInf);
+    dp[0U] = 0;
+
+    for (std::size_t mask = 0U; mask < full_mask; ++mask) {
+        if (dp[mask] >= kBitDpInf) {
+            continue;
+        }
+        const auto worker = static_cast<std::size_t>(std::popcount(mask));
+        std::size_t rem = full_mask ^ mask;
+        while (rem != 0U) {
+            const auto task = static_cast<std::size_t>(std::countr_zero(rem));
+            rem &= rem - 1U;
+            if (cost[worker][task] >= kBitDpInf) {
+                continue;
+            }
+            const std::size_t next = mask | (std::size_t{1} << task);
+            dp[next] = std::min(dp[next], dp[mask] + cost[worker][task]);
+        }
+    }
+    const std::int64_t ans = dp[full_mask];
+    return ans >= kBitDpInf ? std::nullopt : std::optional<std::int64_t>{ans};
+}
+
+// Minimum bins of size 'capacity' covering all weights in O(3^N) time (N <= 15).
+// Returns std::nullopt if N > 15, capacity < 0, or any weight is outside [0, cap].
+[[nodiscard]] std::optional<int>
+min_bins_submask_dp(std::span<const std::int64_t> weights,
+                    std::int64_t capacity) {
+    const std::size_t n = weights.size();
+    if (n > 15U || capacity < 0) {
+        return std::nullopt;
+    }
+    for (const std::int64_t w : weights) {
+        if (w < 0 || w > capacity) {
+            return std::nullopt;
+        }
+    }
+    if (n == 0U) {
+        return 0;
+    }
+
+    const std::size_t num_masks = std::size_t{1} << n;
+    std::vector<std::int64_t> sub_sum(num_masks, 0);
+    std::vector<bool> fits(num_masks, true);
+    for (std::size_t mask = 1U; mask < num_masks; ++mask) {
+        const auto lsb = static_cast<std::size_t>(std::countr_zero(mask));
+        const std::size_t prev = mask & (mask - 1U);
+        if (!fits[prev] || weights[lsb] > capacity - sub_sum[prev]) {
+            fits[mask] = false;
+        } else {
+            sub_sum[mask] = sub_sum[prev] + weights[lsb];
+        }
+    }
+
+    const int kInfBins = static_cast<int>(n) + 1;
+    std::vector<int> dp(num_masks, kInfBins);
+    dp[0U] = 0;
+
+    for (std::size_t mask = 1U; mask < num_masks; ++mask) {
+        if (fits[mask]) {
+            dp[mask] = 1;
+            continue;
+        }
+        // Strictly non-empty submasks (sub > 0) avoid self-loop dp[mask] + 1.
+        for (std::size_t sub = mask; sub > 0U; sub = (sub - 1U) & mask) {
+            if (fits[sub] && dp[mask ^ sub] < kInfBins) {
+                dp[mask] = std::min(dp[mask], dp[mask ^ sub] + 1);
+            }
+        }
+    }
+    const int ans = dp[num_masks - 1U];
+    return ans >= kInfBins ? std::nullopt : std::optional<int>{ans};
+}
+
+class TravellingSalesperson {
+public:
+    static constexpr std::int64_t INF = kBitDpInf;
+
+    // Exact minimum Hamiltonian tour in O(N^2 * 2^N) time (N <= 18).
+    // Returns std::nullopt if N > 18, non-square matrix, or no tour exists.
+    [[nodiscard]] static std::optional<std::int64_t>
+    solve(const std::vector<std::vector<std::int64_t>>& cost) {
+        const std::size_t n = cost.size();
+        if (n > 18U) {
+            return std::nullopt;
+        }
+        for (const auto& row : cost) {
+            if (row.size() != n) {
+                return std::nullopt;
+            }
+        }
+        if (n <= 1U) {
+            return std::int64_t{0};
+        }
+
+        const std::size_t num_masks = std::size_t{1} << n;
+        const std::size_t full_mask = num_masks - 1U;
+        std::vector<std::int64_t> dp(num_masks * n, INF);
+        dp[1U * n + 0U] = 0; // Visited {0}, currently at city 0
+
+        // Step by 2: bit 0 (start city 0) is always set.
+        for (std::size_t mask = 1U; mask < num_masks; mask += 2U) {
+            const std::size_t unvisited = full_mask ^ mask;
+            for (std::size_t vis = mask; vis != 0U; vis &= vis - 1U) {
+                const auto u = static_cast<std::size_t>(std::countr_zero(vis));
+                const std::int64_t cur = dp[mask * n + u];
+                if (cur >= INF) {
+                    continue;
+                }
+                for (std::size_t rem = unvisited; rem != 0U; rem &= rem - 1U) {
+                    const auto v =
+                        static_cast<std::size_t>(std::countr_zero(rem));
+                    if (cost[u][v] >= INF) {
+                        continue;
+                    }
+                    const std::size_t next = mask | (std::size_t{1} << v);
+                    std::int64_t& dst = dp[next * n + v];
+                    dst = std::min(dst, cur + cost[u][v]);
+                }
+            }
+        }
+
+        std::int64_t best = INF;
+        for (std::size_t u = 1U; u < n; ++u) {
+            const std::int64_t cur = dp[full_mask * n + u];
+            if (cur < INF && cost[u][0U] < INF) {
+                best = std::min(best, cur + cost[u][0U]);
+            }
+        }
+        return best >= INF ? std::nullopt : std::optional<std::int64_t>{best};
+    }
+};
+
+// Word-level parallel 0/1 Subset Sum in O(N * MaxSum / 64) time.
+template <std::size_t MaxSum>
+[[nodiscard]] bool
+can_achieve_subset_sum(std::span<const std::size_t> weights,
+                       std::size_t target) noexcept {
+    if (target > MaxSum) {
+        return false;
+    }
+    std::bitset<MaxSum + 1U> dp;
+    dp[0U] = true;
+    for (const std::size_t w : weights) {
+        if (w <= target) {
+            dp |= (dp << w);
+        }
+    }
+    return dp[target];
+}
+\end{lstlisting}

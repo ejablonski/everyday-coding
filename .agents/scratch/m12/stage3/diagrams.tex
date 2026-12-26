@@ -1,0 +1,583 @@
+% ============================================================================
+% Stage 3A Verified TikZ Diagrams for Module 12
+% Target: learning_materials/12.bit_manipulation_and_bitmasks.tex
+%
+% Compatibility:
+%   - Uses ONLY canonical_preamble.tex packages, colors, and TikZ styles.
+%   - Active TikZ libraries: arrows.meta, positioning, decorations.pathreplacing
+%   - Native A4 15.3cm outer frames (zero \resizebox / scale double-scaling).
+%   - Zero red accents (reserved strictly for pruned/error/conflict states).
+%   - All labels prefixed with fig:m12_.
+%   - Verified via standalone pdflatex (0 errors, 0 warnings, 0 overfull/underfull hbox)
+%     and 150-DPI PNG visual inspection of every figure.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% FIGURE 1 of 6 (Upgraded Fig. 3): fig:m12_kernighan_strip
+% Placement: Section 2.3 (Brian Kernighan's Algorithm: x & (x - 1)), right
+% after the Clear Lowest Set Bit / Power-of-Two formulabox.
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    bZero/.style={draw=codegray!60, fill=codebg, thick, minimum width=0.52cm, minimum height=0.48cm, font=\scriptsize\ttfamily, text=codegray, align=center},
+    bOne/.style={draw=primaryblue, fill=primaryblue!14, line width=1.0pt, minimum width=0.52cm, minimum height=0.48cm, font=\scriptsize\bfseries\ttfamily, text=primaryblue, align=center},
+    bFlip/.style={draw=accentamber, fill=accentamber!12, line width=1.0pt, minimum width=0.52cm, minimum height=0.48cm, font=\scriptsize\bfseries\ttfamily, text=accentamber, align=center},
+    bStrip/.style={draw=codegreen, fill=codegreen!18, line width=1.1pt, minimum width=0.52cm, minimum height=0.48cm, font=\scriptsize\bfseries\ttfamily, text=codegreen, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Native 15.3 cm frame
+    \draw[card] (0.0, -4.10) rectangle (15.3, 4.60);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.38) {Brian Kernighan's Invariant: Stripping the Lowest Set Bit in $O(\text{popcount})$};
+
+    % --- Left Panel (x: 0.3 to 7.75) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.3, -3.80) rectangle (7.75, 3.74);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (0.5, 3.56) {Step 1: Strip Bit 2 from $x = 12$ ($00001100_2$)};
+
+    % 8 cells at x = 2.45 + b * 0.56 -> b=0 at 2.45, b=7 at 6.37
+    \foreach \b/\idx in {0/7, 1/6, 2/5, 3/4, 4/3, 5/2, 6/1, 7/0} {
+        \node[font=\tiny\ttfamily, text=codegray] at (2.45 + \b*0.56, 2.98) {b\idx};
+    }
+
+    \node[anchor=east, font=\scriptsize\ttfamily] at (2.10, 2.45) {$x = 12$:};
+    \foreach \b/\val in {0/0, 1/0, 2/0, 3/0} { \node[bZero] at (2.45 + \b*0.56, 2.45) {\val}; }
+    \node[bOne]  at (2.45 + 4*0.56, 2.45) {1};
+    \node[bFlip] at (2.45 + 5*0.56, 2.45) {1};
+    \node[bZero] at (2.45 + 6*0.56, 2.45) {0};
+    \node[bZero] at (2.45 + 7*0.56, 2.45) {0};
+
+    \node[anchor=east, font=\scriptsize\ttfamily] at (2.10, 1.83) {$x{-}1 = 11$:};
+    \foreach \b/\val in {0/0, 1/0, 2/0, 3/0} { \node[bZero] at (2.45 + \b*0.56, 1.83) {\val}; }
+    \node[bOne]  at (2.45 + 4*0.56, 1.83) {1};
+    \node[bFlip] at (2.45 + 5*0.56, 1.83) {0};
+    \node[bFlip] at (2.45 + 6*0.56, 1.83) {1};
+    \node[bFlip] at (2.45 + 7*0.56, 1.83) {1};
+
+    \draw[line width=1.0pt, codeframe] (0.55, 1.43) -- (7.50, 1.43);
+    \node[anchor=east, font=\scriptsize\ttfamily] at (2.10, 1.03) {$x \mathbin{\&} (x{-}1)$:};
+    \foreach \b/\val in {0/0, 1/0, 2/0, 3/0} { \node[bZero] at (2.45 + \b*0.56, 1.03) {\val}; }
+    \node[bOne]   at (2.45 + 4*0.56, 1.03) {1};
+    \node[bStrip] at (2.45 + 5*0.56, 1.03) {0};
+    \node[bZero]  at (2.45 + 6*0.56, 1.03) {0};
+    \node[bZero]  at (2.45 + 7*0.56, 1.03) {0};
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen] at (6.72, 1.03) {$= 8$};
+
+    % Step 2
+    \draw[draw=codeframe!60] (0.5, 0.48) -- (7.55, 0.48);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (0.5, 0.34) {Step 2: Strip Bit 3 from $x = 8$ ($00001000_2$)};
+
+    \foreach \b/\idx in {0/7, 1/6, 2/5, 3/4, 4/3, 5/2, 6/1, 7/0} {
+        \node[font=\tiny\ttfamily, text=codegray] at (2.45 + \b*0.56, -0.22) {b\idx};
+    }
+
+    \node[anchor=east, font=\scriptsize\ttfamily] at (2.10, -0.75) {$x = 8$:};
+    \foreach \b/\val in {0/0, 1/0, 2/0, 3/0} { \node[bZero] at (2.45 + \b*0.56, -0.75) {\val}; }
+    \node[bFlip] at (2.45 + 4*0.56, -0.75) {1};
+    \foreach \b/\val in {5/0, 6/0, 7/0} { \node[bZero] at (2.45 + \b*0.56, -0.75) {\val}; }
+
+    \node[anchor=east, font=\scriptsize\ttfamily] at (2.10, -1.37) {$x{-}1 = 7$:};
+    \foreach \b/\val in {0/0, 1/0, 2/0, 3/0} { \node[bZero] at (2.45 + \b*0.56, -1.37) {\val}; }
+    \node[bFlip] at (2.45 + 4*0.56, -1.37) {0};
+    \foreach \b/\val in {5/1, 6/1, 7/1} { \node[bFlip] at (2.45 + \b*0.56, -1.37) {\val}; }
+
+    \draw[line width=1.0pt, codeframe] (0.55, -1.77) -- (7.50, -1.77);
+    \node[anchor=east, font=\scriptsize\ttfamily] at (2.10, -2.17) {$x \mathbin{\&} (x{-}1)$:};
+    \foreach \b/\val in {0/0, 1/0, 2/0, 3/0} { \node[bZero] at (2.45 + \b*0.56, -2.17) {\val}; }
+    \node[bStrip] at (2.45 + 4*0.56, -2.17) {0};
+    \foreach \b/\val in {5/0, 6/0, 7/0} { \node[bZero] at (2.45 + \b*0.56, -2.17) {\val}; }
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen] at (6.72, -2.17) {$= 0$};
+
+    \draw[fill=codegreen!12, draw=codegreen, rounded corners=2pt, thick] (0.55, -3.52) rectangle (7.50, -2.84);
+    \node[font=\scriptsize\bfseries, text=codegreen, align=center] at (4.025, -3.18) {Done in strictly $2$ steps for $K = 2$ set bits!};
+
+    % --- Right Panel (x: 8.05 to 15.0) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (8.05, -3.80) rectangle (15.0, 3.74);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (8.28, 3.56) {Why Subtraction Borrow Works:};
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.45cm] at (8.28, 3.06) {
+        \textbf{1. Split at the Lowest $1$-Bit:}\\[3pt]
+        Write any non-zero $x$ as $x = [\text{prefix}]\,1\,\underbrace{0\dots 0}_{m}$.\\[4pt]
+        Subtracting $1$ borrows across all $m$ trailing zeros:\\[3pt]
+        \quad $x - 1 = [\text{prefix}]\,0\,\underbrace{1\dots 1}_{m}$ \quad ({\color{accentamber}\textbf{amber}} bits flip).
+    };
+
+    \draw[draw=codeframe!60] (8.28, 0.72) -- (14.78, 0.72);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.45cm] at (8.28, 0.56) {
+        \textbf{2. Bitwise AND Clears Exactly One Bit:}\\[3pt]
+        $x \mathbin{\&} (x - 1) = [\text{prefix}]\,0\,\underbrace{0\dots 0}_{m}$:\\[4pt]
+        $\bullet$ Higher prefix: identical $\implies$ preserved.\\
+        $\bullet$ Lowest $1$-bit: $1 \mathbin{\&} 0 = 0 \implies$ \textbf{\color{codegreen}cleared!}\\
+        $\bullet$ Trailing $m$ bits: $0 \mathbin{\&} 1 = 0 \implies$ stay zero.
+    };
+
+    \draw[draw=codeframe!60] (8.28, -2.02) -- (14.78, -2.02);
+
+    \node[anchor=north west, font=\scriptsize, align=left, text width=6.45cm] at (8.28, -2.18) {
+        \textbf{3. Core Applications:}\\[3pt]
+        $\bullet$ \textbf{Power of 2:} $x > 0$ and $(x \mathbin{\&} (x{-}1)) == 0$.\\
+        $\bullet$ \textbf{Popcount:} $O(K)$ loop skips all zero gaps.\\
+        $\bullet$ \textbf{C++23:} \texttt{std::popcount}, \texttt{std::has\_single\_bit}.
+    };
+\end{tikzpicture}
+\caption{Brian Kernighan's lowest set-bit stripping via $x \mathbin{\&} (x - 1)$ on $x = 12$. Subtraction borrows across the trailing zeros (amber) so bitwise AND clears strictly the lowest $1$-bit (green) per iteration.}
+\label{fig:m12_kernighan_strip}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 2 of 6 (Upgraded Fig. 4): fig:m12_prefix_xor
+% Placement: Section 2.5 (XOR Algebraic Invariants and Prefix XOR Queries),
+% right after the Range XOR Query formulabox and concrete P = [0,4,3,1,8,13,12] trace.
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    arrbox/.style={draw=codeframe, fill=white, thick, rounded corners=2pt, minimum width=1.40cm, minimum height=0.72cm, font=\small\bfseries, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Native 15.3 cm width frame
+    \draw[card] (0.0, -3.30) rectangle (15.3, 4.70);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.48) {Prefix XOR Range Query Mechanics: $\text{range\_xor}(2, 4) = P[2] \oplus P[5]$};
+
+    % Original Array A: x = 2.85 + i * 2.05 -> i=0 at 2.85, i=5 at 13.10
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.3, 2.25) {Array $A$:};
+    \foreach \i/\val in {0/4, 1/7, 2/2, 3/9, 4/5, 5/1} {
+        \pgfmathsetmacro{\cx}{2.85 + \i * 2.05}
+        \ifnum\i>1\relax
+            \ifnum\i<5\relax
+                \node[arrbox, draw=codegreen, fill=codegreen!16, text=codegreen, line width=1.2pt] (A\i) at (\cx, 2.25) {\val};
+                \node[below=3pt of A\i, font=\tiny\ttfamily\bfseries, text=codegreen] {idx \i\ (target)};
+            \else
+                \node[arrbox] (A\i) at (\cx, 2.25) {\val};
+                \node[below=3pt of A\i, font=\tiny\ttfamily, text=codegray] {idx \i};
+            \fi
+        \else
+            \node[arrbox] (A\i) at (\cx, 2.25) {\val};
+            \node[below=3pt of A\i, font=\tiny\ttfamily, text=codegray] {idx \i};
+        \fi
+    }
+
+    % Target Range Frame around idx 2..4 with balanced top & bottom padding
+    \draw[draw=codegreen, line width=1.3pt, rounded corners=3pt] (6.00, 1.22) rectangle (12.00, 2.98);
+    \node[anchor=south, font=\scriptsize\bfseries, text=codegreen] at (9.00, 3.06) {Target Subarray $[2, 4]$: $2 \oplus 9 \oplus 5 = 14$};
+
+    % Prefix Terms (shifted down 0.15cm from 0.55 to 0.40 for balanced breathing room)
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.6cm] at (0.3, 0.40) {
+        \textbf{Prefix $P[5]$:} $a_0 \oplus a_1 \oplus a_2 \oplus a_3 \oplus a_4 = (4 \oplus 7) \oplus (2 \oplus 9 \oplus 5) = 13$\\[3pt]
+        \textbf{Prefix $P[2]$:} $a_0 \oplus a_1 = (4 \oplus 7) = 3$
+    };
+
+    % Cancellation equation
+    \draw[draw=codeframe!70] (0.3, -0.38) -- (15.0, -0.38);
+    \node[anchor=west, font=\footnotesize, align=left] at (0.3, -1.80) {
+        $\begin{aligned}
+        P[2] \oplus P[5] &= \underbrace{(4 \oplus 7)}_{\text{Prefix to } L-1} \oplus \Big( \underbrace{(4 \oplus 7)}_{\text{Cancelled prefix}} \oplus \underbrace{(2 \oplus 9 \oplus 5)}_{\text{Target subarray}} \Big) \\
+        &= \big((4 \oplus 7) \oplus (4 \oplus 7)\big) \oplus (2 \oplus 9 \oplus 5) = \mathbf{0} \oplus 14 = \mathbf{14} \quad (3 \oplus 13 = 14)
+        \end{aligned}$
+    };
+\end{tikzpicture}
+\caption{Visual cancellation in Prefix XOR range queries on $A = [4, 7, 2, 9, 5, 1]$. Because $X \oplus X = 0$, evaluating $P[L] \oplus P[R+1]$ annihilates $a_0 \dots a_{L-1}$ to zero and isolates the subarray XOR in $O(1)$ time.}
+\label{fig:m12_prefix_xor}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 3 of 6 (NEW): fig:m12_column_ledger
+% Placement: Section 2.6 (Independent Bit Column Accounting and Conservation),
+% illustrating bit-matrix column counting and greedy bit-migration repacking
+% on A = [2, 6, 5, 8] -> v1 = 15, v2 = 6 (15^2 + 6^2 = 261).
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    bZero/.style={draw=codegray!55, fill=codebg, thick, minimum width=0.82cm, minimum height=0.52cm, font=\small\ttfamily, text=codegray, align=center},
+    bOne/.style={draw=primaryblue, fill=primaryblue!14, line width=1.0pt, minimum width=0.82cm, minimum height=0.52cm, font=\small\bfseries\ttfamily, text=primaryblue, align=center},
+    bCnt/.style={draw=accentteal, fill=accentteal!14, line width=1.1pt, minimum width=0.82cm, minimum height=0.56cm, font=\small\bfseries\ttfamily, text=accentteal, align=center},
+    bPackA/.style={draw=codegreen, fill=codegreen!18, line width=1.1pt, minimum width=0.82cm, minimum height=0.52cm, font=\small\bfseries\ttfamily, text=codegreen, align=center},
+    bPackB/.style={draw=accentteal, fill=accentteal!14, line width=1.1pt, minimum width=0.82cm, minimum height=0.52cm, font=\small\bfseries\ttfamily, text=accentteal, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Native 15.3 cm width frame
+    \draw[card] (0.0, -3.55) rectangle (15.3, 4.45);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.22) {Column Ledger Pattern: Independent Bit Accounting \& Greedy Repacking on $A = [2, 6, 5, 8]$};
+
+    % --- Left Panel: Bit Matrix & Column Totals (x: 0.3 to 6.85) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (0.3, -2.05) rectangle (6.85, 3.58);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (0.5, 3.40) {1. Stack $A$ into 4 Independent Bit Columns};
+
+    % Column headers at x = 2.60, 3.62, 4.64, 5.66
+    \foreach \c/\lbl/\wt in {0/b3/8, 1/b2/4, 2/b1/2, 3/b0/1} {
+        \pgfmathsetmacro{\cx}{2.60 + \c * 1.02}
+        \node[font=\scriptsize\bfseries\ttfamily, text=primaryblue] at (\cx, 2.78) {\lbl};
+        \node[font=\tiny\ttfamily, text=codegray] at (\cx, 2.46) {(wt \wt)};
+    }
+
+    % Row A[0] = 2 (0010)
+    \node[anchor=east, font=\scriptsize\ttfamily, text=codeink] at (2.02, 1.92) {A[0]=2:};
+    \node[bZero] at (2.60, 1.92) {0};
+    \node[bZero] at (3.62, 1.92) {0};
+    \node[bOne]  at (4.64, 1.92) {1};
+    \node[bZero] at (5.66, 1.92) {0};
+
+    % Row A[1] = 6 (0110)
+    \node[anchor=east, font=\scriptsize\ttfamily, text=codeink] at (2.02, 1.28) {A[1]=6:};
+    \node[bZero] at (2.60, 1.28) {0};
+    \node[bOne]  at (3.62, 1.28) {1};
+    \node[bOne]  at (4.64, 1.28) {1};
+    \node[bZero] at (5.66, 1.28) {0};
+
+    % Row A[2] = 5 (0101)
+    \node[anchor=east, font=\scriptsize\ttfamily, text=codeink] at (2.02, 0.64) {A[2]=5:};
+    \node[bZero] at (2.60, 0.64) {0};
+    \node[bOne]  at (3.62, 0.64) {1};
+    \node[bZero] at (4.64, 0.64) {0};
+    \node[bOne]  at (5.66, 0.64) {1};
+
+    % Row A[3] = 8 (1000)
+    \node[anchor=east, font=\scriptsize\ttfamily, text=codeink] at (2.02, 0.00) {A[3]=8:};
+    \node[bOne]  at (2.60, 0.00) {1};
+    \node[bZero] at (3.62, 0.00) {0};
+    \node[bZero] at (4.64, 0.00) {0};
+    \node[bZero] at (5.66, 0.00) {0};
+
+    % Sum line & count[k] row
+    \draw[line width=1.1pt, accentteal!70] (0.55, -0.48) -- (6.55, -0.48);
+    \node[anchor=east, font=\scriptsize\bfseries\ttfamily, text=accentteal] at (2.02, -0.96) {count[k]:};
+    \node[bCnt] at (2.60, -0.96) {1};
+    \node[bCnt] at (3.62, -0.96) {2};
+    \node[bCnt] at (4.64, -0.96) {2};
+    \node[bCnt] at (5.66, -0.96) {1};
+
+    \node[anchor=center, font=\scriptsize, text=codegray] at (3.58, -1.68) {Every $(A\mathbin{\&}B, A\mid B)$ swap conserves column totals.};
+
+    % --- Center Transition Arrow (x: 6.92 to 8.10) ---
+    \draw[-{Stealth[length=6pt]}, line width=1.5pt, accentteal] (6.98, 0.80) -- (8.08, 0.80);
+    \node[font=\scriptsize\bfseries, text=accentteal, align=center] at (7.53, 1.42) {Migrate\\$1$-bits};
+    \node[font=\tiny, text=codegray, align=center] at (7.53, 0.25) {greedy\\repack};
+
+    % --- Right Panel: Greedy Bit-Migration Repacking (x: 8.20 to 15.0) ---
+    \draw[draw=codeframe!80, fill=white, rounded corners=3pt, thick] (8.20, -2.05) rectangle (15.0, 3.58);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=primaryblue] at (8.42, 3.40) {2. Greedy Repacking into $k = 2$ Maximum Values};
+
+    % Column headers at x = 10.22, 11.18, 12.14, 13.10
+    \foreach \c/\lbl/\wt in {0/b3/8, 1/b2/4, 2/b1/2, 3/b0/1} {
+        \pgfmathsetmacro{\cx}{10.22 + \c * 0.96}
+        \node[font=\scriptsize\bfseries\ttfamily, text=primaryblue] at (\cx, 2.78) {\lbl};
+        \node[font=\tiny\ttfamily, text=codegray] at (\cx, 2.46) {(wt \wt)};
+    }
+
+    % v1 = 15 (1111)
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegreen] at (9.68, 1.80) {$v_1 = 15$:};
+    \node[bPackA] at (10.22, 1.80) {1};
+    \node[bPackA] at (11.18, 1.80) {1};
+    \node[bPackA] at (12.14, 1.80) {1};
+    \node[bPackA] at (13.10, 1.80) {1};
+    \node[anchor=west, font=\tiny\bfseries, text=codegreen] at (13.62, 1.80) {$15^2{=}225$};
+
+    % Remaining counts note
+    \node[anchor=center, font=\tiny\ttfamily, text=codegray] at (11.66, 1.24) {remaining counts: [0, 1, 1, 0]};
+
+    % v2 = 6 (0110)
+    \node[anchor=east, font=\scriptsize\bfseries, text=accentteal] at (9.68, 0.68) {$v_2 = 6$:};
+    \node[bZero]  at (10.22, 0.68) {0};
+    \node[bPackB] at (11.18, 0.68) {1};
+    \node[bPackB] at (12.14, 0.68) {1};
+    \node[bZero]  at (13.10, 0.68) {0};
+    \node[anchor=west, font=\tiny\bfseries, text=accentteal] at (13.62, 0.68) {$6^2{=}36$};
+
+    % Leftover slots v3, v4 = 0
+    \node[anchor=east, font=\scriptsize\ttfamily, text=codegray] at (9.68, -0.10) {$v_3,v_4{=}0$:};
+    \node[bZero] at (10.22, -0.10) {0};
+    \node[bZero] at (11.18, -0.10) {0};
+    \node[bZero] at (12.14, -0.10) {0};
+    \node[bZero] at (13.10, -0.10) {0};
+    \node[anchor=west, font=\tiny, text=codegray] at (13.62, -0.10) {empty};
+
+    % Result card inside right panel
+    \draw[fill=codegreen!12, draw=codegreen, rounded corners=2pt, thick] (8.45, -1.78) rectangle (14.75, -0.78);
+    \node[font=\scriptsize\bfseries, text=codegreen, align=center] at (11.60, -1.10) {Optimal Sum of Squares ($k=2$):};
+    \node[font=\small\bfseries, text=codegreen, align=center] at (11.60, -1.50) {$v_1^2 + v_2^2 = 15^2 + 6^2 = 225 + 36 = \mathbf{261}$};
+
+    % --- Bottom Summary Bar (x: 0.3 to 15.0) ---
+    \draw[draw=codeframe!70, fill=white, rounded corners=3pt] (0.3, -3.22) rectangle (15.0, -2.30);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.3cm] at (0.5, -2.76) {
+        \textbf{\color{primaryblue}Why Greedy Packing Wins:} Column totals $[1, 2, 2, 1]$ fix the total sum ($8 + 8 + 4 + 1 = 21 = 15 + 6$). Because $x^2 + y^2$ grows whenever a $1$-bit migrates from a smaller value to a larger one, packing bits into $v_1$ then $v_2$ maximizes $v_1^2 + v_2^2$.
+    };
+\end{tikzpicture}
+\caption{The Column Ledger pattern on $A = [2, 6, 5, 8]$. Stacking inputs into 4 independent bit columns records column totals $[1, 2, 2, 1]$; greedy bit-migration repacking builds $v_1 = 15$ ($1111_2$) and $v_2 = 6$ ($0110_2$), maximizing $15^2 + 6^2 = 261$.}
+\label{fig:m12_column_ledger}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 4 of 6 (Upgraded Fig. 5): fig:m12_submask_lattice
+% Placement: Section 3.2 (Submask Enumeration in O(3^N) Time), right after
+% the O(3^N) formulabox.
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    state/.style={draw=codeframe, fill=white, thick, rounded corners=3pt, minimum width=2.45cm, minimum height=0.70cm, font=\small\ttfamily, align=center},
+    subedge/.style={-{Stealth[length=4pt]}, thin, codegray!65}
+]
+    % Native 15.3 cm width frame
+    \draw[draw=codeframe, fill=codebg, rounded corners=4pt, thick] (0.0, -4.35) rectangle (15.3, 4.40);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.16) {Submask Lattice for $\text{mask} = 11 = 0\text{b}1011$ ($3$ Set Bits $\implies 2^3 = 8$ Submasks)};
+
+    % Level 3 (k = 3)
+    \node[state, draw=primaryblue, fill=primaryblue!14, text=primaryblue, line width=1.2pt] (S11) at (7.65, 2.95) {\textbf{11 (1011)}};
+    \node[right=4pt of S11, font=\tiny\bfseries, text=primaryblue] {\#1};
+
+    % Level 2 (k = 2)
+    \node[state] (S10) at (2.75, 1.45) {10 (1010)};
+    \node[state] (S9)  at (7.65, 1.45) {9 (1001)};
+    \node[state, draw=accentteal, fill=accentteal!8, line width=1.1pt] (S3)  at (12.55, 1.45) {3 (0011)};
+    \node[left=4pt of S10, font=\tiny\bfseries, text=primaryblue] {\#2};
+    \node[above left=-1pt and 3pt of S9.west, font=\tiny\bfseries, text=primaryblue] {\#3};
+    \node[right=4pt of S3, font=\tiny\bfseries, text=accentteal] {\#5};
+
+    % Level 1 (k = 1)
+    \node[state, draw=accentteal, fill=accentteal!8, line width=1.1pt] (S8) at (2.75, -0.55) {8 (1000)};
+    \node[state] (S2) at (7.65, -0.55) {2 (0010)};
+    \node[state] (S1) at (12.55, -0.55) {1 (0001)};
+    \node[left=4pt of S8, font=\tiny\bfseries, text=accentteal] {\#4};
+    % #6 cleanly offset below-left of S2 (zero overlap with diagonal edge 10 -> 2)
+    \node[anchor=north east, font=\tiny\bfseries, text=primaryblue] at (6.36, -0.78) {\#6};
+    \node[right=4pt of S1, font=\tiny\bfseries, text=primaryblue] {\#7};
+
+    % Level 0 (k = 0)
+    \node[state, draw=codegreen, fill=codegreen!14, text=codegreen, line width=1.2pt] (S0) at (7.65, -2.15) {\textbf{0 (0000)}};
+    \node[right=4pt of S0, font=\tiny\bfseries, text=codegreen] {\#8};
+
+    % Hasse subset edges (muted)
+    \draw[subedge] (S11) -- (S10);
+    \draw[subedge] (S11) -- (S9);
+    \draw[subedge] (S11) -- (S3);
+    \draw[subedge] (S10) -- (S8);
+    \draw[subedge] (S10) -- (S2);
+    \draw[subedge] (S9)  -- (S8);
+    \draw[subedge] (S9)  -- (S1);
+    \draw[subedge] (S3)  -- (S2);
+    \draw[subedge] (S3)  -- (S1);
+    \draw[subedge] (S8)  -- (S0);
+    \draw[subedge] (S2)  -- (S0);
+    \draw[subedge] (S1)  -- (S0);
+
+    % Subtle dashed accentteal jump arrow from 8 (1000) to 3 (0011) through the clear center diamond
+    \draw[-{Stealth[length=5pt]}, thick, dashed, accentteal] (S8.north east) .. controls (5.8, 0.20) and (9.5, 0.70) .. (S3.south west);
+    \node[draw=accentteal!60, fill=white, rounded corners=2pt, inner sep=2.5pt, font=\tiny\bfseries, text=accentteal] at (7.65, 0.45) {skip 7, 6, 5, 4};
+
+    % Footer bar
+    \draw[draw=codeframe!70, fill=white, rounded corners=3pt] (0.3, -4.05) rectangle (15.0, -2.95);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.3cm] at (0.5, -3.50) {
+        \textbf{\color{primaryblue}Visit Order (\#1 $\to$ \#8):} $11 \to 10 \to 9 \to 8 \to 3 \to 2 \to 1 \to 0$ ({\color{accentteal}\textbf{dashed teal jump:}} $8 \to 3$ skips invalid $7, 6, 5, 4$!).\\
+        \textbf{Loop:} \texttt{for (uint32\_t sub = mask; ; sub = (sub - 1) \& mask) \{ ... if (sub == 0) break; \}}
+    };
+\end{tikzpicture}
+\caption{The submask lattice for $\text{mask} = 11$ ($0\text{b}1011$). Step tags \#1--\#8 trace the descending visit order of \texttt{sub = (sub - 1) \& mask}; the dashed teal arrow highlights the direct jump from $8$ ($1000_2$) to $3$ ($0011_2$), bypassing invalid integers $7, 6, 5, 4$.}
+\label{fig:m12_submask_lattice}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 5 of 6 (NEW): fig:m12_gospers_hack
+% Placement: Section 3.3 (Fixed-Size Combinations via Gosper's Hack),
+% right after the 5-step numeric trace on N = 6, K = 3, set = 22 (010110_2).
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    box/.style={draw=codeframe, fill=white, thick, minimum width=0.84cm, minimum height=0.60cm, font=\small\ttfamily, align=center},
+    lbl/.style={font=\scriptsize\bfseries, align=left}
+]
+    % Native 15.3 cm width frame harmonized with fig:m12_twos_complement_lsb
+    \draw[draw=codeframe, fill=codebg, rounded corners=4pt, thick] (0.0, -5.05) rectangle (15.3, 4.95);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.72) {Gosper's Hack Bit-Lane Trace: Next $K = 3$ Mask ($N = 6$) from $\text{set} = 22 = 010110_2$};
+
+    % 6 bit lanes: b5..b0 at x = 10.30 - idx * 0.96 -> b5=5.50, b4=6.46, b3=7.42, b2=8.38, b1=9.34, b0=10.30
+    % Row 1: set = 22 (010110)
+    \node[lbl, text=primaryblue, anchor=west] at (0.3, 3.48) {$\text{set} = 22$:};
+    \foreach \idx/\val in {5/0, 4/1, 3/0, 2/1, 1/1, 0/0} {
+        \pgfmathsetmacro{\xp}{10.30 - \idx * 0.96}
+        \ifnum\idx=1
+            \node[box, draw=accentteal, fill=accentteal!16, line width=1.2pt, text=accentteal] (S\idx) at (\xp, 3.48) {\textbf{\val}};
+        \else\ifnum\idx=2
+            \node[box, draw=primaryblue, fill=primaryblue!14, line width=1.1pt, text=primaryblue] (S\idx) at (\xp, 3.48) {\textbf{\val}};
+        \else\ifnum\idx=4
+            \node[box, draw=primaryblue!70, fill=primaryblue!8, text=primaryblue] (S\idx) at (\xp, 3.48) {\textbf{\val}};
+        \else
+            \node[box] (S\idx) at (\xp, 3.48) {\val};
+        \fi\fi\fi
+        \node[above=2pt of S\idx, font=\tiny\ttfamily, text=codegray] {b\idx};
+    }
+    \node[anchor=west, font=\scriptsize, text=codeink] at (10.95, 3.48) {Rightmost $1$-block ($L{=}2$), $t{=}1$ zero};
+
+    % Row 2: c = set & (~set + 1) = 000010 (2)
+    \node[lbl, text=accentteal, anchor=west] at (0.3, 2.42) {$c = \text{set} \mathbin{\&} (\sim\text{set} + 1)$:};
+    \foreach \idx/\val in {5/0, 4/0, 3/0, 2/0, 1/1, 0/0} {
+        \pgfmathsetmacro{\xp}{10.30 - \idx * 0.96}
+        \ifnum\idx=1
+            \node[box, draw=accentteal, fill=accentteal!20, line width=1.3pt, text=accentteal] (C\idx) at (\xp, 2.42) {\textbf{\val}};
+        \else
+            \node[box] (C\idx) at (\xp, 2.42) {\val};
+        \fi
+    }
+    \node[anchor=west, font=\scriptsize, text=accentteal] at (10.95, 2.42) {Lowest $1$-bit ($c = 2$, $t = 1$)};
+
+    % Carry ripple arrow from b1 (9.34) across b2 into b3 (7.42)
+    \draw[lmarrow] (9.34, 2.08) -- (9.34, 1.66) -- (7.42, 1.66) -- (7.42, 1.24);
+    \node[anchor=east, font=\tiny\bfseries, text=primaryblue] at (7.28, 1.66) {$+c$ carry ripples to b3 $\to$};
+
+    % Row 3: r = set + c = 011000 (24)
+    \node[lbl, text=codeblue, anchor=west] at (0.3, 0.88) {$r = \text{set} + c$:};
+    \foreach \idx/\val in {5/0, 4/1, 3/1, 2/0, 1/0, 0/0} {
+        \pgfmathsetmacro{\xp}{10.30 - \idx * 0.96}
+        \ifnum\idx=3
+            \node[box, draw=codeblue, fill=codeblue!18, line width=1.3pt, text=codeblue] (R\idx) at (\xp, 0.88) {\textbf{\val}};
+        \else\ifnum\idx=4
+            \node[box, draw=primaryblue!70, fill=primaryblue!8, text=primaryblue] (R\idx) at (\xp, 0.88) {\textbf{\val}};
+        \else
+            \node[box] (R\idx) at (\xp, 0.88) {\val};
+        \fi\fi
+    }
+    \node[anchor=west, font=\scriptsize, text=codeblue] at (10.95, 0.88) {Left half ($r = 24$): b3 promoted};
+
+    % Row 4: r ^ set = 001110 (14)
+    \node[lbl, text=accentamber, anchor=west] at (0.3, -0.22) {$\text{diff} = r \oplus \text{set}$:};
+    \foreach \idx/\val in {5/0, 4/0, 3/1, 2/1, 1/1, 0/0} {
+        \pgfmathsetmacro{\xp}{10.30 - \idx * 0.96}
+        \ifnum\idx>0\relax
+            \ifnum\idx<4\relax
+                \node[box, draw=accentamber, fill=accentamber!14, line width=1.1pt, text=accentamber] (D\idx) at (\xp, -0.22) {\textbf{\val}};
+            \else
+                \node[box] (D\idx) at (\xp, -0.22) {\val};
+            \fi
+        \else
+            \node[box] (D\idx) at (\xp, -0.22) {\val};
+        \fi
+    }
+    \node[anchor=west, font=\scriptsize, text=accentamber] at (10.95, -0.22) {Changed span: $L{+}1 = 3$ ones ($14$)};
+
+    % Shift-right arrow from diff span (8.38) down to b0 (10.30)
+    \draw[-{Stealth[length=5pt]}, thick, accentamber] (8.38, -0.56) -- (8.38, -0.98) -- (10.30, -0.98) -- (10.30, -1.40);
+    \node[anchor=east, font=\tiny\bfseries, text=accentamber] at (8.24, -0.98) {trim $2$ ones \& slide past $t{=}1$ zero $\to$};
+
+    % Row 5: tail = ((r ^ set) >> 2) >> 1 = 000001 (1)
+    \node[lbl, text=accentamber, anchor=west] at (0.3, -1.76) {$\text{tail} = (\text{diff} \gg 2) \gg t$:};
+    \foreach \idx/\val in {5/0, 4/0, 3/0, 2/0, 1/0, 0/1} {
+        \pgfmathsetmacro{\xp}{10.30 - \idx * 0.96}
+        \ifnum\idx=0
+            \node[box, draw=accentamber, fill=accentamber!20, line width=1.3pt, text=accentamber] (T\idx) at (\xp, -1.76) {\textbf{\val}};
+        \else
+            \node[box] (T\idx) at (\xp, -1.76) {\val};
+        \fi
+    }
+    \node[anchor=west, font=\scriptsize, text=accentamber] at (10.95, -1.76) {Right half ($\text{tail} = 1$): $L{-}1 = 1$ one};
+
+    % Divider & Row 6: next = r | tail = 011001 (25)
+    \draw[draw=primaryblue!60, thick] (0.3, -2.32) -- (15.0, -2.32);
+    \node[lbl, text=codegreen, anchor=west] at (0.3, -2.96) {$\text{next} = r \mid \text{tail}$:};
+    \foreach \idx/\val in {5/0, 4/1, 3/1, 2/0, 1/0, 0/1} {
+        \pgfmathsetmacro{\xp}{10.30 - \idx * 0.96}
+        \ifnum\idx=3
+            \node[box, draw=codegreen, fill=codegreen!22, line width=1.4pt, text=codegreen] (N\idx) at (\xp, -2.96) {\textbf{\normalsize \val}};
+        \else\ifnum\idx=0
+            \node[box, draw=codegreen, fill=codegreen!22, line width=1.4pt, text=codegreen] (N\idx) at (\xp, -2.96) {\textbf{\normalsize \val}};
+        \else\ifnum\idx=4
+            \node[box, draw=primaryblue, fill=primaryblue!12, line width=1.1pt, text=primaryblue] (N\idx) at (\xp, -2.96) {\textbf{\val}};
+        \else
+            \node[box] (N\idx) at (\xp, -2.96) {\val};
+        \fi\fi\fi
+    }
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen] at (10.95, -2.96) {Result: $011001_2 = \mathbf{25}$ ($K = 3$)!};
+
+    % Bottom summary card
+    \draw[draw=codeframe!70, fill=white, rounded corners=3pt] (0.3, -4.78) rectangle (15.0, -3.62);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.3cm] at (0.5, -4.20) {
+        \textbf{\color{primaryblue}Two-Half Assembly:} Adding $c$ creates the left half ($r = 011000_2$), promoting the rightmost $1$-block one slot left. XOR + right shifts drop $2$ extra ones and slide the remaining $L - 1 = 1$ one to bit $0$ ($\text{tail} = 000001_2$).\\
+        \textbf{\color{codegreen}Outcome:} $r \mid \text{tail} = 011001_2 = \mathbf{25}$ jumps directly to the next $K = 3$ mask in $O(1)$ bitwise operations.
+    };
+\end{tikzpicture}
+\caption{Bit-lane trace of Gosper's Hack for $N = 6, K = 3$ stepping from $\text{set} = 22$ ($010110_2$) to $25$ ($011001_2$). Carry propagation promotes bit $3$ into the left half $r$, while XOR and right shifts pack the remaining $L - 1 = 1$ bit down to bit $0$.}
+\label{fig:m12_gospers_hack}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 6 of 6 (NEW): fig:m12_tsp_bitmask_dp
+% Placement: Section 3.4 (State Compression and Bitmask DP Patterns),
+% illustrating the 4-city TSP overlapping-subproblem collapse into dp[1111_2][3].
+% Symmetric edge costs used: c(0,1)=4, c(0,2)=2, c(0,3)=4, c(1,2)=5, c(1,3)=3, c(2,3)=8.
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    dpnode/.style={draw=codeframe, fill=white, thick, rounded corners=3pt, minimum width=2.12cm, minimum height=0.96cm, font=\scriptsize, align=center},
+    dpstart/.style={draw=primaryblue, fill=primaryblue!10, line width=1.1pt, rounded corners=3pt, minimum width=2.12cm, minimum height=0.96cm, font=\scriptsize, align=center},
+    dpmerge/.style={draw=accentteal, fill=accentteal!12, line width=1.4pt, rounded corners=3pt, minimum width=2.48cm, minimum height=1.24cm, font=\scriptsize, align=center},
+    dpdone/.style={draw=codegreen, fill=codegreen!14, line width=1.3pt, rounded corners=3pt, minimum width=1.82cm, minimum height=0.96cm, font=\scriptsize, align=center},
+    card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
+]
+    % Native 15.3 cm width frame
+    \draw[card] (0.0, -2.92) rectangle (15.3, 4.55);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.32) {Bitmask DP State Collapse (4-City TSP): Two Distinct Paths Merge into One Shared State};
+
+    % Stage headers across columns
+    \node[font=\tiny\bfseries, text=codegray] at (1.42, 3.66) {Start (1 city)};
+    \node[font=\tiny\bfseries, text=codegray] at (4.42, 3.66) {Step 1 (2 cities)};
+    \node[font=\tiny\bfseries, text=codegray] at (7.52, 3.66) {Step 2 (3 cities)};
+    \node[font=\tiny\bfseries, text=accentteal] at (11.12, 3.66) {Shared State (4 cities)};
+    \node[font=\tiny\bfseries, text=codegreen] at (14.04, 3.66) {Close Tour};
+
+    % Column 1: Start state
+    \node[dpstart] (N0) at (1.42, 1.15) {\textbf{\color{primaryblue}\texttt{dp[0001][0]}}\\[2pt]cost $= 0$\\{\tiny start at city $0$}};
+
+    % Column 2: 2-city states
+    \node[dpnode] (N1A) at (4.42, 2.38) {\textbf{\texttt{dp[0011][1]}}\\[2pt]cost $= 4$\\{\tiny path $0 \to 1$}};
+    \node[dpnode] (N1B) at (4.42, -0.08) {\textbf{\texttt{dp[0101][2]}}\\[2pt]cost $= 2$\\{\tiny path $0 \to 2$}};
+
+    % Column 3: 3-city states
+    \node[dpnode] (N2A) at (7.52, 2.38) {\textbf{\texttt{dp[0111][2]}}\\[2pt]cost $= 9$\\{\tiny path $0 \to 1 \to 2$}};
+    \node[dpnode] (N2B) at (7.52, -0.08) {\textbf{\texttt{dp[0111][1]}}\\[2pt]cost $= 7$\\{\tiny path $0 \to 2 \to 1$}};
+
+    % Column 4: Merged shared DP state dp[1111_2][3]
+    \node[dpmerge] (NM) at (11.12, 1.15) {\textbf{\color{accentteal}\texttt{dp[1111][3]}}\\[2pt]$\min(17,\; \mathbf{10}) = \mathbf{10}$\\[2pt]{\tiny visited $\{0,1,2,3\}$, at $3$}};
+
+    % Column 5: Return to city 0
+    \node[dpdone] (ND) at (14.04, 1.15) {\textbf{\color{codegreen}Return $\to 0$}\\[2pt]$10 + 4 = \mathbf{14}$\\{\tiny optimal tour}};
+
+    % Edges: Start -> Step 1
+    \draw[lmarrow] (N0.east) -- (N1A.west);
+    \node[font=\tiny\bfseries, text=primaryblue, fill=codebg, inner sep=1.5pt] at (2.88, 2.12) {$+4$};
+
+    \draw[lmarrow] (N0.east) -- (N1B.west);
+    \node[font=\tiny\bfseries, text=primaryblue, fill=codebg, inner sep=1.5pt] at (2.88, 0.16) {$+2$};
+
+    % Edges: Step 1 -> Step 2
+    \draw[lmarrow] (N1A.east) -- (N2A.west);
+    \node[above=1pt, font=\tiny\bfseries, text=primaryblue] at (5.97, 2.40) {$+5$};
+
+    \draw[lmarrow] (N1B.east) -- (N2B.west);
+    \node[below=1pt, font=\tiny\bfseries, text=primaryblue] at (5.97, -0.10) {$+5$};
+
+    % Edges: Step 2 -> Merged State (Path A discarded in dashed amber, Path B kept in solid green)
+    \draw[-{Stealth[length=5pt]}, thick, dashed, accentamber] (N2A.east) -- (NM.west);
+    \node[font=\tiny\bfseries, text=accentamber, fill=codebg, inner sep=1.5pt, align=center] at (9.50, 2.44) {$+8 \to 17$\\(discarded)};
+
+    \draw[-{Stealth[length=5pt]}, line width=1.4pt, codegreen] (N2B.east) -- (NM.west);
+    \node[font=\tiny\bfseries, text=codegreen, fill=codebg, inner sep=1.5pt, align=center] at (9.50, -0.16) {$+3 \to \mathbf{10}$\\(min kept)};
+
+    % Edge: Merged State -> Return to city 0
+    \draw[-{Stealth[length=5pt]}, line width=1.4pt, codegreen] (NM.east) -- (ND.west);
+    \node[above=2pt, font=\tiny\bfseries, text=codegreen] at (12.74, 1.18) {$+4$};
+    \node[below=2pt, font=\tiny, text=codegray] at (12.74, 1.12) {$3{\to}0$};
+
+    % Path labels above/below
+    \node[anchor=west, font=\tiny\bfseries, text=accentamber] at (3.38, 3.12) {Path A ($0 \to 1 \to 2 \to 3$): total $17$};
+    \node[anchor=west, font=\tiny\bfseries, text=codegreen]   at (3.38, -0.84) {Path B ($0 \to 2 \to 1 \to 3$): total $10$ (wins)};
+
+    % Bottom explanatory callout bar
+    \draw[draw=codeframe!70, fill=white, rounded corners=3pt] (0.3, -2.66) rectangle (15.0, -1.36);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.3cm] at (0.5, -2.01) {
+        \textbf{\color{primaryblue}Why State Compression Beats $O(N!)$:} Both paths visit the exact same subset $\{0, 1, 2, 3\}$ ($\text{mask} = 1111_2$) and end at city $3$, so every remaining decision is identical. Bitmask DP collapses both histories into a single entry \texttt{dp[1111][3]}, keeping only $\min(17, 10) = 10$ before closing back to city $0$ for $10 + 4 = 14$.
+    };
+\end{tikzpicture}
+\caption{Four-city Travelling Salesperson state-transition DAG showing overlapping subproblems. Two distinct 3-step histories ($0 \to 1 \to 2 \to 3$ with cost $17$ and $0 \to 2 \to 1 \to 3$ with cost $10$) merge into the single shared state $\text{dp}[1111_2][3] = 10$ before closing the tour back to city $0$.}
+\label{fig:m12_tsp_bitmask_dp}
+\end{figure}
