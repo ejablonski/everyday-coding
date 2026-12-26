@@ -1,0 +1,422 @@
+% ============================================================================
+% Module 14 (Heaps & Priority Queues) -- Verified TikZ Figures (Stage 3A)
+% Active TikZ libraries required (matches canonical_preamble.tex):
+%   \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+% Note: Existing fig:two_heap_median (Section 3.3) passed visual inspection
+% and is retained verbatim by prose-writer with label fig:m14_two_heap_median.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% FIGURE 1 -- Placement: Section 1.2 (Pointer-Free Flat Array Layout)
+% Upgrades existing Figure 1 (fixes i=0 crowding the title banner; module-prefixed label).
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node/.style={circle, draw=primaryblue, fill=primaryblue!8, thick, minimum size=0.70cm, inner sep=0pt, font=\small\bfseries, text=primaryblue},
+    leaf/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=0.70cm, inner sep=0pt, font=\small\bfseries, text=codeink},
+    cell/.style={draw=primaryblue!60, fill=primaryblue!6, thick, minimum width=1.42cm, minimum height=0.70cm, font=\small\bfseries, text=primaryblue},
+    lcell/.style={draw=codeframe, fill=codebg, thick, minimum width=1.42cm, minimum height=0.70cm, font=\small\bfseries, text=codeink},
+    idx/.style={font=\scriptsize\ttfamily\color{codegray}}
+]
+    % Title banner raised cleanly above root node
+    \node[font=\small\bfseries\color{primaryblue}] at (7.5, 6.18) {Logical Complete Min-Heap Tree ($N = 8$, Height $h = \lfloor \log_2 8 \rfloor = 3$)};
+
+    % Tree nodes (centered at x=7.5); i=0 placed left of root matching i=1, i=3, i=7
+    \node[node] (n0) at (7.5, 5.15) {3};
+    \node[idx, left=2pt of n0] {i=0};
+
+    \node[node] (n1) at (4.5, 4.05) {7};
+    \node[idx, left=2pt of n1] {i=1};
+    \node[node] (n2) at (10.5, 4.05) {5};
+    \node[idx, right=2pt of n2] {i=2};
+
+    \node[node] (n3) at (3.0, 2.90) {12};
+    \node[idx, left=2pt of n3] {i=3};
+    \node[leaf] (n4) at (6.0, 2.90) {9};
+    \node[idx, right=2pt of n4] {i=4};
+    \node[leaf] (n5) at (9.0, 2.90) {8};
+    \node[idx, left=2pt of n5] {i=5};
+    \node[leaf] (n6) at (12.0, 2.90) {15};
+    \node[idx, right=2pt of n6] {i=6};
+
+    \node[leaf] (n7) at (2.1, 1.78) {14};
+    \node[idx, left=2pt of n7] {i=7};
+
+    % Tree edges
+    \draw[thick, primaryblue!75] (n0) -- (n1);
+    \draw[thick, primaryblue!75] (n0) -- (n2);
+    \draw[thick, primaryblue!75] (n1) -- (n3);
+    \draw[thick, primaryblue!75] (n1) -- (n4);
+    \draw[thick, primaryblue!75] (n2) -- (n5);
+    \draw[thick, primaryblue!75] (n2) -- (n6);
+    \draw[thick, primaryblue!75] (n3) -- (n7);
+
+    % Note on sibling order
+    \node[lmbox, align=left, text width=3.95cm, font=\scriptsize] at (12.4, 1.75) {
+        \textbf{\color{accentteal}Notice:} \texttt{H[1]=7 > H[2]=5}.\\
+        Siblings are \emph{not} sorted! Only parent $\le$ children holds.
+    };
+
+    % Divider label cleanly below Notice box and well above curved arcs
+    \node[font=\small\bfseries\color{accentteal}] at (7.5, 0.58) {Physical Contiguous Array \texttt{H[0..7]} (Zero Pointers)};
+
+    % Flat array strip
+    \foreach \val/\i in {3/0, 7/1, 5/2, 12/3} {
+        \pgfmathsetmacro{\xpos}{2.53 + \i*1.42}
+        \node[cell] (a\i) at (\xpos, -1.42) {\val};
+        \node[idx, below=2pt of a\i] {\i};
+    }
+    \foreach \val/\i in {9/4, 8/5, 15/6, 14/7} {
+        \pgfmathsetmacro{\xpos}{2.53 + \i*1.42}
+        \node[lcell] (a\i) at (\xpos, -1.42) {\val};
+        \node[idx, below=2pt of a\i] {\i};
+    }
+
+    % Parent -> child arcs cleanly separated (outer arc drawn high first, inner arc low second)
+    \draw[lmarrow, bend left=42] (a1.north) to node[above=1pt, font=\scriptsize\color{primaryblue}] {$2(1)+2=4$} (a4.north);
+    \draw[lmarrow, bend left=16] (a1.north) to node[above=0pt, pos=0.55, fill=white, inner sep=1pt, font=\scriptsize\color{primaryblue}] {$2(1)+1=3$} (a3.north);
+
+    % Braces below array with compact two-line centered labels (wide gutter)
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, primaryblue]
+        (1.86, -2.12) -- (7.42, -2.12)
+        node[midway, below=6pt, align=center, font=\scriptsize\bfseries\color{primaryblue}] {Internal nodes: $0 \dots 3$\\[-1pt]\normalfont\color{codegray}($0 \dots \lfloor N/2 \rfloor - 1$)};
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, codegray]
+        (7.58, -2.12) -- (13.14, -2.12)
+        node[midway, below=6pt, align=center, font=\scriptsize\bfseries\color{codegray}] {Leaves: $4 \dots 7$ (valid 1-node heaps)\\[-1pt]\normalfont($\lfloor N/2 \rfloor \dots N - 1$)};
+\end{tikzpicture}
+\caption{A complete binary min-heap and its exact 0-based contiguous array layout. Every level packs sequentially with zero gaps; indices $\lfloor N/2 \rfloor \dots N-1$ are always leaves.}
+\label{fig:m14_heap_array_layout}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 2 -- Placement: Section 2.1 (Push sift_up and Pop sift_down)
+% Upgrades existing Figure 2 (fixes Panel A swap 1 border collision; module-prefixed label).
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    nrm/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=0.62cm, inner sep=0pt, font=\scriptsize\bfseries, text=codeink},
+    act/.style={circle, draw=primaryblue, fill=primaryblue!12, thick, minimum size=0.62cm, inner sep=0pt, font=\scriptsize\bfseries, text=primaryblue},
+    acc/.style={circle, draw=codegreen, fill=codegreen!12, thick, minimum size=0.62cm, inner sep=0pt, font=\scriptsize\bfseries, text=codegreen},
+    del/.style={circle, draw=red!70!black, fill=red!70!black!8, thick, dashed, minimum size=0.62cm, inner sep=0pt, font=\scriptsize\bfseries, text=red!70!black}
+]
+    % Left Panel Box: Push / Sift-Up (0.0..7.60; tree shifted right for clean left padding)
+    \draw[draw=codeframe, fill=white, rounded corners=4pt, thick] (0.0, 0.0) rectangle (7.60, 5.50);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (3.80, 5.16) {A. \texttt{push(4)} --- Sift-Up Path ($7 \to 3 \to 1$)};
+
+    % Left Tree (shifted right so swap 1 and swap 2 sit well inside x = 0.0)
+    \node[nrm] (L0) at (4.30, 4.38) {3};
+    \node[act] (L1) at (2.80, 3.38) {7};
+    \node[nrm] (L2) at (5.80, 3.38) {5};
+    \node[act] (L3) at (2.05, 2.32) {12};
+    \node[nrm] (L4) at (3.55, 2.32) {9};
+    \node[nrm] (L5) at (5.05, 2.32) {8};
+    \node[nrm] (L6) at (6.55, 2.32) {15};
+    \node[acc] (L7) at (1.55, 1.26) {4};
+
+    \draw[thick, codeframe] (L0) -- (L1);
+    \draw[thick, codeframe] (L0) -- (L2);
+    \draw[thick, codeframe] (L1) -- (L3);
+    \draw[thick, codeframe] (L1) -- (L4);
+    \draw[thick, codeframe] (L2) -- (L5);
+    \draw[thick, codeframe] (L2) -- (L6);
+    \draw[thick, codeframe] (L3) -- (L7);
+
+    % Sift-up swap arrows with tightened bend and generous left padding
+    \draw[-{Stealth[length=4.5pt]}, thick, codegreen, bend left=18]
+        (L7.west) to node[left=2pt, font=\tiny\bfseries\color{codegreen}] {swap 1} (L3.west);
+    \draw[-{Stealth[length=4.5pt]}, thick, codegreen, bend left=18]
+        (L3.north west) to node[left=2pt, font=\tiny\bfseries\color{codegreen}] {swap 2} (L1.west);
+    \node[font=\tiny\color{codegray}, align=left] at (2.88, 4.10) {stop: $4 \ge 3$};
+
+    \node[lmbox, align=center, text width=6.90cm, font=\scriptsize] at (3.80, 0.48) {
+        Final array: \texttt{[3, \textcolor{codegreen}{\textbf{4}}, 5, 7, 9, 8, 15, 12]} (2 swaps)
+    };
+
+    % Right Panel Box: Pop / Sift-Down (7.90..15.50)
+    \draw[draw=codeframe, fill=white, rounded corners=4pt, thick] (7.90, 0.0) rectangle (15.50, 5.50);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (11.70, 5.16) {B. \texttt{pop()} --- Replace Root \& Sift-Down ($0 \to 2 \to 5$)};
+
+    % Right Tree (centered at x=11.70)
+    \node[act] (R0) at (11.70, 4.38) {14};
+    \node[nrm] (R1) at (10.15, 3.38) {7};
+    \node[acc] (R2) at (13.25, 3.38) {5};
+    \node[nrm] (R3) at (9.35, 2.32) {12};
+    \node[nrm] (R4) at (10.95, 2.32) {9};
+    \node[acc] (R5) at (12.45, 2.32) {8};
+    \node[nrm] (R6) at (14.05, 2.32) {15};
+    \node[del] (R7) at (8.85, 1.26) {3};
+
+    \draw[thick, codeframe] (R0) -- (R1);
+    \draw[thick, codeframe] (R0) -- (R2);
+    \draw[thick, codeframe] (R1) -- (R3);
+    \draw[thick, codeframe] (R1) -- (R4);
+    \draw[thick, codeframe] (R2) -- (R5);
+    \draw[thick, codeframe] (R2) -- (R6);
+    \draw[thick, dashed, red!70!black] (R3) -- (R7);
+
+    \node[font=\tiny\bfseries\color{red!70!black}, right=3pt of R7] {popped!};
+
+    % Sift-down swap arrows (labels cleanly outside curved paths)
+    \draw[-{Stealth[length=4.5pt]}, thick, primaryblue, bend left=24]
+        (R0.east) to node[above right=1pt and 2pt, font=\tiny\bfseries\color{primaryblue}, align=left] {swap 1\\($5 < 7$)} (R2.north east);
+    \draw[-{Stealth[length=4.5pt]}, thick, primaryblue, bend right=26]
+        (R2.west) to node[above left=0pt and 2pt, font=\tiny\bfseries\color{primaryblue}, align=right] {swap 2\\($8 < 15$)} (R5.north west);
+
+    \node[lmbox, align=center, text width=6.90cm, font=\scriptsize] at (11.70, 0.48) {
+        Final array: \texttt{[5, 7, 8, 12, 9, \textcolor{primaryblue}{\textbf{14}}, 15]} (2 swaps)
+    };
+\end{tikzpicture}
+\caption{Dynamic heap updates preserve completeness at index $N-1$ first, then repair heap order in $O(\log N)$ swaps. Left: \texttt{push(4)} bubbles upward. Right: \texttt{pop()} swaps root \texttt{3} with leaf \texttt{14}, removes \texttt{3}, and sinks \texttt{14} along the smaller child at each level.}
+\label{fig:m14_sift_up_down}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 3 -- Placement: Section 3.2 (K-Way Merge & Disguised 2D Frontiers)
+% NEW page-wide TikZ figure.
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    panel/.style={draw=codeframe, fill=white, rounded corners=4pt, thick},
+    scell/.style={draw=codeframe, fill=codebg, thick, minimum width=0.98cm, minimum height=0.62cm, font=\small\bfseries, text=codeink},
+    scons/.style={draw=codeframe!75, fill=codebg!50, dashed, minimum width=0.98cm, minimum height=0.62cm, font=\small, text=codegray},
+    shead/.style={draw=primaryblue, fill=primaryblue!10, thick, minimum width=0.98cm, minimum height=0.62cm, font=\small\bfseries, text=primaryblue},
+    smin/.style={draw=codegreen, fill=codegreen!12, thick, minimum width=0.98cm, minimum height=0.62cm, font=\small\bfseries, text=codegreen!85!black},
+    hroot/.style={draw=codegreen, fill=codegreen!12, thick, rounded corners=4pt, align=center, minimum width=2.25cm, inner sep=4pt, font=\scriptsize\bfseries, text=codegreen!85!black},
+    hchild/.style={draw=primaryblue, fill=primaryblue!8, thick, rounded corners=4pt, align=center, minimum width=2.15cm, inner sep=4pt, font=\scriptsize\bfseries, text=primaryblue},
+    ocell/.style={draw=accentteal, fill=accentteal!10, thick, minimum width=0.86cm, minimum height=0.62cm, font=\small\bfseries, text=accentteal},
+    onext/.style={draw=codegreen, fill=codegreen!10, thick, dashed, minimum width=0.86cm, minimum height=0.62cm, font=\small\bfseries, text=codegreen!85!black},
+    owait/.style={draw=codeframe, fill=codebg!40, dashed, minimum width=0.86cm, minimum height=0.62cm, font=\small, text=codegray}
+]
+    % === Left Panel: K = 3 Sorted Streams (0.0..4.95) ===
+    \draw[panel] (0.0, 0.90) rectangle (4.95, 5.45);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (2.48, 5.10) {$K = 3$ Sorted Input Streams};
+
+    % Stream L0 = [1, 7, 10] (1 consumed, 7 active head)
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (0.76, 4.20) {$L_0$:};
+    \node[scons] (l0c0) at (1.76, 4.20) {1};
+    \node[shead] (l0c1) at (2.88, 4.20) {7};
+    \node[scell] (l0c2) at (4.00, 4.20) {10};
+    \node[font=\tiny\color{codegray}] at (1.76, 3.72) {popped};
+    \node[font=\tiny\bfseries\color{primaryblue}] at (2.88, 3.72) {head};
+
+    % Stream L1 = [2, 5, 11] (2 active global min head)
+    \node[font=\footnotesize\bfseries\color{codegreen!85!black}] at (0.76, 2.94) {$L_1$:};
+    \node[smin]  (l1c0) at (1.76, 2.94) {2};
+    \node[scell] (l1c1) at (2.88, 2.94) {5};
+    \node[scell] (l1c2) at (4.00, 2.94) {11};
+    \node[font=\tiny\bfseries\color{codegreen!85!black}] at (1.76, 2.46) {min head};
+    \node[font=\tiny\color{accentteal}] at (2.88, 2.46) {next};
+
+    % Stream L2 = [3, 6, 8] (3 active head)
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (0.76, 1.68) {$L_2$:};
+    \node[shead] (l2c0) at (1.76, 1.68) {3};
+    \node[scell] (l2c1) at (2.88, 1.68) {6};
+    \node[scell] (l2c2) at (4.00, 1.68) {8};
+    \node[font=\tiny\bfseries\color{primaryblue}] at (1.76, 1.20) {head};
+
+    % === Center Panel: 3-Node Frontier Min-Heap (5.75..11.15) ===
+    \draw[panel] (5.75, 0.90) rectangle (11.15, 5.45);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (8.45, 5.10) {Frontier Min-Heap (size $K = 3$)};
+
+    \node[hroot]  (f0) at (8.45, 3.92) {\small 2\\[-1pt]\tiny\normalfont\ttfamily (2, L1, idx 0)};
+    \node[hchild] (f1) at (7.12, 2.22) {\small 3\\[-1pt]\tiny\normalfont\ttfamily (3, L2, idx 0)};
+    \node[hchild] (f2) at (9.78, 2.22) {\small 7\\[-1pt]\tiny\normalfont\ttfamily (7, L0, idx 1)};
+
+    \draw[thick, primaryblue!75] (f0.south) -- (f1.north);
+    \draw[thick, primaryblue!75] (f0.south) -- (f2.north);
+
+    \node[font=\tiny\color{codegray}, align=center] at (8.45, 1.28) {
+        Tuple: \texttt{(value, list\_id, idx)} --- 1 active head per list
+    };
+
+    % Clean non-crossing arrows from active stream rows into Frontier Min-Heap
+    \draw[-{Stealth[length=4.5pt]}, thick, primaryblue] (4.95, 4.20) -- (5.75, 4.20);
+    \draw[-{Stealth[length=4.5pt]}, thick, codegreen]   (4.95, 2.94) -- (5.75, 2.94);
+    \draw[-{Stealth[length=4.5pt]}, thick, primaryblue] (4.95, 1.68) -- (5.75, 1.68);
+    \node[font=\tiny\bfseries\color{codegray}, align=center] at (5.35, 4.58) {1 head\\each};
+
+    % === Right Panel: Merged Output Strip (11.95..15.50) ===
+    \draw[panel] (11.95, 0.90) rectangle (15.50, 5.45);
+    \node[font=\footnotesize\bfseries\color{accentteal}] at (13.72, 5.10) {Merged Output};
+
+    \node[ocell] (o0) at (12.70, 3.92) {1};
+    \node[onext] (o1) at (13.72, 3.92) {2};
+    \node[owait] (o2) at (14.74, 3.92) {$\cdots$};
+
+    \node[font=\tiny\color{accentteal}] at (12.70, 3.42) {done};
+    \node[font=\tiny\bfseries\color{codegreen!85!black}] at (13.72, 3.42) {arriving};
+
+    \node[lmbox, align=left, text width=2.95cm, font=\scriptsize] at (13.72, 2.02) {
+        \textbf{\color{accentteal}Next Transition:}\\
+        1.\ Pop \texttt{(2, L1, 0)}.\\
+        2.\ Append \texttt{2} here.\\
+        3.\ Push \texttt{(5, L1, 1)}.
+    };
+
+    % Arrow from Frontier Heap root to Merged Output
+    \draw[-{Stealth[length=5pt]}, thick, codegreen] (11.15, 3.92) -- (11.95, 3.92)
+        node[midway, above=2pt, font=\tiny\bfseries\color{codegreen!85!black}] {pop};
+
+    % === Bottom Invariant Strip (0.0..15.50) ===
+    \node[lmbox, align=center, text width=15.10cm, font=\scriptsize] at (7.75, 0.34) {
+        \textbf{\color{primaryblue}Frontier Invariant:} Because every list is sorted, the next global minimum \emph{must} sit among the $K$ current list heads --- total time $O(K + N \log K)$, auxiliary space $O(K)$.
+    };
+\end{tikzpicture}
+\caption{$K$-Way Merge frontier right after outputting \texttt{1} from $L_0$. Only one active head per list ever enters the min-heap (size at most $K$), turning an $O(NK)$ linear scan across $K$ heads into $O(\log K)$ per output element.}
+\label{fig:m14_k_way_merge}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 4 -- Placement: Section 3.4 (Lazy Deletion & Delayed Ledger)
+% Upgrades existing Figure 4 (replaces ASCII "1 -> 0" with clean math "$1 \to 0$"; module-prefixed label).
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    live/.style={circle, draw=primaryblue, fill=primaryblue!10, thick, minimum size=0.68cm, inner sep=0pt, font=\scriptsize\bfseries, text=primaryblue},
+    liveleaf/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=0.68cm, inner sep=0pt, font=\scriptsize\bfseries, text=codeink},
+    dead/.style={circle, draw=red!70!black, fill=red!70!black!8, thick, dashed, minimum size=0.68cm, inner sep=0pt, font=\scriptsize\bfseries, text=red!70!black},
+    panel/.style={draw=codeframe, fill=white, rounded corners=4pt, thick}
+]
+    % Left Panel: Min-Heap with buried tombstones (0.0..8.50)
+    \draw[panel] (0.0, 0.0) rectangle (8.50, 5.05);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (4.25, 4.70) {Physical Min-Heap \texttt{H} (Size = 6, \texttt{live} = 4)};
+
+    % Nodes
+    \node[dead] (H0) at (3.55, 3.78) {2};
+    \node[live] (H1) at (2.00, 2.70) {4};
+    \node[dead] (H2) at (5.10, 2.70) {5};
+    \node[liveleaf] (H3) at (1.15, 1.54) {9};
+    \node[liveleaf] (H4) at (2.85, 1.54) {7};
+    \node[liveleaf] (H5) at (4.30, 1.54) {8};
+
+    \draw[thick, codeframe] (H0) -- (H1);
+    \draw[thick, codeframe] (H0) -- (H2);
+    \draw[thick, codeframe] (H1) -- (H3);
+    \draw[thick, codeframe] (H1) -- (H4);
+    \draw[thick, codeframe] (H2) -- (H5);
+
+    % Annotations with clean horizontal clearance
+    \node[lmpruned, font=\tiny\bfseries, align=center] (gate) at (6.68, 3.78) {\texttt{prune()} fires!\\root \texttt{2} popped};
+    \draw[lmprunedarrow] (H0.east) -- (gate.west);
+
+    \node[font=\tiny\color{red!70!black}, align=center] (buried) at (7.02, 2.70) {buried tombstone\\(ignored for now)};
+    \draw[lmprunedarrow] (H2.east) -- (buried.west);
+
+    \node[lmbox, align=center, text width=7.80cm, font=\scriptsize] at (4.25, 0.52) {
+        After \texttt{prune()} pops \texttt{2}, \texttt{4} rises to the root and \texttt{5} stays harmlessly buried until it surfaces.
+    };
+
+    % Right Panel: Delayed Map & Contract (8.85..15.50)
+    \draw[panel] (8.85, 0.0) rectangle (15.50, 5.05);
+    \node[font=\footnotesize\bfseries\color{accentteal}] at (12.18, 4.70) {\texttt{delayed} Count Ledger};
+
+    % Mini ledger table inside TikZ (clean math arrow $1 \to 0$)
+    \node[draw=primaryblue!40, fill=primaryblue!8, minimum width=2.45cm, minimum height=0.52cm, font=\scriptsize\bfseries, text=primaryblue] (th1) at (10.75, 3.98) {Key \texttt{v}};
+    \node[draw=primaryblue!40, fill=primaryblue!8, minimum width=3.15cm, minimum height=0.52cm, font=\scriptsize\bfseries, text=primaryblue] (th2) at (13.55, 3.98) {Pending Count};
+
+    \node[draw=codeframe, fill=red!70!black!6, minimum width=2.45cm, minimum height=0.50cm, font=\scriptsize\ttfamily, text=red!70!black] at (10.75, 3.47) {2};
+    \node[draw=codeframe, fill=red!70!black!6, minimum width=3.15cm, minimum height=0.50cm, font=\scriptsize, text=red!70!black] at (13.55, 3.47) {$1 \to 0$ (pop)};
+
+    \node[draw=codeframe, fill=white, minimum width=2.45cm, minimum height=0.50cm, font=\scriptsize\ttfamily, text=codeink] at (10.75, 2.97) {5};
+    \node[draw=codeframe, fill=white, minimum width=3.15cm, minimum height=0.50cm, font=\scriptsize, text=codeink] at (13.55, 2.97) {$1$ (waiting)};
+
+    \node[lmbox, align=left, text width=5.95cm, font=\scriptsize] at (12.18, 1.34) {
+        \textbf{\color{accentamber}Three Non-Negotiable Rules:}\\[2pt]
+        1.\ Store an integer \textbf{count} (handles duplicates).\\
+        2.\ Track \textbf{logical \texttt{live}}, never \texttt{H.size()}.\\
+        3.\ Run \texttt{prune(H)} in a \textbf{\texttt{while}} loop before \texttt{top()} and after any rebalance pop.
+    };
+\end{tikzpicture}
+\caption{Lazy Deletion Heap. Arbitrary deletions only increment \texttt{delayed[v]} and decrement \texttt{live} in $O(1)$; dead tombstones (dashed red) are discarded strictly at the root by \texttt{prune()}.}
+\label{fig:m14_lazy_deletion}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 5 -- Placement: Section 3.5 (Event-Driven Simulation, Two-Queue Cooldown/Unlock & Regret Greedy)
+% NEW page-wide 2-panel TikZ figure.
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    panel/.style={draw=codeframe, fill=white, rounded corners=4pt, thick},
+    pcard/.style={draw=primaryblue, fill=primaryblue!7, thick, rounded corners=4pt, align=center, inner sep=5pt, font=\scriptsize},
+    gcard/.style={draw=codegreen, fill=codegreen!9, thick, rounded corners=4pt, align=center, inner sep=5pt, font=\scriptsize},
+    tcard/.style={draw=accentteal, fill=accentteal!7, thick, rounded corners=4pt, align=center, inner sep=5pt, font=\scriptsize},
+    acard/.style={draw=accentamber, fill=accentamber!8, thick, rounded corners=4pt, align=center, inner sep=5pt, font=\scriptsize},
+    ncard/.style={draw=codeframe, fill=codebg, thick, rounded corners=4pt, align=center, inner sep=5pt, font=\scriptsize}
+]
+    % === Panel A (Top): Cooldown Scheduler (0.0..15.50, y=4.15..8.45) ===
+    \draw[panel] (0.0, 4.15) rectangle (15.50, 8.45);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (7.75, 8.10) {A. Cooldown Scheduler --- Ready Max-Heap + Cooldown FIFO Queue};
+
+    \node[pcard, text width=3.85cm, minimum height=1.42cm] (Aready) at (2.40, 6.55) {
+        \textbf{\color{primaryblue}Ready Max-Heap}\\[3pt]
+        Highest remaining count at root\\[2pt]
+        \texttt{root: (rem=3, A)}
+    };
+
+    \node[gcard, text width=3.35cm, minimum height=1.42cm] (Acpu) at (7.75, 6.55) {
+        \textbf{\color{codegreen!85!black}CPU Execution Slot}\\[3pt]
+        Run task at \texttt{tick = $t$}\\[2pt]
+        Consumes 1 unit of \texttt{rem}
+    };
+
+    \node[tcard, text width=3.95cm, minimum height=1.42cm] (Acool) at (13.10, 6.55) {
+        \textbf{\color{accentteal}Cooldown FIFO Queue}\\[3pt]
+        Monotonic unlock ticks\\[2pt]
+        \texttt{(ready=$t{+}d{+}1$, rem$-1$)}
+    };
+
+    % Forward arrows (Ready -> CPU -> Cooldown)
+    \draw[-{Stealth[length=5pt]}, thick, primaryblue] (Aready.east) -- (Acpu.west)
+        node[midway, above=2pt, font=\tiny\bfseries\color{primaryblue}] {pop max};
+    \draw[-{Stealth[length=5pt]}, thick, codegreen] (Acpu.east) -- (Acool.west)
+        node[midway, above=2pt, font=\tiny\bfseries\color{codegreen!85!black}] {if \texttt{rem > 1}};
+
+    % Re-entry loop from Cooldown FIFO back to Ready Max-Heap
+    \draw[-{Stealth[length=5pt]}, thick, accentteal, rounded corners=5pt]
+        (Acool.south) -- (13.10, 4.78) -- (2.40, 4.78) -- (Aready.south);
+    \node[fill=white, draw=accentteal!40, rounded corners=2pt, inner sep=3pt, font=\scriptsize\color{accentteal}] at (7.75, 4.78) {
+        \textbf{Re-entry:} when \texttt{tick >= front.ready}, pop FIFO front $\to$ push Ready Max-Heap
+    };
+
+    % === Panel B (Bottom): Threshold-Unlock & Regret Pool (0.0..15.50, y=0.0..3.80) ===
+    \draw[panel] (0.0, 0.0) rectangle (15.50, 3.80);
+    \node[font=\footnotesize\bfseries\color{primaryblue}] at (7.75, 3.46) {B. Threshold-Unlock \& Regret Pool --- Monotonic Sweep + Active Max-Heap};
+
+    \node[ncard, text width=4.25cm, minimum height=1.42cm] (Block) at (2.55, 2.15) {
+        \textbf{\color{codeink}Locked Items (Sorted / Heap)}\\[3pt]
+        Ordered by arrival or threshold\\[2pt]
+        \texttt{[req=2, req=5, req=9, ...]}
+    };
+
+    \node[acard, text width=3.15cm, minimum height=1.42cm] (Bgate) at (7.75, 2.15) {
+        \textbf{\color{accentamber}Unlock Gate}\\[3pt]
+        \texttt{resource >= threshold}\\[2pt]
+        Advance sweep pointer
+    };
+
+    \node[pcard, text width=4.25cm, minimum height=1.42cm] (Bheap) at (12.95, 2.15) {
+        \textbf{\color{primaryblue}Active Max-Heap (Banked Pool)}\\[3pt]
+        Unlocked rewards / past choices\\[2pt]
+        \textbf{\color{primaryblue}Pop max} on pick or deficit
+    };
+
+    % Forward arrows (Locked -> Gate -> Active Max-Heap)
+    \draw[-{Stealth[length=5pt]}, thick, codegray] (Block.east) -- (Bgate.west)
+        node[midway, above=2pt, font=\tiny\bfseries\color{codegray}] {scan};
+    \draw[-{Stealth[length=5pt]}, thick, accentamber] (Bgate.east) -- (Bheap.west)
+        node[midway, above=2pt, font=\tiny\bfseries\color{accentamber}] {unlock};
+
+    % Bottom unifying insight strip inside Panel B
+    \node[lmbox, align=center, text width=14.65cm, font=\scriptsize] at (7.75, 0.56) {
+        \textbf{\color{accentteal}Unified Loop:} Each item crosses the unlock gate \emph{once} ($O(N \log N)$ total); \textbf{Threshold-Unlock} pops max reward at each step, while \textbf{Regret Greedy} pops the largest banked choice only when a fuel or deadline constraint breaks.
+    };
+\end{tikzpicture}
+\caption{Two-Queue Priority Simulation architectures. Top (Panel A): pairing a Ready Max-Heap with a Cooldown FIFO Queue schedules tasks with cooldown $d$ in $O(1)$ unlock checks per tick. Bottom (Panel B): sweeping a sorted arrival/threshold stream through an unlock gate into an Active Max-Heap powers both threshold-gated selection and Regret Greedy algorithms.}
+\label{fig:m14_two_queue_sim}
+\end{figure}
