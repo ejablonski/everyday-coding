@@ -1,0 +1,13 @@
+# Active Module State: m14
+- **Deliverable:** E4.2
+- **Target File:** `learning_materials/14.heaps_and_priority_queues.tex`
+- **Module ID:** `m14`
+- **Baseline Pages:** 36
+- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **C++ Work Needed:** `YES`
+- **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-26)`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
+- **Next Prompt to Resume:** `Run Stage 2 for E4.2 (m14)`
