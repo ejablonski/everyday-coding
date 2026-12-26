@@ -697,6 +697,11 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"sum of pairwise XOR/AND/OR over all i < j"` / `"single element among K copies (including negatives)"` $\to$ Column Ledger Accounting ($O(B \cdot N)$, unsigned `std::bit_cast` for bit 31, `\modlink{m12}{Mod.~12}`).
   - `"1-bit adjacent ordering of 2^N states"` / `"sum over all submasks for every mask (N <= 20)"` / `"0/1 subset sum up to S <= 10^5 or dense graph common neighbors"` $\to$ Binary Gray Code $G(i) = i \oplus (i \gg 1)$ / SOS DP ($O(N \cdot 2^N)$) / `std::bitset<M>` Word-Level Parallelism ($O(N \cdot M / 64)$, `\modlink{m12}{Mod.~12}`).
   - Constraint Sieve & Bitmask DP Split: Submask Partition DP $N \le 15$ ($O(3^N)$), 2D TSP Bitmask DP $N \le 18$ ($O(N^2 \cdot 2^N)$), 1D `popcount` Assignment DP & SOS DP $N \le 20$ ($O(N \cdot 2^N)$), Meet-in-the-Middle $N \le 40$ (`\modlink{m05}{Mod.~05}`).
+- *(From E4.2 `14.heaps_and_priority_queues.tex`):* Add symptom rows & complexity updates routing to `\modlink{m14}{Mod.~14}`:
+  - `"cancel job by ID / update job priority dynamically (duplicate priorities allowed)"` $\to$ ID-/Version-Stamped Lazy-Deletion Heap (`UpdatableMinHeap`, $O(\log M)$ update / $O(1)$ cancel) or Indexed Binary Heap (`pos[id]`, $O(\log N)$ strict $O(N)$ RAM, `\modlink{m14}{Mod.~14}`).
+  - `"task scheduler with uniform cooldown d / capital-gated project unlocks"` / `"minimum refuel stops / max courses before deadlines"` $\to$ Ready Max-Heap + Cooldown FIFO Queue / Threshold-Unlock Sweep / Regret Greedy Max-Heap ($O(N \log N)$, `\modlink{m14}{Mod.~14}` + `\modlink{m10}{Mod.~10}`).
+  - `"K pairs with smallest sums from two sorted arrays"` / `"smallest range covering K sorted lists"` $\to$ Disguised 2D $K$-Way Frontier (canonical-parent rule / $K$-way min-heap + `cur_max`, $O(K + N \log K)$, `\modlink{m14}{Mod.~14}`).
+  - `"running p-th percentile / sliding-window sum of K smallest elements"` $\to$ Generalized Two-Heap $|L| = K$ Partition (`sum_lo`) + Compacted Dual Lazy-Deletion Sliding Window Median ($O(N \log K)$ time / $O(K)$ space via $2K$ Floyd compaction, `\modlink{m14}{Mod.~14}`).
 
 ---
 
