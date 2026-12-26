@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/12.bit_manipulation_and_bitmasks.tex`
 - **Module ID:** `m12`
 - **Baseline Pages:** 31
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
-- **C++ Work Needed:** `YES`
+- **Diagram Work Needed:** `YES` *(3 new + 3 upgraded TikZ figures)*
+- **C++ Work Needed:** `YES` *(5 standalone C++23 listings)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-26)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-26)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E4.1 (m12)`
+- **Next Prompt to Resume:** `Run Stage 3A for E4.1 (m12)`
