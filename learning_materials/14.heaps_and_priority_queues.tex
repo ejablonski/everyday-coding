@@ -645,6 +645,8 @@ One subtle bug catches almost everyone who implements \texttt{sift\_down} for th
 Suppose \texttt{H[0] = 14} has left child \texttt{7} and right child \texttt{5}. If you lazily swap \texttt{14} with \texttt{7} simply because $7 < 14$, then \texttt{7} becomes the parent of \texttt{5}---immediately breaking the min-heap invariant at the root! Always find \texttt{best} among $\{i, \text{left}(i), \text{right}(i)\}$ first, and swap only with that single winner.
 \end{watchoutbox}
 
+Keeping that ``pick the best of three'' check in mind, lock the mechanics into muscle memory by tracing one insertion followed immediately by one extraction on scratch paper.
+
 \begin{tryitbox}{Trace}{Hand-Trace Push Then Pop}{ex2}
 Start with the valid 6-element min-heap \texttt{H = [4, 9, 6, 15, 11, 8]}.
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
@@ -712,12 +714,12 @@ Now plug that bound into the total swap sum for any $N \ge 1$ with $M = \lfloor 
 \begin{formulabox}[Proof That Floyd's Bottom-Up Heapify Is Linear $O(N)$ ($N \ge 1$)]
 For every height $1 \le h \le M$, we have $2^h \le N$, so $x = N / 2^{h+1} \ge \tfrac{1}{2}$. For any real $x \ge \tfrac{1}{2}$, rounding up can at most double $x$ ($\lceil x \rceil \le 2x$; check $x = 0.5 \to 1 \le 1$, $x = 1.25 \to 2 \le 2.5$), which gives $\lceil N / 2^{h+1} \rceil \le N / 2^h$. Summing over $h = 1 \dots M$:
 $$W(N) \;\le\; \sum_{h=1}^{M} \left\lceil \frac{N}{2^{h+1}} \right\rceil h \;\le\; N \sum_{h=1}^{M} \frac{h}{2^h} \;=\; N \cdot S_M \;<\; 2N \;=\; O(N).$$
-\textbf{Exact finite shift-and-subtract for $S_M = \sum_{h=1}^{M} \frac{h}{2^h}$ (\modlink{m04}{Module~04}):}
-$$\begin{array}{r@{\;=\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}l}
+\textbf{Exact finite shift-and-subtract for $S_M = \sum_{h=1}^{M} \frac{h}{2^h}$ ($M \ge 1$; for $N = 1$, $M = 0$ gives $S_0 = 0 < 2$; see \modlink{m04}{Module~04}):}
+$$\begin{array}{r@{\;=\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}c@{\;+\;}c@{\;}l}
     2S_M & 1 & \tfrac{2}{2} & \tfrac{3}{4} & \cdots & \tfrac{M}{2^{M-1}} & \\[4pt]
-   -\;S_M & 0 & \tfrac{1}{2} & \tfrac{2}{4} & \cdots & \tfrac{M-1}{2^{M-1}} & +\;\tfrac{M}{2^M} \\[3pt]
+    \text{(subtract)}\;\; S_M & 0 & \tfrac{1}{2} & \tfrac{2}{4} & \cdots & \tfrac{M-1}{2^{M-1}} & +\;\tfrac{M}{2^M} \\[3pt]
    \hline
-    S_M  & \multicolumn{5}{l}{\underbrace{1 + \tfrac{1}{2} + \tfrac{1}{4} + \dots + \tfrac{1}{2^{M-1}}}_{=\; 2 - \frac{2}{2^M}} \;-\; \tfrac{M}{2^M} \;=\; 2 - \dfrac{M+2}{2^M} \;<\; 2.}
+    S_M  & \multicolumn{6}{l}{\underbrace{1 + \tfrac{1}{2} + \tfrac{1}{4} + \dots + \tfrac{1}{2^{M-1}}}_{=\; 2 - \frac{2}{2^M}} \;-\; \tfrac{M}{2^M} \;=\; 2 - \dfrac{M+2}{2^M} \;<\; 2.}
 \end{array}$$
 Sanity-check $M = 3$: $S_3 = \tfrac{1}{2} + \tfrac{2}{4} + \tfrac{3}{8} = \tfrac{11}{8}$, and $2 - \tfrac{5}{8} = \tfrac{11}{8}$!
 \end{formulabox}
@@ -729,6 +731,8 @@ That middle sum is literally \textbf{Legendre's formula} for the exponent of $2$
 \begin{watchoutbox}[Watch Out --- Direction Matters for \texttt{sift\_down}!]
 Bottom-up heapify works \emph{only} because when \texttt{sift\_down(i)} runs, both of its child subtrees are \textbf{already valid heaps}. Running \texttt{sift\_down} top-down from $i = 0$ to $\lfloor N/2 \rfloor - 1$ breaks that precondition completely: small values sitting near the leaves only rise one level at the end and stay trapped below larger ancestors!
 \end{watchoutbox}
+
+To see just how dramatic the gap between bottom-up and top-down really is---and to watch that top-down trap spring shut firsthand---try both halves on a tiny 7-element tree next.
 
 \begin{tryitbox}{Derive}{Heapify Work Budget and Breaking Top-Down Sift-Down}{ex3}
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
@@ -761,7 +765,7 @@ Think about where \texttt{pop()} frees up an empty slot! Every time you extract 
     \end{itemize}
 \end{enumerate}
 
-Why is Heapsort $\Theta(N \log N)$ on distinct keys (and $O(N \log N)$ worst-case overall)? Phase~1 costs $O(N)$, and Phase~2 performs $N - 1$ calls to \texttt{sift\_down}, each taking at most $\lfloor \log_2 N \rfloor$ steps, giving an $O(N \log N)$ upper bound. Conversely, for distinct keys, even if the array starts already sorted, the first $N/2$ extractions all pull a tiny leaf from the bottom level up to the root of a heap of height $\ge \lfloor \log_2(N/2) \rfloor$, forcing $\Omega(\log N)$ downward steps per extraction---$\Omega(N \log N)$ total! \emph{(Only degenerate inputs like all-equal arrays finish in $O(N)$ because every \texttt{sift\_down} stops immediately.)}
+Why is Heapsort $\Theta(N \log N)$ on distinct keys (and $O(N \log N)$ worst-case overall)? Phase~1 costs $O(N)$, and Phase~2 performs $N - 1$ calls to \texttt{sift\_down}, each taking at most $\lfloor \log_2 N \rfloor$ steps, giving an $O(N \log N)$ upper bound. Conversely, any comparison-based sorting algorithm must distinguish all $N!$ permutations of $N$ distinct keys, requiring at least $\lceil \log_2(N!) \rceil = \Theta(N \log N)$ comparisons in the worst case (see \modlink{m04}{Module~04}). Even stronger, Schaffer and Sedgewick proved that on distinct keys Heapsort stays $\Theta(N \log N)$ in aggregate even in the best case---including on already-sorted inputs, because Phase~1's max-heap moves the largest keys to the top and pushes small keys toward the leaves before Phase~2 extracts them. \emph{(Heapsort drops to $O(N)$ only on degenerate inputs with heavy key repetition, such as an all-equal array where every \texttt{sift\_down} stops immediately.)}
 
 \begin{watchoutbox}[Watch Out --- Heapsort Is NOT Stable]
 Because Phase~2 teleports the root all the way to the back of the active fence, equal keys can leapfrog each other! Trace ascending Heapsort on three tagged pairs \texttt{[(2, a), (2, b), (1, c)]} (already a valid max-heap by numeric key):
@@ -833,6 +837,8 @@ Full Sort & $O(N \log N)$ & $O(\log N)$ & Tiny $N$ or when full sorted order is 
 \begin{watchoutbox}[Watch Out --- Polarity Flip and Squared-Distance Overflow]
 Always remember: \textbf{Top-$K$ largest $\implies$ Min-Heap; Top-$K$ smallest $\implies$ Max-Heap.} Also, in geometric Top-$K$ problems like \emph{$K$ Closest Points to the Origin}, compare squared Euclidean distance $x^2 + y^2$ instead of calling \texttt{std::sqrt}---but compute $x^2 + y^2$ in \textbf{64-bit \texttt{std::int64\_t}}! If coordinates reach $\pm 10^5$, then $x^2 = 10^{10}$ silently overflows 32-bit signed \texttt{int} ($\approx 2.1 \times 10^9$).
 \end{watchoutbox}
+
+Put that polarity flip and squared-distance check straight to work on a five-point geometric stream before we move on to multi-stream frontiers.
 
 \begin{tryitbox}{Twist}{$K$ Closest Points to the Origin}{ex4}
 You are given 5 points $(3, 4),\; (1, 3),\; (2, 2),\; (4, 1),\; (-1, 2)$ and want the $K = 2$ \textbf{closest} points to $(0, 0)$.
@@ -967,6 +973,8 @@ Now here is where cold-problem recognition pays off. Most problems will \emph{no
 Always skip empty lists (\texttt{lists[r].empty()}) when loading the initial frontier, and check \texttt{c + 1 < lists[r].size()} before pushing the successor after each pop. Forgetting either guard triggers an immediate out-of-bounds read.
 \end{watchoutbox}
 
+The canonical-parent rule looks almost too simple until you watch it eliminate duplicate pushes with your own eyes---trace four pops on a tiny pair of sorted arrays next to make it second nature.
+
 \begin{tryitbox}{Trace}{Canonical-Parent $K$ Smallest-Sum Pairs}{ex5}
 You are given two sorted arrays $A = [1, 3, 8]$ and $B = [2, 6, 11]$. Trace the first \textbf{4 pops} of the canonical-parent frontier min-heap (seeding $(0, 0)$, pushing $(r+1, 0)$ only when $c = 0$, and always pushing $(r, c+1)$). For each pop, write the popped tuple \texttt{(sum, r, c)}, the output pair $(A[r], B[c])$, every newly pushed tuple, and the remaining frontier.
 \end{tryitbox}
@@ -1061,9 +1069,13 @@ Figure~\ref{fig:m14_two_heap_median} shows this exact $L \to U \to L$ sifter aft
 Nothing in the two-heap architecture forces the split to stay at 50/50! Change the size invariant from $|L| = \lceil n/2 \rceil$ to any target rank $K$ (e.g., $|L| = \lceil p \cdot n \rceil$ for a \textbf{running $p$-th percentile} like $p95$ latency, or fixed $|L| = K$ for \textbf{Sum of the $K$ Smallest Items in a Sliding Window}). Maintain a running 64-bit counter \texttt{sum\_lo} that adds/subtracts whenever a value enters or leaves $L$, and you get $O(1)$ sum-of-bottom-$K$ queries alongside $O(\log N)$ updates!
 \end{calloutbox}
 
+Whether your split sits at 50/50 or at any custom rank $K$, reading an even-length median still carries one classic C++ arithmetic landmine that trips up even seasoned engineers.
+
 \begin{watchoutbox}[Watch Out --- Signed Midpoint Overflow (Even with \texttt{b - a}!)]
 When $n$ is even and inputs can reach $\pm 2 \times 10^9$, computing \texttt{(a + b) / 2.0} in 32-bit \texttt{int} overflows on $[2 \times 10^9, 2 \times 10^9]$. Worse, the famous ``safe midpoint'' trick \texttt{a + (b - a) / 2.0} \emph{also} overflows 32-bit signed \texttt{int} on opposite-sign extremes like $a = -2 \times 10^9$ and $b = +2 \times 10^9$ (because $b - a = 4 \times 10^9 > \texttt{INT32\_MAX}$)! \textbf{Always cast both endpoints to \texttt{double} (or \texttt{std::int64\_t}) \emph{before} adding or subtracting:} \texttt{const double a = static\_cast<double>(lower\_.top());}
 \end{watchoutbox}
+
+Before moving on to sliding windows, test your instinct for the two median invariants by breaking a deceptively plausible one-line shortcut.
 
 \begin{tryitbox}{Debug}{Broken Two-Heap Insert}{ex6}
 A programmer writes a ``shortcut'' for \texttt{RunningMedian::add(int x)}:
@@ -1163,7 +1175,7 @@ Precondition: before \texttt{slide} begins, both roots (when live) are \textbf{l
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item \textbf{Route \texttt{in} relative to \texttt{lower\_.top()}:} If $\texttt{in} \le \texttt{lower\_.top()}$, push \texttt{in} into $L$ and increment \texttt{live\_lo}; otherwise push \texttt{in} into $U$ and increment \texttt{live\_hi}.
     \item \textbf{Record \texttt{out}:} Increment \texttt{delayed[out]}. If $\texttt{out} \le \texttt{lower\_.top()}$, decrement \texttt{live\_lo}; otherwise decrement \texttt{live\_hi}.
-    \item \textbf{Expose live roots:} Call \texttt{prune(lower\_)} and \texttt{prune(upper\_)}.
+    \item \textbf{Expose live roots (order matters!):} Call \texttt{prune(lower\_)} \emph{strictly before} \texttt{prune(upper\_)} (matching Listing~5).
     \item \textbf{Single-transfer \texttt{rebalance()}:} If $\texttt{live\_lo} > \texttt{live\_hi} + 1$, move \texttt{lower\_.top()} to $U$ and call \texttt{prune(lower\_)}; else if $\texttt{live\_lo} < \texttt{live\_hi}$, move \texttt{upper\_.top()} to $L$ and call \texttt{prune(upper\_)}.
     \item \textbf{Periodic compaction:} If physical heap size exceeds $2K + 64$, drain live items and rebuild via $O(K)$ Floyd heapify.
 \end{enumerate}
@@ -1172,8 +1184,14 @@ Precondition: before \texttt{slide} begins, both roots (when live) are \textbf{l
 Pause right here and ask \emph{three} sharp ``wait---why is that actually safe?'' questions! Every single one is essential if you want to code this cold:
 \begin{itemize}[itemsep=2pt]
     \item \textbf{Why can Step~2 still compare \texttt{out} against \texttt{lower\_.top()} \emph{after} Step~1 already pushed \texttt{in}?} Look closely at Step~1! If $\texttt{in} \le \texttt{lower\_.top()}$, then pushing \texttt{in} into max-heap $L$ \emph{cannot} create a new maximum larger than the old \texttt{lower\_.top()}! And if $\texttt{in} > \texttt{lower\_.top()}$, Step~1 pushed \texttt{in} into $U$ without touching $L$ at all! Therefore, \texttt{lower\_.top()} is \textbf{100\% unchanged} between Step~1 and Step~2, and still marks the exact live boundary separating $L$ from $U$.
-    \item \textbf{Why is a single shared \texttt{delayed} map safe even when a value $v$ exists in \emph{both} $L$ and $U$?} Suppose $v = \max(L) = \min(U)$ appears in both heaps and leaves the window. Because Step~2 routes \texttt{out == lower\_.top()} to decrement \texttt{live\_lo}, what if $U$ happens to prune $v$ first? Even if $v$ gets consumed from $U$ instead of $L$, both copies have the \emph{exact same value} $v$ right on the boundary, so swapping which heap owns the surviving copy of $v$ leaves the multiset of live values partitioned identically, and Step~4's rebalance immediately moves a boundary element back to restore exact logical sizes!
-    \item \textbf{Why does \texttt{rebalance()} only ever need \emph{one} transfer?} Step~1 adds $1$ to one side and Step~2 subtracts $1$ from one side, so $\texttt{live\_lo} - \texttt{live\_hi}$ can shift by at most $\pm 2$: from $\{0, 1\}$ into $\{-1, 0, 1, 2, 3\}$. Wait---can it hit $3$ or $-2$? Check! If we started at $\text{diff} = 1$, shifting by $+2$ gives $\text{diff} = 3$ ($\texttt{live\_lo} = \texttt{live\_hi} + 3$), and moving one element from $L$ to $U$ drops $\text{diff}$ by $2$ right back to $1$! If we started at $\text{diff} = 0$, shifting by $-2$ gives $\text{diff} = -2$ ($\texttt{live\_lo} = \texttt{live\_hi} - 2$), and moving one element from $U$ to $L$ raises $\text{diff}$ by $2$ right back to $0$! And because Step~3 already pruned both roots, the transferred element is guaranteed to be live, and pruning the donor heap immediately after its pop restores live roots for the next query.
+    \item \textbf{Why is a single shared \texttt{delayed} map safe even when a value $v$ exists in \emph{both} $L$ and $U$?} Two exact invariants guarantee zero cross-heap theft:
+    \begin{enumerate}[itemsep=1pt, topsep=2pt]
+        \item \emph{Buried tombstones are strictly disjoint across heaps:} Every buried tombstone in max-heap $L$ is strictly smaller than $\max(\text{live } L)$ (otherwise it would have surfaced to \texttt{lower\_.top()} and been pruned), and symmetrically every buried tombstone in min-heap $U$ is strictly larger than $\min(\text{live } U)$. Hence at every quiescent state (including during Step~5 compaction):
+        $$\text{tombstones}(L) \;<\; \max(\text{live } L) \;\le\; \min(\text{live } U) \;<\; \text{tombstones}(U),$$
+        so buried tombstones in $L$ and $U$ can never collide on the same key.
+        \item \emph{Boundary ties require \texttt{prune(lower\_)} to run first:} Suppose \texttt{out} sits right on a boundary tie \texttt{out == lower\_.top() == upper\_.top()}. Because Step~2 tests \texttt{out <= lower\_.top()} and decrements \texttt{live\_lo}, running \texttt{prune(upper\_)} first would steal \texttt{delayed[out]} from $U$ while \texttt{live\_lo} was decremented---desynchronizing \texttt{live\_lo} and \texttt{live\_hi} from the physical heaps! Calling \texttt{prune(lower\_)} \textbf{first} closes that loophole completely: it immediately pops \texttt{out} from $L$ and decrements \texttt{delayed[out]} before \texttt{prune(upper\_)} ever inspects $U$, keeping logical counts 100\% synchronized with both heaps.
+    \end{enumerate}
+    \item \textbf{Why does \texttt{rebalance()} only ever need \emph{one} transfer?} Step~1 adds $1$ to one side and Step~2 subtracts $1$ from one side, so $\texttt{live\_lo} - \texttt{live\_hi}$ can shift by at most $\pm 2$: from $\{0, 1\}$ into $\{-2, -1, 0, 1, 2, 3\}$. Wait---can it hit $3$ or $-2$? Check! If we started at $\text{diff} = 1$, shifting by $+2$ gives $\text{diff} = 3$ ($\texttt{live\_lo} = \texttt{live\_hi} + 3$), and moving one element from $L$ to $U$ drops $\text{diff}$ by $2$ right back to $1$! If we started at $\text{diff} = 0$, shifting by $-2$ gives $\text{diff} = -2$ ($\texttt{live\_lo} = \texttt{live\_hi} - 2$), and moving one element from $U$ to $L$ raises $\text{diff}$ by $2$ right back to $0$! And because Step~3 already pruned both roots, the transferred element is guaranteed to be live, and pruning the donor heap immediately after its pop restores live roots for the next query.
 \end{itemize}
 
 \subsubsection*{Part 3: Monotonic Tombstone Pileup \& Amortized $2K$ Compaction}
@@ -1200,6 +1218,8 @@ When should you skip lazy deletion altogether and build an \textbf{Indexed Binar
 In \texttt{DualLazyMedian}, rebalancing on \texttt{lower\_.size()} instead of \texttt{live\_lo\_} is a silent disaster: if $L$ holds $3$ buried tombstones and $2$ live items while $U$ holds $2$ live items, physical sizes report $5$ vs.\ $2$ and push live values out of $L$ into $U$, corrupting every median afterward! Always rebalance on logical live counts, and always keep \texttt{state[id]} after \texttt{cancel}/\texttt{pop} in \texttt{UpdatableMinHeap} so re-inserting the same \texttt{id} never reuses an old version number (ABA bug).
 \end{watchoutbox}
 
+Those tombstone rules are easiest to internalize by watching what happens when duplicate keys pile up right behind the root---work through this quick edge-case check before stepping into event simulation.
+
 \begin{tryitbox}{Edge Cases}{Duplicates and Cascading Tombstones}{ex7}
 Suppose a single Lazy-Deletion Min-Heap starts with \texttt{[1, 3, 3, 5]} (\texttt{live = 4}). We call \texttt{lazy\_delete(3)}, \texttt{lazy\_delete(3)}, and then \texttt{pop()} (which removes \texttt{1}).
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
@@ -1220,11 +1240,29 @@ Some of the trickiest cold problems never ask for a ``top $K$'' or a ``median'' 
 Let's unpack the four flagship variations (see Figure~\ref{fig:m14_two_queue_sim} for the two-queue wiring; for formal greedy exchange-argument proofs of why each local pick is globally optimal, turn to \modlink{m10}{Module~10}):
 
 \begin{enumerate}
-    \item \textbf{Earliest-Finish Resource Pool (e.g., Minimum Meeting Rooms):} Sort intervals by \emph{start time}. Keep a min-heap of active room \emph{end times}. When a meeting starts at $s$, peek at the earliest-finishing room \texttt{H.top()}: if $\texttt{H.top()} \le s$, that room just freed up---pop its old end time and reuse it! Otherwise, every active room is busy, so open a new room by pushing the new end time.
-    \item \textbf{Cooldown FIFO Queue + Ready Max-Heap (Task Scheduler / Reorganize String):} Suppose identical CPU tasks must wait $d$ ticks between executions, and you want to finish all $N$ tasks in minimum ticks. Always run the \emph{ready} task with the highest remaining count (stored in a max-heap) so bottleneck tasks finish as early as possible. Once it runs at tick $t$, push \texttt{(ready\_tick = t + d + 1, rem - 1)} into a plain \textbf{FIFO \texttt{std::queue}}---why a FIFO queue instead of a second heap? Because every task shares the exact same cooldown $d$, so \texttt{ready\_tick} is already monotonically increasing! Whenever \texttt{ready} goes empty, fast-forward \texttt{tick = cooling.front().first} so runtime stays $O(N \log D)$ even if $d = 10^9$.
+    \item \textbf{Earliest-Finish Resource Pool (e.g., Minimum Meeting Rooms):} Your first instinct from greedy interval scheduling (\modlink{m10}{Module~10}) might be to sort meetings by \emph{end time}, yet that breaks room reuse: a later-starting meeting processed early can steal a room's gap before an earlier-starting meeting gets a turn! Instead, sort intervals by \emph{start time} and keep a min-heap of active room \emph{end times}. When a meeting starts at $s$, peek at the earliest-finishing room \texttt{H.top()}: if $\texttt{H.top()} \le s$, that room just freed up---pop its old end time and reuse it! Otherwise, every active room is busy, so open a new room by pushing the new end time.
+    \item \textbf{Cooldown FIFO Queue + Ready Max-Heap (Task Scheduler / Reorganize String):} Suppose identical CPU tasks must wait $d$ ticks between executions, and you want to finish all $N$ tasks in minimum ticks. Stepping the simulation clock one tick at a time looks harmless until $d = 10^9$: just two copies of task \texttt{A} would burn a billion empty idle loops and time out! Instead, always run the \emph{ready} task with the highest remaining count (stored in a max-heap) so bottleneck tasks finish as early as possible. Once a task runs during slot $t$ (advancing \texttt{tick} from $t$ to $t + 1$), push \texttt{(ready\_tick = tick + d = t + d + 1, rem - 1)} into a plain \textbf{FIFO \texttt{std::queue}}---because every task shares the same cooldown $d$, \texttt{ready\_tick} arrives monotonically sorted! Whenever \texttt{ready} goes empty, fast-forward \texttt{tick = cooling.front().first} in $O(1)$ so runtime stays $O(N \log D)$ even when $d = 10^9$.
     \item \textbf{Threshold-Unlock Two-Queue (e.g., Capital-Gated Projects):} Suppose each project requires starting capital \texttt{req} and yields profit \texttt{gain}. Sort projects by \texttt{req} ascending (or place them in a min-heap of locked projects). On each round, sweep every project with \texttt{req <= current\_capital} through the unlock gate into a \textbf{max-heap of unlocked profits}, then pop the single biggest profit! Every project crosses the gate at most once ($O(N \log N)$ total).
     \item \textbf{Regret Greedy (``Bank Past Choices and Undo When a Constraint Breaks''):} Imagine driving toward a target with limited fuel past gas stations along the highway, wanting the \emph{minimum} number of stops---or scheduling courses with durations and deadlines to finish the \emph{maximum} number of courses. Stopping eagerly at the first small gas station wastes a stop; skipping everything risks stranding you. \textbf{The whiteboard magic trick:} drive forward optimistically! Bank every passed station's fuel into a max-heap \emph{without stopping}. The instant your tank runs dry before reaching the next milestone, retroactively ``regret'' passing the largest station behind you and pop it from the max-heap! (For deadlines: take every course in deadline order and bank its duration in a max-heap; whenever total time exceeds the current deadline, regret and drop the \emph{longest} course taken so far!)
 \end{enumerate}
+
+\examplebeat Walk tick by tick through the Cooldown Scheduler (matching Listing~7 in Section~5.3) on tasks \texttt{[A, A, A, B]} with cooldown $d = 2$. Initially \texttt{ready = [3, 1]} (counts of \texttt{A} and \texttt{B}), \texttt{cooling = []}, and \texttt{tick = 0}:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{\texttt{tick = 0}:} Pop \texttt{rem = 3} (\texttt{A}), advance \texttt{tick} $0 \to 1$, and park \texttt{(1 + 2 = 3, 2)} in \texttt{cooling}. Now \texttt{ready = [1]}, \texttt{cooling = [(3, 2)]}.
+    \item \textbf{\texttt{tick = 1}:} Front of \texttt{cooling} unlocks at $3 > 1$, so run \texttt{ready}'s \texttt{rem = 1} (\texttt{B}), advance \texttt{tick} $1 \to 2$. Since \texttt{rem == 1}, \texttt{B} is complete. Now \texttt{ready = []}, \texttt{cooling = [(3, 2)]}.
+    \item \textbf{\texttt{tick = 2} (idle jump):} \texttt{ready} is empty, so fast-forward \texttt{tick = 3} (skipping idle slot 2 in $O(1)$!). Unlock \texttt{(3, 2)} into \texttt{ready}, pop \texttt{2} (\texttt{A}), advance \texttt{tick} $3 \to 4$, and park \texttt{(4 + 2 = 6, 1)} in \texttt{cooling}.
+    \item \textbf{\texttt{tick = 4} (idle jump):} \texttt{ready} is empty, so fast-forward \texttt{tick = 6} (skipping idle slots 4 and 5!). Unlock \texttt{(6, 1)} into \texttt{ready}, pop \texttt{1} (\texttt{A}), advance \texttt{tick} $6 \to 7$. Both queues are empty: total time $= \mathbf{7}$ ticks (\texttt{A, B, idle, A, idle, idle, A}), matching the bottleneck formula $(3 - 1)(2 + 1) + 1 = 7$!
+\end{enumerate}
+
+\begin{watchoutbox}[Watch Out --- Three Classic Event-Simulation Bugs]
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item \textbf{Sorting meetings by end time instead of start time:} On \texttt{[0, 5], [1, 2], [3, 8], [6, 7]} (which need only \textbf{2} rooms), sorting by end time visits \texttt{[1, 2]}, \texttt{[0, 5]}, \texttt{[6, 7]} (stealing Room~1, ending at $7$), and finally \texttt{[3, 8]}---which sees both rooms busy at $t = 3$ and wrongly opens a \textbf{3rd} room!
+    \item \textbf{Using \texttt{if} instead of \texttt{while} at the unlock gate:} Multiple projects can unlock at the same capital level, and multiple gas stations can sit inside \texttt{reach}. An \texttt{if} leaves eligible items stranded behind the gate.
+    \item \textbf{Ticking idle slots one by one:} Always fast-forward \texttt{tick = cooling.front().first} when \texttt{ready} empties; otherwise a single cooldown of $d = 10^9$ triggers an instant timeout.
+\end{enumerate}
+\end{watchoutbox}
+
+Figure~\ref{fig:m14_two_queue_sim} maps out how both two-queue engines wire their queues together so every item crosses the gate at most once.
 
 % --- FIGURE 6 (Verbatim from Stage 3A diagrams.tex) ---
 \begin{figure}[htbp]
@@ -1358,7 +1396,7 @@ Find the narrowest closed interval $[a, b]$ containing at least one reading from
 \textbf{Step-by-step trace:} Initial frontier: \texttt{(0, L1, 0)}, \texttt{(4, L0, 0)}, \texttt{(5, L2, 0)}, with \texttt{cur\_max = 5}.
 
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}p{1.95cm} >{\centering\arraybackslash}p{1.75cm} >{\raggedright\arraybackslash}p{2.05cm} >{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}p{1.95cm} >{\centering\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{2.05cm} >{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Step}} & \textcolor{primaryblue}{\textbf{Popped Min}} & \textcolor{primaryblue}{\textbf{Range (W)}} & \textcolor{primaryblue}{\textbf{Pushed Next}} & \textcolor{primaryblue}{\textbf{\texttt{cur\_max}}} & \textcolor{primaryblue}{\textbf{Best So Far}} \\
@@ -1383,6 +1421,7 @@ Two microservices have sorted response latencies $A = [1, 7, 11]$ and $B = [2, 4
 
 \textbf{Blank-page intuition:} Materializing all $|A| \cdot |B|$ sums is impossible at $10^5 \times 10^5$. Because both arrays are sorted, the virtual grid $M[r][c] = A[r] + B[c]$ is non-decreasing across every row and down every column! Rather than pushing both $(r+1, c)$ and $(r, c+1)$ (which pushes $(1, 1)$ twice and requires a visited hash set), we enforce the \textbf{canonical-parent rule} (matching Listing~3 in Section~5.3): seed only $(0, 0)$, push $(r+1, 0)$ \emph{only when $c = 0$}, and always push $(r, c+1)$. Always compute $A[r] + B[c]$ in \texttt{std::int64\_t} so large 32-bit inputs cannot overflow.
 
+\Needspace*{5\baselineskip}
 \textbf{Step-by-step trace:} Start with frontier \texttt{\{(3, 0, 0)\}}.
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item Pop \texttt{(3, 0, 0)} $\to$ output \texttt{(1, 2)}. Since $c = 0$, push \texttt{(9, 1, 0)}; push \texttt{(5, 0, 1)}. Frontier: \texttt{\{(5,0,1), (9,1,0)\}}.
@@ -1518,7 +1557,12 @@ struct MinByCost \{\\
 
 Three modern C++23 idioms save both runtime and boilerplate in real code:
 \begin{itemize}[itemsep=2pt]
-    \item \textbf{Zero-copy $O(N)$ Floyd build into \texttt{std::priority\_queue}:} Don't push $N$ items from an existing vector in a loop ($O(N \log N)$)! Move the vector directly into the constructor: \texttt{std::priority\_queue<int, std::vector<int>, std::less<>>} \texttt{pq(std::less<>\{\}, std::move(v));} (or in C++23, construct from any input range via \texttt{std::from\_range}). That steals \texttt{v}'s buffer with zero copies and calls \texttt{make\_heap} in $O(N)$.
+    \item \textbf{Zero-copy $O(N)$ Floyd build into \texttt{std::priority\_queue}:} Don't push $N$ items from an existing vector in a loop ($O(N \log N)$)! Move the vector directly into the constructor (or construct from any input range via C++23's \texttt{std::from\_range}):
+    \begin{quote}\small\ttfamily
+    std::priority\_queue<int, std::vector<int>, std::less<>>\\
+    \hspace*{1.2em}pq(std::less<>\{\}, std::move(v));
+    \end{quote}
+    That steals \texttt{v}'s buffer with zero copies and calls \texttt{make\_heap} in $O(N)$.
     \item \textbf{Capturing-lambda comparators:} Sometimes a heap stores node IDs whose keys live in an external \texttt{dist} array. Because capturing lambdas are not default-constructible, pass both \texttt{decltype(cmp)} as the template argument \emph{and} \texttt{cmp} as the constructor argument (demonstrated in Listing~8).
     \item \textbf{Never skip the four Strict Weak Ordering axioms:} Every comparator \texttt{cmp} passed to the standard library must satisfy:
     \begin{enumerate}[itemsep=1pt, topsep=2pt]
@@ -2409,7 +2453,7 @@ For each disguised problem ($N = 10^5$), name the exact optimal algorithm/struct
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item Maintain a stream of $N$ latency readings; after every reading, report the \textbf{median} latency so far.
     \item Given an $M \times M$ matrix ($M = 500$) whose every row and every column is sorted ascending, find the $K$-th smallest entry ($K = 1{,}000$).
-    \item A build server processes $M = 10^5$ live events: submit a job \texttt{(id, priority)}, escalate or lower an existing job's priority, cancel a job by \texttt{id}, or dispatch the single most urgent active job (duplicate priorities allowed).
+    \item A single-core telemetry worker must execute $N = 10^5$ jobs across $D$ distinct job types (1 tick per job), where identical job types must wait at least $d = 10^9$ ticks between runs; find the minimum total ticks to finish all jobs (and produce a valid schedule).
 \end{enumerate}
 \end{tryitbox}
 
@@ -2444,7 +2488,7 @@ Suppose each internal node has $d \ge 2$ children instead of $2$ (a \textbf{$d$-
     \trapnote{Assuming \texttt{sift\_down} fixes subtrees below it; it only repairs one node whose child subtrees are \emph{already} valid heaps.}
 
     \item \label{sol:ex4}\textbf{Exercise 4 (Twist) --- $K$ Closest Points to the Origin:}
-    (1) Maintain a size-$2$ \textbf{max-heap} (evicts the \emph{farthest} finalist whenever a closer point arrives). Since $d \ge 0$, $\sqrt{d}$ is strictly increasing, so comparing $d^2 = x^2 + y^2$ in \texttt{std::int64\_t} preserves exact order with zero floating-point rounding and zero 32-bit overflow.
+    (1) Maintain a size-$2$ \textbf{max-heap} (evicts the \emph{farthest} finalist whenever a closer point arrives). Since $u \mapsto \sqrt{u}$ is strictly increasing for $u \ge 0$, comparing $d^2 = x^2 + y^2$ in \texttt{std::int64\_t} preserves exact order with zero floating-point rounding and zero 32-bit overflow.
     (2) Squared distances: $(3,4)\mapsto 25$, $(1,3)\mapsto 10$, $(2,2)\mapsto 8$, $(4,1)\mapsto 17$, $(-1,2)\mapsto 5$. Heap trace (root first): \texttt{[25]} $\to$ \texttt{[25, 10]} $\to$ evict $25$: \texttt{[10, 8]} $\to$ skip $17 > 10$ $\to$ evict $10$: \texttt{[8, 5]}. Final 2 closest points: \textbf{$(2, 2)$ and $(-1, 2)$}.
     \trapnote{Using a min-heap of size $K$ for closest points, which accidentally evicts the closest point $(-1, 2)$ instead of the farthest!}
 
@@ -2499,8 +2543,8 @@ Suppose each internal node has $d \ge 2$ children instead of $2$ (a \textbf{$d$-
     \item \label{sol:ex13}\textbf{Exercise 13 (Triage) --- Cold-Start Tool Selection:}
     (1) \textbf{Two-Heap Running Median} ($O(N \log N)$ total, $O(1)$ per query).
     (2) \textbf{$K$-Way Merge Frontier Min-Heap} seeded with the first $\min(M, K)$ row heads ($O(K \log \min(M, K))$; Binary Search on Value in \modlink{m08}{Module~08} also solves it in $O(M \log(\text{range}))$).
-    (3) \textbf{ID-/Version-Stamped \texttt{UpdatableMinHeap}} ($O(M \log M)$ total expected time, $O(M)$ space), or an \textbf{Indexed Binary Heap} ($O(M \log N)$ time, $O(N)$ space) if the number of updates $M$ dwarfs the live job count $N$.
-    \trapnote{Using a value-keyed \texttt{delayed[priority]} map in (3), which fails as soon as two distinct job IDs share the same priority!}
+    (3) \textbf{Ready Max-Heap + Cooldown FIFO Queue with idle fast-forward} ($O(N \log D)$ expected time, $O(D)$ space)---always dispatch the ready job type with highest remaining count, park its next copy at \texttt{tick + d} (after incrementing \texttt{tick}), and jump \texttt{tick = cooling.front().first} whenever the ready heap empties. \emph{(Bonus: if only the final duration is needed without producing the schedule, the closed-form bottleneck formula $\max\bigl(N,\; (f_{\max} - 1)(d + 1) + c_{\max}\bigr)$ runs in $O(N)$ expected time, where $f_{\max}$ is the maximum frequency and $c_{\max}$ is how many job types achieve $f_{\max}$.)}
+    \trapnote{Simulating one idle tick at a time in (3) instead of fast-forwarding to \texttt{cooling.front().first}, which times out immediately when $d = 10^9$!}
 
     \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- The $d$-ary Heap Trade-Off:}
     (1) Top $h$ full levels ($0 \dots h-1$) hold $1 + d + \dots + d^{h-1} = \frac{d^h - 1}{d - 1}$ nodes, and bottom level $h$ holds between $1$ and $d^h$ nodes:

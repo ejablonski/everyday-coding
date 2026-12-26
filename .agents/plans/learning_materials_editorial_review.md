@@ -574,7 +574,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 
 ### Phase E4: Specialized Structures, Bits & Geometry (Stage-Gated: 1 Stage / User Prompt)
 - [x] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex` *(Completed 2026-12-26 — 31 → 61 pages, 0 errors, 0 warnings, `cpp_checked=5`, 29/29 Python math suites, 3 new + 3 upgraded TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E4.2** `learning_materials/14.heaps_and_priority_queues.tex`
+- [x] **E4.2** `learning_materials/14.heaps_and_priority_queues.tex` *(Completed 2026-12-26 — 36 → 56 pages, 0 errors, 0 warnings, `cpp_checked=8`, 36/36 Python math suites, 2 new + 3 upgraded TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [ ] **E4.3** `learning_materials/15.trees_and_bsts.tex`
 - [ ] **E4.4** `learning_materials/16.fenwick_and_segment_trees.tex`
 - [ ] **E4.5** `learning_materials/17.computational_geometry.tex` *(+ Phase E4 boundary `--book` check)*
@@ -729,8 +729,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E3.5:** `11.monotonic_stacks_and_queues.tex` | `DONE (2026-12-25)` | `DONE (2026-12-25)` | `DONE (2026-12-25)` | `DONE (2026-12-25)` |
 | **E3.6:** `13.two_pointers_and_sliding_window.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
 | **E4.1:** `12.bit_manipulation_and_bitmasks.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
-| **E4.2 (NEXT):** `14.heaps_and_priority_queues.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E4.3:** `15.trees_and_bsts.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E4.2:** `14.heaps_and_priority_queues.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
+| **E4.3 (NEXT):** `15.trees_and_bsts.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.4:** `16.fenwick_and_segment_trees.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.5:** `17.computational_geometry.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E5.1:** `00.cpp_reference.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
