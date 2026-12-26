@@ -573,7 +573,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 - [x] **E3.6** `learning_materials/13.two_pointers_and_sliding_window.tex` *(Completed 2026-12-26 — 35 → 55 pages, 0 errors, 0 warnings, `cpp_checked=5`, 40/40 Python math checks, 2 new + 5 upgraded/split/fixed TikZ diagrams, Phase E3 `--book` check passed, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 
 ### Phase E4: Specialized Structures, Bits & Geometry (Stage-Gated: 1 Stage / User Prompt)
-- [ ] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex`
+- [x] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex` *(Completed 2026-12-26 — 31 → 61 pages, 0 errors, 0 warnings, `cpp_checked=5`, 29/29 Python math suites, 3 new + 3 upgraded TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [ ] **E4.2** `learning_materials/14.heaps_and_priority_queues.tex`
 - [ ] **E4.3** `learning_materials/15.trees_and_bsts.tex`
 - [ ] **E4.4** `learning_materials/16.fenwick_and_segment_trees.tex`
@@ -723,8 +723,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E3.4:** `10.greedy_algorithms.tex` | `DONE (2026-12-23)` | `DONE (2026-12-23)` | `DONE (2026-12-23)` | `DONE (2026-12-23)` |
 | **E3.5:** `11.monotonic_stacks_and_queues.tex` | `DONE (2026-12-25)` | `DONE (2026-12-25)` | `DONE (2026-12-25)` | `DONE (2026-12-25)` |
 | **E3.6:** `13.two_pointers_and_sliding_window.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
-| **E4.1 (NEXT):** `12.bit_manipulation_and_bitmasks.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E4.2:** `14.heaps_and_priority_queues.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E4.1:** `12.bit_manipulation_and_bitmasks.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
+| **E4.2 (NEXT):** `14.heaps_and_priority_queues.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.3:** `15.trees_and_bsts.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.4:** `16.fenwick_and_segment_trees.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.5:** `17.computational_geometry.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |

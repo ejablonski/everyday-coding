@@ -833,7 +833,9 @@ You might wonder: if C++23 already gives us a single hardware instruction \textt
 
 \begin{enumerate}[itemsep=3pt]
     \item \textbf{Sparse Set-Bit Iteration in $O(\text{popcount})$:} Pairing \texttt{std::countr\_zero} with Kernighan's clear visits \emph{only} the ON bit indices of a mask in ascending order:
-    \texttt{while (m != 0) \{ int i = std::countr\_zero(m); m \&= m - 1; \}}.
+    \begin{center}
+    \texttt{while (m != 0) \{ int i = std::countr\_zero(m); /* use i */ m \&= m - 1; \}}
+    \end{center}
     In our Bitmask DP listings (Section~5.5), this skips every absent vertex without wasting a single branch on zero bits.
     \item \textbf{Submask Enumeration:} As we will see in Section~3.2, subtracting $1$ and re-masking generalizes Kernighan's borrow across non-contiguous bit positions.
     \item \textbf{Range Bitwise AND over $[L, R]$:} Suppose $L = 10^9$ and $R = 10^9 + 5 \times 10^8$, and you must compute $L \mathbin{\&} (L+1) \mathbin{\&} \dots \mathbin{\&} R$. Looping across $5 \times 10^8$ integers times out!
@@ -843,7 +845,7 @@ Pause and think about what happens to a single bit column as a counter ticks upw
 
 Therefore, the Range Bitwise AND of $[L, R]$ is simply the \textbf{longest common binary prefix} of $L$ and $R$, followed by trailing zeros! You can extract it in two sleek ways:
 \begin{itemize}[itemsep=2pt]
-    \item \textbf{Kernighan's $O(\log R)$ loop:} Run \texttt{while (R > L) R \&= R - 1;}. Each step clears the lowest $1$-bit of $R$; as soon as $R \le L$, every differing lower bit has vanished while the shared prefix remains intact! Trace $[26, 30]$ ($11010_2 \dots 11110_2$): $30\,(11110_2) \to 28\,(11100_2) \to 24\,(11000_2) \le 26 \implies \mathbf{24}$.
+    \item \textbf{Kernighan's $O(\log R)$ loop:} Run \texttt{while (R > L) R \&= R - 1;}. Each step clears the lowest $1$-bit of $R$; as soon as $R \le L$, every differing lower bit has vanished while the shared prefix remains intact! Trace $[26, 30]$ ($11010_2 \dots 11110_2$): $30\,(11110_2) \to 28\,(11100_2) \to 24\,(11000_2) \le 26 \implies \mathbf{24}$. Why can this loop never overshoot and erase a shared prefix bit? At the highest differing bit $p$ (where $L$ has $0$ and $R$ has $1$), the Dominance Law guarantees $R > L$ for as long as bit $p$ stays ON; the exact step that clears bit $p$ lands on $[\text{common prefix}]\,0\dots 0 \le L$, halting the loop immediately before any shared-prefix bit can be touched.
     \item \textbf{$O(1)$ Common-Prefix Shift (Listing~5.1):} XORing \texttt{diff = L \textasciicircum{} R} marks every bit where $L$ and $R$ disagree. Its highest differing bit sits at \texttt{shift = std::bit\_width(diff)}, so shifting \texttt{L} right by \texttt{shift} and back left by \texttt{shift} wipes the entire suffix in $O(1)$! (Remember to guard \texttt{shift >= bit\_digits<T>()} returning $0$ when the very top bit of type $T$ disagrees.)
 \end{itemize}
 
@@ -864,7 +866,7 @@ C++20/23 replaces all of those with the portable \texttt{<bit>} header summarize
 \textcolor{primaryblue}{\textbf{\normalfont\bfseries Function (\texttt{<bit>})}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Example (\texttt{uint8\_t}) \& Width Rule}} \\
 \arrayrulecolor{codeframe}\midrule[0.6pt]
 std::popcount(x) & Total number of $1$-bits (Hamming weight) & \texttt{popcount(0b10110U)} $\to 3$ (width-indep.) \\
-std::has\_single\_bit(x) & True iff $x$ is an exact power of two ($x > 0$) & \texttt{has\_single\_bit(0U)} $\to \texttt{false}$ (width-indep.) \\
+std::has\_single\_bit(x) & True if and only if $x$ is an exact power of two ($x > 0$) & \texttt{has\_single\_bit(0U)} $\to \texttt{false}$ (width-indep.) \\
 std::countr\_zero(x) & Trailing $0$-bits (lowest $1$-bit index; $W$ if $0$) & \texttt{countr\_zero(uint8\_t\{0\})} $\to 8$ (width-dep.) \\
 std::countl\_zero(x) & Leading $0$-bits from MSB down ($W$ if $0$) & \texttt{countl\_zero(uint8\_t\{12\})} $\to 4$ (width-dep.) \\
 std::bit\_width(x) & Minimum bits to represent $x$ ($0 \to 0$) & \texttt{bit\_width(12U)} $\to 4$; \texttt{bit\_width(0U)} $\to 0$ \\
@@ -878,7 +880,7 @@ std::bit\_ceil(x) & Smallest power of two $\ge x$ ($0 \to 1$; UB if $> 2^{W-1}$)
 
 Notice three practical details that separate bug-free C++23 code from subtle crashes:
 \begin{itemize}[itemsep=2pt]
-    \item \textbf{Exact Integer Logarithm ($\lfloor \log_2 x \rfloor$):} For any $x > 0$, the highest set bit sits at index $\lfloor \log_2 x \rfloor = \texttt{static\_cast<int>(std::bit\_width(x)) - 1}$. Why the explicit cast? Because \texttt{std::bit\_width(x)} returns an \emph{unsigned} \texttt{int} (in C++20/23), or an unsigned integer matching the width: if $x = 0$, \texttt{std::bit\_width(0)} returns $0$, and subtracting $1$ in unsigned arithmetic wraps to \texttt{UINT\_MAX} instead of \texttt{-1}! Casting to signed \texttt{int} first ensures $x = 0$ cleanly returns \texttt{-1}.
+    \item \textbf{Exact Integer Logarithm ($\lfloor \log_2 x \rfloor$):} For any $x > 0$, the highest set bit sits at index $\lfloor \log_2 x \rfloor$, computed cleanly via \texttt{static\_cast<int>(std::bit\_width(x)) - 1}. Why the explicit cast? Original (pre-LWG-3656) C++20 returned unsigned \texttt{T} from \texttt{std::bit\_width(x)}---so \texttt{std::bit\_width(0U) - 1} wrapped to \texttt{UINT32\_MAX} or \texttt{UINT64\_MAX} on 32/64-bit types instead of \texttt{-1}! C++23 (LWG~3656, applied retroactively as a Defect Report to C++20) standardized signed \texttt{int}, so casting to \texttt{int} before subtracting \texttt{1} guarantees portable \texttt{-1} on $x = 0$ across both standards and guards against accidental unsigned subtraction.
     \item \textbf{Width-Dependent Zero Returns \& \texttt{bit\_ceil} Domain:} Calling \texttt{countr\_zero(0)} or \texttt{countl\_zero(0)} returns the bit width $W$ of type $T$ ($8$ for \texttt{uint8\_t}, $64$ for \texttt{uint64\_t}). Meanwhile, \texttt{std::bit\_ceil(x)} is \textbf{Undefined Behavior} whenever the next power of two does not fit in $T$---you must guarantee $x \le 2^{W-1}$ (for example, $x \le 128$ for \texttt{uint8\_t})!
     \item \textbf{Why \texttt{std::unsigned\_integral} Is Too Broad:} The C++20 standard library concept \texttt{std::unsigned\_integral} matches \texttt{bool} and character types (\texttt{char8\_t}, \texttt{char16\_t}, \texttt{char32\_t}), yet \texttt{<bit>} functions explicitly reject those types! That is why our Section~5 templates define a strict \texttt{BitUnsigned} concept accepting strictly the five standard unsigned integer types.
 \end{itemize}
@@ -889,7 +891,7 @@ For \texttt{uint8\_t} inputs $0$, $1$, and $12$ ($00001100_2$), predict the exac
 
 \subsection{XOR Invariants, Two-Unique Partitioning, Period-4 XOR, and Prefix XOR}
 \label{sec:m12_xor}
-\idxterm{XOR!Self-Inverse}\idxterm{Prefix Sums!XOR}
+\idxterm{XOR!Self-Inverse}\idxterm{Prefix Sum!XOR}
 
 Imagine a wall of toggle switches controlling a room light. Flip a switch once and the light changes state; flip the \emph{exact same} switch a second time and you are back where you started, no matter how many other switches you flipped in between! That is also why classic XOR stream ciphers decrypt by running the exact same encryption operation a second time: $(M \oplus K) \oplus K = M$.
 
@@ -982,11 +984,21 @@ $$\text{range\_xor}(L, R) = a_L \oplus a_{L+1} \oplus \dots \oplus a_R = P[L] \o
 \label{fig:m12_prefix_xor}
 \end{figure}
 
+\Needspace*{6\baselineskip}
 \textbf{Pattern 4: Count Subarrays with XOR Equal to $K$ (Prefix XOR + Hash Map).}
 
-Suppose you must count how many non-empty subarrays $[L, R]$ have $A[L] \oplus \dots \oplus A[R] = K$. Testing all $\binom{N}{2}$ pairs takes $O(N^2)$, which fails at $N = 10^5$. Rewrite the target equation using Prefix XOR:
+Imagine a network monitor flagging every contiguous burst of packets whose cumulative checksum XOR matches an alert signature $K$. Testing all $\binom{N+1}{2} = N(N+1)/2$ non-empty contiguous subarrays $[L, R]$ ($0 \le L \le R < N$, including all $N$ single-element slices $L = R$) takes $O(N^2)$---way too slow at $N = 10^5$. Rewrite the target equation using Prefix XOR:
 $$P[L] \oplus P[R + 1] = K \iff P[L] = P[R + 1] \oplus K.$$
-As you sweep $R$ from $0$ to $N - 1$ maintaining the running prefix \texttt{pref = P[R + 1]}, every earlier index $L \le R$ whose prefix equals \texttt{pref \textasciicircum{} K} forms a valid subarray ending at $R$! Store prefix counts in a hash map seeded with \texttt{freq[0] = 1} (for the empty prefix $P[0] = 0$), and always \textbf{query \texttt{freq[pref \textasciicircum{} K]} before incrementing \texttt{++freq[pref]}} so $K = 0$ never falsely counts empty subarrays $[R+1, R]$.
+As you sweep $R$ from $0$ to $N - 1$ maintaining the running prefix \texttt{pref = P[R + 1]}, every earlier index $L \le R$ whose prefix equals \texttt{pref \textasciicircum{} K} forms a valid subarray ending at $R$! Store seen prefix counts in a hash map seeded with \texttt{freq[0] = 1} (for the empty prefix $P[0] = 0$), and always \textbf{query \texttt{freq[pref \textasciicircum{} K]} before incrementing \texttt{++freq[pref]}} so $K = 0$ never falsely counts empty subarrays $[R+1, R]$.
+
+\examplebeat Count subarrays of $A = [4, 2, 2, 6]$ with XOR equal to $K = 6$, starting from \texttt{pref = 0}, \texttt{freq = \{0: 1\}}, and \texttt{count = 0}:
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item $R = 0$ ($x = 4$): \texttt{pref} $= 0 \oplus 4 = 4$; need $4 \oplus 6 = 2$ (\texttt{freq[2] = 0}, $+0$); record \texttt{freq[4] = 1}.
+    \item $R = 1$ ($x = 2$): \texttt{pref} $= 4 \oplus 2 = 6$; need $6 \oplus 6 = 0$ (\texttt{freq[0] = 1}, $\mathbf{+1}$ for $[4, 2]$); record \texttt{freq[6] = 1}.
+    \item $R = 2$ ($x = 2$): \texttt{pref} $= 6 \oplus 2 = 4$; need $4 \oplus 6 = 2$ (\texttt{freq[2] = 0}, $+0$); update \texttt{freq[4] = 2}.
+    \item $R = 3$ ($x = 6$): \texttt{pref} $= 4 \oplus 6 = 2$; need $2 \oplus 6 = 4$ (\texttt{freq[4] = 2}, $\mathbf{+2}$ for $[2, 2, 6]$ and $[6]$); record \texttt{freq[2] = 1}.
+\end{itemize}
+Total $= 0 + 1 + 0 + 2 = \mathbf{3}$ subarrays in $O(N)$ expected time! Notice how \texttt{freq[0] = 1} caught $[4, 2]$ starting at index $0$, and querying before updating \texttt{freq[pref]} keeps the exact same loop safe when $K = 0$.
 
 \begin{tryitbox}{Twist}{Period-4 Range XOR and Subarray-XOR Map Ordering}{ex4}
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
@@ -1025,17 +1037,24 @@ What if every element in an array appears \textbf{three} times (or any $K \ge 2$
 
 Switch to the Column Ledger: for each bit position $b \in \{0, \dots, 31\}$, sum bit $b$ across all $N$ numbers. Every value appearing $K$ times contributes either $0$ or $K$ to that column total, so taking $\text{col\_sum}[b] \bmod K$ erases every $K$-tuple and leaves strictly bit $b$ of the unique value!
 
-To handle \textbf{negative 32-bit integers} (where bit $31$ is set) without signed-shift Undefined Behavior, Listing~5.3 reinterprets each signed \texttt{int32\_t} into \texttt{uint32\_t} via \texttt{std::bit\_cast<std::uint32\_t>}, ORs each surviving column into \texttt{uint32\_t ans |= (std::uint32\_t\{1\} << bit)}, and casts back via \texttt{std::bit\_cast<std::int32\_t>(ans)}. That works cleanly even if the unique value is \texttt{INT32\_MIN}!
+\examplebeat Test $K = 3$ on the 4-bit array $[5, 9, 5, 5]$, where $5 = 0101_2$ (three copies) and $9 = 1001_2$ (one copy). Stacking the four rows and summing each column from bit $3$ down to bit $0$ gives $\text{col\_sum} = (1,\; 3,\; 0,\; 4)$. Reducing each column modulo $3$ yields $(1 \bmod 3,\; 3 \bmod 3,\; 0 \bmod 3,\; 4 \bmod 3) = (1,\; 0,\; 0,\; 1) \implies 1001_2 = \mathbf{9}$: column $b_2$ cancels the triplet ($3 \to 0$), while column $b_0$ strips the triplet and preserves the unique bit ($4 \to 1$)!
+
+To handle \textbf{negative 32-bit integers} (where bit $31$ is set) without signed-shift Undefined Behavior, Listing~5.3 reinterprets each signed \texttt{int32\_t} into \texttt{uint32\_t} via \texttt{std::bit\_cast<std::uint32\_t>}, ORs each surviving column into \texttt{uint32\_t ans |= (std::uint32\_t\{1\} << bit)}, and casts back via \texttt{std::bit\_cast<std::int32\_t>(ans)}. That works cleanly even if the unique value is negative or \texttt{INT32\_MIN} (traced step by step in Section~4)!
 
 \textbf{Ledger Pattern 2: Sum of All Pairwise Bitwise Operations in $O(B \cdot N)$.}
 
-Computing $\sum_{0 \le i < j < N} (A[i] \oplus A[j])$ naively takes $O(N^2)$ pairs. Instead, fix bit column $k$ and count $c_1$ ones and $c_0 = N - c_1$ zeros in $O(N)$ time:
+For non-negative $B$-bit integers $A[i] \in [0, 2^B - 1]$ (where every bit column $k$ carries positive weight $+2^k$, unlike signed two's complement bit $B - 1$ carrying $-2^{B-1}$), computing $\sum_{0 \le i < j < N} (A[i] \oplus A[j])$ naively inspects $O(N^2)$ pairs. Instead, fix bit column $k$ and count $c_1$ ones and $c_0 = N - c_1$ zeros in $O(N)$ time:
 \begin{itemize}[itemsep=1pt, topsep=2pt]
-    \item \textbf{Pairwise XOR:} A pair contributes $2^k$ iff one element has a $1$ and the other has a $0$ $\implies \sum_{k=0}^{B-1} 2^k \cdot c_1 \cdot (N - c_1)$.
-    \item \textbf{Pairwise AND:} Both elements must have a $1$ $\implies \sum_{k=0}^{B-1} 2^k \cdot \frac{c_1(c_1 - 1)}{2}$.
-    \item \textbf{Pairwise OR:} At least one element has a $1$ (all pairs minus all-zero pairs) $\implies \sum_{k=0}^{B-1} 2^k \cdot \left(\frac{N(N-1)}{2} - \frac{c_0(c_0 - 1)}{2}\right)$.
+    \item \textbf{Pairwise XOR:} A pair contributes $2^k$ if and only if one element has a $1$ and the other has a $0$ $\implies \sum_{k=0}^{B-1} 2^k \cdot c_1 \cdot (N - c_1)$.
+    \item \textbf{Pairwise AND:} Both elements must have a $1$; choosing $2$ items out of those $c_1$ ones gives $\binom{c_1}{2} = \frac{c_1(c_1 - 1)}{2}$ pairs $\implies \sum_{k=0}^{B-1} 2^k \cdot \frac{c_1(c_1 - 1)}{2}$.
+    \item \textbf{Pairwise OR:} At least one element has a $1$ (all $\binom{N}{2}$ pairs minus all-zero $\binom{c_0}{2}$ pairs) $\implies \sum_{k=0}^{B-1} 2^k \cdot \left(\frac{N(N-1)}{2} - \frac{c_0(c_0 - 1)}{2}\right)$.
 \end{itemize}
-Quick check on $A = [1, 3, 5]$ ($001_2, 011_2, 101_2$): direct XOR sum is $(1 \oplus 3) + (1 \oplus 5) + (3 \oplus 5) = 2 + 4 + 6 = 12$. Column counts $c_1 = [3, 1, 1]$ ($b_0, b_1, b_2$) and $c_0 = [0, 2, 2]$ give $1(3 \cdot 0) + 2(1 \cdot 2) + 4(1 \cdot 2) = 0 + 4 + 8 = \mathbf{12}$!
+Quick check on $A = [1, 3, 5]$ ($001_2, 011_2, 101_2$, with $N = 3$, $\binom{3}{2} = 3$ total pairs, $c_1 = [3, 1, 1]$ for $b_0, b_1, b_2$, and $c_0 = [0, 2, 2]$):
+\begin{itemize}[itemsep=1pt, topsep=2pt]
+    \item \textbf{XOR:} Direct $(1 \oplus 3) + (1 \oplus 5) + (3 \oplus 5) = 2 + 4 + 6 = 12$; formula $1(3 \cdot 0) + 2(1 \cdot 2) + 4(1 \cdot 2) = 0 + 4 + 8 = \mathbf{12}$.
+    \item \textbf{AND:} Direct $(1 \mathbin{\&} 3) + (1 \mathbin{\&} 5) + (3 \mathbin{\&} 5) = 1 + 1 + 1 = 3$; formula $1 \cdot \binom{3}{2} + 2 \cdot \binom{1}{2} + 4 \cdot \binom{1}{2} = 1(3) + 2(0) + 4(0) = \mathbf{3}$.
+    \item \textbf{OR:} Direct $(1 \mid 3) + (1 \mid 5) + (3 \mid 5) = 3 + 5 + 7 = 15$; formula $1(3 - \binom{0}{2}) + 2(3 - \binom{2}{2}) + 4(3 - \binom{2}{2}) = 1(3) + 2(2) + 4(2) = \mathbf{15}$.
+\end{itemize}
 
 \textbf{Ledger Pattern 3: Bit-Migration Conservation and Sum-of-Squares Convexity.}
 
@@ -1050,7 +1069,7 @@ Now notice how the square function $f(x) = x^2$ behaves: it is a \textbf{convex}
 That suggests an audacious greedy algorithm: count $\text{count}[b]$ in each bit column, then build $v_1$ by taking one available $1$-bit from every non-empty column, then build $v_2$ from what remains, and so on! Wait---two honest questions every careful solver must prove before trusting that shortcut:
 \begin{enumerate}[itemsep=2pt]
     \item \textbf{Reachability (Can pairwise \texttt{\&}/\texttt{|} swaps actually build this packed array?):} Yes! Sweep $j = 1 \dots N-1$ applying $(A[0], A[j]) \leftarrow (A[0] \mid A[j],\; A[0] \mathbin{\&} A[j])$. After one pass, $A[0]$ has absorbed a $1$-bit from every non-empty column ($v_1$). Repeating the same sweep on $A[1 \dots N-1]$ builds $v_2$, and so on, proving the column-packed array is 100\% reachable!
-    \item \textbf{Optimality (Could any other reachable state beat it?):} Suppose some final arrangement has two non-negative values $u \ge v \ge 0$ where $v$ has at least one $1$-bit that $u$ lacks. Replacing $(u, v)$ by $(u \mid v,\; u \mathbin{\&} v) = (u + d,\; v - d)$ with $d > 0$ changes the sum of squares by $(u + d)^2 + (v - d)^2 - (u^2 + v^2) = 2d(u - v + d) > 0$! Therefore, no optimal state can leave any mismatched pair---the optimal elements must form a nested superset chain $v_1 \supseteq v_2 \supseteq \dots \supseteq v_N$, which is uniquely our greedy column-packed array!
+    \item \textbf{Optimality (Could any other reachable state beat it?):} Suppose some final arrangement has two non-negative values $u \ge v \ge 0$ where $v$ has at least one $1$-bit that $u$ lacks. Let $d > 0$ be the total positional weight of all bit columns where $v$ has $1$ and $u$ has $0$; migrating those bits replaces $(u, v)$ by $(u \mid v,\; u \mathbin{\&} v) = (u + d,\; v - d)$. Expanding the change in sum of squares gives $(u + d)^2 + (v - d)^2 - (u^2 + v^2) = (u^2 + 2ud + d^2) + (v^2 - 2vd + d^2) - (u^2 + v^2) = 2d(u - v + d) > 0$! Therefore, no optimal state can leave any mismatched pair---the optimal elements must form a nested superset chain $v_1 \supseteq v_2 \supseteq \dots \supseteq v_N$, which is uniquely our greedy column-packed array!
 \end{enumerate}
 
 Figure~\ref{fig:m12_column_ledger} traces the entire Column Ledger pipeline on $A = [2, 6, 5, 8]$ with $k = 2$, packing column totals $[1, 2, 2, 1]$ into $v_1 = 15$ and $v_2 = 6$ for optimal sum of squares $15^2 + 6^2 = 261$.
@@ -1190,7 +1209,9 @@ While $(A \mathbin{\&} B) + (A \mid B) = A + B$ holds for \emph{all} two's compl
 $$A[R],\quad A[R-1] \mid A[R],\quad A[R-2] \mid A[R-1] \mid A[R],\quad \dots$$
 Every step can only flip $0$-bits to $1$-bits---a $1$-bit can \emph{never} flip back to $0$! Because a $B$-bit unsigned integer ($B = 32$) has only $32$ bits that can ever turn ON, the suffix OR value can change \textbf{at most $32$ times} across all $R + 1$ starting indices!
 
-That means all $R + 1$ subarrays ending at $R$ collapse into \textbf{at most $B + 1 = 33$ distinct OR values} (and the exact mirror holds for suffix AND, where $1$-bits can only turn OFF). Even better: equal OR values stay adjacent in the chain!
+That means all $R + 1$ subarrays ending at $R$ collapse into \textbf{at most $B + 1 = 33$ distinct OR values}. Why do equal suffix OR values always sit strictly adjacent in the compressed vector---letting Listing~5.3 merge duplicates via \texttt{next.back().first == combined} with no hash map? Because walking $L$ backward only adds $1$-bits via OR, the suffix bit sets form a nested increasing chain $x \subseteq (v_1 \mid x) \subseteq (v_2 \mid x) \subseteq \dots$: a value that grows monotonically can never dip back down later, so identical OR values must occupy one contiguous run!
+
+The exact mirror holds for suffix bitwise \textbf{AND}: walking $L$ backward from $R$ can only clear $1$-bits to $0$ (a nested decreasing chain $x \supseteq (v_1 \mathbin{\&} x) \supseteq \dots$). Thus a $B$-bit unsigned array produces at most $B + 1$ distinct suffix AND values per right endpoint $R$, again grouped into adjacent contiguous runs!
 
 \examplebeat Count subarrays of $A = [1, 2, 4, 2]$ whose bitwise OR equals $T = 6$ ($0110_2$), maintaining a tiny list of \texttt{(or\_value, count)} pairs ending at the current index:
 \begin{itemize}[itemsep=1pt, topsep=2pt]
@@ -1200,6 +1221,8 @@ That means all $R + 1$ subarrays ending at $R$ collapse into \textbf{at most $B 
     \item $R = 3$ ($x = 2$): start with \texttt{(2, 1)}; then $4 \mid 2 = 6$ (count $1$), and $6 \mid 2 = 6$ merges straight into \texttt{next.back()} (count $1 + 1 = 2$!), and $7 \mid 2 = 7 \to$ \texttt{[(2, 1), (6, 2), (7, 1)]} ($+2$ matches: $[4, 2]$ and $[2, 4, 2]$). Total $= \mathbf{3}$!
 \end{itemize}
 Because adjacent duplicates merge into \texttt{next.back()} in two pre-reserved vectors of capacity $33$ (Listing~5.3), the entire algorithm runs in $O(N \cdot B)$ time and $O(B)$ space with zero inner hash maps.
+
+\breaksbeat Do \emph{not} apply the Log-Trick to bitwise \textbf{XOR}! Because XOR toggles bits freely between $0$ and $1$, suffix XOR values are non-monotonic: even on the 2-bit array $A = [1, 2, 1, 2]$ ($B = 2$), the suffix XORs ending at $R = 3$ are $2,\; 3,\; 1,\; 0$---all $4 = 2^B > B + 1$ distinct values, and general 32-bit arrays can produce $N$ distinct suffix XORs, collapsing the Log-Trick to $O(N^2)$! (Use Prefix XOR + Hash Map from Section~2.5 for subarray XOR instead.)
 
 \subsection{Linear XOR Basis over \texorpdfstring{$\mathbb{F}_2$}{F2}}
 \label{sec:m12_xor_basis}
@@ -1379,7 +1402,7 @@ Figure~\ref{fig:m12_submask_lattice} illustrates the submask lattice for $\text{
 
 \textbf{Payoff: $O(3^N)$ Submask Partition DP (Minimum-Bins / Team Packing).}
 
-Now return to our cargo-truck puzzle. First precompute in $O(2^N)$ time whether each subset \texttt{mask} fits in a single truck (\texttt{fits[mask]}): peel off its lowest set bit \texttt{lsb = std::countr\_zero(mask)} and add \texttt{weights[lsb]} to \texttt{sub\_sum[mask \& (mask - 1)]}, checking \texttt{weights[lsb] > capacity - sub\_sum[prev]} so sums near \texttt{INT64\_MAX} never overflow.
+Now return to our cargo-truck puzzle. First precompute in $O(2^N)$ time whether each subset \texttt{mask} fits in a single truck (\texttt{fits[mask]}): peel off its lowest set bit \texttt{lsb = std::countr\_zero(mask)} and let \texttt{prev = mask \& (mask - 1)}. Add \texttt{weights[lsb]} to \texttt{sub\_sum[prev]}, guarding with \texttt{weights[lsb]} $>$ \texttt{capacity - sub\_sum[prev]} so sums near \texttt{INT64\_MAX} never overflow.
 
 Next, fill \texttt{dp[mask]} (minimum trucks needed for \texttt{mask}, with \texttt{dp[0] = 0}) in ascending order of \texttt{mask}: if \texttt{fits[mask]} is true, \texttt{dp[mask] = 1}; otherwise iterate every \textbf{strictly non-empty} submask \texttt{sub > 0} of \texttt{mask} and relax
 $$dp[\text{mask}] = \min_{\substack{\text{sub} \subseteq \text{mask} \\ \text{sub} > 0,\;\; \text{fits}[\text{sub}]}} \big(dp[\text{mask} \oplus \text{sub}] + 1\big).$$
@@ -1598,15 +1621,15 @@ Both histories land in the \emph{exact same} DP state \texttt{dp[1111\_2][3]}! B
     card/.style={draw=codeframe, fill=codebg, rounded corners=4pt, thick}
 ]
     % Native 15.3 cm width frame
-    \draw[card] (0.0, -2.92) rectangle (15.3, 4.55);
-    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.32) {Bitmask DP State Collapse (4-City TSP): Two Distinct Paths Merge into One Shared State};
+    \draw[card] (0.0, -3.16) rectangle (15.3, 4.72);
+    \node[anchor=north west, font=\bfseries\small, text=primaryblue] at (0.3, 4.49) {Bitmask DP State Collapse (4-City TSP): Two Distinct Paths Merge into One Shared State};
 
     % Stage headers across columns
-    \node[font=\tiny\bfseries, text=codegray] at (1.42, 3.66) {Start (1 city)};
-    \node[font=\tiny\bfseries, text=codegray] at (4.42, 3.66) {Step 1 (2 cities)};
-    \node[font=\tiny\bfseries, text=codegray] at (7.52, 3.66) {Step 2 (3 cities)};
-    \node[font=\tiny\bfseries, text=accentteal] at (11.12, 3.66) {Shared State (4 cities)};
-    \node[font=\tiny\bfseries, text=codegreen] at (14.04, 3.66) {Close Tour};
+    \node[font=\tiny\bfseries, text=codegray] at (1.42, 3.80) {Start (1 city)};
+    \node[font=\tiny\bfseries, text=codegray] at (4.42, 3.80) {Step 1 (2 cities)};
+    \node[font=\tiny\bfseries, text=codegray] at (7.52, 3.80) {Step 2 (3 cities)};
+    \node[font=\tiny\bfseries, text=accentteal] at (11.12, 3.80) {Shared State (4 cities)};
+    \node[font=\tiny\bfseries, text=codegreen] at (14.04, 3.80) {Close Tour};
 
     % Column 1: Start state
     \node[dpstart] (N0) at (1.42, 1.15) {\textbf{\color{primaryblue}\texttt{dp[0001][0]}}\\[2pt]cost $= 0$\\{\tiny start at city $0$}};
@@ -1651,13 +1674,13 @@ Both histories land in the \emph{exact same} DP state \texttt{dp[1111\_2][3]}! B
     \node[above=2pt, font=\tiny\bfseries, text=codegreen] at (12.74, 1.18) {$+4$};
     \node[below=2pt, font=\tiny, text=codegray] at (12.74, 1.12) {$3{\to}0$};
 
-    % Path labels above/below
-    \node[anchor=west, font=\tiny\bfseries, text=accentamber] at (3.38, 3.12) {Path A ($0 \to 1 \to 2 \to 3$): total $17$};
-    \node[anchor=west, font=\tiny\bfseries, text=codegreen]   at (3.38, -0.84) {Path B ($0 \to 2 \to 1 \to 3$): total $10$ (wins)};
+    % Path labels above/below with generous vertical clearance
+    \node[anchor=west, font=\tiny\bfseries, text=accentamber] at (3.38, 3.26) {Path A ($0 \to 1 \to 2 \to 3$): total $17$};
+    \node[anchor=west, font=\tiny\bfseries, text=codegreen]   at (3.38, -1.04) {Path B ($0 \to 2 \to 1 \to 3$): total $10$ (wins)};
 
     % Bottom explanatory callout bar
-    \draw[draw=codeframe!70, fill=white, rounded corners=3pt] (0.3, -2.66) rectangle (15.0, -1.36);
-    \node[anchor=west, font=\scriptsize, align=left, text width=14.3cm] at (0.5, -2.01) {
+    \draw[draw=codeframe!70, fill=white, rounded corners=3pt] (0.3, -2.90) rectangle (15.0, -1.60);
+    \node[anchor=west, font=\scriptsize, align=left, text width=14.3cm] at (0.5, -2.25) {
         \textbf{\color{primaryblue}Why State Compression Beats $O(N!)$:} Both paths visit the exact same subset $\{0, 1, 2, 3\}$ ($\text{mask} = 1111_2$) and end at city $3$, so every remaining decision is identical. Bitmask DP collapses both histories into a single entry \texttt{dp[1111][3]}, keeping only $\min(17, 10) = 10$ before closing back to city $0$ for $10 + 4 = 14$.
     };
 \end{tikzpicture}
@@ -1669,18 +1692,19 @@ Both histories land in the \emph{exact same} DP state \texttt{dp[1111\_2][3]}! B
 \label{sec:m12_sos_dp}
 \idxterm{Sum over Subsets DP}
 
-\painbeat Suppose you are given an array $f[0 \dots 2^N - 1]$ and need the subset sum $F[\text{mask}] = \sum_{\text{sub} \subseteq \text{mask}} f[\text{sub}]$ for \emph{every} mask. At $N = 15$, our $O(3^N)$ submask loop flies; at $N = 20$, however, $3^{20} \approx 3.49 \times 10^9$ times out! How do we break past $N = 15$ all the way to $N = 20$?
+\painbeat Imagine a fleet of $10^5$ microservices, each tagged with a 20-bit bitmask of hardware features it reserves, and you must count how many ordered pairs $(x, y)$ have zero conflicting features---meaning $(x \mathbin{\&} y) == 0$. Notice the hidden structure: $(x \mathbin{\&} y) == 0$ holds if and only if $y$ places no $1$-bits where $x$ has $1$-bits, making $y$ a \textbf{submask of $x$'s complement} $\text{full\_mask} \oplus x$! Storing frequencies $f[v] = \text{freq}[v]$, you just need the subset sum $F[\text{mask}] = \sum_{\text{sub} \subseteq \text{mask}} f[\text{sub}]$ for every mask so every $x$ reads its partner count $F[\text{full\_mask} \oplus x]$ in $O(1)$---yet at $N = 20$, our $O(3^N)$ submask loop hits $3^{20} \approx 3.49 \times 10^9$ and times out!
 
 \ahabeat Think of computing 2D prefix sums on a grid: you do \emph{not} re-sum every sub-rectangle from scratch---first you sweep left-to-right across rows, then top-to-bottom across columns, and zero cells ever get double-counted! An $N$-bit mask is simply a coordinate in an $N$-dimensional $2 \times 2 \times \dots \times 2$ hypercube!
 
-Sweep one bit dimension \texttt{bit = 0, 1, ..., N - 1} at a time. After finishing dimension \texttt{bit}, \texttt{f[mask]} holds the sum over all submasks allowed to differ from \texttt{mask} \emph{only} in bits $0 \dots \text{bit}$. Advancing to the next dimension is one line: whenever bit \texttt{bit} of \texttt{mask} is $1$, add \texttt{f[mask \textasciicircum{} (1ULL << bit)]} into \texttt{f[mask]}!
+Sweep one bit dimension \texttt{bit = 0, 1, ..., N - 1} at a time. After finishing dimension \texttt{bit}, \texttt{f[mask]} holds the sum over all submasks allowed to differ from \texttt{mask} \emph{only} in bits $0 \dots \text{bit}$. Advancing to the next dimension is one in-place line: whenever bit \texttt{bit} of \texttt{mask} is $1$, execute \texttt{f[mask] += f[mask \textasciicircum{} (1ULL << bit)]}! Why can this in-place update never corrupt a value still needed during the same pass? Within any fixed \texttt{bit} pass, every read accesses a mask whose \texttt{bit}-th bit is strictly $0$, while every write updates a mask whose \texttt{bit}-th bit is strictly $1$---two strictly disjoint halves of the array!
 
-\examplebeat Take $N = 2$ with $f = [1, 2, 3, 4]$ (indexed by masks $00, 01, 10, 11$):
+\examplebeat Map $N = 2$ with $f = [1, 2, 3, 4]$ (masks $00, 01, 10, 11$) directly onto a $2 \times 2$ grid where \textbf{row $= b_1$} and \textbf{column $= b_0$}:
 \begin{itemize}[itemsep=1pt, topsep=2pt]
-    \item \textbf{Pass \texttt{bit = 0}:} \texttt{f[01] += f[00]} ($2 + 1 = 3$), \texttt{f[11] += f[10]} ($4 + 3 = 7$) $\implies [1, 3, 3, 7]$.
-    \item \textbf{Pass \texttt{bit = 1}:} \texttt{f[10] += f[00]} ($3 + 1 = 4$), \texttt{f[11] += f[01]} ($7 + 3 = 10$) $\implies [1, 3, 4, 10]$.
+    \item \textbf{Initial $2 \times 2$ grid:} Row $b_1 = 0$: $[f[00]=1,\; f[01]=2]$; \quad Row $b_1 = 1$: $[f[10]=3,\; f[11]=4]$.
+    \item \textbf{Pass \texttt{bit = 0} (sweep rows left $\to$ right):} \texttt{f[01] += f[00]} ($2 + 1 = 3$) and \texttt{f[11] += f[10]} ($4 + 3 = 7$), leaving rows $[1, 3]$ and $[3, 7]$ (array $[1, 3, 3, 7]$).
+    \item \textbf{Pass \texttt{bit = 1} (sweep columns top $\to$ bottom):} \texttt{f[10] += f[00]} ($3 + 1 = 4$) and \texttt{f[11] += f[01]} ($7 + 3 = 10$), leaving rows $[1, 3]$ and $[4, 10]$ (array $[1, 3, 4, 10]$).
 \end{itemize}
-Check \texttt{F[11]}: $1 + 2 + 3 + 4 = \mathbf{10}$, computed in strictly $N \cdot 2^N$ operations ($20 \times 2^{20} \approx 2.1 \times 10^7$ at $N = 20$, implemented in Listing~5.4)!
+Check \texttt{F[11]}: $1 + 2 + 3 + 4 = \mathbf{10}$. Returning to our microservice puzzle with frequencies $f = [1, 2, 3, 4]$, services of type $x = 01_2$ have $F[11_2 \oplus 01_2] = F[10_2] = f[00] + f[10] = 1 + 3 = \mathbf{4}$ conflict-free partners, all computed in strictly $N \cdot 2^N$ operations ($20 \times 2^{20} \approx 2.1 \times 10^7$ at $N = 20$, Listing~5.4)!
 
 \begin{watchoutbox}[Watch Out --- Outer Loop Must Be \texttt{bit}, Never \texttt{mask}]
 If you accidentally swap the two loops (outer \texttt{mask}, inner \texttt{bit}), then \texttt{f[11]} adds both \texttt{f[10]} (which already absorbed \texttt{f[00]}) and \texttt{f[01]} (which \emph{also} absorbed \texttt{f[00]}), double-counting \texttt{f[00]}! Keep \texttt{for (bit = 0; bit < n; ++bit)} on the outside so every submask enters along one unique path.
@@ -1696,8 +1720,15 @@ If you accidentally swap the two loops (outer \texttt{mask}, inner \texttt{bit})
 
 Two flagship problems showcase this superpower immediately:
 \begin{enumerate}[itemsep=2pt]
-    \item \textbf{0/1 Subset Sum in $O(N \cdot S / 64)$:} Maintain \texttt{std::bitset<MaxSum + 1> dp} where bit $s$ means ``sum $s$ is reachable.'' Start with \texttt{dp[0] = true}. When an item of weight $w$ arrives, shifting \texttt{dp << w} shifts \emph{every} reachable sum upward by $w$ in parallel, so \texttt{dp |= (dp << w)} updates the entire DP table at once! Trace \texttt{weights = [2, 3, 5]}: $\{0\} \xrightarrow{w=2} \{0, 2\} \xrightarrow{w=3} \{0, 2, 3, 5\} \xrightarrow{w=5} \{0, 2, 3, 5, 7, 8, 10\}$ (Listing~5.5).
-    \item \textbf{Dense Graph Intersections in $O(N^2 / 64)$ or $O(N^3 / 64)$:} Storing each vertex's adjacency row in \texttt{std::bitset<N> adj[N]} counts common neighbors of $u$ and $v$ in $O(N / 64)$ via \texttt{(adj[u] \& adj[v]).count()}, making $N = 3{,}000$ triangle counting fly inside a 1-second time limit!
+    \item \textbf{0/1 Subset Sum in $O(N \cdot S / 64)$:} Maintain \texttt{std::bitset<MaxSum + 1> dp} where bit $s$ means ``sum $s$ is reachable.'' Start with \texttt{dp[0] = true}. When an item of weight $w$ arrives, shifting \texttt{dp << w} shifts \emph{every} reachable sum upward by $w$ in parallel, so \texttt{dp |= (dp << w)} updates the entire DP table at once! Watch the explicit 11-bit bitstring progression (bits $10 \dots 0$) on \texttt{weights = [2, 3, 5]}:
+    \begin{itemize}[itemsep=1pt, topsep=2pt]
+        \item Start: $\texttt{dp} = 00000000001_2$ (reachable sums $\{0\}$).
+        \item $w = 2$: $\texttt{dp} \ll 2 = 00000000100_2 \implies \texttt{dp} \leftarrow 00000000101_2$ ($\{0, 2\}$).
+        \item $w = 3$: $\texttt{dp} \ll 3 = 00000101000_2 \implies \texttt{dp} \leftarrow 00000101101_2$ ($\{0, 2, 3, 5\}$).
+        \item $w = 5$: $\texttt{dp} \ll 5 = 10110100000_2 \implies \texttt{dp} \leftarrow 10110101101_2$ ($\{0, 2, 3, 5, 7, 8, 10\}$).
+    \end{itemize}
+    Notice why \texttt{dp |= (dp << w)} automatically enforces \textbf{0/1} Subset Sum (at most one copy of each item) rather than unbounded reuse: C++ evaluates the right-hand expression \texttt{dp << w} entirely from the pre-update snapshot of \texttt{dp} before ORing back into \texttt{dp}, so weight $w$ can never chain onto a sum already containing that same item (Listing~5.5).
+    \item \textbf{Dense Graph Intersections in $O(E \cdot N / 64) \le O(N^3 / 64)$:} Storing each vertex's adjacency row in \texttt{std::bitset<N> adj[N]} ($O(N^2 / 64)$ space) counts common neighbors of any pair $(u, v)$ in $O(N / 64)$ via \texttt{(adj[u] \& adj[v]).count()}. Summing across all $E$ edges counts triangles in $O(E \cdot N / 64) \le O(N^3 / 64)$ time, making $N = 3{,}000$ triangle counting fly inside a 1-second time limit!
 \end{enumerate}
 The only trade-off is that \texttt{std::bitset<M>} requires \texttt{M} to be a compile-time constant (so pick a safe upper bound like \texttt{MaxSum + 1}).
 
@@ -1727,7 +1758,7 @@ Each worked example below starts from a cold problem statement and narrates the 
 \begin{example}[Longest Palindrome-Rearrangeable Substring via 26-Bit Parity Masks]
 \textbf{Problem:} Given the lowercase string $s = \text{``xabacb''}$, find the length of the longest contiguous substring whose letters can be rearranged into a palindrome.
 
-\textbf{Solver Inner Monologue:} A naive check over all $\binom{N}{2}$ substrings is $O(N^2)$. What makes a substring rearrangeable into a palindrome? At most \emph{one} character has an odd frequency! Since only even/odd parity matters and there are only $26$ letters, I track a 26-bit prefix parity mask \texttt{mask} and record the earliest position \texttt{first\_seen[mask]} (seeded with \texttt{first\_seen[0] = 0}).
+\textbf{Solver Inner Monologue:} A naive check over all $\binom{N+1}{2} = N(N+1)/2$ non-empty substrings ($0 \le L \le R < N$, including single letters $L = R$) is $O(N^2)$. What makes a substring rearrangeable into a palindrome? At most \emph{one} character has an odd frequency! Since only even/odd parity matters and there are only $26$ letters, I track a 26-bit prefix parity mask \texttt{mask} and record the earliest position \texttt{first\_seen[mask]} (seeded with \texttt{first\_seen[0] = 0}).
 \begin{enumerate}[itemsep=2pt]
     \item \textbf{Start:} \texttt{mask = \{\}} (zero bits set), \texttt{first\_seen[\{\}] = 0}, \texttt{best = 0}.
     \item $i = 0$ (\texttt{'x'}, $\text{pos} = 1$): toggle \texttt{x} $\to$ \texttt{mask = \{x\}}. Not seen $\implies$ store \texttt{first\_seen[\{x\}] = 1}. Flipping \texttt{x} gives \texttt{\{\}} (seen at $0$) $\implies \text{len} = 1 - 0 = 1$, \texttt{best = 1}.
@@ -1738,6 +1769,28 @@ Each worked example below starts from a cold problem statement and narrates the 
     \item $i = 5$ (\texttt{'b'}, $\text{pos} = 6$): toggle \texttt{b} OFF $\to$ \texttt{mask = \{x, c\}} (store at $6$). Scanning all 26 single-bit flips, flipping \texttt{c} yields \texttt{\{x\}}---seen way back at position $1$! Substring $s[1 \dots 5] = \text{``abacb''}$ has length $6 - 1 = \mathbf{5}$ (rearranges to \texttt{``abcba''}!) $\implies \texttt{best = 5}$.
 \end{enumerate}
 \textbf{Result:} Maximum length is $\mathbf{5}$ (\texttt{``abacb''}), matching \texttt{longest\_palindrome\_rearrangeable} in Listing~5.2.
+\end{example}
+
+\begin{example}[Column Ledger Mod-$3$ with Negative 32-Bit Integers]
+\textbf{Problem:} A signed 32-bit sensor log $A = [6, -5, 6, 6]$ transmits every normal reading in triplicate ($K = 3$) except one corrupted negative reading sent once. Recover the unique reading in $O(32 \cdot N)$ time and $O(1)$ space without signed-shift Undefined Behavior.
+
+\textbf{Solver Inner Monologue:} Plain XOR fails because $6 \oplus 6 \oplus 6 = 6 \neq 0$. Instead, I use the 32-bit Column Ledger modulo $3$, reinterpreting each \texttt{int32\_t} into \texttt{uint32\_t} via \texttt{std::bit\_cast} so bit $31$ (the sign bit) is processed cleanly as an ordinary unsigned bit and assembled without ever executing signed \texttt{1 << 31}.
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{Convert to 32-Bit Two's Complement Unsigned Words:}
+    \begin{itemize}[itemsep=1pt, topsep=1pt]
+        \item $6 \to \texttt{0x00000006} = 0000\dots 00000110_2$ (bits $1, 2$ are $1$; bits $0$ and $3 \dots 31$ are $0$).
+        \item $-5$: invert $+5$ ($0\dots 0101_2 \xrightarrow{\sim} 1\dots 1010_2$) and add $1 \to \texttt{0xFFFFFFFB} = 1111\dots 11111011_2$ (bit $2$ is $0$; bits $0, 1$, and $3 \dots 31$---including sign bit $31$---are $1$).
+    \end{itemize}
+    \item \textbf{Sum Each Bit Column Across $[6, -5, 6, 6]$ and Reduce Modulo $3$:}
+    \begin{itemize}[itemsep=1pt, topsep=1pt]
+        \item Bit $0$: $0 + 1 + 0 + 0 = 1 \equiv 1 \pmod 3 \implies$ set bit $0$ in \texttt{ans}.
+        \item Bit $1$: $1 + 1 + 1 + 1 = 4 \equiv 1 \pmod 3 \implies$ set bit $1$ in \texttt{ans} (the three $6$s cancel!).
+        \item Bit $2$: $1 + 0 + 1 + 1 = 3 \equiv 0 \pmod 3 \implies$ leave bit $2$ as $0$.
+        \item Bits $3 \dots 31$ (including sign bit $31$): $0 + 1 + 0 + 0 = 1 \equiv 1 \pmod 3 \implies$ set bits $3 \dots 31$ in \texttt{ans}.
+    \end{itemize}
+    \item \textbf{Unsigned Assembly and \texttt{bit\_cast} Back to Signed:} ORing \texttt{(std::uint32\_t\{1\} << bit)} for every surviving column builds \texttt{ans = 0xFFFFFFFB} ($4{,}294{,}967{,}291\text{U}$). Reinterpreting \texttt{ans} back via \texttt{std::bit\_cast} to \texttt{std::int32\_t} recovers two's complement $\mathbf{-5}$!
+\end{enumerate}
+\textbf{Result:} The unique corrupted reading is $\mathbf{-5}$, matching \texttt{find\_unique\_among\_k\_copies} in Listing~5.3.
 \end{example}
 
 \begin{example}[Column Ledger Bit Redistribution with Explicit 3-Swap Reachability]
@@ -2622,8 +2675,8 @@ Table~\ref{tab:m12_pattern_recognition} maps the most common disguised problem p
 Table~\ref{tab:m12_complexity_reference} consolidates every algorithm, bit idiom, and DP pattern taught in this chapter along with its exact time complexity, space complexity, and practical size threshold ($B \in \{32, 64\}$ denotes the machine word width).
 
 \begingroup\small\rowcolors{2}{codebg}{white}
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.4cm} >{\centering\arraybackslash}p{2.1cm} >{\centering\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X}
-\caption{Master summary and complexity reference for Module~12 bitwise operations and bitmask algorithms ($B \in \{32, 64\}$).}\label{tab:m12_complexity_reference}\\
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.4cm} >{\centering\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X}
+\rowcolor{white}\caption{Master summary and complexity reference for Module~12 bitwise operations and bitmask algorithms ($B \in \{32, 64\}$).}\label{tab:m12_complexity_reference}\\
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
@@ -2654,7 +2707,8 @@ Binary Gray Code (\texttt{encode}/\texttt{decode}) & $O(1)$ / $O(\log g)$ & $O(1
 1D \texttt{popcount} Assignment DP & $O(N \cdot 2^N)$ & $O(2^N)$ & Worker-to-task matching for $N \le 20$. \\
 2D TSP Bitmask DP & $O(N^2 \cdot 2^N)$ & $O(N \cdot 2^N)$ & Shortest Hamiltonian tour for $N \le 18$. \\
 SOS DP (Sum over Subsets) & $O(N \cdot 2^N)$ & $O(2^N)$ & All-submask sums for $N \le 20$. \\
-\texttt{std::bitset<M>} Subset Sum / Graph & $O(N \cdot M / 64)$ & $O(M / 64)$ & Word-parallel boolean DP ($M$ compile-time). \\
+\texttt{std::bitset<M>} 0/1 Subset Sum & $O(N \cdot M / 64)$ & $O(M / 64)$ & Word-parallel boolean DP ($M$ compile-time). \\
+\texttt{std::bitset<N>} Graph Intersections & $O(N / 64)$ / $O(N^3 / 64)$ & $O(N^2 / 64)$ & Common neighbors per edge / dense triangles. \\
 \end{xltabular}\endgroup
 
 % ============================================================================
@@ -2773,7 +2827,7 @@ Predict the exact return value (or callback count) of each call using our Sectio
 \end{enumerate}
 \end{tryitbox}
 
-\begin{tryitbox}{Derive}{Why Bit Migration Never Shrinks Sum of Squares ($A, B \ge 0$)}{ex14}
+\begin{tryitbox}{Derive}{Bit-Migration Sum-of-Squares Gain ($A, B \ge 0$)}{ex14}
 Let $A, B \in \mathbb{Z}_{\ge 0}$ be \textbf{non-negative integers}, and define $A' = A \mathbin{\&} B$ and $B' = A \mid B$.
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item On $A = 6$ ($110_2$) and $B = 5$ ($101_2$), verify that $A' + B' = A + B$ while $(A')^2 + (B')^2 > A^2 + B^2$.
@@ -2803,7 +2857,7 @@ Let $A, B \in \mathbb{Z}_{\ge 0}$ be \textbf{non-negative integers}, and define 
     For $0$: \texttt{countl\_zero}$=8$, \texttt{countr\_zero}$=8$, \texttt{bit\_width}$=0$, \texttt{bit\_floor}$=0$, \texttt{bit\_ceil}$=1$.
     For $1$: $7, 0, 1, 1, 1$. For $12\,(00001100_2)$: $4, 2, 4, 8, 16$.
     Smallest \texttt{uint8\_t} triggering \texttt{bit\_ceil} UB: $\mathbf{129}$ ($2^7 + 1$, because $2^8 = 256$ does not fit in \texttt{uint8\_t}!).
-    \trapnote{\texttt{std::bit\_width(0)} returns unsigned $0$, so computing \texttt{std::bit\_width(0) - 1} without \texttt{static\_cast<int>} underflows to \texttt{UINT\_MAX}.}
+    \trapnote{Pre-LWG-3656 C++20 returned unsigned \texttt{T} from \texttt{std::bit\_width(0)}, wrapping \texttt{bit\_width(0U) - 1} to \texttt{UINT32\_MAX}/\texttt{UINT64\_MAX} (C++23 / LWG~3656 standardized signed \texttt{int}); always write \texttt{static\_cast<int>(std::bit\_width(x)) - 1} for portable \texttt{-1} on zero.}
 
     \item \label{sol:ex4}\textbf{Exercise 4 (Twist) --- Period-4 Range XOR and Subarray-XOR Map Ordering:}
     (1) $5 \oplus \dots \oplus 10 = f(10) \oplus f(4)$. Since $10 \equiv 2 \pmod 4$, $f(10) = 11$; since $4 \equiv 0 \pmod 4$, $f(4) = 4$. Thus $11 \oplus 4 = 1011_2 \oplus 0100_2 = \mathbf{15}$.
@@ -2863,9 +2917,9 @@ Let $A, B \in \mathbb{Z}_{\ge 0}$ be \textbf{non-negative integers}, and define 
     (2) $X = 6 \oplus 3 = 110_2 \oplus 011_2 = 101_2 = 5$; $\text{diff} = 5 \mathbin{\&} (-5) = 1$ (bit $0$). Group~0: $[4, 2, 4, 6, 2] \to \mathbf{6}$; Group~1: $[3] \to \mathbf{3}$.
     \trapnote{Partitioning with \texttt{x \& X} instead of a single isolated bit \texttt{x \& diff} can place both unique numbers into the same group!}
 
-    \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Why Bit Migration Never Shrinks Sum of Squares ($A, B \ge 0$):}
+    \item \label{sol:ex14}\textbf{Exercise 14 (Derive) --- Bit-Migration Sum-of-Squares Gain ($A, B \ge 0$):}
     (1) $A' = 6 \mathbin{\&} 5 = 4$, $B' = 6 \mid 5 = 7$. Sums: $4 + 7 = 11 = 6 + 5$. Squares: $4^2 + 7^2 = 65 > 6^2 + 5^2 = 61$.
-    (2) Substituting $(A', B') = (A - d,\; B + d)$ gives $(A^2 - 2Ad + d^2) + (B^2 + 2Bd + d^2) - (A^2 + B^2) = 2d(B - A + d)$. Replacing $d = A - A'$ yields $B - A + (A - A') = B - A'$, so the gain is strictly $2(A - A')(B - A')$ (check on $6, 5$: $2(6 - 4)(5 - 4) = 4 = 65 - 61$). Because $A, B \ge 0$ guarantees $A' = A \mathbin{\&} B \le \min(A, B)$, both factors are $\ge 0$, and the gain is strictly positive iff $A > A'$ and $B > A'$ (meaning neither $A$ nor $B$ is a submask of the other---so at least one $1$-bit migrates from the smaller value to the larger value).
+    (2) Substituting $(A', B') = (A - d,\; B + d)$ gives $(A^2 - 2Ad + d^2) + (B^2 + 2Bd + d^2) - (A^2 + B^2) = 2d(B - A + d)$. Replacing $d = A - A'$ yields $B - A + (A - A') = B - A'$, so the gain is strictly $2(A - A')(B - A')$ (check on $6, 5$: $2(6 - 4)(5 - 4) = 4 = 65 - 61$). Because $A, B \ge 0$ guarantees $A' = A \mathbin{\&} B \le \min(A, B)$, both factors are $\ge 0$, and the gain is strictly positive if and only if $A > A'$ and $B > A'$ (meaning neither $A$ nor $B$ is a submask of the other---so at least one $1$-bit migrates from the smaller value to the larger value).
     \trapnote{While $(A \mathbin{\&} B) + (A \mid B) = A + B$ holds for all two's complement integers, $A \mathbin{\&} B \le \min(A, B)$ and $2(A - A')(B - A') \ge 0$ fail on negatives: e.g., $A = -3, B = 2 \implies A' = 0, B' = -1$, giving $0^2 + (-1)^2 = 1 < (-3)^2 + 2^2 = 13$.}
 \end{enumerate}
 
@@ -2891,7 +2945,7 @@ Let $A, B \in \mathbb{Z}_{\ge 0}$ be \textbf{non-negative integers}, and define 
 2026-11-29 & Math audit (Phase 6B): fixed Ex~7 Gosper's Hack trap note (division by $c$ is equivalent to shifting by \texttt{countr\_zero}), split Gosper shift to avoid $N=64$ UB, refined \texttt{1 << 31} C++20/23 note, and generalized Ex~14 Part~2 to $2(A-A')(B-A') \ge 0$. \\
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Mentoring audit (Phase 3 M4): added \texttt{prereqbox}, 4-bit Two's Complement walkthrough, 3-region LSB and decimal-borrow Kernighan explanations, 3-choice/$N=3$ Binomial $3^N$ check, step-by-step Gosper's Hack bit trace, $N=3$ TSP trace, and plain-English symbol cleanup. \\
-2026-12-26 & Full editorial overhaul: synced canonical preamble, rewrote Sections~1--4 and 6--8 with Dominance Law, arithmetic-bitwise bridge, Range AND, Period-4/Subarray XOR, 26-bit parity masks, Log-Trick, Linear XOR Basis, Gray Code, Assignment/Submask/SOS DP, and \texttt{std::bitset}; embedded 5 verified C++23 listings and 8 TikZ figures; rebalanced 14 drills across all 6 modes and expanded index and glossary. \\
+2026-12-26 & Full editorial overhaul: synced canonical preamble, rewrote Sections~1--4 and 6--8 with Dominance Law, arithmetic-bitwise bridge, Range AND, Period-4/Subarray XOR, 26-bit parity masks, Log-Trick, Linear XOR Basis, Gray Code, Assignment/Submask/SOS DP, and \texttt{std::bitset}; added 8 worked examples, 5 verified C++23 listings, and 8 TikZ figures; rebalanced 14 drills across all 6 modes and expanded index and glossary. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup
