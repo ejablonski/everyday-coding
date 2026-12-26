@@ -690,6 +690,13 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"merge two sorted arrays in place"` / `"intersect two sorted interval lists"` / `"subsequence check"` / `"k-th from end of linked list"` $\to$ Two-Sequence ($O(N + M)$) & Lead-Lag Pointers (`\modlink{m13}{Mod.~13}`).
   - `"state after 10^{18} deterministic transitions in O(1) space"` $\to$ Floyd Phases 1–3 (`entry, \mu, \lambda`) + $f^{(\mu + (K-\mu)\bmod\lambda)}(x_0)$ ($O(\mu + \lambda)$, `\modlink{m13}{Mod.~13}` + `\modlink{m02}{Mod.~02}`).
   - False-Friends Table: pair Container With Most Water (best single pair) vs. Trapping Rain Water ($O(1)$-space Converging Running-Max Dominance in `\modlink{m13}{Mod.~13}` vs. $O(N)$-space Horizontal Monotonic Stack in `\modlink{m11}{Mod.~11}`).
+- *(From E4.1 `12.bit_manipulation_and_bitmasks.tex`):* Add symptom rows, Constraint Sieve sync & False-Friends notes routing to `\modlink{m12}{Mod.~12}`:
+  - `"subarray XOR equals K"` / `"disjoint lowercase words"` / `"longest substring rearrangeable into a palindrome"` $\to$ Prefix XOR + Frequency Hash Map (`freq[pref ^ K]`, $O(N)$) / 26-Bit Character Presence or Parity Bitmask (`maskA & maskB == 0` / exact + 26 single-bit flips, $O(1)$ / $O(26 \cdot N)$, `\modlink{m12}{Mod.~12}`).
+  - `"subarray bitwise OR/AND equals (or closest to) T"` / `"bitwise AND of all integers in [L, R]"` / `"XOR of 0..N"` $\to$ Bitwise Log-Trick ($\le B+1$ distinct suffix values, $O(B \cdot N)$) / Common Binary Prefix (`bit_width(L ^ R)`, $O(1)$) / Period-4 Consecutive XOR ($O(1)$, `\modlink{m12}{Mod.~12}`).
+  - `"maximum XOR of any subset"` / `"can subset XOR form target X"` / `"count distinct subset XORs"` ($N \le 10^5$) $\to$ Linear XOR Basis over $\mathbb{F}_2$ (one pivot per MSB, $2^{\text{rank}}$ span, $O(B \cdot N)$, `\modlink{m12}{Mod.~12}`, contrasting Bitwise Trie max-XOR *pair* in `\modlink{m09}{Mod.~09}`).
+  - `"sum of pairwise XOR/AND/OR over all i < j"` / `"single element among K copies (including negatives)"` $\to$ Column Ledger Accounting ($O(B \cdot N)$, unsigned `std::bit_cast` for bit 31, `\modlink{m12}{Mod.~12}`).
+  - `"1-bit adjacent ordering of 2^N states"` / `"sum over all submasks for every mask (N <= 20)"` / `"0/1 subset sum up to S <= 10^5 or dense graph common neighbors"` $\to$ Binary Gray Code $G(i) = i \oplus (i \gg 1)$ / SOS DP ($O(N \cdot 2^N)$) / `std::bitset<M>` Word-Level Parallelism ($O(N \cdot M / 64)$, `\modlink{m12}{Mod.~12}`).
+  - Constraint Sieve & Bitmask DP Split: Submask Partition DP $N \le 15$ ($O(3^N)$), 2D TSP Bitmask DP $N \le 18$ ($O(N^2 \cdot 2^N)$), 1D `popcount` Assignment DP & SOS DP $N \le 20$ ($O(N \cdot 2^N)$), Meet-in-the-Middle $N \le 40$ (`\modlink{m05}{Mod.~05}`).
 
 ---
 
