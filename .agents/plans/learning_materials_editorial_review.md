@@ -684,6 +684,12 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"DP recurrence dp[i] = c(i) + min/max over trailing window [i - K, i - 1]"` $\to$ Monotonic Queue DP Optimization ($O(NK) \to O(N)$, $O(K)$ aux., `\modlink{m11}{Mod.~11}` + `\modlink{m06}{Mod.~06}`).
   - `"build min/max Cartesian tree (in-order = array order, heap property) in O(N)"` $\to$ Increasing Monotonic Stack Right-Spine Builder ($O(N)$, `\modlink{m11}{Mod.~11}`, bridging `\modlink{m15}{Mod.~15}` / `\modlink{m16}{Mod.~16}`).
   - False-Friends Table: distinguish sliding-window min/max (`\modlink{m11}{Mod.~11}`) from sliding-window $K$-th largest/median (`\modlink{m14}{Mod.~14}` / `\modlink{m15}{Mod.~15}`) and 2nd-greater element to the right.
+- *(From E3.6 `13.two_pointers_and_sliding_window.tex`):* Add symptom rows & False-Friends notes routing to `\modlink{m13}{Mod.~13}`:
+  - `"pick K items from either end"` / `"min removals from both ends"` / `"circular wrap-around length-K slice"` $\to$ Complementary Inner Window ($N - K$) / Circular Modulo Wrap `A[r % N]` ($O(N)$, `\modlink{m13}{Mod.~13}`).
+  - `"count pairs with sum <= T"` / `"valid triangles A[L] + A[R] > A[k]"` vs. `"pairs with difference A[R] - A[L] <= D"` $\to$ Converging Bulk Count (`ans += R - L`) vs. Same-Direction Difference Window ($O(N)$ / $O(N^2)$, `\modlink{m13}{Mod.~13}`).
+  - `"merge two sorted arrays in place"` / `"intersect two sorted interval lists"` / `"subsequence check"` / `"k-th from end of linked list"` $\to$ Two-Sequence ($O(N + M)$) & Lead-Lag Pointers (`\modlink{m13}{Mod.~13}`).
+  - `"state after 10^{18} deterministic transitions in O(1) space"` $\to$ Floyd Phases 1–3 (`entry, \mu, \lambda`) + $f^{(\mu + (K-\mu)\bmod\lambda)}(x_0)$ ($O(\mu + \lambda)$, `\modlink{m13}{Mod.~13}` + `\modlink{m02}{Mod.~02}`).
+  - False-Friends Table: pair Container With Most Water (best single pair) vs. Trapping Rain Water ($O(1)$-space Converging Running-Max Dominance in `\modlink{m13}{Mod.~13}` vs. $O(N)$-space Horizontal Monotonic Stack in `\modlink{m11}{Mod.~11}`).
 
 ---
 
