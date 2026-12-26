@@ -1063,21 +1063,6 @@ $$S_{K-1} \;=\; \sum_{i=0}^{K-1} A[i], \qquad S_R \;=\; S_{R-1} + A[R] - A[R - K
 
 \examplebeat On $A = [2, 1, 5, 1, 3, 2]$ with $K = 3$: the initial window $[0 \dots 2]$ has sum $S_2 = 2 + 1 + 5 = 8$. Slide to $R = 3$: $S_3 = 8 + 1 - 2 = 7$. Slide to $R = 4$: $S_4 = 7 + 3 - 1 = \mathbf{9}$ (best). Slide to $R = 5$: $S_5 = 9 + 2 - 5 = 6$. Total array reads: $3 + 3 \times 2 = 9$ (generally $2N - K$) instead of $4 \times 3 = 12$.
 
-\textbf{Fixed-Window Anagrams in $O(N + M + \Sigma)$ (The \texttt{diff} + \texttt{nonzero} Sandwich):} Now try finding every starting index in text $S$ (length $N$) whose length-$M$ window is an anagram of pattern $P$ (length $M$). A naive sliding window updates a 256-entry frequency table in $O(1)$, then loops across all $\Sigma = 256$ buckets on every step to check if the two tables match---paying $O(N \cdot \Sigma)$ work.
-
-Why scan $256$ buckets when only \textbf{two} buckets changed on each slide? Instead, store a single signed difference array $\text{diff}[c] = \text{count}_W(c) - \text{count}_P(c)$ (using a 256-slot array indexed by \texttt{static\_cast<unsigned char>(ch)} so uppercase, digits, spaces, and signed negative \texttt{char} values never go out of bounds!) alongside one integer \texttt{nonzero} counting how many byte slots currently have $\text{diff}[c] \ne 0$. Whenever you change one bucket by $\delta \in \{+1, -1\}$, wrap the update in a 3-line \textbf{zero-crossing sandwich}:
-\begin{enumerate}[itemsep=1pt, topsep=2pt]
-    \item If $\text{diff}[c]$ was $0$ \emph{before} the change, it is leaving zero $\implies \texttt{++nonzero}$.
-    \item Apply $\text{diff}[c] \mathrel{+}= \delta$.
-    \item If $\text{diff}[c]$ becomes $0$ \emph{after} the change, it just reached zero $\implies \texttt{--nonzero}$.
-\end{enumerate}
-
-Watch this live on $S = \texttt{"aab"}$ and $P = \texttt{"ab"}$ ($M = 2$). Loading $P$ with $-1$ gives $\text{diff}[\texttt{'a'}] = -1, \text{diff}[\texttt{'b'}] = -1, \text{nonzero} = 2$. Loading the first window \texttt{"aa"} with $+1$ twice moves $\text{diff}[\texttt{'a'}]: -1 \to 0 \to +1$ (crossing $0$ down and right back up!), leaving $\text{diff}[\texttt{'a'}] = +1, \text{diff}[\texttt{'b'}] = -1, \text{nonzero} = 2$ (no match at index $0$). Now slide to $R = 2$ (enter \texttt{'b'} with $+1$, exit \texttt{'a'} with $-1$): $\text{diff}[\texttt{'b'}]: -1 \to 0$ ($\texttt{nonzero} \to 1$) and $\text{diff}[\texttt{'a'}]: +1 \to 0$ ($\texttt{nonzero} \to 0$) $\implies$ \textbf{Match at index $1$!} On $S = \texttt{"cbaebabacd"}$, $P = \texttt{"abc"}$, the exact same $O(1)$ per-step sandwich hits $\text{nonzero} = 0$ at indices $0$ (\texttt{"cba"}) and $6$ (\texttt{"bac"}).
-
-\textbf{Complementary Windows (Turning Two-End Picks into One Inner Slice):} Many disguised cold problems do \emph{not} mention contiguous subarrays at all---for instance: \emph{``Pick exactly $K$ cards from either the left end or the right end of a row to maximize your score,''} or \emph{``Find the minimum number of elements to remove from the two ends so the remaining middle satisfies a rule.''} Stop and flip your perspective! Picking $K$ elements from the two ends leaves behind a \textbf{contiguous inner window of length $N - K$} (bottom panel of Figure~\ref{fig:m13_fixed_window}). Since $\text{outer\_sum} = \text{Total} - \text{inner\_sum}$, maximizing your $K$ end picks is 100\% identical to finding the \emph{minimum}-sum fixed window of length $N - K$! On $A = [2, 1, 5, 1, 3, 2]$ (total $14$) with $K = 2$, the minimum inner window of length $4$ is $[1, 5, 1, 2]$? Careful---windows must be contiguous: $[2,1,5,1]=9$, $[1,5,1,3]=10$, $[5,1,3,2]=11$, so the minimum inner sum is $9$ at $[0 \dots 3]$, giving maximum outer sum $14 - 9 = \mathbf{5}$ ($A[4] + A[5] = 3 + 2$).
-
-\textbf{Circular Wrap-Around Windows:} What if the array wraps around in a circle so a length-$K$ window can cross from $A[N-1]$ back into $A[0]$? Two clean tricks turn a circle back into a flat line: either index with modulo $A[r \bmod N]$ while $r$ runs from $0$ to $N + K - 2$, or conceptually double the array into $A + A$ and cap window length at $N$. On circular $[5, -2, 3, 4]$ with $K = 3$, the wrap-around slice $[3, 4, 5]$ (indices $2, 3, 0$) beats every linear slice with sum $3 + 4 + 5 = \mathbf{12}$.
-
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
@@ -1157,6 +1142,21 @@ Watch this live on $S = \texttt{"aab"}$ and $P = \texttt{"ab"}$ ($M = 2$). Loadi
 \label{fig:m13_fixed_window}
 \end{figure}
 
+\textbf{Fixed-Window Anagrams in $O(N + M + \Sigma)$ (The \texttt{diff} + \texttt{nonzero} Sandwich):} Now try finding every starting index in text $S$ (length $N$) whose length-$M$ window is an anagram of pattern $P$ (length $M$). A naive sliding window updates a 256-entry frequency table in $O(1)$, then loops across all $\Sigma = 256$ buckets on every step to check if the two tables match---paying $O(N \cdot \Sigma)$ work.
+
+Why scan $256$ buckets when only \textbf{two} buckets changed on each slide? Instead, store a single signed difference array $\text{diff}[c] = \text{count}_W(c) - \text{count}_P(c)$ (using a 256-slot array indexed by \texttt{static\_cast<unsigned char>(ch)} so uppercase, digits, spaces, and signed negative \texttt{char} values never go out of bounds!) alongside one integer \texttt{nonzero} counting how many byte slots currently have $\text{diff}[c] \ne 0$. Whenever you change one bucket by $\delta \in \{+1, -1\}$, wrap the update in a 3-line \textbf{zero-crossing sandwich}:
+\begin{enumerate}[itemsep=1pt, topsep=2pt]
+    \item If $\text{diff}[c]$ was $0$ \emph{before} the change, it is leaving zero $\implies \texttt{++nonzero}$.
+    \item Apply $\text{diff}[c] \mathrel{+}= \delta$.
+    \item If $\text{diff}[c]$ becomes $0$ \emph{after} the change, it just reached zero $\implies \texttt{--nonzero}$.
+\end{enumerate}
+
+Watch this live on $S = \texttt{"aab"}$ and $P = \texttt{"ab"}$ ($M = 2$). Loading $P$ with $-1$ gives $\text{diff}[\texttt{'a'}] = -1, \text{diff}[\texttt{'b'}] = -1, \text{nonzero} = 2$. Loading the first window \texttt{"aa"} with $+1$ twice moves $\text{diff}[\texttt{'a'}]: -1 \to 0 \to +1$ (crossing $0$ down and right back up!), leaving $\text{diff}[\texttt{'a'}] = +1, \text{diff}[\texttt{'b'}] = -1, \text{nonzero} = 2$ (no match at index $0$). Now slide to $R = 2$ (enter \texttt{'b'} with $+1$, exit \texttt{'a'} with $-1$): $\text{diff}[\texttt{'b'}]: -1 \to 0$ ($\texttt{nonzero} \to 1$) and $\text{diff}[\texttt{'a'}]: +1 \to 0$ ($\texttt{nonzero} \to 0$) $\implies$ \textbf{Match at index $1$!} On $S = \texttt{"cbaebabacd"}$, $P = \texttt{"abc"}$, the exact same $O(1)$ per-step sandwich hits $\text{nonzero} = 0$ at indices $0$ (\texttt{"cba"}) and $6$ (\texttt{"bac"}).
+
+\textbf{Complementary Windows (Turning Two-End Picks into One Inner Slice):} Many disguised cold problems do \emph{not} mention contiguous subarrays at all---for instance: \emph{``Pick exactly $K$ cards from either the left end or the right end of a row to maximize your score,''} or \emph{``Find the minimum number of elements to remove from the two ends so the remaining middle satisfies a rule.''} Stop and flip your perspective! Picking $K$ elements from the two ends leaves behind a \textbf{contiguous inner window of length $N - K$} (bottom panel of Figure~\ref{fig:m13_fixed_window}). Since $\text{outer\_sum} = \text{Total} - \text{inner\_sum}$, maximizing your $K$ end picks is 100\% identical to finding the \emph{minimum}-sum fixed window of length $N - K$! On $A = [2, 1, 5, 1, 3, 2]$ (total $14$) with $K = 2$, the minimum inner window of length $4$ is $[1, 5, 1, 2]$? Careful---windows must be contiguous: $[2,1,5,1]=9$, $[1,5,1,3]=10$, $[5,1,3,2]=11$, so the minimum inner sum is $9$ at $[0 \dots 3]$, giving maximum outer sum $14 - 9 = \mathbf{5}$ ($A[4] + A[5] = 3 + 2$).
+
+\textbf{Circular Wrap-Around Windows:} What if the array wraps around in a circle so a length-$K$ window can cross from $A[N-1]$ back into $A[0]$? Two clean tricks turn a circle back into a flat line: either index with modulo $A[r \bmod N]$ while $r$ runs from $0$ to $N + K - 2$, or conceptually double the array into $A + A$ and cap window length at $N$. On circular $[5, -2, 3, 4]$ with $K = 3$, the wrap-around slice $[3, 4, 5]$ (indices $2, 3, 0$) beats every linear slice with sum $3 + 4 + 5 = \mathbf{12}$.
+
 \subsection{Variable-Size Windows: Templates A \& B, Jump Shortcuts, and Products}
 \label{sec:m13_variable_window}
 \idxterm{Sliding Window!Variable-Size}
@@ -1181,9 +1181,11 @@ Fixed-size windows move like a rigid picture frame. Most real problems, however,
 \examplebeat \textbf{Template A Concrete Trace (At Most $K = 1$ Zero):} On $A = [1, 0, 1, 1, 0, 0, 1]$ with $K = 1$, $R = 0 \dots 3$ expands $[0 \dots 3]$ to length $4$ ($\text{zeros} = 1$, best $= 4$). At $R = 4$ ($A[4] = 0$), $\text{zeros} = 2 > 1$, so \texttt{while} evicts $A[0] = 1$ and $A[1] = 0$, landing at $L = 2$ ($[2 \dots 4]$, len $3$). At $R = 5$ ($A[5] = 0$), \texttt{while} sprints $L: 2 \to 5$ ($[5 \dots 5]$, len $1$). Finally $R = 6$ gives $[5 \dots 6]$ (len $2$); best stays $\mathbf{4}$. Notice we write \texttt{right + 1 - left} so even when $K = 0$ and the window empties ($L = R + 1$), unsigned arithmetic computes $0$ cleanly without underflow.
 
 \textbf{Two High-Value Template A Shortcuts:}
-\begin{enumerate}[itemsep=2pt, topsep=2pt]
+\begin{enumerate}[itemsep=3pt, parsep=4pt, topsep=2pt]
     \item \textbf{The \texttt{last\_plus\_one} Jump Shortcut (Longest Unique Substring):} For ``no repeated characters,'' you can run a normal Template A \texttt{while} loop evicting characters one by one until the duplicate leaves. Better yet, store $\text{last\_plus\_one}[c] = \text{index} + 1$ ($0$ means unseen) so whenever $s[R]$ repeats, you can \textbf{jump $L$ directly past the prior copy} in $O(1)$ without any inner loop: \texttt{left = std::max(left, last\_plus\_one[byte])}. Why is \texttt{std::max} non-negotiable? Trace $s = \texttt{"abba"}$! At $R = 0$ (\texttt{'a'}): $\text{last}[\texttt{'a'}] = 1, L = 0$. At $R = 1$ (\texttt{'b'}): $\text{last}[\texttt{'b'}] = 2, L = 0$. At $R = 2$ (\texttt{'b'}): $L$ jumps to $\max(0, 2) = 2$, $\text{last}[\texttt{'b'}] = 3$. At $R = 3$ (\texttt{'a'}): the stale copy of \texttt{'a'} sits back at index $0$ ($\text{last}[\texttt{'a'}] = 1 < L = 2$)! Without \texttt{std::max}, $L$ would jump \emph{backward} to $1$ and falsely report \texttt{"bba"} (length $3$) as unique!
-    \item \textbf{The Non-Shrinking (High-Water-Mark) Window:} Consider \emph{Longest Substring With At Most $K$ Character Replacements}: a window is valid when $\text{len} - \max_c \text{freq}[c] \le K$. Wait---if you shrink $L$ and decrement the frequency of the most common letter, recomputing the true $\max_c \text{freq}[c]$ takes $O(\Sigma)$ work. Here is a jaw-dropping shortcut: \textbf{never shrink the window below its current high-water mark!} Keep \texttt{max\_freq} as the highest single-letter frequency \emph{ever seen}, and replace \texttt{while (invalid)} with a single \texttt{if (len - max\_freq > K) \{ --freq[s[L++]]; \}}. Why on earth is a stale \texttt{max\_freq} legal? Because to \emph{beat} our current best length $W^*$, a future window must have length $\ge W^* + 1$, which requires a \emph{strictly larger} true frequency $\ge \text{max\_freq} + 1$ anyway! Watch it on \texttt{"AABCAA"} ($K = 1$): window grows to \texttt{"AAB"} ($R=2$, $\text{max\_freq}=2$, len $3$), then glides at width $3$ through \texttt{"ABC"}, \texttt{"BCA"}, \texttt{"CAA"} without ever shrinking below $3$, returning $3$. \breaksbeat This trick is valid \textbf{only for maximum-length Template A}---never use it for counting subarrays or finding shortest windows, where every exact invalid window must be evicted!
+    \item \textbf{The Non-Shrinking (High-Water-Mark) Window:} Consider \emph{Longest Substring With At Most $K$ Character Replacements}: a window is valid when $\text{len} - \max_c \text{freq}[c] \le K$. Shrinking $L$ and decrementing the most frequent letter would normally force an $O(\Sigma)$ rescan for the new maximum. Instead, \textbf{never shrink the window below its current high-water mark}: keep \texttt{max\_freq} as the highest single-letter count \emph{ever seen}, and replace \texttt{while (invalid)} with a single \texttt{if (len - max\_freq > K) \{ --freq[s[L++]]; \}}.\par
+    Why on earth is a stale \texttt{max\_freq} legal? To \emph{beat} our current best length $W^*$, a future window must have length $\ge W^* + 1$, which requires a \emph{strictly larger} true frequency $\ge \text{max\_freq} + 1$ anyway! Watch it on \texttt{"AABCAA"} ($K = 1$): the window grows to \texttt{"AAB"} ($R = 2$, $\text{max\_freq} = 2$, len $3$), then glides at width $3$ through \texttt{"ABC"}, \texttt{"BCA"}, and \texttt{"CAA"} without ever shrinking below $3$, returning $3$.\par
+    \breaksbeat This trick is valid \textbf{only for maximum-length Template~A}---never use it for counting subarrays or finding shortest windows, where every exact invalid window must be evicted!
 \end{enumerate}
 
 \textbf{Template B Concrete Trace (Shortest Sum $\ge 7$):} Figure~\ref{fig:m13_variable_window} traces Template~B on $A = [2, 3, 1, 2, 4, 3]$ with target $S = 7$ (requiring $A[i] \ge 0$). Watch how every \texttt{while (sum >= 7)} phase records its shrinking lengths \emph{inside} the loop and exits leaving $L = L^*(R) + 1$ at the first invalid start, discovering $[4, 3]$ (length $2$).
@@ -1395,6 +1397,7 @@ Because sliding windows are so fast and clean, programmers often try to force \e
     \item \emph{``If I shrink $L$ by one element, can a valid expand-safe window break and then re-heal on a later shrink?''} (If YES---for example, removing a positive number before a trapped negative in sum $\ge S$---Template~B is dead!)
 \end{enumerate}
 
+\Needspace*{11\baselineskip}
 When a problem fails the litmus test, it is not a dead end---it is a signpost pointing straight to the exact neighboring module you need:
 
 \begingroup\small\rowcolors{2}{codebg}{white}
@@ -2249,7 +2252,7 @@ Exact-$K$ Subarray Count & $O(N)$ exp.$^\dagger$ & $O(\min(N, K))$ & Exactly $K$
     \item $r, w$: Fast read cursor and slow write cursor in in-place compaction ($0 \le w \le r \le N$).
     \item $\text{low}, \text{mid}, \text{high}$: Dutch National Flag boundaries ($0 \le \text{low} \le \text{mid} \le \text{high} \le N$, with half-open \texttt{high}).
     \item $T, S, P, K, k$: Target sum ($T$), threshold sum ($S$), product limit ($P$), window size/budget ($K$), and allowed duplicate copies or Floyd lap count ($k$).
-    \item $\mu, \lambda, d, t$: Tail length ($\mu \ge 0$), cycle period ($\lambda \ge 1$), meeting offset past entry ($0 \le d < \lambda$), and meeting tick $t = \lceil \mu / \lambda \rceil \cdot \lambda$ in Floyd's algorithm.
+    \item $\mu, \lambda, d, t$: Tail length ($\mu \ge 0$), cycle period ($\lambda \ge 1$), meeting offset past entry ($0 \le d < \lambda$), and meeting tick $t = \lceil \mu / \lambda \rceil \cdot \lambda$ for $\mu \ge 1$ ($t = \lambda$ when $\mu = 0$) in Floyd's algorithm.
     \item $\text{area}(L, R)$: Water container area $(R - L) \cdot \min(h[L], h[R])$.
     \item $E(c),\; \text{atMost}(K),\; \text{exact}(K),\; L_K(R)$: Subarrays with metric equal to $c$, at most $K$, exactly $K$, and leftmost valid start for right endpoint $R$.
     \item $\text{need}[c],\; \text{missing}$: Deficit $\text{count}_T(c) - \text{count}_W(c)$ and total positive unmet demand $\sum_c \max(0, \text{need}[c])$.
@@ -2291,11 +2294,11 @@ Each short snippet below has one subtle bug. Spot the bug in each snippet and co
 // Snippet A (Three-Sum outer skip, sorted nums):
 if (i + 1 < n && nums[i] == nums[i + 1]) continue;
 
-// Snippet B (Longest unique substring, last_plus_one[byte] = idx + 1):
-left = last_plus_one[byte];
+// Snippet B (Unique substring, last_plus_one[b] = idx + 1):
+if (last_plus_one[byte] > 0) left = last_plus_one[byte];
 last_plus_one[byte] = right + 1;
 
-// Snippet C (Dutch National Flag, unsigned std::size_t high = a.size() - 1):
+// Snippet C (Dutch Flag, std::size_t high = a.size() - 1):
 while (mid <= high) {
     if (a[mid] > pivot) std::swap(a[mid], a[high--]);
     ...
@@ -2399,7 +2402,7 @@ For each problem ($N = 2 \times 10^5$), name the exact technique and its time/sp
 
     \item \label{sol:ex9}\textbf{Exercise 9 (Debug) --- Three C++23 Two-Pointer Bugs:}
     \textbf{Snippet A:} Forward skip \texttt{nums[i] == nums[i + 1]} skips the first copy of a duplicate anchor; smallest failing input \texttt{[-1, -1, 2]} (misses \texttt{(-1, -1, 2)}). Fix: compare against \texttt{nums[i - 1]}.
-    \textbf{Snippet B:} Missing \texttt{std::max(left, ...)} lets a stale earlier occurrence pull \texttt{left} backward; smallest failing input \texttt{"abba"} (at $R = 3$, \texttt{left} drops $2 \to 1$, falsely reporting length $3$ instead of $2$).
+    \textbf{Snippet B:} Checking \texttt{last\_plus\_one[byte] > 0} only skips unseen characters; missing \texttt{std::max(left, ...)} still lets a stale, already-evicted occurrence jump \texttt{left} backward. Smallest failing input: \texttt{"abba"} (length $4$)---at $R = 3$, \texttt{last\_plus\_one['a'] = 1 > 0}, rewinding \texttt{left} from $2$ back to $1$ and falsely reporting length $3$ instead of $2$. Fix: \texttt{left = std::max(left, last\_plus\_one[byte]);}.
     \textbf{Snippet C:} Inclusive \texttt{std::size\_t high = a.size() - 1} underflows to $2^{64} - 1$ when \texttt{high == 0} decrements, keeping \texttt{mid <= high} true and reading out of bounds; smallest failing input \texttt{[2]} with \texttt{pivot = 1} (or empty \texttt{[]}, or \texttt{[2, 2, 2]}). Fix: half-open \texttt{high = a.size()} with \texttt{while (mid < high)} and \texttt{a[--high]}.
     \trapnote{Testing C++ two-pointer code only on inputs with mixed distinct elements and never checking all-duplicate, palindrome-repeat (\texttt{"abba"}), or all-\texttt{>pivot} arrays!}
 
@@ -2434,7 +2437,7 @@ For each problem ($N = 2 \times 10^5$), name the exact technique and its time/sp
     \item \label{sol:ex14}\textbf{Exercise 14 (Triage) --- Cold-Start Selection:}
     (1) \textbf{Same-Direction Sliding Window} on the sorted array: for each $R$, advance $L$ while $L < R$ and $A[R] - A[L] > D$, then add $R - L$ pairs (excluding $i = R$, since $i < j$ is required; $O(N)$ time, $O(1)$ space).
     (2) \textbf{Prefix Sum + Hash Map} (\modlink{m04}{Module~04}) storing the \emph{earliest} index of each prefix sum ($O(N)$ expected time, $O(N)$ space) --- negatives break sliding windows.
-    (3) \textbf{Variable Sliding Window Template~A} (all values $\ge 1$, so product is monotonic!): guard $P \le 1 \implies 0$ (no positive product is $< 1$ or $\le 0$), shrink $L$ while $\text{prod} > \lfloor (P - 1) / A[R] \rfloor$ (preventing 64-bit overflow before multiplying), then add $R + 1 - L$ ($O(N)$ time, $O(1)$ space).
+    (3) \textbf{Variable Sliding Window Template~A} (all values $\ge 1$, so product is monotonic!): guard $P \le 1 \implies 0$ (no positive product is $< 1$ or $\le 0$); if $A[R] \ge P$, reset $\text{prod} = 1, L = R + 1$; otherwise shrink $L$ while $L < R$ and $\text{prod} > \lfloor (P - 1) / A[R] \rfloor$ (preventing 64-bit overflow before multiplying), multiply $\text{prod} \mathrel{*}= A[R]$, and add $R + 1 - L$ ($O(N)$ time, $O(1)$ space).
     \trapnote{Using opposite-direction pointers on Problem~1 when it asks for a \emph{difference} $A[j] - A[i] \le D$: differences require same-direction pointers so advancing $R$ increases the difference and advancing $L$ decreases it.}
 \end{enumerate}
 

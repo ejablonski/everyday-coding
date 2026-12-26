@@ -570,7 +570,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 - [x] **E3.3** `learning_materials/09.string_algorithms.tex` *(Completed 2026-12-23 — 32 → 58 pages, 0 errors, 0 warnings, `cpp_checked=6`, 38/38 Python math suites, 2 new + 3 upgraded/fixed TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E3.4** `learning_materials/10.greedy_algorithms.tex` *(Completed 2026-12-23 — 32 → 54 pages, 0 errors, 0 warnings, `cpp_checked=8`, 35/35 Python math suites, 4 new + 3 upgraded/fixed TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E3.5** `learning_materials/11.monotonic_stacks_and_queues.tex` *(Completed 2026-12-25 — 36 → 62 pages, 0 errors, 0 warnings, `cpp_checked=13`, 39/39 Python math suites, 3 new + 3 fixed TikZ diagrams, 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E3.6** `learning_materials/13.two_pointers_and_sliding_window.tex` *(+ Phase E3 boundary `--book` check)*
+- [x] **E3.6** `learning_materials/13.two_pointers_and_sliding_window.tex` *(Completed 2026-12-26 — 35 → 55 pages, 0 errors, 0 warnings, `cpp_checked=5`, 40/40 Python math checks, 2 new + 5 upgraded/split/fixed TikZ diagrams, Phase E3 `--book` check passed, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 
 ### Phase E4: Specialized Structures, Bits & Geometry (Stage-Gated: 1 Stage / User Prompt)
 - [ ] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex`
@@ -715,8 +715,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E3.3:** `09.string_algorithms.tex` | `DONE (2026-12-23)` | `DONE (2026-12-23)` | `DONE (2026-12-23)` | `DONE (2026-12-23)` |
 | **E3.4:** `10.greedy_algorithms.tex` | `DONE (2026-12-23)` | `DONE (2026-12-23)` | `DONE (2026-12-23)` | `DONE (2026-12-23)` |
 | **E3.5:** `11.monotonic_stacks_and_queues.tex` | `DONE (2026-12-25)` | `DONE (2026-12-25)` | `DONE (2026-12-25)` | `DONE (2026-12-25)` |
-| **E3.6 (NEXT):** `13.two_pointers_and_sliding_window.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E4.1:** `12.bit_manipulation_and_bitmasks.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E3.6:** `13.two_pointers_and_sliding_window.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
+| **E4.1 (NEXT):** `12.bit_manipulation_and_bitmasks.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.2:** `14.heaps_and_priority_queues.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.3:** `15.trees_and_bsts.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E4.4:** `16.fenwick_and_segment_trees.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
