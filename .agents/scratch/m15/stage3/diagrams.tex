@@ -1,0 +1,667 @@
+% ============================================================================
+% Module 15 (Trees & Binary Search Trees) — Verified TikZ Figures
+% ============================================================================
+% All 8 figures use ONLY canonical_preamble.tex colors, styles, and active
+% TikZ libraries (arrows.meta, positioning, decorations.pathreplacing).
+% Every figure fits natively within 0..15.6cm (A4 0.85in-margin \textwidth)
+% with zero double-scaling, zero overfull \hbox, and 150-DPI visual sign-off.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Figure 1: fig:m15_binary_tree_shapes
+% Placement: Inline in Section 1.3 (Binary Tree Shapes & Height Bounds)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    fnode/.style={circle, draw=primaryblue, fill=primaryblue!8, thick, minimum size=15pt, inner sep=0pt, font=\scriptsize\bfseries, text=primaryblue},
+    cnode/.style={circle, draw=accentteal, fill=accentteal!10, thick, minimum size=15pt, inner sep=0pt, font=\scriptsize\bfseries, text=accentteal},
+    pnode/.style={circle, draw=codegreen, fill=codegreen!10, thick, minimum size=15pt, inner sep=0pt, font=\scriptsize\bfseries, text=codegreen},
+    snode/.style={circle, draw=red!70!black, fill=red!70!black!6, thick, dashed, minimum size=14pt, inner sep=0pt, font=\scriptsize\bfseries, text=red!70!black},
+    note/.style={font=\scriptsize, text=codegray, align=center}
+]
+    % Panel 1: Full (x = 0.00 .. 3.75, y = 0.00 .. 4.35)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (3.75, 4.35);
+    \node[font=\footnotesize\bfseries, text=primaryblue] at (1.875, 4.02) {Full ($N=5,\; H=2$)};
+
+    \node[fnode] (fA) at (1.875, 3.32) {A};
+    \node[fnode] (fB) at (1.125, 2.38) {B};
+    \node[fnode] (fC) at (2.625, 2.38) {C};
+    \node[fnode] (fD) at (2.100, 1.44) {D};
+    \node[fnode] (fE) at (3.150, 1.44) {E};
+
+    \draw[thick, codegray] (fA)--(fB) (fA)--(fC) (fC)--(fD) (fC)--(fE);
+    \node[note] at (1.875, 0.54) {Every node has $0$ or $2$\\children ($L = I + 1$)};
+
+    % Panel 2: Complete (x = 3.95 .. 7.70, y = 0.00 .. 4.35)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (3.95, 0.00) rectangle (7.70, 4.35);
+    \node[font=\footnotesize\bfseries, text=accentteal] at (5.825, 4.02) {Complete ($N=6,\; H=2$)};
+
+    \node[cnode] (cA) at (5.825, 3.32) {A};
+    \node[cnode] (cB) at (4.975, 2.38) {B};
+    \node[cnode] (cC) at (6.675, 2.38) {C};
+    \node[cnode] (cD) at (4.500, 1.44) {D};
+    \node[cnode] (cE) at (5.450, 1.44) {E};
+    \node[cnode] (cF) at (6.200, 1.44) {F};
+
+    \draw[thick, codegray] (cA)--(cB) (cA)--(cC) (cB)--(cD) (cB)--(cE) (cC)--(cF);
+    \node[note] at (5.825, 0.54) {Filled left-to-right;\\$H = \lfloor \log_2 N \rfloor$};
+
+    % Panel 3: Perfect (x = 7.90 .. 11.65, y = 0.00 .. 4.35)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (7.90, 0.00) rectangle (11.65, 4.35);
+    \node[font=\footnotesize\bfseries, text=codegreen] at (9.775, 4.02) {Perfect ($N=7,\; H=2$)};
+
+    \node[pnode] (pA) at (9.775, 3.32) {A};
+    \node[pnode] (pB) at (8.925, 2.38) {B};
+    \node[pnode] (pC) at (10.625, 2.38) {C};
+    \node[pnode] (pD) at (8.450, 1.44) {D};
+    \node[pnode] (pE) at (9.400, 1.44) {E};
+    \node[pnode] (pF) at (10.150, 1.44) {F};
+    \node[pnode] (pG) at (11.100, 1.44) {G};
+
+    \draw[thick, codegray] (pA)--(pB) (pA)--(pC) (pB)--(pD) (pB)--(pE) (pC)--(pF) (pC)--(pG);
+    \node[note] at (9.775, 0.54) {All levels packed full;\\$N = 2^{H+1} - 1$};
+
+    % Panel 4: Skewed (x = 11.85 .. 15.60, y = 0.00 .. 4.35)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (11.85, 0.00) rectangle (15.60, 4.35);
+    \node[font=\footnotesize\bfseries, text=red!70!black] at (13.725, 4.02) {Skewed ($N=4,\; H=3$)};
+
+    \node[snode] (sA) at (12.60, 3.42) {A};
+    \node[snode] (sB) at (13.35, 2.70) {B};
+    \node[snode] (sC) at (14.10, 1.98) {C};
+    \node[snode] (sD) at (14.85, 1.26) {D};
+
+    \draw[thick, dashed, red!70!black] (sA)--(sB)--(sC)--(sD);
+    \node[note] at (13.725, 0.54) {Degenerate chain;\\$H = N - 1$ (worst case)};
+\end{tikzpicture}
+\caption{Four fundamental binary tree shapes. Full trees require $0$ or $2$ children per node (not necessarily left-filled); Complete and Perfect trees achieve minimum height $H = \lfloor \log_2 N \rfloor$, whereas Skewed chains degenerate to linked-list height $H = N - 1$.}
+\label{fig:m15_binary_tree_shapes}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 2: fig:m15_tree_reconstruct
+% Placement: Section 2.2 (Binary Tree Reconstruction from Pre-Order & In-Order)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    rcell/.style={draw=primaryblue, fill=primaryblue!12, thick, minimum width=0.90cm, minimum height=0.62cm, font=\small\bfseries, text=primaryblue},
+    lcell/.style={draw=accentteal, fill=accentteal!10, thick, minimum width=0.90cm, minimum height=0.62cm, font=\small\bfseries, text=accentteal},
+    gcell/.style={draw=codegreen, fill=codegreen!10, thick, minimum width=0.90cm, minimum height=0.62cm, font=\small\bfseries, text=codegreen},
+    rnode/.style={circle, draw=primaryblue, fill=primaryblue!12, thick, minimum size=20pt, inner sep=0pt, font=\small\bfseries, text=primaryblue},
+    lnode/.style={circle, draw=accentteal, fill=accentteal!10, thick, minimum size=20pt, inner sep=0pt, font=\small\bfseries, text=accentteal},
+    gnode/.style={circle, draw=codegreen, fill=codegreen!10, thick, minimum size=20pt, inner sep=0pt, font=\small\bfseries, text=codegreen},
+    nullnode/.style={circle, draw=codeframe, fill=codebg, dashed, thick, minimum size=16pt, inner sep=0pt, font=\scriptsize, text=codegray}
+]
+    % Panel 1: Pre & In slice split (x = 0.00 .. 8.35, y = 0.00 .. 5.45)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (8.35, 5.45);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.24, 5.08) {1. Splitting Pre-Order \& In-Order at Root \texttt{10}};
+
+    % Row labels
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (1.55, 4.42) {idx:};
+    \node[anchor=east, font=\scriptsize\bfseries, text=codeink]  at (1.55, 3.82) {\texttt{Pre}:};
+    \node[anchor=east, font=\scriptsize\bfseries, text=codeink]  at (1.55, 2.38) {\texttt{In}:};
+
+    % Pre-order cells: centers x = 2.15 + i*0.98 -> 2.15, 3.13, 4.11, 5.09, 6.07, 7.05
+    \foreach \i/\val/\st in {0/10/rcell, 1/4/lcell, 2/9/lcell, 3/1/lcell, 4/7/gcell, 5/3/gcell}{
+        \pgfmathsetmacro{\cx}{2.15 + \i*0.98}
+        \node[font=\scriptsize\ttfamily, text=codegray] at (\cx, 4.42) {\i};
+        \node[\st] (pre\i) at (\cx, 3.82) {\val};
+    }
+
+    % In-order cells
+    \foreach \i/\val/\st in {0/9/lcell, 1/4/lcell, 2/1/lcell, 3/10/rcell, 4/3/gcell, 5/7/gcell}{
+        \pgfmathsetmacro{\cx}{2.15 + \i*0.98}
+        \node[\st] (in\i) at (\cx, 2.38) {\val};
+    }
+
+    % Root lookup arrow from Pre[0]=10 to In[3]=10
+    \draw[-{Stealth[length=5pt]}, thick, primaryblue]
+        (pre0.south) .. controls (2.15, 3.05) and (5.09, 3.15) .. (in3.north);
+    \node[font=\scriptsize\bfseries, text=primaryblue, fill=white, inner sep=1.5pt] at (3.62, 3.10) {hash lookup $\Rightarrow$ \texttt{idx = 3}};
+
+    % Top brackets on Pre slices (subtle bars above index? Better: below Pre? No, arrow is between Pre and In, so place compact pills right above idx or clean brackets below In!)
+    % Underbraces below In-order slices
+    \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, accentteal]
+        (1.70, 1.98) -- (4.56, 1.98)
+        node[midway, below=5pt, font=\scriptsize\bfseries, text=accentteal] {left slice (size $3$)};
+    \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, codegreen]
+        (5.62, 1.98) -- (7.50, 1.98)
+        node[midway, below=5pt, font=\scriptsize\bfseries, text=codegreen] {right (size $2$)};
+
+    % Bottom explanation card in Panel 1
+    \node[draw=primaryblue!35, fill=primaryblue!5, rounded corners=3pt, text width=7.70cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (4.175, 0.18) {
+        \textbf{\color{primaryblue}Size transfer:} Left count $\text{idx} - 0 = \mathbf{3}$ fixes \texttt{Pre} slices: \textbf{\color{accentteal}$[4, 9, 1]$} (left) and \textbf{\color{codegreen}$[7, 3]$} (right). Recurse on each pair!
+    };
+
+    % Inter-panel arrow
+    \draw[lmarrow, line width=1.2pt] (8.46, 2.75) -- (9.08, 2.75);
+    \node[font=\scriptsize\bfseries, text=primaryblue, above=2pt] at (8.77, 2.75) {build};
+
+    % Panel 2: Reconstructed Tree (x = 9.20 .. 15.60, y = 0.00 .. 5.45)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (9.20, 0.00) rectangle (15.60, 5.45);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (9.44, 5.08) {2. Reconstructed Binary Tree};
+
+    \node[rnode] (t10) at (12.40, 4.30) {10};
+    \node[lnode] (t4)  at (10.90, 3.22) {4};
+    \node[gnode] (t7)  at (13.90, 3.22) {7};
+    \node[lnode] (t9)  at (10.10, 2.08) {9};
+    \node[lnode] (t1)  at (11.70, 2.08) {1};
+    \node[gnode] (t3)  at (13.15, 2.08) {3};
+    \node[nullnode] (tnull) at (14.65, 2.08) {$\emptyset$};
+
+    \draw[thick, accentteal] (t10)--(t4) (t4)--(t9) (t4)--(t1);
+    \draw[thick, codegreen]  (t10)--(t7) (t7)--(t3);
+    \draw[thick, dashed, codeframe] (t7)--(tnull);
+
+    % Subtree tags
+    \node[font=\scriptsize\bfseries, text=accentteal] at (10.90, 1.48) {left subtree};
+    \node[font=\scriptsize\bfseries, text=codegreen]  at (13.85, 1.48) {right subtree};
+
+    % Post-order output card inside Panel 2
+    \node[draw=accentteal!40, fill=accentteal!6, rounded corners=3pt, text width=5.75cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (12.40, 0.18) {
+        \textbf{\color{accentteal}Resulting Post-Order (LRN):}\\
+        \texttt{Post = [}\textbf{\color{accentteal}\texttt{9, 1, 4}}\texttt{, }\textbf{\color{codegreen}\texttt{3, 7}}\texttt{, }\textbf{\color{primaryblue}\texttt{10}}\texttt{]}
+    };
+\end{tikzpicture}
+\caption{Reconstructing a binary tree with distinct keys from \texttt{Pre = [10, 4, 9, 1, 7, 3]} and \texttt{In = [9, 4, 1, 10, 3, 7]}. The first element of \texttt{Pre} identifies the root (\texttt{10}); locating it in \texttt{In} via an $O(1)$ hash-map lookup fixes both subtree sizes and partitions \texttt{Pre} cleanly for recursion.}
+\label{fig:m15_tree_reconstruct}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 3: fig:m15_bst_validation
+% Placement: Inline in Section 2.3 (Global BST Invariant & Validation)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    bnode/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=20pt, inner sep=0pt, font=\footnotesize\bfseries, text=codeink},
+    broot/.style={circle, draw=primaryblue, fill=primaryblue!10, thick, minimum size=20pt, inner sep=0pt, font=\footnotesize\bfseries, text=primaryblue},
+    bbad/.style={circle, draw=red!70!black, fill=red!70!black!8, thick, dashed, minimum size=20pt, inner sep=0pt, font=\footnotesize\bfseries, text=red!70!black},
+    rng/.style={font=\scriptsize\ttfamily, text=primaryblue},
+    badrng/.style={font=\scriptsize\ttfamily\bfseries, text=red!70!black}
+]
+    % Left panel: Deceptive Local Check (x = 0.00 .. 7.60, y = 0.00 .. 6.00)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (7.60, 6.00);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.24, 5.62) {1. Why Local Parent-Child Checks Fail};
+
+    \node[broot] (l10) at (3.80, 4.78) {10};
+    \node[bnode] (l5)  at (1.90, 3.60) {5};
+    \node[bnode] (l15) at (5.70, 3.60) {15};
+    \node[bnode] (l2)  at (0.80, 2.30) {2};
+    \node[bbad]  (l12) at (3.00, 2.30) {12};
+    \node[bnode] (l11) at (4.80, 2.30) {11};
+    \node[bnode] (l20) at (6.65, 2.30) {20};
+
+    \draw[thick, codegray] (l10)--(l5)--(l2);
+    \draw[thick, codegray] (l5)--(l12);
+    \draw[thick, codegray] (l10)--(l15)--(l11);
+    \draw[thick, codegray] (l15)--(l20);
+
+    % Local checkmarks completely clear of all edges and nodes
+    \node[font=\scriptsize\bfseries, text=codegreen] at (2.10, 4.46) {$5 < 10\;\checkmark$};
+    \node[font=\scriptsize\bfseries, text=codegreen] at (1.90, 2.26) {$5 < 12\;\checkmark$};
+
+    % Global violation arrow from 10 to 12 routed cleanly through open gap
+    \draw[lmprunedarrow, bend left=18] (l10.south) to
+        node[midway, right=2pt, font=\scriptsize\bfseries, text=red!70!black, fill=white, inner sep=1pt] {$12 > 10\;\times$}
+        (l12.north east);
+
+    \node[draw=red!70!black!45, fill=red!70!black!5, rounded corners=3pt, text width=7.00cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (3.80, 0.18) {
+        \textbf{\color{red!70!black}Broken lookup:} Searching for \texttt{12} at root \texttt{10} goes \emph{right} ($12 > 10$) and misses \texttt{12} hiding on the left!
+    };
+
+    % Right panel: Global Range Propagation (x = 7.95 .. 15.60, y = 0.00 .. 6.00)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (7.95, 0.00) rectangle (15.60, 6.00);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (8.19, 5.62) {2. Global $(\text{lo}, \text{hi})$ Bound Propagation};
+
+    \node[broot] (r10) at (11.82, 4.78) {10};
+    \node[bnode] (r5)  at (10.02, 3.60) {5};
+    \node[bnode] (r15) at (13.60, 3.60) {15};
+    \node[bnode] (r2)  at (9.02,  2.38) {2};
+    \node[bbad]  (r12) at (11.02, 2.38) {12};
+    \node[bnode] (r11) at (12.72, 2.38) {11};
+    \node[bnode] (r20) at (14.50, 2.38) {20};
+
+    \draw[thick, primaryblue] (r10)--(r5)--(r12);
+    \draw[thick, codegray] (r5)--(r2);
+    \draw[thick, codegray] (r10)--(r15)--(r11);
+    \draw[thick, codegray] (r15)--(r20);
+
+    \node[rng, right=4pt of r10] {$(-\infty, +\infty)$};
+    \node[rng, left=2pt of r5]   {$(-\infty, 10)$};
+    \node[rng, right=2pt of r15] {$(10, +\infty)$};
+    \node[badrng, draw=red!70!black!55, fill=red!70!black!6, rounded corners=2pt, inner sep=2.5pt, below=4pt of r12] {$(5, 10) \Rightarrow 12 \ge 10\;\times$};
+
+    % In-order strip cleanly below badrng badge
+    \node[draw=primaryblue!35, fill=primaryblue!5, rounded corners=3pt, text width=7.05cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (11.775, 0.18) {
+        \textbf{\color{primaryblue}In-order check:} $[2,\; 5,\; \mathbf{\color{red!70!black}12},\; \mathbf{\color{red!70!black}10},\; 11,\; 15,\; 20]$\\
+        Order drops at $12 > 10$ $\Rightarrow$ immediately invalid!
+    };
+\end{tikzpicture}
+\caption{Local parent-child comparison fails to catch out-of-range deep descendants (left). Passing global open bounds $(\text{lo}, \text{hi})$ downward---or checking that in-order traversal is strictly increasing---catches every violation in $O(N)$ time (right).}
+\label{fig:m15_bst_validation}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 4: fig:m15_bst_deletion
+% Placement: Section 2.4 (Three-Case Hibbard Deletion — Two-Child Case)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    dnode/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=17pt, inner sep=0pt, font=\scriptsize\bfseries, text=codeink},
+    dtarget/.style={circle, draw=red!70!black, fill=red!70!black!7, thick, dashed, minimum size=17pt, inner sep=0pt, font=\scriptsize\bfseries, text=red!70!black},
+    dsucc/.style={circle, draw=primaryblue, fill=primaryblue!12, thick, minimum size=17pt, inner sep=0pt, font=\scriptsize\bfseries, text=primaryblue},
+    dok/.style={circle, draw=codegreen, fill=codegreen!12, thick, minimum size=17pt, inner sep=0pt, font=\scriptsize\bfseries, text=codegreen},
+    dghost/.style={circle, draw=red!70!black!70, fill=white, thick, dashed, minimum size=17pt, inner sep=0pt, font=\scriptsize, text=red!70!black!70}
+]
+    % === Panel 1: Locate Target 10 & Successor 12 (x = 0.00 .. 4.92, y = 0.00 .. 5.55) ===
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (4.92, 5.55);
+    \node[anchor=west, font=\footnotesize\bfseries, text=primaryblue] at (0.18, 5.20) {1. Find Successor of \texttt{10}};
+
+    \node[dtarget] (p1_10) at (2.46, 4.46) {10};
+    \node[dnode]   (p1_5)  at (1.22, 3.56) {5};
+    \node[dnode]   (p1_15) at (3.70, 3.56) {15};
+    \node[dnode]   (p1_2)  at (0.60, 2.62) {2};
+    \node[dnode]   (p1_7)  at (1.84, 2.62) {7};
+    \node[dsucc]   (p1_12) at (3.04, 2.62) {12};
+    \node[dnode]   (p1_20) at (4.32, 2.62) {20};
+    \node[dnode]   (p1_13) at (3.62, 1.68) {13};
+
+    \draw[thick, codegray] (p1_10)--(p1_5) (p1_5)--(p1_2) (p1_5)--(p1_7) (p1_15)--(p1_20) (p1_12)--(p1_13);
+    \draw[lmarrow, line width=1.1pt] (p1_10) -- (p1_15);
+    \draw[lmarrow, line width=1.1pt] (p1_15) -- (p1_12);
+
+    \node[font=\scriptsize\bfseries, text=red!70!black, left=3pt of p1_10] {delete};
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (2.52, 1.98) {succ};
+    \node[font=\scriptsize, text=primaryblue, right=2pt] at (3.20, 4.14) {right};
+    \node[font=\scriptsize, text=primaryblue, left=1pt]  at (3.32, 3.16) {left};
+
+    \node[draw=primaryblue!35, fill=primaryblue!5, rounded corners=3pt, text width=4.44cm, inner sep=4pt, font=\scriptsize, align=left, anchor=south] at (2.46, 0.16) {
+        Walk right once (\texttt{15}), then all left to \textbf{\color{primaryblue}\texttt{12}} (guaranteed no left child).
+    };
+
+    % Arrow 1 -> 2
+    \draw[lmarrow, line width=1.1pt] (5.00, 2.95) -- (5.26, 2.95);
+
+    % === Panel 2: Overwrite Root & Splice 13 (x = 5.34 .. 10.26, y = 0.00 .. 5.55) ===
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (5.34, 0.00) rectangle (10.26, 5.55);
+    \node[anchor=west, font=\footnotesize\bfseries, text=primaryblue] at (5.52, 5.20) {2. Copy \texttt{12} \& Splice \texttt{13}};
+
+    \node[dsucc]  (p2_12r) at (7.76, 4.46) {12};
+    \node[dnode]  (p2_5)   at (6.52, 3.56) {5};
+    \node[dnode]  (p2_15)  at (8.94, 3.56) {15};
+    \node[dnode]  (p2_2)   at (5.92, 2.62) {2};
+    \node[dnode]  (p2_7)   at (7.12, 2.62) {7};
+    \node[dghost] (p2_old) at (8.30, 2.62) {12};
+    \node[dnode]  (p2_20)  at (9.62, 2.62) {20};
+    \node[dok]    (p2_13)  at (8.86, 1.68) {13};
+
+    \draw[thick, codegray] (p2_12r)--(p2_5) (p2_5)--(p2_2) (p2_5)--(p2_7) (p2_12r)--(p2_15) (p2_15)--(p2_20);
+    \draw[thick, dashed, codeframe] (p2_15)--(p2_old) (p2_old)--(p2_13);
+
+    % Copy arrow from old 12 up to root
+    \draw[-{Stealth[length=4.5pt]}, thick, dashed, primaryblue, bend left=22]
+        (p2_old.north west) to node[midway, left=1pt, font=\scriptsize\bfseries, text=primaryblue, fill=white, inner sep=1pt] {copy} (p2_12r.south);
+
+    % Splice arrow from 15's left directly to 13 (label placed cleanly in open pocket below 20)
+    \draw[-{Stealth[length=4.5pt]}, line width=1.15pt, codegreen, bend left=22]
+        (p2_15.south) to (p2_13.north east);
+    \node[font=\scriptsize\bfseries, text=codegreen] at (9.68, 1.84) {splice};
+
+    \node[draw=codegreen!45, fill=codegreen!6, rounded corners=3pt, text width=4.44cm, inner sep=4pt, font=\scriptsize, align=left, anchor=south] at (7.80, 0.16) {
+        Overwrite root with \textbf{\color{primaryblue}\texttt{12}}; splice \textbf{\color{codegreen}\texttt{13}} directly into \texttt{15}'s left slot.
+    };
+
+    % Arrow 2 -> 3
+    \draw[lmarrow, line width=1.1pt] (10.34, 2.95) -- (10.60, 2.95);
+
+    % === Panel 3: Valid Resulting BST (x = 10.68 .. 15.60, y = 0.00 .. 5.55) ===
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (10.68, 0.00) rectangle (15.60, 5.55);
+    \node[anchor=west, font=\footnotesize\bfseries, text=codegreen] at (10.86, 5.20) {3. Valid Resulting BST};
+
+    \node[dok]   (p3_12) at (13.14, 4.46) {12};
+    \node[dnode] (p3_5)  at (11.90, 3.56) {5};
+    \node[dnode] (p3_15) at (14.38, 3.56) {15};
+    \node[dnode] (p3_2)  at (11.28, 2.62) {2};
+    \node[dnode] (p3_7)  at (12.52, 2.62) {7};
+    \node[dok]   (p3_13) at (13.72, 2.62) {13};
+    \node[dnode] (p3_20) at (15.00, 2.62) {20};
+
+    \draw[thick, codegray] (p3_12)--(p3_5) (p3_5)--(p3_2) (p3_5)--(p3_7) (p3_12)--(p3_15) (p3_15)--(p3_20);
+    \draw[line width=1.15pt, codegreen] (p3_15)--(p3_13);
+
+    \node[font=\scriptsize\bfseries, text=codegreen] at (13.14, 1.72) {All BST bounds intact $\checkmark$};
+
+    \node[draw=codegreen!45, fill=codegreen!6, rounded corners=3pt, text width=4.44cm, inner sep=4pt, font=\scriptsize, align=left, anchor=south] at (13.14, 0.16) {
+        \textbf{\color{codegreen}In-order:} \texttt{[2,5,7,12,13,15,20]}\\
+        Strictly ascending, zero orphans.
+    };
+\end{tikzpicture}
+\caption{Two-child Hibbard deletion of root \texttt{10}. Walking right once and then all the way left locates the in-order successor \texttt{12}, which has no left child; copying \texttt{12} into the root and splicing its lone right child \texttt{13} into \texttt{15}'s left slot preserves the global BST invariant in $O(h)$ time.}
+\label{fig:m15_bst_deletion}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 5: fig:m15_bst_rotation
+% Placement: Section 2.5 (Self-Balancing BSTs — Tree Rotations)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    xnode/.style={circle, draw=primaryblue, fill=primaryblue!12, thick, minimum size=21pt, inner sep=0pt, font=\small\bfseries, text=primaryblue},
+    ynode/.style={circle, draw=accentteal, fill=accentteal!12, thick, minimum size=21pt, inner sep=0pt, font=\small\bfseries, text=accentteal},
+    sublbl/.style={font=\small\bfseries, text=codeink},
+    miglbl/.style={font=\small\bfseries, text=accentamber}
+]
+    % Left panel: (A, x, (B, y, C)) (x = 0.00 .. 6.10, y = 1.08 .. 5.45)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 1.08) rectangle (6.10, 5.45);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.24, 5.08) {Right-Heavy: $(A,\; x,\; (B,\; y,\; C))$};
+
+    \node[xnode] (lx) at (2.15, 4.30) {$x$};
+    \node[ynode] (ly) at (3.75, 3.38) {$y$};
+
+    % Triangle A under lx
+    \draw[thick, codeframe, fill=codebg] (1.15, 3.45) -- (0.62, 2.32) -- (1.68, 2.32) -- cycle;
+    \node[sublbl] at (1.15, 2.66) {$A$};
+    \draw[thick, codegray] (lx) -- (1.15, 3.45);
+
+    % Edge x -- y
+    \draw[thick, primaryblue] (lx) -- (ly);
+
+    % Triangle B (migrating subtree) under ly left
+    \draw[thick, accentamber, fill=accentamber!10] (2.82, 2.48) -- (2.29, 1.35) -- (3.35, 1.35) -- cycle;
+    \node[miglbl] at (2.82, 1.69) {$B$};
+    \draw[thick, accentamber] (ly) -- (2.82, 2.48);
+
+    % Triangle C under ly right
+    \draw[thick, codeframe, fill=codebg] (4.72, 2.48) -- (4.19, 1.35) -- (5.25, 1.35) -- cycle;
+    \node[sublbl] at (4.72, 1.69) {$C$};
+    \draw[thick, codegray] (ly) -- (4.72, 2.48);
+
+    % Center bidirectional rotation arrows (x = 6.20 .. 9.40) with clean vertical separation
+    \draw[-{Stealth[length=5.5pt]}, line width=1.25pt, primaryblue, bend left=14]
+        (6.30, 3.60) to (9.30, 3.60);
+    \node[font=\footnotesize\bfseries, text=primaryblue] at (7.80, 4.52) {Left Rotate($x$)};
+    \node[font=\scriptsize, text=codegray, align=center] at (7.80, 4.14) {$y$ rises; \textbf{\color{accentamber}$B$} $\to x.\text{right}$};
+
+    \draw[-{Stealth[length=5.5pt]}, line width=1.25pt, accentteal, bend left=14]
+        (9.30, 2.86) to (6.30, 2.86);
+    \node[font=\scriptsize, text=codegray, align=center] at (7.80, 2.30) {$x$ rises; \textbf{\color{accentamber}$B$} $\to y.\text{left}$};
+    \node[font=\footnotesize\bfseries, text=accentteal] at (7.80, 1.92) {Right Rotate($y$)};
+
+    % Right panel: ((A, x, B), y, C) (x = 9.50 .. 15.60, y = 1.08 .. 5.45)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (9.50, 1.08) rectangle (15.60, 5.45);
+    \node[anchor=west, font=\small\bfseries, text=accentteal] at (9.74, 5.08) {Left-Heavy: $((A,\; x,\; B),\; y,\; C)$};
+
+    \node[ynode] (ry) at (13.45, 4.30) {$y$};
+    \node[xnode] (rx) at (11.85, 3.38) {$x$};
+
+    % Triangle C under ry right
+    \draw[thick, codeframe, fill=codebg] (14.45, 3.45) -- (13.92, 2.32) -- (14.98, 2.32) -- cycle;
+    \node[sublbl] at (14.45, 2.66) {$C$};
+    \draw[thick, codegray] (ry) -- (14.45, 3.45);
+
+    % Edge y -- x
+    \draw[thick, accentteal] (ry) -- (rx);
+
+    % Triangle A under rx left
+    \draw[thick, codeframe, fill=codebg] (10.88, 2.48) -- (10.35, 1.35) -- (11.41, 1.35) -- cycle;
+    \node[sublbl] at (10.88, 1.69) {$A$};
+    \draw[thick, codegray] (rx) -- (10.88, 2.48);
+
+    % Triangle B (migrating subtree) under rx right
+    \draw[thick, accentamber, fill=accentamber!10] (12.78, 2.48) -- (12.25, 1.35) -- (13.31, 1.35) -- cycle;
+    \node[miglbl] at (12.78, 1.69) {$B$};
+    \draw[thick, accentamber] (rx) -- (12.78, 2.48);
+
+    % Bottom full-width invariant callout (x = 0.00 .. 15.60, y = 0.00 .. 0.88)
+    \node[draw=codegreen!50, fill=codegreen!6, rounded corners=4pt, text width=15.10cm, inner sep=6pt, font=\scriptsize, align=center, anchor=south] at (7.80, 0.00) {
+        \textbf{\color{codegreen}BST In-Order Invariant Preserved in $O(1)$ Pointer Updates:} Both trees visit all keys in the identical sorted order $[A,\, \textbf{\color{primaryblue}$x$},\, \textbf{\color{accentamber}$B$},\, \textbf{\color{accentteal}$y$},\, C]$ because every key inside the migrating subtree \textbf{\color{accentamber}$B$} satisfies $x < B < y$.
+    };
+\end{tikzpicture}
+\caption{Left and Right BST rotations are exact inverses. Rewiring only three pointers changes local subtree heights by $1$ while preserving the exact in-order sequence $[A, x, B, y, C]$.}
+\label{fig:m15_bst_rotation}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 6: fig:m15_euler_tour
+% Placement: Section 3.1 (Euler Tour Flattening — tin / tout Intervals)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    tnode/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=20pt, inner sep=0pt, font=\small\bfseries, text=codeink},
+    tsub/.style={circle, draw=primaryblue, fill=primaryblue!10, thick, minimum size=20pt, inner sep=0pt, font=\small\bfseries, text=primaryblue},
+    badge/.style={font=\scriptsize\ttfamily, text=codegray},
+    subbadge/.style={font=\scriptsize\ttfamily\bfseries, text=primaryblue},
+    arr/.style={draw=codeframe, fill=white, thick, minimum width=0.84cm, minimum height=0.66cm, font=\small\bfseries, text=codeink},
+    arrsub/.style={draw=primaryblue, fill=primaryblue!10, thick, minimum width=0.84cm, minimum height=0.66cm, font=\small\bfseries, text=primaryblue}
+]
+    % Left panel frame: x = 0.00 .. 6.85, y = 0.00 .. 5.85
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (6.85, 5.85);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.24, 5.46) {1. Rooted Tree with \texttt{[tin, tout]}};
+
+    % Tree nodes (left panel)
+    \node[tnode] (n0) at (3.20, 4.68) {0};
+    \node[badge, right=3pt of n0] {[0,6]};
+
+    \node[tnode] (n1) at (1.35, 3.52) {1};
+    \node[badge, left=3pt of n1] {[1,2]};
+
+    \node[tsub] (n2) at (4.65, 3.52) {2};
+    \node[subbadge, right=3pt of n2] {[3,6]};
+
+    \node[tnode] (n3) at (1.35, 2.30) {3};
+    \node[badge, left=3pt of n3] {[2,2]};
+
+    \node[tsub] (n4) at (3.95, 2.30) {4};
+    \node[subbadge, left=3pt of n4] {[4,5]};
+
+    \node[tsub] (n5) at (5.25, 2.30) {5};
+    \node[subbadge, right=2pt of n5] {[6,6]};
+
+    \node[tsub] (n6) at (3.95, 1.15) {6};
+    \node[subbadge, left=3pt of n6] {[5,5]};
+
+    % Edges
+    \draw[thick, codegray] (n0)--(n1) (n0)--(n2) (n1)--(n3);
+    \draw[thick, primaryblue] (n2)--(n4) (n2)--(n5) (n4)--(n6);
+
+    % Subtle dashed grouping around subtree(2)
+    \draw[dashed, primaryblue!70, rounded corners=6pt, thick] (2.52, 0.52) rectangle (6.65, 4.02);
+    \node[anchor=south east, font=\scriptsize\bfseries, text=primaryblue] at (6.55, 0.62) {subtree(2)};
+
+    % Connecting arrow between panels
+    \draw[lmarrow, line width=1.2pt] (6.97, 2.95) -- (7.63, 2.95);
+    \node[font=\scriptsize\bfseries, text=primaryblue, above=2pt] at (7.30, 2.95) {DFS};
+
+    % Right panel frame: x = 7.75 .. 15.60, y = 0.00 .. 5.85
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (7.75, 0.00) rectangle (15.60, 5.85);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (7.99, 5.46) {2. Flattened Array (Length $N = 7$)};
+
+    % Row headers
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray]   at (9.22, 4.66) {idx $t$:};
+    \node[anchor=east, font=\scriptsize\bfseries, text=codeink]    at (9.22, 4.04) {node:};
+    \node[anchor=east, font=\scriptsize\bfseries, text=accentteal] at (9.22, 3.28) {val $w$:};
+
+    % Flattened cells: x starts at 9.75, step 0.86 -> centers 9.75..14.91
+    \foreach \i/\nd/\wt/\st in {0/0/5/arr, 1/1/3/arr, 2/3/7/arr, 3/2/2/arrsub, 4/4/4/arrsub, 5/6/6/arrsub, 6/5/1/arrsub}{
+        \pgfmathsetmacro{\cx}{9.75 + \i*0.86}
+        \node[font=\scriptsize\ttfamily, text=codegray] at (\cx, 4.66) {\i};
+        \node[\st] (c\i) at (\cx, 4.04) {\nd};
+        \node[draw=codeframe, fill=codebg, minimum width=0.84cm, minimum height=0.58cm, font=\scriptsize\ttfamily, text=accentteal] at (\cx, 3.28) {\wt};
+    }
+
+    % Underbrace highlighting subtree(2) = [3..6]
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, primaryblue]
+        (11.91, 2.86) -- (15.33, 2.86)
+        node[midway, below=6pt, font=\scriptsize\bfseries, text=primaryblue, align=center] {subtree(2) $= [3, 6]$};
+
+    % Query summary card anchored cleanly inside right panel with generous clearance
+    \node[draw=accentteal!40, fill=accentteal!6, rounded corners=3pt, text width=7.20cm, inner sep=5.5pt, font=\scriptsize, align=left, anchor=south] at (11.675, 0.24) {
+        \textbf{\color{accentteal}Instant $O(1)$ Queries After One $O(N)$ DFS:}\\[2pt]
+        $\bullet\;\text{is\_anc}(2, 6)$: $\;3 \le 5 \;\text{and}\; 5 \le 6 \;\Rightarrow\; \textbf{\color{codegreen}True}$\\
+        $\bullet\;\text{sub\_sum}(2)$: $\;P[7] - P[3] = 28 - 15 = \mathbf{13}$ (nodes $2,4,6,5$)
+    };
+\end{tikzpicture}
+\caption{Euler Tour (DFS-order) flattening maps every subtree into a contiguous interval $[\text{tin}[v], \text{tout}[v]]$. Combining this array with Prefix Sums (Module~04) answers static subtree sums in $O(1)$, and pairing it with a Fenwick or Segment Tree (Module~16) supports dynamic subtree updates in $O(\log N)$.}
+\label{fig:m15_euler_tour}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 7: fig:m15_tree_diameter
+% Placement: Section 3.2 (Tree Diameter — Two-BFS vs. Bottom-Up Tree DP)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    tnode/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=18pt, inner sep=0pt, font=\footnotesize\bfseries, text=codeink},
+    tdiam/.style={circle, draw=codegreen, fill=codegreen!12, thick, minimum size=18pt, inner sep=0pt, font=\footnotesize\bfseries, text=codegreen},
+    tpeak/.style={circle, draw=primaryblue, fill=primaryblue!12, thick, minimum size=18pt, inner sep=0pt, font=\footnotesize\bfseries, text=primaryblue},
+    lbl/.style={font=\scriptsize\ttfamily, text=codegray},
+    dlbl/.style={font=\scriptsize\ttfamily\bfseries, text=codegreen}
+]
+    % Left panel: Two-BFS (x = 0.00 .. 7.60, y = 0.00 .. 6.65)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (7.60, 6.65);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.24, 6.26) {1. Two-BFS ($O(N)$, weights $\ge 0$)};
+
+    \node[tnode] (a0) at (1.10, 5.12) {0};
+    \node[tdiam] (a1) at (2.52, 4.46) {1};
+    \node[tdiam] (a3) at (1.60, 3.16) {3};
+    \node[tdiam] (a4) at (1.60, 1.92) {4};
+    \node[tdiam] (a2) at (4.25, 4.46) {2};
+    \node[tnode] (a5) at (5.78, 5.12) {5};
+    \node[tdiam] (a6) at (5.42, 3.22) {6};
+    \node[tdiam] (a7) at (6.58, 2.12) {7};
+
+    \draw[thick, codegray] (a0)--(a1) (a2)--(a5);
+    \draw[line width=1.6pt, codegreen] (a4)--(a3)--(a1)--(a2)--(a6)--(a7);
+
+    \node[lbl, above=3pt of a0] {start $s$};
+    \node[dlbl, right=4pt of a4] {$v$ (d=5)};
+    \node[dlbl, above=3pt of a7] {$u$ (d=4)};
+    \node[lbl, above=3pt of a1] {d1=1};
+    \node[lbl, above=3pt of a2] {d1=2};
+
+    \node[draw=codegreen!45, fill=codegreen!6, rounded corners=3pt, text width=7.02cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (3.80, 0.18) {
+        \textbf{\color{codegreen}Pass 1 (from $0$):} furthest is $u = 7$ ($\text{dist}=4$).\\
+        \textbf{\color{codegreen}Pass 2 (from $7$):} furthest is $v = 4$ ($\text{dist}=\mathbf{5}$).
+    };
+
+    % Right panel: Tree DP (x = 7.95 .. 15.60, y = 0.00 .. 6.65)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (7.95, 0.00) rectangle (15.60, 6.65);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (8.19, 6.26) {2. Bottom-Up Tree DP (rooted at $0$)};
+
+    \node[tnode] (b0) at (11.42, 5.46) {0};
+    \node[tpeak] (b1) at (11.42, 4.56) {1};
+    \node[tdiam] (b3) at (9.52,  3.60) {3};
+    \node[tdiam] (b4) at (9.52,  2.55) {4};
+    \node[tdiam] (b2) at (13.12, 3.60) {2};
+    \node[tnode] (b5) at (11.92, 2.55) {5};
+    \node[tdiam] (b6) at (14.08, 2.55) {6};
+    \node[tdiam] (b7) at (14.08, 1.62) {7};
+
+    \draw[thick, codegray] (b0)--(b1) (b2)--(b5);
+    \draw[line width=1.6pt, codegreen] (b4)--(b3)--(b1)--(b2)--(b6)--(b7);
+
+    \node[lbl, right=3pt of b0] {(4,0)};
+    \node[font=\scriptsize\ttfamily\bfseries, text=primaryblue, right=3pt of b1] {(3,2) $\Rightarrow$ 5};
+    \node[lbl, left=3pt of b3] {(1,0)};
+    \node[lbl, left=3pt of b4] {(0,0)};
+    \node[lbl, right=3pt of b2] {(2,1)};
+    \node[lbl, left=2pt of b5] {(0,0)};
+    \node[lbl, right=3pt of b6] {(1,0)};
+    \node[lbl, right=3pt of b7] {(0,0)};
+
+    % Note box cleanly below tree with generous vertical margin
+    \node[draw=primaryblue!35, fill=primaryblue!5, rounded corners=3pt, text width=7.05cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (11.775, 0.18) {
+        Node labels show $(h_1, h_2)$ downward legs. Peak node \textbf{\color{primaryblue}1} stitches $h_1 + h_2 = 3 + 2 = \mathbf{5}$.
+    };
+\end{tikzpicture}
+\caption{Two equivalent $O(N)$ methods for finding the diameter ($D = 5$, path $4{-}3{-}1{-}2{-}6{-}7$) of an 8-node tree. Two-BFS is faster to code for non-negative edge weights; Bottom-Up Tree DP generalizes to negative weights and node-weight path sums.}
+\label{fig:m15_tree_diameter}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 8: fig:m15_binary_lifting
+% Placement: Section 3.4 (Lowest Common Ancestor via Binary Lifting)
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    tnode/.style={circle, draw=codeframe, fill=codebg, thick, minimum size=18pt, inner sep=0pt, font=\footnotesize\bfseries, text=codeink},
+    tactive/.style={circle, draw=primaryblue, fill=primaryblue!10, thick, minimum size=18pt, inner sep=0pt, font=\footnotesize\bfseries, text=primaryblue},
+    tlca/.style={circle, draw=codegreen, fill=codegreen!12, thick, minimum size=18pt, inner sep=0pt, font=\footnotesize\bfseries, text=codegreen}
+]
+    % Left panel: tree + jump arcs (x = 0.00 .. 7.95, y = 0.00 .. 7.45)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (0.00, 0.00) rectangle (7.95, 7.45);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.24, 7.06) {1. Power-of-2 Ancestor Jumps from Node 8};
+
+    \node[tnode]   (u0) at (2.85, 6.24) {0};
+    \node[tlca]    (u1) at (2.85, 5.16) {1};
+    \node[tnode]   (u2) at (1.55, 4.08) {2};
+    \node[tnode]   (u3) at (4.05, 4.08) {3};
+    \node[tnode]   (u4) at (1.55, 3.00) {4};
+    \node[tnode]   (u5) at (4.05, 3.00) {5};
+    \node[tactive] (u7) at (1.55, 1.92) {7};
+    \node[tnode]   (u6) at (4.05, 1.92) {6};
+    \node[tactive] (u8) at (4.05, 0.82) {8};
+
+    \draw[thick, codegray] (u0)--(u1)--(u2)--(u4)--(u7);
+    \draw[thick, codegray] (u1)--(u3)--(u5)--(u6)--(u8);
+
+    % Depth column labels on far left
+    \foreach \d/\yy in {0/6.24, 1/5.16, 2/4.08, 3/3.00, 4/1.92, 5/0.82}{
+        \node[font=\tiny\ttfamily, text=codegray] at (0.50, \yy) {d=\d};
+    }
+
+    % Power-of-2 curved arcs cleanly nested with zero label/arrow overlap
+    \draw[-{Stealth[length=4.5pt]}, thick, codegreen]
+        (u8.south east) .. controls (6.95, 0.90) and (6.95, 4.88) .. (u1.east)
+        node[pos=0.56, right=2pt, font=\scriptsize\bfseries, text=codegreen, fill=white, inner sep=1pt] {$2^2{=}4$};
+    \draw[-{Stealth[length=4.5pt]}, thick, accentteal]
+        (u8.east) .. controls (5.12, 1.32) and (5.12, 2.48) .. (u5.east)
+        node[pos=0.50, right=2pt, font=\scriptsize\bfseries, text=accentteal, fill=white, inner sep=1pt] {$2^1{=}2$};
+    \draw[-{Stealth[length=4.5pt]}, thick, primaryblue, bend left=34]
+        (u8.west) to node[midway, left=2pt, font=\scriptsize\bfseries, text=primaryblue, fill=white, inner sep=1pt] {$2^0{=}1$} (u6.west);
+
+    \node[font=\scriptsize\bfseries, text=codegreen, left=3pt of u1] {LCA};
+
+    % Right panel: up[v][k] table + query trace (x = 8.20 .. 15.60, y = 0.00 .. 7.45)
+    \draw[rounded corners=4pt, draw=codeframe, fill=white, thick] (8.20, 0.00) rectangle (15.60, 7.45);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (8.44, 7.06) {2. Jump Table \texttt{up[v][k]} \& Query Trace};
+
+    % Full 9-row table cleanly placed in upper region
+    \node[anchor=north, inner sep=0pt] at (11.90, 6.74) {%
+        \scriptsize\ttfamily
+        \renewcommand{\arraystretch}{1.02}
+        \setlength{\tabcolsep}{5pt}
+        \begin{tabular}{cccccc}
+        \toprule[0.9pt]
+        \textbf{v} & \textbf{dep} & \textbf{k=0} & \textbf{k=1} & \textbf{k=2} & \textbf{k=3} \\
+        \midrule[0.5pt]
+        0 & 0 & 0 & 0 & 0 & 0 \\
+        1 & 1 & 0 & 0 & 0 & 0 \\
+        2 & 2 & 1 & 0 & 0 & 0 \\
+        3 & 2 & 1 & 0 & 0 & 0 \\
+        4 & 3 & 2 & 1 & 0 & 0 \\
+        5 & 3 & 3 & 1 & 0 & 0 \\
+        6 & 4 & 5 & 3 & 0 & 0 \\
+        7 & 4 & 4 & 2 & 0 & 0 \\
+        \textbf{\color{primaryblue}8} & \textbf{\color{primaryblue}5} & \textbf{\color{primaryblue}6} & \textbf{\color{accentteal}5} & \textbf{\color{codegreen}1} & 0 \\
+        \bottomrule[0.9pt]
+        \end{tabular}
+    };
+
+    % Query trace box cleanly below table with exact K=4 trace (k=3,2)
+    \node[draw=primaryblue!35, fill=primaryblue!5, rounded corners=3pt, text width=6.85cm, inner sep=4.5pt, font=\scriptsize, align=left, anchor=south] at (11.90, 0.18) {
+        \textbf{\color{primaryblue}Trace \texttt{lca(8,7)}:} $\Delta{=}1 \Rightarrow u \gets \text{up}[8][0] = 6$ (dep $4$).\\
+        $k{=}3,2$: $0{=}0$ (skip); \; $k{=}1$: $3 \ne 2 \Rightarrow (u,v) \gets (3,2)$.\\
+        $k{=}0$: $1{=}1$ (skip). Return $\text{up}[3][0] = \mathbf{1}$!
+    };
+\end{tikzpicture}
+\caption{Binary Lifting on a 9-node tree ($K = \lfloor \log_2 9 \rfloor + 1 = 4$). Node $8$ jumps $2^0, 2^1, 2^2$ steps in $O(1)$ per bit. Answering \texttt{lca(8, 7)} takes $O(\log N)$ time and gives $\operatorname{dist}(8, 7) = 5 + 4 - 2(1) = 7$.}
+\label{fig:m15_binary_lifting}
+\end{figure}
