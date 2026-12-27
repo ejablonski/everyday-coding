@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/15.trees_and_bsts.tex`
 - **Module ID:** `m15`
 - **Baseline Pages:** 37
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
-- **C++ Work Needed:** `YES` *(confirmed in Stage 1; refined in Stage 2)*
+- **Diagram Work Needed:** `YES` *(5 upgraded/fixed + 3 new = 8 verified TikZ figures)*
+- **C++ Work Needed:** `YES` *(8 stack-safe, ASan/UBSan-verified standalone C++23 listings)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-26)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2026-12-27)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E4.3 (m15)`
+- **Next Prompt to Resume:** `Run Stage 3A for E4.3 (m15)`
