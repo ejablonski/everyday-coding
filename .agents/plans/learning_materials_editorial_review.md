@@ -702,6 +702,12 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"task scheduler with uniform cooldown d / capital-gated project unlocks"` / `"minimum refuel stops / max courses before deadlines"` $\to$ Ready Max-Heap + Cooldown FIFO Queue / Threshold-Unlock Sweep / Regret Greedy Max-Heap ($O(N \log N)$, `\modlink{m14}{Mod.~14}` + `\modlink{m10}{Mod.~10}`).
   - `"K pairs with smallest sums from two sorted arrays"` / `"smallest range covering K sorted lists"` $\to$ Disguised 2D $K$-Way Frontier (canonical-parent rule / $K$-way min-heap + `cur_max`, $O(K + N \log K)$, `\modlink{m14}{Mod.~14}`).
   - `"running p-th percentile / sliding-window sum of K smallest elements"` $\to$ Generalized Two-Heap $|L| = K$ Partition (`sum_lo`) + Compacted Dual Lazy-Deletion Sliding Window Median ($O(N \log K)$ time / $O(K)$ space via $2K$ Floyd compaction, `\modlink{m14}{Mod.~14}`).
+- *(From E4.3 `15.trees_and_bsts.tex`):* Add symptom rows & complexity updates routing to `\modlink{m15}{Mod.~15}`:
+  - `"sum of distances / aggregate from every node as root"` $\to$ Rerooting Tree DP (two-pass bottom-up `sub`/`down` + $O(1)$ top-down root shift `ans[c] = ans[u] + w * (N - 2 * sub[c])`, $\Theta(N)$, `\modlink{m15}{Mod.~15}`).
+  - `"add +d to all nodes or edges along M tree paths (offline)"` $\to$ Tree Difference Array + LCA (`+d/+d/-d/-d` vertex or `+d/+d/-2d` edge tags + one bottom-up sum, $O((N + M)\log N)$, `\modlink{m15}{Mod.~15}`).
+  - `"heaviest / narrowest edge on static tree path u..v (Q queries)"` $\to$ Binary Lifting Path Aggregates (parallel `agg[k][v]` jump table alongside `up[k][v]`, $\Theta(N \log N)$ build / $O(\log N)$ query, `\modlink{m15}{Mod.~15}`).
+  - `"minimize max distance to any node / all node eccentricities"` $\to$ Tree Centers (onion-peeling leaf trim to $1$--$2$ centers) / 3-BFS Eccentricities from diameter endpoints ($w \ge 0$, $\Theta(N)$, `\modlink{m15}{Mod.~15}`).
+  - `"dynamic root-to-node path sum on a tree"` $\to$ Length-$2N$ Entry/Exit Euler Tour (`+w` on entry, `-w` on exit + Fenwick BIT, $O(\log N)$, `\modlink{m15}{Mod.~15}` + `\modlink{m16}{Mod.~16}`).
 
 ---
 
