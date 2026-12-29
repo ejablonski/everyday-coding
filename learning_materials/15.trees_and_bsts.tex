@@ -358,7 +358,7 @@ When you meet a graph $G = (V, E)$ on $N = |V| \ge 1$ vertices in a problem stat
 
 Remarkably, all three statements say the \emph{exact same thing}---if any one of them holds, the other two are automatically forced to be true! Let us walk through why on the whiteboard rather than taking it on faith.
 
-First, compare \textbf{(1)} and \textbf{(3)}. If $G$ is connected, every pair $(u, v)$ has at least one simple path; if two \emph{different} simple paths connected $u$ and $v$, following the first path until they diverge and returning along the second would trace a closed cycle, contradicting acyclicity. Conversely, if every pair has a unique simple path, $G$ is immediately connected, and no cycle can exist---because any two vertices on a cycle would have two distinct paths around the loop (clockwise and counterclockwise).
+First, compare \textbf{(1)} and \textbf{(3)}. If $G$ is connected, every pair $(u, v)$ has at least one simple path; if two \emph{different} simple paths connected $u$ and $v$, following the first path from the vertex where they diverge until they first reconverge, then returning to that divergence vertex along the second, traces a closed cycle, contradicting acyclicity. Conversely, if every pair has a unique simple path, $G$ is immediately connected, and no cycle can exist---because any two vertices on a cycle would have two distinct paths around the loop (clockwise and counterclockwise).
 
 Next, why does \textbf{(1)} force \textbf{(2)} ($|E| = N - 1$)? Picture peeling the tree down to a single vertex. Take a longest simple path in $G$ (when $N \ge 2$); its endpoint cannot touch any earlier vertex on the path (that would close a cycle) and cannot extend further (it is already longest), so it has degree $1$---a leaf! Removing that leaf deletes $1$ vertex and $1$ edge without disconnecting the rest. Repeating this peel $N - 1$ times leaves $1$ vertex and $0$ edges, proving we removed exactly $N - 1$ edges!
 
@@ -1000,17 +1000,33 @@ How can a BST heal lopsided heights in $O(1)$ time without breaking the global s
 \label{fig:m15_bst_rotation}
 \end{figure}
 
-Self-balancing BSTs apply these $O(1)$ rotations after inserts and deletes to lock the height at $O(\log N)$:
-\begin{itemize}
-    \item \textbf{AVL Trees:} Enforce $|\operatorname{height}(L) - \operatorname{height}(R)| \le 1$ at every node (using our sentinel $\operatorname{height}(\emptyset) = -1$). The sparsest legal AVL tree of height $h$ follows the Fibonacci recurrence $N(h) = 1 + N(h-1) + N(h-2) = F_{h+3} - 1$, forcing
-    $$h \;<\; \frac{1}{\log_2 \varphi} \log_2(N + 2) - 1.327 \;\approx\; 1.4404 \log_2(N + 2) - 1.327 \;<\; 1.441 \log_2(N + 2),$$
-    where $\varphi = (1 + \sqrt{5})/2 \approx 1.6180$. AVL trees stay ultra-short for read-heavy workloads.
-    \item \textbf{Red-Black Trees:} Color every node red or black so that (a) no two red nodes are adjacent and (b) every root-to-null path contains the same number of black nodes $b$. Therefore the shortest path has $b$ edges and the longest alternating black-red path has at most $2b$ edges, guaranteeing $h \le 2 \log_2(N + 1) - 1 < 2 \log_2(N + 1)$ while requiring only $O(1)$ rotations per delete.
-\end{itemize}
+Self-balancing BSTs apply these $O(1)$ rotations after inserts and deletes to lock the height at $O(\log N)$. The two classic families trade off how tightly they police balance:
 
-What if a problem asks for the \textbf{$k$-th smallest key} or the \textbf{rank} of key $x$ in a dynamic set? Running an early-exit in-order traversal takes $O(k + h)$---which becomes $O(N)$ per query whenever $k \approx N / 2$. Instead, build an \textbf{Order-Statistic Tree} by storing one extra integer \texttt{subtree\_size = 1 + size(left) + size(right)} inside each balanced BST node (recomputed in $O(1)$ during every rotation!). Now finding the $k$-th smallest ($1$-indexed) walks one root-to-leaf path in $O(\log N)$: let $L = \text{size}(v.\text{left})$; if $k == L + 1$ return $v$; if $k \le L$ go left; otherwise subtract $L + 1$ from $k$ and go right!
+\textbf{AVL Trees} enforce $|\operatorname{height}(L) - \operatorname{height}(R)| \le 1$ at every node (using our sentinel $\operatorname{height}(\emptyset) = -1$). To build the \emph{sparsest} legal AVL tree of height $h$, attach a sparsest height-$(h-1)$ subtree on one side and a sparsest height-$(h-2)$ subtree on the other: $N(h) = 1 + N(h-1) + N(h-2)$. Listing tiny heights by hand gives $h = 0, 1, 2, 3 \Rightarrow N(h) = 1, 2, 4, 7$, which matches $F_{h+3} - 1$ (one less than the Fibonacci sequence). Because Fibonacci numbers grow exponentially like $\varphi^h$ ($\varphi = (1 + \sqrt{5})/2 \approx 1.6180$), inverting $N \approx \varphi^h$ yields $h \approx \log_\varphi N = \frac{1}{\log_2 \varphi}\log_2 N \approx 1.4404\log_2 N$, giving the exact bound
+$$h \;<\; \frac{1}{\log_2 \varphi}\log_2(N + 2) - 1.327 \;\approx\; 1.4404\log_2(N + 2) - 1.327 \;<\; 1.441\log_2(N + 2).$$
 
-In production C++, \texttt{std::set}, \texttt{std::multiset}, \texttt{std::map}, and \texttt{std::multimap} are battle-tested Red-Black Trees. Always guard iterator boundaries when computing predecessors and successors (\texttt{it == s.begin()} before \texttt{std::prev(it)}, and \texttt{it == s.end()} before \texttt{*it}---see Listing~\ref{lst:m15_stl_ordered_utils} in Section~\ref{sec:m15_cpp}).
+\textbf{Red-Black Trees} relax height slightly so deletions require only $O(1)$ rotations. Color every real node red or black so that \textbf{the root is black}, (a) no two adjacent nodes are red, and (b) every root-to-null path contains the same black count $b \ge 1$. Those top $b$ black layers form at least a perfect tree of $2^b - 1$ internal nodes, forcing $N \ge 2^b - 1 \implies b \le \log_2(N + 1)$. Because a root-to-null path starts at a black root and alternates at most black--red, it has between $b$ and $2b$ edges (at most $2b$ real nodes), so the real-node edge height ($\operatorname{height}(\text{leaf}) = 0$) satisfies
+$$h \;\le\; 2b - 1 \;\le\; 2\log_2(N + 1) - 1 \;<\; 2\log_2(N + 1).$$
+
+What if a problem asks for the \textbf{$k$-th smallest key} or the \textbf{rank} of key $x$ in a dynamic set? Running an early-exit in-order traversal takes $O(k + h)$---which becomes $O(N)$ per query whenever $k \approx N / 2$. Instead, build an \textbf{Order-Statistic Tree} by storing one extra integer \texttt{subtree\_size = 1 + size(left) + size(right)} inside each balanced BST node (recomputed in $O(1)$ during every rotation!). Now finding the $k$-th smallest ($1$-indexed) walks one root-to-leaf path in $O(\log N)$: let $L = \text{size}(v.\text{left})$; if $k == L + 1$ return $v$; if $k \le L$ go left; otherwise subtract $L + 1$ from $k$ and go right.
+
+\examplebeat \textbf{Trace \texttt{subtree\_size} lookup on our 5-node BST \texttt{10(5(2, 7), 15)}.} Its sizes are \texttt{10:5}, \texttt{5:3}, \texttt{2:1}, \texttt{7:1}, and \texttt{15:1} (sorted keys \texttt{[2, 5, 7, 10, 15]}). For $k = 4$: at root \texttt{10}, $L = \text{size}(5) = 3$, so $k = 4 = L + 1$ returns \texttt{10} immediately. For $k = 5$: $k > L + 1 = 4$, so we skip all $3$ left keys \emph{plus} root \texttt{10} itself ($L + 1 = 4$ smaller keys) and step right to \texttt{15} with $k' = 5 - (3 + 1) = 1$; there $L = 0$ and $k' = 1 = 0 + 1$, returning \texttt{15}!
+
+\Needspace*{11\baselineskip}
+In production C++, \texttt{std::set}, \texttt{std::multiset}, \texttt{std::map}, and \texttt{std::multimap} are battle-tested Red-Black Trees. Two built-in searches drive all four predecessor and successor queries: \texttt{lower\_bound(x)} returns an iterator to the first key $\ge x$, whereas \texttt{upper\_bound(x)} returns the first key $> x$. Stepping one slot left via \texttt{std::prev(it)} (after checking \texttt{it != s.begin()}) flips each successor into its matching predecessor! Check all four on $s = \{10, 20, 30\}$ at $x = 20$ (matching Listing~\ref{lst:m15_stl_ordered_utils} in Section~\ref{sec:m15_cpp}):
+
+\begingroup\small\rowcolors{2}{codebg}{white}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.6cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Query (Listing~\ref{lst:m15_stl_ordered_utils})}} & \textcolor{primaryblue}{\textbf{Iterator Formula}} & \textcolor{primaryblue}{\textbf{Trace on $s = \{10, 20, 30\},\; x = 20$}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+\texttt{weak\_successor} ($\ge x$) & \texttt{it = s.lower\_bound(x)} & Points to \texttt{20} (return \texttt{*it} if \texttt{it != s.end()}). \\
+\texttt{strict\_successor} ($> x$) & \texttt{it = s.upper\_bound(x)} & Points to \texttt{30} (return \texttt{*it} if \texttt{it != s.end()}). \\
+\texttt{strict\_predecessor} ($< x$) & \texttt{std::prev(s.lower\_bound(x))} & Everything before \texttt{20} is $< 20 \implies$ returns \texttt{10}. \\
+\texttt{weak\_predecessor} ($\le x$) & \texttt{std::prev(s.upper\_bound(x))} & Everything before \texttt{30} is $\le 20 \implies$ returns \texttt{20}. \\
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\end{tabularx}\endgroup
 
 \begin{watchoutbox}[Watch Out --- Single-Copy Erase in \texttt{std::multiset}]
 Calling \texttt{ms.erase(x)} on a \texttt{std::multiset} wipes out \emph{every} copy of \texttt{x}. Conversely, writing \texttt{ms.erase(ms.find(x))} without checking whether \texttt{x} exists is \textbf{undefined behavior} when \texttt{find} returns \texttt{ms.end()}! Always guard single-copy deletion: \texttt{if (auto it = ms.find(x); it != ms.end()) ms.erase(it);}.
@@ -1030,7 +1046,7 @@ $\operatorname{ecc}(v)$ & Eccentricity of $v$: $\max_{u \in V} \operatorname{dis
 $d_{\text{down}}[v],\; h_1, h_2$ & Longest downward path from $v$ and its top two child branches. & $h_1 \ge h_2 \ge 0$ \\
 $\text{sub}[u],\; \text{down}[u],\; \text{ans}[u]$ & Subtree size, downward distance sum, and all-nodes distance sum. & Used in Rerooting DP \\
 $\operatorname{lca}(u, v),\; \text{up}[v][k]$ & Lowest common ancestor and $2^k$-th ancestor jump table. & $0 \le k < K = \lfloor \log_2 N \rfloor + 1$ \\
-$\text{agg}[v][k]$ & Associative edge aggregate (e.g., max weight) over $2^k$ edges above $v$. & Parallel to $\text{up}[v][k]$ \\
+$\text{agg}[v][k]$ & Associative and commutative edge aggregate (e.g., max weight) over $2^k$ edges above $v$. & Parallel to $\text{up}[v][k]$ \\
 \end{notationbox}
 
 \subsection{Euler Tour Flattening: Subtrees, Path Cancellation, and Live Queries}
@@ -1123,7 +1139,7 @@ Check that $-1$ on a $1$-node tree (just root $0$): on entry, \texttt{tin[0] = 0
         $\bullet\;\text{sub\_sum}(2)$: $\;P[7] - P[3] = 28 - 15 = \mathbf{13}$ (nodes $2,4,6,5$)
     };
 \end{tikzpicture}
-\caption{Euler Tour (DFS-order) flattening maps every subtree into a contiguous interval $[\text{tin}[v], \text{tout}[v]]$. Combining this array with Prefix Sums (Module~04) answers static subtree sums in $O(1)$, and pairing it with a Fenwick or Segment Tree (Module~16) supports dynamic subtree updates in $O(\log N)$.}
+\caption{Euler Tour (DFS-order) flattening maps every subtree into a contiguous interval $[\text{tin}[v], \text{tout}[v]]$. Combining this array with Prefix Sums (\modlink{m04}{Module~04}) answers static subtree sums in $O(1)$, and pairing it with a Fenwick or Segment Tree (\modlink{m16}{Module~16}) supports dynamic subtree updates in $O(\log N)$.}
 \label{fig:m15_euler_tour}
 \end{figure}
 
@@ -1146,6 +1162,7 @@ $$\begin{array}{rcccccccc}
 \end{array}$$
 Take the prefix sum from index $0$ up to $\text{entry}[2] = 5$: $5 + 3 + 7 - 7 - 3 + 2 = \mathbf{7}$, which equals $w[0] + w[2] = 5 + 2$! Why did that work? Because DFS both entered \emph{and} exited every node in the side branch $\{1, 3\}$ before ever reaching $2$, cancelling $(+3 - 3)$ and $(+7 - 7)$ cleanly to zero! The only nodes still ``open'' at $\text{entry}[v]$ are $v$ and its strict ancestors along the root-to-$v$ path.
 
+\Needspace*{10\baselineskip}
 Three distinct Euler Tour variants appear across tree literature; never mix their indexing formulas:
 
 \begingroup\small\rowcolors{2}{codebg}{white}
@@ -1203,9 +1220,13 @@ In Case~2 we relied on $\operatorname{dist}(x, y) \ge 0$ twice! On the 4-node tr
 
 \textbf{Tree Centers and Onion-Peeling:} Now flip the question: instead of the two farthest towns, where should you build \emph{one} central hospital so that the worst-case distance to any town---the vertex's \textbf{eccentricity} $\operatorname{ecc}(v) = \max_{u \in V} \operatorname{dist}(v, u)$---is minimized? Any vertex minimizing $\operatorname{ecc}(v)$ is a \textbf{tree center}.
 
-On an unweighted tree, find all centers by \textbf{peeling the tree like an onion}: simultaneously delete all current degree-$1$ leaves in a wave, decrementing neighbors' degrees, and repeat until $\le 2$ vertices remain (implemented in \texttt{tree\_centers}, Listing~\ref{lst:m15_rerooting_and_centers}). Why does peeling land on the exact centers? Because both endpoints of \emph{every} diameter are leaves, each wave shaves $1$ edge off both ends of every longest path (shrinking diameter by $2$) while leaving their midpoints untouched! Therefore every unweighted tree has either \textbf{$1$ center} (even diameter) or \textbf{$2$ adjacent centers} (odd diameter).
+On an unweighted tree, find all centers by \textbf{peeling the tree like an onion}: simultaneously delete all current degree-$1$ leaves in one synchronized wave (\texttt{next\_leaves} in \texttt{tree\_centers}, Listing~\ref{lst:m15_rerooting_and_centers}), decrementing neighbors' degrees, and repeat until $\le 2$ vertices remain. Because both endpoints of \emph{every} diameter are leaves, each wave shaves $1$ edge off both ends of every longest path (shrinking diameter by $2$) while leaving their midpoints untouched. Therefore every unweighted tree has either \textbf{$1$ center} (even diameter) or \textbf{$2$ adjacent centers} (odd diameter).
 
-Even better: on any weighted tree with $w(e) \ge 0$, you can compute $\operatorname{ecc}(v)$ for \emph{every single vertex} in $O(N)$ total time using just \textbf{three BFS passes}! Find diameter endpoints $(u, w)$ via Two-BFS (Pass~1 from $0 \to u$, Pass~2 from $u \to w$ recording $\operatorname{dist}(u, v)$ for all $v$), then run Pass~3 from $w$ recording $\operatorname{dist}(w, v)$. By the exact same proof as Two-BFS, the farthest vertex from any $v$ ties either $u$ or $w$, so:
+\examplebeat \textbf{Trace synchronized wave peeling on three tiny trees.} On the 6-node path $0{-}1{-}2{-}3{-}4{-}5$ ($D = 5$), Wave~1 trims $\{0, 5\}$ (leaving $\{1, 2, 3, 4\}$) and Wave~2 trims $\{1, 4\}$, leaving $2$ adjacent centers $\{2, 3\}$ ($\operatorname{ecc} = 3$). On the 5-node path $0{-}1{-}2{-}3{-}4$ ($D = 4$), Wave~1 trims $\{0, 4\}$ (leaving $\{1, 2, 3\}$) and Wave~2 trims $\{1, 3\}$, leaving $1$ center $\{2\}$ ($\operatorname{ecc} = 2$). On our 7-node Y-tree $0{-}1$, $1{-}2{-}3$, $1{-}4{-}5{-}6$ ($D = 5$), Wave~1 trims $\{0, 3, 6\}$ (leaving $\{1, 2, 4, 5\}$) and Wave~2 trims $\{2, 5\}$, leaving $2$ centers $\{1, 4\}$ ($\operatorname{ecc} = 3$).
+
+Why must you peel in \textbf{synchronized waves} (\texttt{next\_leaves}) instead of popping leaves one-by-one from a single flat queue, and why does peeling fail on weighted trees? Synchronized waves ensure every leaf in the current outer layer finishes before any newly exposed interior node is peeled and before \texttt{remaining <= 2} halts the loop: on a 4-node star $0{-}1, 0{-}2, 0{-}3$, peeling all three leaves at once leaves $\{0\}$, whereas popping one-by-one stops at \texttt{remaining == 2} and falsely keeps outer leaf $3$ alongside $0$. On weighted trees, one heavy edge breaks hop counting: on $0 \xrightarrow{100} 1 \xrightarrow{1} 2 \xrightarrow{1} 3 \xrightarrow{1} 4$, leaf-peeling deletes $1$ in Wave~2 and picks $\{2\}$ ($\operatorname{ecc} = 101$), missing the true center $\{1\}$ ($\operatorname{ecc} = 100$).
+
+Even better: on any weighted tree with $w(e) \ge 0$, you can compute $\operatorname{ecc}(v)$ for \emph{every single vertex} in $O(N)$ total time using just \textbf{three BFS passes} (which immediately gives weighted tree centers too!). Find diameter endpoints $(u, w)$ via Two-BFS (Pass~1 from $0 \to u$, Pass~2 from $u \to w$ recording $\operatorname{dist}(u, v)$ for all $v$), then run Pass~3 from $w$ recording $\operatorname{dist}(w, v)$. If any vertex $z$ had $\operatorname{dist}(v, z)$ strictly larger than both $\operatorname{dist}(v, u)$ and $\operatorname{dist}(v, w)$, splicing $z$'s branch onto the diameter $u \leadsto w$ (just as in Cases~1 and~2 of our Two-BFS proof, using $w(e) \ge 0$) would create a simple path strictly longer than $D$---impossible! Therefore:
 $$\operatorname{ecc}(v) \;=\; \max\bigl(\operatorname{dist}(v, u),\; \operatorname{dist}(v, w)\bigr) \qquad \text{for every } v \in V.$$
 
 \subsection{Bottom-Up Tree DP and Rerooting Tree DP}
@@ -1301,7 +1322,7 @@ Figure~\ref{fig:m15_tree_diameter} contrasts Two-BFS and Bottom-Up Tree DP on th
 \label{fig:m15_tree_diameter}
 \end{figure}
 
-*(Beyond path sums: when a problem asks to choose an optimal subset of vertices under parent-child constraints---such as maximizing party fun where no manager and direct report both attend---each node stores a two-state table \texttt{dp[u][0/1]} for skipping vs.\ taking $u$. See \modlink{m06}{Module~06} for the complete subset Tree DP derivation.)*
+\emph{(Beyond path sums: when a problem asks to choose an optimal subset of vertices under parent-child constraints---such as maximizing party fun where no manager and direct report both attend---each node stores a two-state table \texttt{dp[u][0/1]} for skipping vs.\ taking $u$. See \modlink{m06}{Module~06} for the complete subset Tree DP derivation.)}
 
 Before tackling Rerooting DP, spot the two classic bugs in this bottom-up diameter loop.
 
@@ -1333,7 +1354,7 @@ Identify \textbf{two distinct bugs} and give a minimal rooted tree where each bu
 
 \examplebeat \textbf{Sanity-check on a 3-node path} $0 \xrightarrow{2} 1 \xrightarrow{3} 2$ ($N = 3$). Pass~1 gives $\text{sub} = [3, 2, 1]$ and $\text{down}[2] = 0$, $\text{down}[1] = 0 + 3 \cdot 1 = 3$, $\text{down}[0] = 3 + 2 \cdot 2 = 7$. Pass~2 starts with $\text{ans}[0] = 7$, shifts to $\text{ans}[1] = 7 + 2(3 - 2 \cdot 2) = \mathbf{5}$ (check: $2 + 3 = 5$), and shifts to $\text{ans}[2] = 5 + 3(3 - 2 \cdot 1) = \mathbf{8}$ (check: $3 + 5 = 8$)! Both passes run iteratively in $\Theta(N)$ time (Listing~\ref{lst:m15_rerooting_and_centers}).
 
-*(What if the root-shift combines a non-invertible operation like \texttt{max} or \texttt{gcd} instead of addition, where you cannot subtract child $c$'s contribution from $u$? Precompute \textbf{prefix and suffix aggregates} over $u$'s child list so combining everything except child $i$ merges $\text{pref}[i - 1]$ and $\text{suff}[i + 1]$ in $O(1)$ without ever subtracting---or track top-$2$ child values for \texttt{max}!)*
+\emph{(What if the root-shift combines a non-invertible operation like \texttt{max} or \texttt{gcd} instead of addition, where you cannot subtract child $c$'s contribution from $u$? Precompute \textbf{prefix and suffix aggregates} over $u$'s child list so combining everything except child $i$ merges $\text{pref}[i - 1]$ and $\text{suff}[i + 1]$ in $O(1)$ without ever subtracting---or track top-$2$ child values for \texttt{max}!)}
 
 \begin{tryitbox}{Twist}{Negative-Edge Tree: Two-DFS vs.\ Tree DP}{ex5}
 Consider the 5-node weighted tree with edges $0 \xrightarrow{+3} 1 \xrightarrow{+4} 2$ and $0 \xrightarrow{-8} 3 \xrightarrow{+9} 4$.
@@ -1478,14 +1499,16 @@ Consider the 6-node tree rooted at $0$ with edges $0{-}1$, $1{-}2$, $1{-}3$, $2{
 \end{enumerate}
 \end{tryitbox}
 
-\textbf{Weighted Distance, Path Aggregates, and Functional Graphs:} Once you have \texttt{up[k][v]}, three high-payoff upgrades come almost for free:
+\textbf{Weighted Distance, Path Aggregates, and Functional Graphs:} Once you have \texttt{up[v][k]} (stored transposed as \texttt{up\_[k][v]} in C++), three high-payoff upgrades come almost for free:
 \begin{itemize}
     \item \textbf{Weighted Distance (even with negative edges!):} During the initial BFS, store $\text{dist\_root}[v]$ (sum of edge weights from root to $v$). Then
     $$\operatorname{dist}_w(u, v) \;=\; \text{dist\_root}[u] + \text{dist\_root}[v] - 2 \cdot \text{dist\_root}\!\bigl[\operatorname{lca}(u, v)\bigr]$$
     works for \emph{arbitrary} edge weights---even negative weights---because the unique root-to-LCA prefix cancels algebraically!
-    \item \textbf{Static Path Aggregates (\texttt{agg[k][v]}):} Need the \emph{heaviest} road (\texttt{max}), \emph{narrowest} bridge (\texttt{min}), or bitwise \texttt{OR}/\texttt{GCD} on the path $u \leadsto v$ in $O(\log N)$? Maintain a parallel table \texttt{agg[k][v]} storing the associative aggregate over the $2^k$ edges above $v$: set \texttt{agg[0][v] = w(parent[v], v)} (and identity, e.g., $-\infty$ for \texttt{max}, at the root), then double via $\text{agg}[k][v] = \operatorname{op}(\text{agg}[k-1][v],\, \text{agg}[k-1][\text{up}[k-1][v]])$. Fold \texttt{agg} on every jump taken in Step~1 and Step~3, plus the final two \texttt{agg[0]} edges up to the LCA (implemented as \texttt{max\_edge\_on\_path} in Listing~\ref{lst:m15_binary_lifting}).
-    \item \textbf{Functional Graphs ($k$-th Successor):} Suppose a directed graph gives every node \emph{exactly one} outgoing pointer \texttt{next[v]} (cycles with trees feeding into them). Set \texttt{up[0][v] = next[v]} and build the exact same doubling table: now you can leap $k$ steps forward (even for $k = 10^{18}$ using $K = 60$ rows!) in $O(\log k)$ time.
+    \item \textbf{Static Path Aggregates (\texttt{agg[v][k]}):} Need the \emph{heaviest} road (\texttt{max}), \emph{narrowest} bridge (\texttt{min}), or bitwise \texttt{OR}/\texttt{GCD} on $u \leadsto v$ in $O(\log N)$? Maintain a parallel table \texttt{agg[v][k]} storing any \textbf{associative and commutative} aggregate over the $2^k$ edges above $v$: set \texttt{agg[v][0] = w(parent[v], v)} and double via $\text{agg}[v][k] = \operatorname{op}\bigl(\text{agg}[v][k - 1],\, \text{agg}[\text{up}[v][k - 1]][k - 1]\bigr)$ (transposed as \texttt{max\_edge\_[k][v]} in Listing~\ref{lst:m15_binary_lifting}). Fold \texttt{agg} into one accumulator \texttt{ans} on every jump in Steps~1 and~3, plus the final two \texttt{agg[u][0]} and \texttt{agg[v][0]} edges up to the LCA---associativity regroups power-of-$2$ chunks, and commutativity lets both the $u$-leg and $v$-leg fold into \texttt{ans} in any order.
+    \item \textbf{Functional Graphs ($k$-th Successor):} Suppose a directed graph gives every node \emph{exactly one} outgoing pointer \texttt{next[v]} (cycles with trees feeding into them). Set \texttt{up[v][0] = next[v]} and build the exact same doubling table: now you can leap $k$ steps forward (even for $k = 10^{18}$ using $K = 60$ columns!) in $O(\log k)$ time.
 \end{itemize}
+
+Notice two subtle edge-case safeguards in \texttt{max\_edge\_on\_path} (Listing~\ref{lst:m15_binary_lifting}). Initializing the root's self-edge \texttt{agg[root][0]} to the operator's identity element (\texttt{kNegInf} for \texttt{max}) keeps root self-clamping harmless: whenever a $2^k$ jump overshoots past the root, combining with the identity (\texttt{std::max(x, kNegInf) = x}) leaves real edges untouched. Likewise, querying $u == v$ returns \texttt{std::nullopt} because a $0$-edge path has no edges whose maximum can be taken.
 
 \begin{tryitbox}{Edge Cases}{Stress-Test Binary Lifting Boundaries}{ex7}
 Verify what \texttt{BinaryLifting} returns on four boundary inputs: (1) a single-node tree $N = 1$ with \texttt{lca(0, 0)}; (2) $u = v$ on any tree; (3) $u$ is a strict ancestor of $v$; and (4) \texttt{kth\_ancestor(v, depth[v] + 1)}. Why does $K = \lfloor \log_2 N \rfloor + 1$ avoid failure at $N = 1$ and $N = 2$ compared to $\lfloor \log_2 N \rfloor$ or $\lfloor \log_2(N - 1) \rfloor$?
@@ -1583,7 +1606,7 @@ Consider a fresh 6-node tree rooted at $0$ with edges $0{-}1, 0{-}2, 1{-}3, 1{-}
         \item Node $1$ ($\text{val}[1] = 6$): child gains are $\max(0, 5) = 5$ and $\max(0, -2) = 0$ (we drop negative leaf $4$!). Returns $\text{down}[1] = 6 + 5 = 11$; stitches $6 + 5 + 0 = 11$ ($\text{best} = 11$).
         \item Node $2$ ($\text{val}[2] = 3$): child gain is $7$. Returns $\text{down}[2] = 3 + 7 = 10$; stitches $10$.
         \item Root $0$ ($\text{val}[0] = -4$): even though root $0$ is negative, bridging its two strong legs pays off! $\text{top}_1 = 11$, $\text{top}_2 = 10$, stitching $-4 + 11 + 10 = \mathbf{17}$ (path $3{-}1{-}0{-}2{-}5$).
-        \item *(Sanity check: if all signs flipped to $[-4, -6, -3, -5, -2, -7]$, every child gain clamps to $0$, so each node stitches only $\text{val}[v]$, and initializing $\text{best} = -\infty$ returns $\mathbf{-2}$ rather than $0$.)*
+        \item \emph{(Sanity check: if all signs flipped to $[-4, -6, -3, -5, -2, -7]$, every child gain clamps to $0$, so each node stitches only $\text{val}[v]$, and initializing $\text{best} = -\infty$ returns $\mathbf{-2}$ rather than $0$.)}
     \end{itemize}
     \item \textbf{Part B trace (edge weights with a $-9$ trap):}
     \begin{itemize}[itemsep=1pt, topsep=2pt]
@@ -2578,7 +2601,7 @@ void bst_erase(std::unique_ptr<BstNode>& root, int key) noexcept {
 
 \subsection{Safe STL Ordered Set and Multiset Utilities}
 
-These five tiny helpers eliminate the two most frequent STL balanced-tree crashes: decrementing \texttt{s.begin()} / dereferencing \texttt{s.end()} during predecessor/successor queries, and passing \texttt{ms.end()} into \texttt{ms.erase(...)}.
+Recall from Subsection~2.5 that \texttt{lower\_bound(x)} finds the first key $\ge x$ while \texttt{upper\_bound(x)} finds the first key $> x$: stepping one slot left via \texttt{std::prev} therefore yields strict predecessor ($< x$) from \texttt{lower\_bound} and weak predecessor ($\le x$) from \texttt{upper\_bound}. These five helpers pair that exact symmetry with explicit \texttt{s.begin()}/\texttt{s.end()} boundary guards and safe single-copy \texttt{std::multiset} erasure.
 
 \begin{lstlisting}[caption={Guarded \texttt{std::set} predecessor/successor queries and single-copy \texttt{std::multiset} erasure.}, label={lst:m15_stl_ordered_utils}]
 #include <iterator>
@@ -2710,7 +2733,7 @@ Tree Difference Array & $O((N{+}M)\log N)$ & $\Theta(N \log N)$ & $M$ offline ba
     \item \textbf{Tree Center}: A vertex minimizing eccentricity (every unweighted tree has $1$ or $2$ adjacent centers, found by onion-peeling leaves).
     \item \textbf{Bottom-Up \& Rerooting Tree DP}: Post-order DP combining child states at each parent, and two-pass DP shifting a root-dependent answer across every edge in $O(1)$ per edge.
     \item \textbf{Lowest Common Ancestor (LCA)}: The deepest vertex $w$ that is an ancestor of both $u$ and $v$.
-    \item \textbf{Binary Lifting \& Path Aggregates}: Precomputing $2^k$-th ancestors $\text{up}[v][k]$ (and parallel associative aggregates $\text{agg}[v][k]$) for $O(\log N)$ jumps, LCA, and path bottleneck queries; also answers $k$-th successor on functional graphs.
+    \item \textbf{Binary Lifting \& Path Aggregates}: Precomputing $2^k$-th ancestors $\text{up}[v][k]$ (and parallel associative, commutative aggregates $\text{agg}[v][k]$) for $O(\log N)$ jumps, LCA, and path bottleneck queries; also answers $k$-th successor on functional graphs.
     \item \textbf{Tree Difference Array}: Marking path endpoints and LCA with canceling tags followed by one $\Theta(N)$ bottom-up subtree sum to apply $M$ offline path additions in $O((N + M)\log N)$.
     \item \textbf{Binary Search Tree (BST) \& Hibbard Deletion}: Binary tree enforcing global $\text{left} < \operatorname{key}(v) < \text{right}$; three-case deletion handles $2$-child nodes by copying and splicing the in-order successor (or predecessor).
     \item \textbf{In-Order Successor}: The smallest key strictly larger than $\operatorname{key}(v)$: leftmost node in $v$'s right subtree if present, or otherwise the lowest ancestor of $v$ whose left subtree contains $v$.
@@ -2726,7 +2749,7 @@ Tree Difference Array & $O((N{+}M)\log N)$ & $\Theta(N \log N)$ & $M$ offline ba
     \item $\text{tin}[v],\; \text{tout}[v],\; \text{entry}[v],\; \text{exit}[v],\; P$: Inclusive Length-$N$ DFS timestamps, Length-$2N$ signed tour indices, and 1D prefix-sum array.
     \item $\operatorname{dist}(u, v),\; \operatorname{dist}_w(u, v),\; D,\; \operatorname{ecc}(v)$: Unweighted/weighted path distance, tree diameter, and vertex eccentricity.
     \item $d_{\text{down}}[v],\; h_1(v),\; h_2(v),\; \text{sub}[u],\; \text{down}[u],\; \text{ans}[u]$: Tree DP downward legs, top-two child branches, and Rerooting DP subtree size, downward distance sum, and all-nodes distance sum.
-    \item $\operatorname{lca}(u, v),\; \text{up}[v][k],\; \text{up\_}[k][v],\; \text{agg}[v][k],\; K$: LCA, paper/transposed jump tables, parallel path aggregate table, and bit width $K = \lfloor \log_2 N \rfloor + 1$.
+    \item $\operatorname{lca}(u, v),\; \text{up}[v][k],\; \text{up\_}[k][v],\; \text{agg}[v][k],\; K$: LCA, paper/transposed jump tables, parallel associative and commutative path aggregate table (transposed as \texttt{max\_edge\_[k][v]} in C++), and bit width $K = \lfloor \log_2 N \rfloor + 1$.
     \item $\operatorname{key}(v),\; (\text{lo}, \text{hi}),\; \operatorname{succ}(v)$: BST key, open validation interval, and in-order successor of $v$.
 \end{itemize}
 
