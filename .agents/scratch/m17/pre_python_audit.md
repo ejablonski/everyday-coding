@@ -1,0 +1,19 @@
+# Pre-Rewrite Independent Python Math Audit — Module 17 (`m17`)
+
+- **Date:** 2026-12-29
+- **Target:** `learning_materials/17.computational_geometry.tex` (42-page Stage-1 baseline)
+- **Overall Result:** **9 / 9 baseline verification suites executed** — existing numerical traces verified accurate; **6 pre-existing mathematical/visual/code defects confirmed programmatically** for mandatory Stage-3 remediation.
+
+## Suite Results
+
+| Suite | Scope | Status | Verified Results & Confirmed Pre-Existing Defects |
+| :--- | :--- | :---: | :--- |
+| **1. Sec. 0 & 1 Arithmetic & Overflow Bounds** | Vectors, dot, 2D/3D cross, `orient`, tight $4M^2$ vs. $8M^2$ | **CONFIRMED DELTA** | `|(3,4)|=5`, `0.1+0.2-0.3=5.55e-17`, dots `[6,0,-3]`, cross `+6/-6`, 3D cross `(1,-2,6)` orthogonal; `orient((1,1),(5,2),C)` = `[+10, 0, -7]`. **Confirmed Scholar/Programmer note:** tight max $|\operatorname{orient}(A,B,C)|$ on $[-M,M]^2$ is $4M^2$ (not $8M^2$; $8M^2$ holds for arbitrary difference vectors). |
+| **2. Sec. 2.1 & WE 1 (Barycentrics & $1/z$)** | Mini-example + WE 1 depth comparison | PASS | $2\Delta=36, E=(18,12,6), (\frac{1}{2},\frac{1}{3},\frac{1}{6})$; WE 1 $2\Delta=28, E=(8,11,9), z_{\text{lin}}=67/7\approx 9.5714, z_{\text{persp}}=320/47\approx 6.8085$, gap $\approx 2.7629$. |
+| **3. Sec. 2.2, Fig. 2 & WE 2 (Top-Left Rule)** | $T_1, T_2$ pixel ownership vs. naive $E \ge 0$ | **CONFIRMED DEFECT** | Top-Left partitions $\{0,1,2,3\}\times\{1,2,3,4\}$ cleanly (`|T1|=6, |T2|=10`, disjoint). **Confirmed Naive Reader `[BLOCKER]`:** Naive $E \ge 0$ draws `|naive_T1 U naive_T2| = 25` grid pixels (including all outer edges, with 5 overlapping diagonal pixels), whereas baseline Figure 2 Panel (a) omitted 7 outer-edge pixels that later appeared in Panel (c). |
+| **4. Sec. 2.3 & WE 3 (Segments & M\"oller--Trumbore)** | 2D straddle + 3D ray hit | PASS | 2D $o=(+10,-10,-10,+10)$; 3D $\vec{E}_1=(4,0,0), \vec{E}_2=(0,4,4), \vec{P}=(-4,0,0), \det=-16, \vec{Q}=(0,-16,-4), u=\frac{1}{4}, v=\frac{1}{4}, t=5$, hit $(1,1,5)$. |
+| **5. Sec. 2.4, Fig. 3 & WE 4 (Sutherland--Hodgman)** | Near-plane clip + $f(V)=0$ edge cases | **CONFIRMED DEFECT** | WE 4 outputs $[(1,1,1,0.5),(3,2,3,1),(-3,4,3,1),(-2,2,1,0.5)]$. **Confirmed Programmer/Scholar `[BLOCKER]`:** On $f=(0,-1,-1)$, baseline Listing 4 emits degenerate 3-vertex polygon `[(0,0,1), (0,0,1), (0,0,1)]`; on $f=(0,-1,+1)$ it duplicates $V_0$ at start and end. |
+| **6. Sec. 3.1 Shoelace, Winding & Convex Fan BS** | L-shape area, Shoelace spiral overflow, Fan BS collinear edge | **CONFIRMED DEFECTS** | **Confirmed Scholar/Programmer `[BLOCKER]`:** On non-strict convex $[(0,0),(4,0),(4,4),(0,4),(0,2)]$ and exterior $P=(0,6)$, $\operatorname{orient}(P_0,P_1,P)=+24\ge 0$, $\operatorname{orient}(P_0,P_4,P)=0\le 0$, and $\operatorname{orient}(P_3,P_4,P)=0\ge 0$ yields a **false positive**. **Confirmed `[BLOCKER]`:** Simple multi-turn spiral inside $[-10^9,10^9]^2$ reaches running `int64_t` Shoelace sum $2.20\times 10^{19} > 9.22\times 10^{18}$ (mid-loop UB without `__int128`). |
+| **7. Sec. 3.2 Monotone Chain & WE 5** | 7-point hull (strict/non-strict) & lower-only chains | PASS | Strict hull `[(0,2),(4,0),(7,2),(4,5)]` ($2A=35$); non-strict keeps `(2,1)`; `keep_collinear` on lower-only `[(0,1),(1,0),(2,1)]` returns exact CCW hull. |
+| **8. Sec. 3.3 SAP & WE 6** | Vertical-stack $\Theta(N^2)$ degeneracy with $K=0$ | **CONFIRMED DEFECT** | **Confirmed Scholar/Programmer `[BLOCKER]`:** $N=50$ vertically stacked boxes $[0,10]\times[2i,2i+1]$ have $K = 0$ true 2D hits yet execute $K_X = 1{,}225 = \binom{50}{2} = \Theta(N^2)$ $Y$-checks, disproving the unconditional $O(N\log N + K)$ claim. |
+| **9. Exercises 1–14 Spot Checks** | Overflow wrap, M\"oller--Trumbore Ex. 11 | PASS | `50000^2` 32-bit wrap = `-1794967296`; Ex. 11 $\det=-36, u=1/3, v=1/6, t=6$. |
