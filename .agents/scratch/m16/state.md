@@ -1,0 +1,13 @@
+# Active Module State: m16
+- **Deliverable:** E4.4
+- **Target File:** `learning_materials/16.fenwick_and_segment_trees.tex`
+- **Module ID:** `m16`
+- **Baseline Pages:** 40
+- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **C++ Work Needed:** `YES`
+- **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-29)`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
+- **Next Prompt to Resume:** `Run Stage 2 for E4.4 (m16)`
