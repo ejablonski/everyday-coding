@@ -149,4 +149,5 @@ pdflatex <filename>.tex
 - [5. Smallest Multiple](./ProjectEuler/5.smallest_multiple)
 - [6. Sum Square Difference](./ProjectEuler/6.sum_square_difference)
 - [7. 10001st Prime](./ProjectEuler/7.10_001st_prime)
+- [8. Largest Product in a Series](./ProjectEuler/8.largest_product_in_a_series)
 

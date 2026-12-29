@@ -7,6 +7,7 @@ add_executable(
     5.smallest_multiple/5.smallest_multiple_tests.cpp
     6.sum_square_difference/6.sum_square_difference_tests.cpp
     7.10_001st_prime/7.10_001st_prime_tests.cpp
+    8.largest_product_in_a_series/8.largest_product_in_a_series_tests.cpp
 )
 
 target_include_directories(
