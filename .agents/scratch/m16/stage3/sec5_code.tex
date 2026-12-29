@@ -1,0 +1,1160 @@
+% ============================================================================
+% Stage 3A Verified C++23 Listings for Module 16 (sec5_code.tex)
+% ============================================================================
+% All 9 listings are standalone, strictly ASCII, <= 84 chars/line inside code,
+% verified with `g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror` and
+% runtime-tested under `-O2 -Wall -Wextra -Werror -fsanitize=address,undefined`.
+% Captions deliberately avoid square brackets `[` / `]` to stay compatible
+% with verify_learning_materials.py's lstlisting extraction regex.
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 5.1 (lst:m16_fenwick) -- FenwickTree + Fenwick2D
+% Parity Contract for prose-writer:
+%   class FenwickTree:
+%     FenwickTree(std::size_t n)
+%     FenwickTree(std::span<const std::int64_t> values)  // fused O(N) build
+%     std::size_t size() const noexcept
+%     void add(std::size_t idx0, std::int64_t delta)     // guards idx0 >= n_
+%     std::int64_t prefix_sum(std::size_t idx0) const    // safe for SIZE_MAX
+%     std::int64_t range_sum(std::size_t l, std::size_t r) const // [l, r]
+%     std::size_t lower_bound(std::int64_t target) const // 0-based; A[i] >= 0
+%   class Fenwick2D:
+%     Fenwick2D(std::size_t rows, std::size_t cols)
+%     std::size_t rows() const noexcept; std::size_t cols() const noexcept
+%     void add(std::size_t r0, std::size_t c0, std::int64_t delta)
+%     std::int64_t prefix_sum(std::size_t r0, std::size_t c0) const
+%     std::int64_t rect_sum(r1, c1, r2, c2) const        // 4-term incl-excl
+%   Invariants & Preconditions:
+%     - 1-based internal storage bit_[1..n_]; 0-based public API.
+%     - Unsigned lowbit idiom: i & (~i + 1) avoids unary minus warning on size_t.
+%     - lower_bound requires all entries >= 0; returns 0 if target <= 0 or n_==0,
+%       returns n_ if total sum < target; 1-based (pos + 1) maps to 0-based pos.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Fenwick Tree with $O(N)$ linear build, $O(\log N)$ binary lifting, and 2D extension.}, label=lst:m16_fenwick]
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+class FenwickTree {
+public:
+    explicit FenwickTree(std::size_t n) : n_(n), bit_(n + 1, 0) {}
+
+    explicit FenwickTree(std::span<const std::int64_t> values)
+        : n_(values.size()), bit_(values.size() + 1, 0) {
+        for (std::size_t i = 1; i <= n_; ++i) {
+            bit_[i] += values[i - 1]; // += keeps child sums already pushed
+            const std::size_t parent = i + (i & (~i + 1));
+            if (parent <= n_) {
+                bit_[parent] += bit_[i];
+            }
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    void add(std::size_t idx0, std::int64_t delta) {
+        if (idx0 >= n_) return;
+        for (std::size_t i = idx0 + 1; i <= n_; i += i & (~i + 1)) {
+            bit_[i] += delta;
+        }
+    }
+
+    // Inclusive 0-based prefix sum [0, idx0] (clamped safely for SIZE_MAX)
+    [[nodiscard]] std::int64_t prefix_sum(std::size_t idx0) const {
+        if (n_ == 0) return 0;
+        std::size_t i = (idx0 >= n_) ? n_ : idx0 + 1;
+        std::int64_t total = 0;
+        for (; i > 0; i -= i & (~i + 1)) {
+            total += bit_[i];
+        }
+        return total;
+    }
+
+    // Inclusive 0-based range sum [l, r]
+    [[nodiscard]] std::int64_t range_sum(std::size_t l, std::size_t r) const {
+        if (n_ == 0 || l > r || l >= n_) return 0;
+        const std::int64_t right = prefix_sum(r);
+        const std::int64_t left = (l == 0) ? 0 : prefix_sum(l - 1);
+        return right - left;
+    }
+
+    // Smallest 0-based index p with prefix_sum(p) >= target (requires A[i] >= 0).
+    // Returns n_ if total sum < target; returns 0 if target <= 0 or n_ == 0.
+    [[nodiscard]] std::size_t lower_bound(std::int64_t target) const {
+        if (n_ == 0 || target <= 0) return 0;
+        std::size_t pos = 0;
+        for (std::size_t step = std::bit_floor(n_); step > 0; step >>= 1) {
+            const std::size_t next = pos + step;
+            if (next <= n_ && bit_[next] < target) {
+                target -= bit_[next];
+                pos = next;
+            }
+        }
+        return pos; // 1-based (pos + 1) maps directly to 0-based index pos
+    }
+
+private:
+    std::size_t n_ = 0;
+    std::vector<std::int64_t> bit_;
+};
+
+class Fenwick2D {
+public:
+    Fenwick2D(std::size_t rows, std::size_t cols)
+        : rows_(rows),
+          cols_(cols),
+          bit_(rows + 1, std::vector<std::int64_t>(cols + 1, 0)) {}
+
+    [[nodiscard]] std::size_t rows() const noexcept { return rows_; }
+    [[nodiscard]] std::size_t cols() const noexcept { return cols_; }
+
+    void add(std::size_t r0, std::size_t c0, std::int64_t delta) {
+        if (r0 >= rows_ || c0 >= cols_) return;
+        for (std::size_t r = r0 + 1; r <= rows_; r += r & (~r + 1)) {
+            for (std::size_t c = c0 + 1; c <= cols_; c += c & (~c + 1)) {
+                bit_[r][c] += delta;
+            }
+        }
+    }
+
+    [[nodiscard]] std::int64_t prefix_sum(std::size_t r0,
+                                          std::size_t c0) const {
+        if (rows_ == 0 || cols_ == 0) return 0;
+        const std::size_t r_lim = (r0 >= rows_) ? rows_ : r0 + 1;
+        const std::size_t c_lim = (c0 >= cols_) ? cols_ : c0 + 1;
+        std::int64_t total = 0;
+        for (std::size_t r = r_lim; r > 0; r -= r & (~r + 1)) {
+            for (std::size_t c = c_lim; c > 0; c -= c & (~c + 1)) {
+                total += bit_[r][c];
+            }
+        }
+        return total;
+    }
+
+    // Inclusive 0-based rectangle [r1, r2] x [c1, c2] via inclusion-exclusion
+    [[nodiscard]] std::int64_t rect_sum(std::size_t r1, std::size_t c1,
+                                        std::size_t r2, std::size_t c2) const {
+        if (rows_ == 0 || cols_ == 0 || r1 > r2 || c1 > c2 ||
+            r1 >= rows_ || c1 >= cols_) {
+            return 0;
+        }
+        std::int64_t res = prefix_sum(r2, c2);
+        if (r1 > 0) res -= prefix_sum(r1 - 1, c2);
+        if (c1 > 0) res -= prefix_sum(r2, c1 - 1);
+        if (r1 > 0 && c1 > 0) res += prefix_sum(r1 - 1, c1 - 1);
+        return res;
+    }
+
+private:
+    std::size_t rows_ = 0;
+    std::size_t cols_ = 0;
+    std::vector<std::vector<std::int64_t>> bit_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.2 (lst:m16_two_bit) -- RangeAddFenwick (Two-BIT)
+% Parity Contract for prose-writer:
+%   class RangeAddFenwick:
+%     RangeAddFenwick(std::size_t n)
+%     RangeAddFenwick(std::span<const std::int64_t> values) // O(N) diff build
+%     std::size_t size() const noexcept
+%     void range_add(std::size_t l, std::size_t r, std::int64_t delta)
+%     std::int64_t prefix_sum(std::size_t idx0) const       // safe for SIZE_MAX
+%     std::int64_t range_sum(std::size_t l, std::size_t r) const
+%   Invariants & Preconditions:
+%     - Identity: sum_{k=1..p} A[k] = p * sum(b1_, p) - sum(b2_, p),
+%       where b1_ stores D[i] and b2_ stores (i - 1) * D[i] (1-based).
+%     - Overflow watch: b2_ multiplies differences by index i; switch internal
+%       accumulators to __int128 when N * max|A| can exceed ~9e18.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Two-BIT structure for $O(\log N)$ range additions, $O(\log N)$ range sums, and $O(N)$ initialization.}, label=lst:m16_two_bit]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+class RangeAddFenwick {
+public:
+    explicit RangeAddFenwick(std::size_t n)
+        : n_(n), b1_(n + 1, 0), b2_(n + 1, 0) {}
+
+    // O(N) linear build from initial array via D[i] and (i - 1) * D[i]
+    explicit RangeAddFenwick(std::span<const std::int64_t> values)
+        : n_(values.size()),
+          b1_(values.size() + 1, 0),
+          b2_(values.size() + 1, 0) {
+        std::int64_t prev = 0;
+        for (std::size_t i = 1; i <= n_; ++i) {
+            const std::int64_t diff = values[i - 1] - prev;
+            prev = values[i - 1];
+            b1_[i] += diff;
+            b2_[i] += diff * static_cast<std::int64_t>(i - 1);
+            const std::size_t parent = i + (i & (~i + 1));
+            if (parent <= n_) {
+                b1_[parent] += b1_[i];
+                b2_[parent] += b2_[i];
+            }
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    // Add delta to 0-based inclusive [l, r].
+    // Overflow note: use __int128 accumulators if N * max|A| can exceed 9e18.
+    void range_add(std::size_t l, std::size_t r, std::int64_t delta) {
+        if (n_ == 0 || l > r || l >= n_) return;
+        if (r >= n_) r = n_ - 1;
+        const std::size_t l1 = l + 1;
+        const std::size_t r1 = r + 1;
+        add_raw(b1_, l1, delta);
+        add_raw(b2_, l1, delta * static_cast<std::int64_t>(l1 - 1));
+        if (r1 + 1 <= n_) {
+            add_raw(b1_, r1 + 1, -delta);
+            add_raw(b2_, r1 + 1, -delta * static_cast<std::int64_t>(r1));
+        }
+    }
+
+    // Inclusive 0-based prefix sum [0, idx0] (clamped safely for SIZE_MAX)
+    [[nodiscard]] std::int64_t prefix_sum(std::size_t idx0) const {
+        if (n_ == 0) return 0;
+        const std::size_t p = (idx0 >= n_) ? n_ : idx0 + 1;
+        const auto p_signed = static_cast<std::int64_t>(p);
+        return p_signed * sum_raw(b1_, p) - sum_raw(b2_, p);
+    }
+
+    // Inclusive 0-based range sum [l, r]
+    [[nodiscard]] std::int64_t range_sum(std::size_t l, std::size_t r) const {
+        if (n_ == 0 || l > r || l >= n_) return 0;
+        const std::int64_t right = prefix_sum(r);
+        const std::int64_t left = (l == 0) ? 0 : prefix_sum(l - 1);
+        return right - left;
+    }
+
+private:
+    static void add_raw(std::vector<std::int64_t>& bit, std::size_t i,
+                        std::int64_t delta) {
+        for (; i < bit.size(); i += i & (~i + 1)) {
+            bit[i] += delta;
+        }
+    }
+
+    [[nodiscard]] static std::int64_t sum_raw(
+        const std::vector<std::int64_t>& bit, std::size_t i) {
+        std::int64_t total = 0;
+        for (; i > 0; i -= i & (~i + 1)) {
+            total += bit[i];
+        }
+        return total;
+    }
+
+    std::size_t n_ = 0;
+    std::vector<std::int64_t> b1_;
+    std::vector<std::int64_t> b2_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.3 (lst:m16_coord_compress) -- Coord Compression, Inversions, Sweep
+% Parity Contract for prose-writer:
+%   struct Query { std::size_t l = 0; std::size_t r = 0; };
+%   std::vector<std::int64_t> compress_coordinates(std::span<const std::int64_t>)
+%   std::size_t rank_1based(std::span<const std::int64_t> sorted_vals,
+%                           std::int64_t x)
+%   std::int64_t count_inversions(std::span<const std::int64_t> values)
+%   std::vector<std::int64_t> offline_distinct_queries(
+%       std::span<const std::int64_t> arr, std::span<const Query> qs)
+%   Invariants & Preconditions:
+%     - Uses a compact internal 1-based IndexBit so the listing compiles alone.
+%     - count_inversions counts strict inversions (i < j, A[i] > A[j]) via
+%       seen - bit.prefix(rank), so equal elements are NOT counted.
+%     - offline_distinct_queries sorts valid queries by clamped right endpoint
+%       and maintains a BIT over rightmost occurrences via last_pos[rank].
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Coordinate compression, duplicate-safe inversion counting, and offline distinct-element sweep.}, label=lst:m16_coord_compress]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <ranges>
+#include <span>
+#include <vector>
+
+struct Query {
+    std::size_t l = 0; // 0-based inclusive left bound
+    std::size_t r = 0; // 0-based inclusive right bound
+};
+
+class IndexBit {
+public:
+    explicit IndexBit(std::size_t n) : bit_(n + 1, 0) {}
+
+    void add(std::size_t idx1, std::int64_t delta) {
+        for (std::size_t i = idx1; i < bit_.size(); i += i & (~i + 1)) {
+            bit_[i] += delta;
+        }
+    }
+
+    [[nodiscard]] std::int64_t prefix(std::size_t idx1) const {
+        std::int64_t total = 0;
+        for (std::size_t i = idx1; i > 0; i -= i & (~i + 1)) {
+            total += bit_[i];
+        }
+        return total;
+    }
+
+private:
+    std::vector<std::int64_t> bit_;
+};
+
+[[nodiscard]] inline std::vector<std::int64_t> compress_coordinates(
+    std::span<const std::int64_t> values) {
+    std::vector<std::int64_t> sorted(values.begin(), values.end());
+    std::ranges::sort(sorted);
+    const auto [first, last] = std::ranges::unique(sorted);
+    sorted.erase(first, last);
+    return sorted;
+}
+
+// 1-based rank of x inside a strictly increasing sorted_vals span
+[[nodiscard]] inline std::size_t rank_1based(
+    std::span<const std::int64_t> sorted_vals, std::int64_t x) {
+    const auto it = std::ranges::lower_bound(sorted_vals, x);
+    return static_cast<std::size_t>(it - sorted_vals.begin()) + 1;
+}
+
+// Counts strict pairs (i < j) with values[i] > values[j] in O(N log N)
+[[nodiscard]] inline std::int64_t count_inversions(
+    std::span<const std::int64_t> values) {
+    const auto sorted = compress_coordinates(values);
+    IndexBit bit(sorted.size());
+    std::int64_t inversions = 0;
+    std::int64_t seen = 0;
+    for (const std::int64_t x : values) {
+        const std::size_t rank = rank_1based(sorted, x);
+        // prefix(rank) includes equal values, so seen - prefix(rank) is strict
+        inversions += seen - bit.prefix(rank);
+        bit.add(rank, 1);
+        ++seen;
+    }
+    return inversions;
+}
+
+// Answers static distinct-value range queries in O((N + Q) log N) offline
+[[nodiscard]] inline std::vector<std::int64_t> offline_distinct_queries(
+    std::span<const std::int64_t> arr, std::span<const Query> qs) {
+    std::vector<std::int64_t> ans(qs.size(), 0);
+    if (arr.empty() || qs.empty()) return ans;
+
+    struct IndexedQuery {
+        std::size_t l = 0;
+        std::size_t r = 0;
+        std::size_t id = 0;
+    };
+    std::vector<IndexedQuery> valid;
+    valid.reserve(qs.size());
+    for (std::size_t i = 0; i < qs.size(); ++i) {
+        if (qs[i].l <= qs[i].r && qs[i].l < arr.size()) {
+            valid.push_back({qs[i].l, std::min(qs[i].r, arr.size() - 1), i});
+        }
+    }
+    std::ranges::sort(valid, {}, &IndexedQuery::r);
+
+    const auto sorted = compress_coordinates(arr);
+    std::vector<std::size_t> last_pos(sorted.size() + 1, 0); // 1-based pos
+    IndexBit bit(arr.size());
+    std::size_t cur = 0;
+    for (const auto& q : valid) {
+        while (cur <= q.r) {
+            const std::size_t rk = rank_1based(sorted, arr[cur]);
+            if (last_pos[rk] != 0) {
+                bit.add(last_pos[rk], -1); // turn off stale earlier copy
+            }
+            bit.add(cur + 1, 1);           // activate rightmost copy
+            last_pos[rk] = cur + 1;
+            ++cur;
+        }
+        ans[q.id] = bit.prefix(q.r + 1) - bit.prefix(q.l);
+    }
+    return ans;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.4 (lst:m16_iter_segtree) -- Generic IterativeSegTree + MaxSubNode
+% Parity Contract for prose-writer:
+%   template <typename T, typename Merge>
+%     requires std::regular_invocable<const Merge&, const T&, const T&> &&
+%              std::convertible_to<invoke_result_t<...>, T>
+%   class IterativeSegTree:
+%     IterativeSegTree(std::size_t n, T identity, Merge merge)
+%     IterativeSegTree(std::span<const T> values, T identity, Merge merge)
+%     std::size_t size() const noexcept
+%     void set(std::size_t idx0, T value)
+%     T query(std::size_t l, std::size_t r) const // half-open [l, r)
+%   struct MaxSubNode:
+%     bool empty = true; int64_t total, pref, suff, best;
+%     static constexpr MaxSubNode make_leaf(std::int64_t x) noexcept
+%     static constexpr MaxSubNode merge(const MaxSubNode&, const MaxSubNode&)
+%   Factories:
+%     make_min_segtree(std::span<const std::int64_t>)          // kInf = max/2
+%     make_max_subarray_segtree(std::span<const std::int64_t>) // uses MaxSubNode
+%   Invariants & Preconditions:
+%     - Leaves at [n_, 2*n_ - 1], internals at [1, n_ - 1].
+%     - Reverse build loop `for (std::size_t i = n_; i-- > 1;)` safely skips
+%       n_ == 0 and n_ == 1 without unsigned underflow.
+%     - query() maintains res_left and res_right separately for non-commutative
+%       monoids and NEVER reads tree_[1] directly (wrap-split safe for non-pow2).
+%     - MaxSubNode uses `empty = true` identity to avoid INT64_MIN addition UB.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Order-preserving iterative $2N$ Segment Tree with sentinel-safe \texttt{MaxSubNode} monoid.}, label=lst:m16_iter_segtree]
+#include <algorithm>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <span>
+#include <utility>
+#include <vector>
+
+template <typename T, typename Merge>
+    requires std::regular_invocable<const Merge&, const T&, const T&> &&
+             std::convertible_to<
+                 std::invoke_result_t<const Merge&, const T&, const T&>, T>
+class IterativeSegTree {
+public:
+    IterativeSegTree(std::size_t n, T identity, Merge merge)
+        : n_(n),
+          id_(std::move(identity)),
+          merge_(std::move(merge)),
+          tree_(2 * n, id_) {}
+
+    IterativeSegTree(std::span<const T> values, T identity, Merge merge)
+        : n_(values.size()),
+          id_(std::move(identity)),
+          merge_(std::move(merge)),
+          tree_(2 * values.size(), id_) {
+        for (std::size_t i = 0; i < n_; ++i) {
+            tree_[n_ + i] = values[i];
+        }
+        // i-- > 1 executes for i = n_-1 down to 1; skips n_ == 0 and n_ == 1
+        for (std::size_t i = n_; i-- > 1;) {
+            tree_[i] = merge_(tree_[2 * i], tree_[2 * i + 1]);
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    void set(std::size_t idx0, T value) {
+        if (idx0 >= n_) return;
+        std::size_t i = idx0 + n_;
+        tree_[i] = std::move(value);
+        for (i >>= 1; i >= 1; i >>= 1) {
+            tree_[i] = merge_(tree_[2 * i], tree_[2 * i + 1]);
+        }
+    }
+
+    // Half-open 0-based range query [l, r); never reads tree_[1] directly
+    [[nodiscard]] T query(std::size_t l, std::size_t r) const {
+        if (l >= r || l >= n_) return id_;
+        if (r > n_) r = n_;
+        T res_left = id_;
+        T res_right = id_;
+        for (l += n_, r += n_; l < r; l >>= 1, r >>= 1) {
+            if (l & 1U) {
+                res_left = merge_(res_left, tree_[l++]);
+            }
+            if (r & 1U) {
+                res_right = merge_(tree_[--r], res_right);
+            }
+        }
+        return merge_(res_left, res_right);
+    }
+
+private:
+    std::size_t n_ = 0;
+    T id_;
+    Merge merge_;
+    std::vector<T> tree_;
+};
+
+struct MaxSubNode {
+    bool empty = true; // Sentinel identity: eliminates INT64_MIN addition UB
+    std::int64_t total = 0;
+    std::int64_t pref = 0;
+    std::int64_t suff = 0;
+    std::int64_t best = 0;
+
+    [[nodiscard]] static constexpr MaxSubNode make_leaf(
+        std::int64_t x) noexcept {
+        return {false, x, x, x, x};
+    }
+
+    [[nodiscard]] static constexpr MaxSubNode merge(
+        const MaxSubNode& l, const MaxSubNode& r) noexcept {
+        if (l.empty) return r;
+        if (r.empty) return l;
+        return {
+            false,
+            l.total + r.total,
+            std::max(l.pref, l.total + r.pref),
+            std::max(r.suff, r.total + l.suff),
+            std::max({l.best, r.best, l.suff + r.pref}),
+        };
+    }
+};
+
+[[nodiscard]] inline auto make_min_segtree(
+    std::span<const std::int64_t> values) {
+    constexpr std::int64_t kInf = std::numeric_limits<std::int64_t>::max() / 2;
+    return IterativeSegTree(
+        values, kInf,
+        [](std::int64_t a, std::int64_t b) { return std::min(a, b); });
+}
+
+[[nodiscard]] inline auto make_max_subarray_segtree(
+    std::span<const std::int64_t> values) {
+    std::vector<MaxSubNode> leaves;
+    leaves.reserve(values.size());
+    for (const std::int64_t x : values) {
+        leaves.push_back(MaxSubNode::make_leaf(x));
+    }
+    return IterativeSegTree(
+        std::span<const MaxSubNode>(leaves), MaxSubNode{},
+        [](const MaxSubNode& a, const MaxSubNode& b) {
+            return MaxSubNode::merge(a, b);
+        });
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.5 (lst:m16_segtree_walk) -- RangeMaxWalkSegTree (O(log N) Walk)
+% Parity Contract for prose-writer:
+%   class RangeMaxWalkSegTree:
+%     static constexpr std::int64_t kNegInf = lowest() / 2
+%     RangeMaxWalkSegTree(std::size_t n)                 // n zero-initialized
+%     RangeMaxWalkSegTree(std::span<const std::int64_t> values)
+%     std::size_t size() const noexcept
+%     void set(std::size_t idx0, std::int64_t val)
+%     std::int64_t range_max(std::size_t ql, std::size_t qr) const
+%     std::size_t find_first(std::size_t ql, std::size_t qr,
+%                            std::int64_t target) const  // returns n_ if none
+%   Invariants & Preconditions:
+%     - Recursive 4N tree with explicit pull(v) invoked in build() and update().
+%     - find_first() checks left child before right child and prunes any node
+%       disjoint from [ql, qr] or with tree_[v] < target, visiting O(log N) nodes.
+%     - Both range_max() and find_first() are const (no lazy propagation).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Recursive $4N$ Range-Max Segment Tree with $O(\log N)$ leftmost threshold walk.}, label=lst:m16_segtree_walk]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <span>
+#include <vector>
+
+class RangeMaxWalkSegTree {
+public:
+    static constexpr std::int64_t kNegInf =
+        std::numeric_limits<std::int64_t>::lowest() / 2;
+
+    explicit RangeMaxWalkSegTree(std::size_t n) : n_(n), tree_(4 * n, 0) {}
+
+    explicit RangeMaxWalkSegTree(std::span<const std::int64_t> values)
+        : n_(values.size()), tree_(4 * values.size(), kNegInf) {
+        if (n_ > 0) {
+            build(values, 1, 0, n_ - 1);
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    void set(std::size_t idx0, std::int64_t val) {
+        if (idx0 >= n_) return;
+        update(1, 0, n_ - 1, idx0, val);
+    }
+
+    // Maximum over 0-based inclusive [ql, qr]
+    [[nodiscard]] std::int64_t range_max(std::size_t ql, std::size_t qr) const {
+        if (n_ == 0 || ql > qr || ql >= n_) return kNegInf;
+        if (qr >= n_) qr = n_ - 1;
+        return query_max(1, 0, n_ - 1, ql, qr);
+    }
+
+    // Smallest index i in 0-based [ql, qr] with A[i] >= target, or n_ if none
+    [[nodiscard]] std::size_t find_first(std::size_t ql, std::size_t qr,
+                                         std::int64_t target) const {
+        if (n_ == 0 || ql > qr || ql >= n_) return n_;
+        if (qr >= n_) qr = n_ - 1;
+        return walk_first(1, 0, n_ - 1, ql, qr, target);
+    }
+
+private:
+    void pull(std::size_t v) {
+        tree_[v] = std::max(tree_[2 * v], tree_[2 * v + 1]);
+    }
+
+    void build(std::span<const std::int64_t> values, std::size_t v,
+               std::size_t tl, std::size_t tr) {
+        if (tl == tr) {
+            tree_[v] = values[tl];
+            return;
+        }
+        const std::size_t tm = tl + (tr - tl) / 2;
+        build(values, 2 * v, tl, tm);
+        build(values, 2 * v + 1, tm + 1, tr);
+        pull(v);
+    }
+
+    void update(std::size_t v, std::size_t tl, std::size_t tr,
+                std::size_t idx0, std::int64_t val) {
+        if (tl == tr) {
+            tree_[v] = val;
+            return;
+        }
+        const std::size_t tm = tl + (tr - tl) / 2;
+        if (idx0 <= tm) {
+            update(2 * v, tl, tm, idx0, val);
+        } else {
+            update(2 * v + 1, tm + 1, tr, idx0, val);
+        }
+        pull(v);
+    }
+
+    [[nodiscard]] std::int64_t query_max(std::size_t v, std::size_t tl,
+                                         std::size_t tr, std::size_t ql,
+                                         std::size_t qr) const {
+        if (qr < tl || tr < ql) return kNegInf;
+        if (ql <= tl && tr <= qr) return tree_[v];
+        const std::size_t tm = tl + (tr - tl) / 2;
+        return std::max(query_max(2 * v, tl, tm, ql, qr),
+                        query_max(2 * v + 1, tm + 1, tr, ql, qr));
+    }
+
+    [[nodiscard]] std::size_t walk_first(std::size_t v, std::size_t tl,
+                                         std::size_t tr, std::size_t ql,
+                                         std::size_t qr,
+                                         std::int64_t target) const {
+        if (qr < tl || tr < ql || tree_[v] < target) return n_;
+        if (tl == tr) return tl;
+        const std::size_t tm = tl + (tr - tl) / 2;
+        const std::size_t left_ans =
+            walk_first(2 * v, tl, tm, ql, qr, target);
+        if (left_ans != n_) return left_ans;
+        return walk_first(2 * v + 1, tm + 1, tr, ql, qr, target);
+    }
+
+    std::size_t n_ = 0;
+    std::vector<std::int64_t> tree_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.6 (lst:m16_lazy_add_sum) -- LazyAddSumSegTree
+% Parity Contract for prose-writer:
+%   class LazyAddSumSegTree:
+%     LazyAddSumSegTree(std::size_t n)
+%     LazyAddSumSegTree(std::span<const std::int64_t> values)
+%     std::size_t size() const noexcept
+%     void range_add(std::size_t ql, std::size_t qr, std::int64_t delta)
+%     std::int64_t range_sum(std::size_t ql, std::size_t qr) // non-const!
+%   Invariants & Preconditions:
+%     - Three-verb architecture: apply(), push(), pull().
+%     - range_sum() is intentionally non-const because query() calls push()
+%       to flush pending lazy tags into children before descending.
+%     - Leaves (tl == tr) never hold pending lazy tags.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Recursive $4N$ Lazy Segment Tree for $O(\log N)$ range addition and range sum.}, label=lst:m16_lazy_add_sum]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+class LazyAddSumSegTree {
+public:
+    explicit LazyAddSumSegTree(std::size_t n)
+        : n_(n), tree_(4 * n, 0), lazy_(4 * n, 0) {}
+
+    explicit LazyAddSumSegTree(std::span<const std::int64_t> values)
+        : n_(values.size()),
+          tree_(4 * values.size(), 0),
+          lazy_(4 * values.size(), 0) {
+        if (n_ > 0) {
+            build(values, 1, 0, n_ - 1);
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    // Add delta to 0-based inclusive [ql, qr]
+    void range_add(std::size_t ql, std::size_t qr, std::int64_t delta) {
+        if (n_ == 0 || ql > qr || ql >= n_) return;
+        if (qr >= n_) qr = n_ - 1;
+        update(1, 0, n_ - 1, ql, qr, delta);
+    }
+
+    // Sum over 0-based inclusive [ql, qr] (non-const: query() calls push())
+    [[nodiscard]] std::int64_t range_sum(std::size_t ql, std::size_t qr) {
+        if (n_ == 0 || ql > qr || ql >= n_) return 0;
+        if (qr >= n_) qr = n_ - 1;
+        return query(1, 0, n_ - 1, ql, qr);
+    }
+
+private:
+    void pull(std::size_t v) {
+        tree_[v] = tree_[2 * v] + tree_[2 * v + 1];
+    }
+
+    void build(std::span<const std::int64_t> values, std::size_t v,
+               std::size_t tl, std::size_t tr) {
+        if (tl == tr) {
+            tree_[v] = values[tl];
+            return;
+        }
+        const std::size_t tm = tl + (tr - tl) / 2;
+        build(values, 2 * v, tl, tm);
+        build(values, 2 * v + 1, tm + 1, tr);
+        pull(v);
+    }
+
+    void apply(std::size_t v, std::size_t tl, std::size_t tr,
+               std::int64_t delta) {
+        tree_[v] += delta * static_cast<std::int64_t>(tr - tl + 1);
+        if (tl < tr) {
+            lazy_[v] += delta;
+        }
+    }
+
+    void push(std::size_t v, std::size_t tl, std::size_t tr) {
+        if (lazy_[v] == 0 || tl == tr) return;
+        const std::size_t tm = tl + (tr - tl) / 2;
+        apply(2 * v, tl, tm, lazy_[v]);
+        apply(2 * v + 1, tm + 1, tr, lazy_[v]);
+        lazy_[v] = 0;
+    }
+
+    void update(std::size_t v, std::size_t tl, std::size_t tr,
+                std::size_t ql, std::size_t qr, std::int64_t delta) {
+        if (qr < tl || tr < ql) return;
+        if (ql <= tl && tr <= qr) {
+            apply(v, tl, tr, delta);
+            return;
+        }
+        push(v, tl, tr);
+        const std::size_t tm = tl + (tr - tl) / 2;
+        update(2 * v, tl, tm, ql, qr, delta);
+        update(2 * v + 1, tm + 1, tr, ql, qr, delta);
+        pull(v);
+    }
+
+    [[nodiscard]] std::int64_t query(std::size_t v, std::size_t tl,
+                                     std::size_t tr, std::size_t ql,
+                                     std::size_t qr) {
+        if (qr < tl || tr < ql) return 0;
+        if (ql <= tl && tr <= qr) return tree_[v];
+        push(v, tl, tr);
+        const std::size_t tm = tl + (tr - tl) / 2;
+        return query(2 * v, tl, tm, ql, qr) +
+               query(2 * v + 1, tm + 1, tr, ql, qr);
+    }
+
+    std::size_t n_ = 0;
+    std::vector<std::int64_t> tree_;
+    std::vector<std::int64_t> lazy_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.7 (lst:m16_lazy_assign_min) -- LazyAssignMinSegTree
+% Parity Contract for prose-writer:
+%   class LazyAssignMinSegTree:
+%     static constexpr std::int64_t kInf = max() / 2
+%     LazyAssignMinSegTree(std::size_t n)                // n zeros
+%     LazyAssignMinSegTree(std::span<const std::int64_t> values)
+%     std::size_t size() const noexcept
+%     void range_assign(std::size_t ql, std::size_t qr, std::int64_t val)
+%     std::int64_t range_min(std::size_t ql, std::size_t qr) // non-const!
+%   Invariants & Preconditions:
+%     - std::optional<std::int64_t> tags distinguish "assign 0" from "no tag".
+%     - Safe kInf = max() / 2 avoids overflow if combined with offsets.
+%     - Explicit apply(), push(), pull(); range_min() is non-const (calls push).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Sentinel-safe Lazy Segment Tree for range assignment (including $0$) and range minimum.}, label=lst:m16_lazy_assign_min]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <vector>
+
+class LazyAssignMinSegTree {
+public:
+    static constexpr std::int64_t kInf =
+        std::numeric_limits<std::int64_t>::max() / 2;
+
+    explicit LazyAssignMinSegTree(std::size_t n)
+        : n_(n), tree_(4 * n, 0), lazy_(4 * n, std::nullopt) {}
+
+    explicit LazyAssignMinSegTree(std::span<const std::int64_t> values)
+        : n_(values.size()),
+          tree_(4 * values.size(), kInf),
+          lazy_(4 * values.size(), std::nullopt) {
+        if (n_ > 0) {
+            build(values, 1, 0, n_ - 1);
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    // Set every element in 0-based inclusive [ql, qr] to val (including 0)
+    void range_assign(std::size_t ql, std::size_t qr, std::int64_t val) {
+        if (n_ == 0 || ql > qr || ql >= n_) return;
+        if (qr >= n_) qr = n_ - 1;
+        update(1, 0, n_ - 1, ql, qr, val);
+    }
+
+    // Minimum over 0-based inclusive [ql, qr] (non-const: query() calls push())
+    [[nodiscard]] std::int64_t range_min(std::size_t ql, std::size_t qr) {
+        if (n_ == 0 || ql > qr || ql >= n_) return kInf;
+        if (qr >= n_) qr = n_ - 1;
+        return query(1, 0, n_ - 1, ql, qr);
+    }
+
+private:
+    void pull(std::size_t v) {
+        tree_[v] = std::min(tree_[2 * v], tree_[2 * v + 1]);
+    }
+
+    void build(std::span<const std::int64_t> values, std::size_t v,
+               std::size_t tl, std::size_t tr) {
+        if (tl == tr) {
+            tree_[v] = values[tl];
+            return;
+        }
+        const std::size_t tm = tl + (tr - tl) / 2;
+        build(values, 2 * v, tl, tm);
+        build(values, 2 * v + 1, tm + 1, tr);
+        pull(v);
+    }
+
+    void apply(std::size_t v, std::size_t tl, std::size_t tr,
+               std::int64_t val) {
+        tree_[v] = val; // Uniform segment of val has minimum val
+        if (tl < tr) {
+            lazy_[v] = val;
+        }
+    }
+
+    void push(std::size_t v, std::size_t tl, std::size_t tr) {
+        if (!lazy_[v].has_value() || tl == tr) return;
+        const std::size_t tm = tl + (tr - tl) / 2;
+        apply(2 * v, tl, tm, *lazy_[v]);
+        apply(2 * v + 1, tm + 1, tr, *lazy_[v]);
+        lazy_[v].reset();
+    }
+
+    void update(std::size_t v, std::size_t tl, std::size_t tr,
+                std::size_t ql, std::size_t qr, std::int64_t val) {
+        if (qr < tl || tr < ql) return;
+        if (ql <= tl && tr <= qr) {
+            apply(v, tl, tr, val);
+            return;
+        }
+        push(v, tl, tr);
+        const std::size_t tm = tl + (tr - tl) / 2;
+        update(2 * v, tl, tm, ql, qr, val);
+        update(2 * v + 1, tm + 1, tr, ql, qr, val);
+        pull(v);
+    }
+
+    [[nodiscard]] std::int64_t query(std::size_t v, std::size_t tl,
+                                     std::size_t tr, std::size_t ql,
+                                     std::size_t qr) {
+        if (qr < tl || tr < ql) return kInf;
+        if (ql <= tl && tr <= qr) return tree_[v];
+        push(v, tl, tr);
+        const std::size_t tm = tl + (tr - tl) / 2;
+        return std::min(query(2 * v, tl, tm, ql, qr),
+                        query(2 * v + 1, tm + 1, tr, ql, qr));
+    }
+
+    std::size_t n_ = 0;
+    std::vector<std::int64_t> tree_;
+    std::vector<std::optional<std::int64_t>> lazy_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.8 (lst:m16_lazy_affine_sum) -- LazyAffineSumSegTree (mod M)
+% Parity Contract for prose-writer:
+%   class LazyAffineSumSegTree:
+%     static constexpr std::int64_t kDefaultMod = 1'000'000'007
+%     LazyAffineSumSegTree(std::size_t n, std::int64_t mod = kDefaultMod)
+%     LazyAffineSumSegTree(std::span<const std::int64_t> values,
+%                          std::int64_t mod = kDefaultMod)
+%     std::size_t size() const noexcept
+%     void range_affine(std::size_t ql, std::size_t qr,
+%                       std::int64_t a, std::int64_t b)  // x -> (a*x + b) mod M
+%     std::int64_t range_sum(std::size_t ql, std::size_t qr) // non-const!
+%   Invariants & Preconditions:
+%     - Identity tag is {1, 0}. Composition of outer (a2, b2) over pending
+%       (a1, b1) is (a2*a1 mod M, (a2*b1 + b2) mod M).
+%     - Subsuming special cases: range-add (1, d), range-mul (c, 0),
+%       range-assign (0, v).
+%     - Precondition: 1 <= mod <= 3'000'000'000 so normalized int64_t products
+%       never overflow (use __int128 for larger moduli). Negative inputs a, b,
+%       and initial values are normalized safely into [0, mod - 1].
+%     - Explicit apply(), push(), pull(); range_sum() is non-const (calls push).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Modular affine Lazy Segment Tree ($x \mapsto ax + b \bmod M$) with exact tag composition.}, label=lst:m16_lazy_affine_sum]
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <vector>
+
+class LazyAffineSumSegTree {
+public:
+    static constexpr std::int64_t kDefaultMod = 1'000'000'007;
+
+    // Precondition: 1 <= mod <= 3'000'000'000 (keeps int64_t products safe)
+    explicit LazyAffineSumSegTree(std::size_t n,
+                                  std::int64_t mod = kDefaultMod)
+        : n_(n), mod_(mod), tree_(4 * n, 0), lazy_(4 * n, Tag{}) {}
+
+    explicit LazyAffineSumSegTree(std::span<const std::int64_t> values,
+                                  std::int64_t mod = kDefaultMod)
+        : n_(values.size()),
+          mod_(mod),
+          tree_(4 * values.size(), 0),
+          lazy_(4 * values.size(), Tag{}) {
+        if (n_ > 0) {
+            build(values, 1, 0, n_ - 1);
+        }
+    }
+
+    [[nodiscard]] std::size_t size() const noexcept { return n_; }
+
+    // Apply x -> (a * x + b) mod M on 0-based inclusive [ql, qr]
+    void range_affine(std::size_t ql, std::size_t qr,
+                      std::int64_t a, std::int64_t b) {
+        if (n_ == 0 || ql > qr || ql >= n_) return;
+        if (qr >= n_) qr = n_ - 1;
+        update(1, 0, n_ - 1, ql, qr, Tag{norm(a), norm(b)});
+    }
+
+    // Sum mod M over 0-based inclusive [ql, qr] (non-const: calls push())
+    [[nodiscard]] std::int64_t range_sum(std::size_t ql, std::size_t qr) {
+        if (n_ == 0 || ql > qr || ql >= n_) return 0;
+        if (qr >= n_) qr = n_ - 1;
+        return query(1, 0, n_ - 1, ql, qr);
+    }
+
+private:
+    struct Tag {
+        std::int64_t a = 1; // Identity transform: 1 * x + 0
+        std::int64_t b = 0;
+
+        [[nodiscard]] constexpr bool is_identity() const noexcept {
+            return a == 1 && b == 0;
+        }
+    };
+
+    [[nodiscard]] std::int64_t norm(std::int64_t x) const noexcept {
+        const std::int64_t r = x % mod_;
+        return (r < 0) ? r + mod_ : r;
+    }
+
+    [[nodiscard]] std::int64_t add_mod(std::int64_t x,
+                                       std::int64_t y) const noexcept {
+        const std::int64_t s = x + y;
+        return (s >= mod_) ? s - mod_ : s;
+    }
+
+    [[nodiscard]] std::int64_t mul_mod(std::int64_t x,
+                                       std::int64_t y) const noexcept {
+        return (x * y) % mod_;
+    }
+
+    void pull(std::size_t v) {
+        tree_[v] = add_mod(tree_[2 * v], tree_[2 * v + 1]);
+    }
+
+    void build(std::span<const std::int64_t> values, std::size_t v,
+               std::size_t tl, std::size_t tr) {
+        if (tl == tr) {
+            tree_[v] = norm(values[tl]);
+            return;
+        }
+        const std::size_t tm = tl + (tr - tl) / 2;
+        build(values, 2 * v, tl, tm);
+        build(values, 2 * v + 1, tm + 1, tr);
+        pull(v);
+    }
+
+    void apply(std::size_t v, std::size_t tl, std::size_t tr, Tag tag) {
+        const std::int64_t len = static_cast<std::int64_t>(tr - tl + 1) % mod_;
+        tree_[v] = add_mod(mul_mod(tag.a, tree_[v]), mul_mod(tag.b, len));
+        if (tl < tr) {
+            // Compose outer tag(a2, b2) after pending lazy_[v](a1, b1)
+            lazy_[v].a = mul_mod(tag.a, lazy_[v].a);
+            lazy_[v].b = add_mod(mul_mod(tag.a, lazy_[v].b), tag.b);
+        }
+    }
+
+    void push(std::size_t v, std::size_t tl, std::size_t tr) {
+        if (lazy_[v].is_identity() || tl == tr) return;
+        const std::size_t tm = tl + (tr - tl) / 2;
+        apply(2 * v, tl, tm, lazy_[v]);
+        apply(2 * v + 1, tm + 1, tr, lazy_[v]);
+        lazy_[v] = Tag{};
+    }
+
+    void update(std::size_t v, std::size_t tl, std::size_t tr,
+                std::size_t ql, std::size_t qr, Tag tag) {
+        if (qr < tl || tr < ql) return;
+        if (ql <= tl && tr <= qr) {
+            apply(v, tl, tr, tag);
+            return;
+        }
+        push(v, tl, tr);
+        const std::size_t tm = tl + (tr - tl) / 2;
+        update(2 * v, tl, tm, ql, qr, tag);
+        update(2 * v + 1, tm + 1, tr, ql, qr, tag);
+        pull(v);
+    }
+
+    [[nodiscard]] std::int64_t query(std::size_t v, std::size_t tl,
+                                     std::size_t tr, std::size_t ql,
+                                     std::size_t qr) {
+        if (qr < tl || tr < ql) return 0;
+        if (ql <= tl && tr <= qr) return tree_[v];
+        push(v, tl, tr);
+        const std::size_t tm = tl + (tr - tl) / 2;
+        return add_mod(query(2 * v, tl, tm, ql, qr),
+                       query(2 * v + 1, tm + 1, tr, ql, qr));
+    }
+
+    std::size_t n_ = 0;
+    std::int64_t mod_ = kDefaultMod;
+    std::vector<std::int64_t> tree_;
+    std::vector<Tag> lazy_;
+};
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.9 (lst:m16_implicit_segtree) -- ImplicitSegTree (Vector Pool)
+% Parity Contract for prose-writer:
+%   class ImplicitSegTree:
+%     ImplicitSegTree(std::int64_t max_coord = 1'000'000'000,
+%                     std::size_t reserve_nodes = 0)
+%     std::int64_t max_coord() const noexcept
+%     std::size_t node_count() const noexcept            // excludes sentinel 0
+%     void point_add(std::int64_t pos, std::int64_t delta)
+%     std::int64_t range_sum(std::int64_t ql, std::int64_t qr) const
+%   Invariants & Preconditions:
+%     - Flat std::vector<Node> pool (zero raw new/delete): index 0 is the
+%       all-zero null sentinel, index 1 is the root covering [0, max_coord_].
+%     - Child indices are stored into local uint32_t before recursing so
+%       vector reallocation during emplace_back can never dangle references.
+%     - Explicit pull(v) sums nodes_[left].sum + nodes_[right].sum seamlessly
+%       using nodes_[0].sum == 0.
+%     - range_sum() is const and allocates zero nodes when visiting absent arms.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Dynamic (implicit) vector-pool Segment Tree for online sparse coordinates $0 \dots U$.}, label=lst:m16_implicit_segtree]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+class ImplicitSegTree {
+public:
+    explicit ImplicitSegTree(std::int64_t max_coord = 1'000'000'000,
+                             std::size_t reserve_nodes = 0)
+        : max_coord_(max_coord) {
+        if (reserve_nodes > 0) {
+            nodes_.reserve(reserve_nodes + 2);
+        }
+        nodes_.emplace_back(); // index 0: null sentinel (sum == 0)
+        nodes_.emplace_back(); // index 1: root covering [0, max_coord_]
+    }
+
+    [[nodiscard]] std::int64_t max_coord() const noexcept { return max_coord_; }
+    [[nodiscard]] std::size_t node_count() const noexcept {
+        return nodes_.size() - 1;
+    }
+
+    void point_add(std::int64_t pos, std::int64_t delta) {
+        if (max_coord_ < 0 || pos < 0 || pos > max_coord_) return;
+        update(1, 0, max_coord_, pos, delta);
+    }
+
+    // Inclusive sum over [ql, qr] clamped to [0, max_coord_] (const: no alloc)
+    [[nodiscard]] std::int64_t range_sum(std::int64_t ql,
+                                         std::int64_t qr) const {
+        if (max_coord_ < 0 || ql > qr || qr < 0 || ql > max_coord_) return 0;
+        ql = std::max<std::int64_t>(ql, 0);
+        qr = std::min(qr, max_coord_);
+        return query(1, 0, max_coord_, ql, qr);
+    }
+
+private:
+    struct Node {
+        std::uint32_t left = 0;
+        std::uint32_t right = 0;
+        std::int64_t sum = 0;
+    };
+
+    [[nodiscard]] std::uint32_t new_node() {
+        nodes_.emplace_back();
+        return static_cast<std::uint32_t>(nodes_.size() - 1);
+    }
+
+    void pull(std::uint32_t v) {
+        const std::uint32_t lc = nodes_[v].left;
+        const std::uint32_t rc = nodes_[v].right;
+        nodes_[v].sum = nodes_[lc].sum + nodes_[rc].sum;
+    }
+
+    void update(std::uint32_t v, std::int64_t tl, std::int64_t tr,
+                std::int64_t pos, std::int64_t delta) {
+        if (tl == tr) {
+            nodes_[v].sum += delta;
+            return;
+        }
+        const std::int64_t tm = tl + (tr - tl) / 2;
+        if (pos <= tm) {
+            // Capture index locally; new_node() may reallocate nodes_
+            std::uint32_t lc = nodes_[v].left;
+            if (lc == 0) {
+                lc = new_node();
+                nodes_[v].left = lc;
+            }
+            update(lc, tl, tm, pos, delta);
+        } else {
+            std::uint32_t rc = nodes_[v].right;
+            if (rc == 0) {
+                rc = new_node();
+                nodes_[v].right = rc;
+            }
+            update(rc, tm + 1, tr, pos, delta);
+        }
+        pull(v);
+    }
+
+    [[nodiscard]] std::int64_t query(std::uint32_t v, std::int64_t tl,
+                                     std::int64_t tr, std::int64_t ql,
+                                     std::int64_t qr) const {
+        if (v == 0 || qr < tl || tr < ql) return 0;
+        if (ql <= tl && tr <= qr) return nodes_[v].sum;
+        const std::int64_t tm = tl + (tr - tl) / 2;
+        return query(nodes_[v].left, tl, tm, ql, qr) +
+               query(nodes_[v].right, tm + 1, tr, ql, qr);
+    }
+
+    std::int64_t max_coord_ = 0;
+    std::vector<Node> nodes_;
+};
+\end{lstlisting}

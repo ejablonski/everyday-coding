@@ -1,0 +1,584 @@
+% ============================================================================
+% Module 16 (Fenwick Trees and Segment Trees) --- Stage 3A Verified TikZ Figures
+% ============================================================================
+% Active TikZ libraries required (synced with canonical_preamble.tex and
+% learning_materials/complete_study_guide.tex):
+%   \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+% Active global TikZ styles used:
+%   lmbox, lmactive, lmaccepted, lmpruned, lmarrow, lmmuted, lmprunedarrow
+% (Canonical inline styles only; zero double-scaling; native A4 0.85in width.)
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Figure 1 (NEW --- Sec. 2.1): fig:m16_fenwick_pruning
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+    fkkept/.style={draw=primaryblue, fill=primaryblue!9, very thick, rounded corners=2pt, align=center, inner sep=2pt, font=\scriptsize\bfseries, text=primaryblue, minimum width=1.34cm, minimum height=0.66cm},
+    fkpruned/.style={draw=red!70!black, fill=red!70!black!5, thick, dashed, rounded corners=2pt, align=center, inner sep=1.6pt, font=\tiny, text=red!70!black, minimum width=1.06cm, minimum height=0.56cm}
+]
+    % Outer container frame: 0.0 to 15.4 cm, height 8.65 cm
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0, 0) rectangle (15.4, 8.65);
+
+    % Header strip
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.35, 8.28)
+        {Discovering $\operatorname{lowbit}(i)$: Pruning Right Children ($N = 8$, $A = [3, 2, -1, 6, 5, 4, -3, 3]$)};
+    \draw[codeframe, thin] (0.20, 7.98) -- (15.20, 7.98);
+
+    % Left tier labels (x = 0.20 .. 2.05)
+    \node[anchor=east, align=right, font=\scriptsize\bfseries, text=codegray] at (2.02, 7.32) {Depth 0\\[-1pt]\tiny(len $= 8$)};
+    \node[anchor=east, align=right, font=\scriptsize\bfseries, text=codegray] at (2.02, 6.07) {Depth 1\\[-1pt]\tiny(len $= 4$)};
+    \node[anchor=east, align=right, font=\scriptsize\bfseries, text=codegray] at (2.02, 4.82) {Depth 2\\[-1pt]\tiny(len $= 2$)};
+    \node[anchor=east, align=right, font=\scriptsize\bfseries, text=codegray] at (2.02, 3.57) {Depth 3\\[-1pt]\tiny(len $= 1$)};
+    \node[anchor=east, align=right, font=\scriptsize\bfseries, text=codegreen!85!black] at (2.02, 2.12) {\texttt{bit[1..8]}\\[-1pt]\tiny(slides down)};
+
+    % Subtle vertical column guides for columns 1..8 (x = 2.20 .. 15.00, col width = 1.60 cm)
+    \foreach \c in {0,1,...,8} {
+        \draw[codeframe!45, densely dotted] ({2.20 + \c*1.60}, 1.68) -- ({2.20 + \c*1.60}, 7.76);
+    }
+
+    % Kept nodes (root + every left child), centered at column xC = 2.20 + (i - 0.5)*1.60
+    \node[fkkept] (k8) at (14.20, 7.32) {$[1,8]$\\[-1pt]19};
+    \node[fkkept] (k4) at (7.80,  6.07) {$[1,4]$\\[-1pt]10};
+    \node[fkkept] (k2) at (4.60,  4.82) {$[1,2]$\\[-1pt]5};
+    \node[fkkept] (k6) at (11.00, 4.82) {$[5,6]$\\[-1pt]9};
+    \node[fkkept] (k1) at (3.00,  3.57) {$[1,1]$\\[-1pt]3};
+    \node[fkkept] (k3) at (6.20,  3.57) {$[3,3]$\\[-1pt]$-1$};
+    \node[fkkept] (k5) at (9.40,  3.57) {$[5,5]$\\[-1pt]5};
+    \node[fkkept] (k7) at (12.60, 3.57) {$[7,7]$\\[-1pt]$-3$};
+
+    % Pruned right-child nodes (nudged left by -0.14 cm so vertical drop arrows at xC+0.56 stay completely clear)
+    \node[fkpruned] (p58) at (14.06, 6.07) {$[5,8]\;\times$\\[-1pt]9};
+    \node[fkpruned] (p34) at (7.66,  4.82) {$[3,4]\;\times$\\[-1pt]5};
+    \node[fkpruned] (p78) at (14.06, 4.82) {$[7,8]\;\times$\\[-1pt]0};
+    \node[fkpruned] (p22) at (4.46,  3.57) {$[2,2]\;\times$\\[-1pt]2};
+    \node[fkpruned] (p44) at (7.66,  3.57) {$[4,4]\;\times$\\[-1pt]6};
+    \node[fkpruned] (p66) at (10.86, 3.57) {$[6,6]\;\times$\\[-1pt]4};
+    \node[fkpruned] (p88) at (14.06, 3.57) {$[8,8]\;\times$\\[-1pt]3};
+
+    % Left-child tree edges (zero edge crossings)
+    \draw[lmarrow] (k8.south west) -- (k4.north east);
+    \draw[lmarrow] (k4.south west) -- (k2.north east);
+    \draw[lmarrow] (k2.south west) -- (k1.north east);
+    \draw[lmmuted] (p58.south west) -- (k6.north east);
+    \draw[lmarrow] (k6.south west) -- (k5.north east);
+    \draw[lmmuted] (p34.south west) -- (k3.north east);
+    \draw[lmmuted] (p78.south west) -- (k7.north east);
+
+    % Right-child tree edges (dashed red straight down)
+    \draw[lmprunedarrow] (14.06, 6.99) -- (p58.north);
+    \draw[lmprunedarrow] (p58.south) -- (p78.north);
+    \draw[lmprunedarrow] (p78.south) -- (p88.north);
+    \draw[lmprunedarrow] (7.66, 5.74) -- (p34.north);
+    \draw[lmprunedarrow] (p34.south) -- (p44.north);
+    \draw[lmprunedarrow] (4.46, 4.49) -- (p22.north);
+    \draw[lmprunedarrow] (10.86, 4.49) -- (p66.north);
+
+    % Vertical green drop arrows sliding the 8 surviving nodes straight down into bit[1..8]
+    \foreach \xC in {3.00, 6.20, 9.40, 12.60} {
+        \draw[-{Stealth[length=4.5pt]}, very thick, codegreen] (\xC, 3.24) -- (\xC, 2.54);
+    }
+    \draw[-{Stealth[length=4.5pt]}, very thick, codegreen] (5.16, 4.49) -- (5.16, 2.54);
+    \draw[-{Stealth[length=4.5pt]}, very thick, codegreen] (8.36, 5.74) -- (8.36, 2.54);
+    \draw[-{Stealth[length=4.5pt]}, very thick, codegreen] (11.56, 4.49) -- (11.56, 2.54);
+    \draw[-{Stealth[length=4.5pt]}, very thick, codegreen] (14.76, 6.99) -- (14.76, 2.54);
+
+    % Bottom bit[1..8] array boxes (y = 1.72 .. 2.52)
+    \foreach \idx/\val/\rng/\lb in {
+        1/3/{[1,1]}/1,
+        2/5/{[1,2]}/2,
+        3/-1/{[3,3]}/1,
+        4/10/{[1,4]}/4,
+        5/5/{[5,5]}/1,
+        6/9/{[5,6]}/2,
+        7/-3/{[7,7]}/1,
+        8/19/{[1,8]}/8%
+    } {
+        \pgfmathsetmacro{\xL}{2.20 + (\idx - 1)*1.60 + 0.08}
+        \pgfmathsetmacro{\xC}{2.20 + (\idx - 0.5)*1.60}
+        \draw[codegreen, very thick, fill=codegreen!10, rounded corners=2pt] (\xL, 1.72) rectangle ({\xL + 1.44}, 2.52);
+        \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (\xC, 2.28) {\val};
+        \node[font=\tiny, text=codeink] at (\xC, 1.94) {\rng};
+        \node[font=\tiny\color{codegray}] at (\xC, 1.48) {$i{=}\idx\;(\text{lb}{=}\lb)$};
+    }
+
+    % Bottom takeaway strip (y = 0.20 .. 1.18) with generous clearance below i=.. labels
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt] (0.28, 0.20) rectangle (15.12, 1.18);
+    \node[anchor=center, font=\scriptsize, text=codeink, text width=14.40cm] at (7.70, 0.69) {\centering
+        \textbf{\color{red!70!black}Red dashed ($\times$):} redundant right child ($\text{right} = \text{parent} - \text{left}$). \quad
+        \textbf{\color{primaryblue}Blue:} $N = 8$ surviving nodes (root $+$ all left children).\\[3pt]
+        \textbf{\color{codegreen!85!black}Green drop arrows:} column $i$'s single surviving node slides straight into $\text{bit}[i]$, covering $[i - \operatorname{lowbit}(i) + 1,\, i]$.
+    };
+\end{tikzpicture}
+\caption{Visual discovery of the Fenwick Tree from an $8$-leaf binary sum tree. Crossing out all $7$ redundant right children leaves exactly $8$ surviving nodes---one above each column $i \in \{1,\dots,8\}$---whose heights give their interval lengths $\operatorname{lowbit}(i) = i \mathbin{\&} (-i)$.}
+\label{fig:m16_fenwick_pruning}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 2 (REPAIRED --- Sec. 2.1): fig:m16_fenwick_intervals
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+    % Outer container frame: 0.0 to 15.2 cm, height 7.90 cm for spacious bottom summary cards
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0, 0) rectangle (15.2, 7.90);
+
+    % Header strip
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.35, 7.53)
+        {Fenwick Tree Responsibility Intervals ($N = 8$, $1$-based $A = [3, 2, -1, 6, 5, 4, -3, 3]$)};
+    \draw[codeframe, thin] (0.2, 7.23) -- (15.0, 7.23);
+
+    % Left axis labels for lowbit tiers (x = 0.2 .. 1.9)
+    % 8 columns spanning x = 2.0 to 14.8 -> each column width = 1.60 cm
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (1.85, 6.50) {$\operatorname{lowbit}=8$};
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (1.85, 5.40) {$\operatorname{lowbit}=4$};
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (1.85, 4.30) {$\operatorname{lowbit}=2$};
+    \node[anchor=east, font=\scriptsize\bfseries, text=codegray] at (1.85, 3.20) {$\operatorname{lowbit}=1$};
+    \node[anchor=east, font=\scriptsize\bfseries, text=primaryblue] at (1.85, 2.03) {Array $A[i]$};
+
+    % Subtle vertical column guide lines
+    \foreach \c in {0,1,...,8} {
+        \draw[codeframe!55, densely dotted] ({2.0 + \c*1.60}, 1.63) -- ({2.0 + \c*1.60}, 6.93);
+    }
+
+    % Row 4: lowbit = 8 -> bit[8] covers [1,8] = 19 (touched by add(3,+4) -> U3!)
+    \draw[primaryblue, very thick, fill=primaryblue!9, rounded corners=2pt]
+        (2.06, 6.18) rectangle (14.74, 6.82);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (8.40, 6.50)
+        {$\text{bit}[8] = 19 \quad [1, 8]$ \quad (U3 --- updated by \texttt{add(3, +4)}: $19 \to 23$)};
+
+    % Row 3: lowbit = 4 -> bit[4] covers [1,4] = 10 (BOTH query(7) AND add(3,+4)!)
+    \draw[codegreen, very thick, fill=codegreen!12, rounded corners=2pt]
+        (2.06, 5.08) rectangle (8.34, 5.72);
+    \draw[primaryblue, thick, dashed, rounded corners=2pt]
+        (2.11, 5.13) rectangle (8.29, 5.67);
+    \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (5.20, 5.40)
+        {$\text{bit}[4] = 10 \quad [1, 4]$ \quad (Q3 + U2)};
+
+    % Row 2: lowbit = 2 -> bit[2] covers [1,2] = 5; bit[6] covers [5,6] = 9 (query(7)!)
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt]
+        (2.06, 3.98) rectangle (5.14, 4.62);
+    \node[font=\scriptsize, text=codeink] at (3.60, 4.30) {$\text{bit}[2] = 5\;[1,2]$};
+
+    \draw[codegreen, very thick, fill=codegreen!12, rounded corners=2pt]
+        (8.46, 3.98) rectangle (11.54, 4.62);
+    \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (10.00, 4.30) {$\text{bit}[6] = 9\;[5,6]$ (Q2)};
+
+    % Row 1: lowbit = 1 -> bit[1]=3, bit[3]=-1 (U1), bit[5]=5, bit[7]=-3 (Q1)
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt]
+        (2.06, 2.88) rectangle (3.54, 3.52);
+    \node[font=\scriptsize, text=codeink] at (2.80, 3.20) {$\text{bit}[1]=3$};
+
+    \draw[primaryblue, very thick, fill=primaryblue!9, rounded corners=2pt]
+        (5.26, 2.88) rectangle (6.74, 3.52);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (6.00, 3.20) {$\text{bit}[3]{=}{-}1$};
+    \node[font=\tiny\bfseries, text=primaryblue, fill=white, inner sep=1pt] at (6.00, 3.61) {U1};
+
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt]
+        (8.46, 2.88) rectangle (9.94, 3.52);
+    \node[font=\scriptsize, text=codeink] at (9.20, 3.20) {$\text{bit}[5]=5$};
+
+    \draw[codegreen, very thick, fill=codegreen!12, rounded corners=2pt]
+        (11.66, 2.88) rectangle (13.14, 3.52);
+    \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (12.40, 3.20) {$\text{bit}[7]{=}{-}3$};
+    \node[font=\tiny\bfseries, text=codegreen!85!black, fill=white, inner sep=1pt] at (12.40, 3.61) {Q1};
+
+    % Bottom base array A[1..8]
+    \foreach \idx/\val in {1/3, 2/2, 3/-1, 4/6, 5/5, 6/4, 7/-3, 8/3} {
+        \pgfmathsetmacro{\xL}{2.0 + (\idx - 1)*1.60}
+        \pgfmathsetmacro{\xC}{2.0 + (\idx - 0.5)*1.60}
+        \draw[primaryblue!75, thick, fill=white] (\xL, 1.73) rectangle ({\xL + 1.60}, 2.33);
+        \node[font=\small\bfseries, text=codeink] at (\xC, 2.03) {\val};
+        \node[font=\tiny\color{codegray}] at (\xC, 1.53) {$i=\idx$};
+    }
+
+    % Bottom Legend / Dual Trace Summary Strip (y = 0.16 .. 1.30, height 1.14 cm; text width 6.65 cm)
+    \draw[codegreen, thick, fill=codegreen!6, rounded corners=2pt] (0.28, 0.16) rectangle (7.48, 1.30);
+    \node[anchor=west, font=\scriptsize, text=codeink, text width=6.65cm] at (0.44, 0.73) {\raggedright
+        \textbf{\color{codegreen!85!black}Query \texttt{prefix(7)} (green Q1$\to$Q2$\to$Q3):}\\[2pt]
+        $7 \to 6 \to 4 \to 0$: $\text{bit}[7]{+}\text{bit}[6]{+}\text{bit}[4] = (-3){+}9{+}10 = \mathbf{16}$.
+    };
+
+    \draw[primaryblue, thick, fill=primaryblue!6, rounded corners=2pt] (7.72, 0.16) rectangle (14.92, 1.30);
+    \node[anchor=west, font=\scriptsize, text=codeink, text width=6.65cm] at (7.88, 0.73) {\raggedright
+        \textbf{\color{primaryblue}Update \texttt{add(3, +4)} (blue U1$\to$U2$\to$U3):}\\[2pt]
+        $3 \to 4 \to 8$: updates $\text{bit}[3], \text{bit}[4], \text{bit}[8]$\\
+        (all covering bars).
+    };
+\end{tikzpicture}
+\caption{Fenwick Tree responsibility bars for $N = 8$. Each bucket $\text{bit}[i]$ covers $[i - \operatorname{lowbit}(i) + 1,\, i]$. Stripping lowbits (\texttt{i -= i \& -i}) partitions $[1, 7]$ into three disjoint green bars (\textbf{Q1$\to$Q2$\to$Q3}); adding lowbits (\texttt{i += i \& -i}) climbs every bar covering index $3$ (\textbf{U1$\to$U2$\to$U3}).}
+\label{fig:m16_fenwick_intervals}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 3 (REPAIRED --- Sec. 2.2): fig:m16_segtree_recursive
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+    stnode/.style={draw=codeframe, fill=codebg, thick, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize, minimum width=1.65cm},
+    stpart/.style={draw=primaryblue, fill=primaryblue!9, very thick, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize, text=primaryblue, minimum width=1.65cm},
+    sthit/.style={draw=codegreen, fill=codegreen!12, very thick, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize\bfseries, text=codegreen!85!black, minimum width=1.65cm},
+    stprune/.style={draw=red!70!black, fill=red!70!black!6, thick, dashed, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize, text=red!70!black, minimum width=1.65cm}
+]
+    % Frame 0.0 to 15.2 cm
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0, 0) rectangle (15.2, 7.35);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.35, 6.98)
+        {Recursive Segment Tree ($N = 6$, $A = [5, 2, 7, 1, 8, 3]$) --- Tracing \texttt{query([1, 4])} for Range Min};
+    \draw[codeframe, thin] (0.2, 6.68) -- (15.0, 6.68);
+
+    % Level 0 (y = 5.95)
+    \node[stpart] (v1) at (7.60, 5.95) {\textbf{v=1} $[0,5]$\\[-1pt]$\min = 1$};
+
+    % Level 1 (y = 4.55)
+    \node[stpart] (v2) at (3.95, 4.55) {\textbf{v=2} $[0,2]$\\[-1pt]$\min = 2$};
+    \node[stpart] (v3) at (11.25, 4.55) {\textbf{v=3} $[3,5]$\\[-1pt]$\min = 1$};
+
+    % Level 2 (y = 3.15)
+    \node[stpart] (v4) at (2.15, 3.15) {\textbf{v=4} $[0,1]$\\[-1pt]$\min = 2$};
+    \node[sthit]  (v5) at (5.75, 3.15) {v=5 $[2,2]$\\[-1pt]HIT: $7$};
+    \node[sthit]  (v6) at (9.80, 3.15) {v=6 $[3,4]$\\[-1pt]HIT: $1$};
+    \node[stprune] (v7) at (13.30, 3.15) {v=7 $[5,5]$\\[-1pt]DISJOINT};
+
+    % Level 3 (y = 1.70)
+    \node[stprune] (v8) at (1.15, 1.70) {v=8 $[0,0]$\\[-1pt]DISJOINT};
+    \node[sthit]   (v9) at (3.30, 1.70) {v=9 $[1,1]$\\[-1pt]HIT: $2$};
+    \node[stnode]  (v12) at (8.70, 1.70) {\color{codegray}v=12 $[3,3]$\\[-1pt]\color{codegray}$1$ (unvisited)};
+    \node[stnode]  (v13) at (11.05, 1.70) {\color{codegray}v=13 $[4,4]$\\[-1pt]\color{codegray}$8$ (unvisited)};
+
+    % Edges
+    \draw[lmarrow] (v1.south) -- (v2.north);
+    \draw[lmarrow] (v1.south) -- (v3.north);
+    \draw[lmarrow] (v2.south) -- (v4.north);
+    \draw[lmarrow] (v2.south) -- (v5.north);
+    \draw[lmarrow] (v3.south) -- (v6.north);
+    \draw[lmprunedarrow] (v3.south) -- (v7.north);
+    \draw[lmprunedarrow] (v4.south) -- (v8.north);
+    \draw[lmarrow] (v4.south) -- (v9.north);
+    \draw[lmmuted, dashed] (v6.south) -- (v12.north);
+    \draw[lmmuted, dashed] (v6.south) -- (v13.north);
+
+    % Legend / Summary strip (y = 0.16 .. 1.00)
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt] (0.28, 0.16) rectangle (14.92, 1.00);
+    \node[anchor=center, font=\scriptsize, text=codeink, text width=14.10cm] at (7.60, 0.58) {\centering
+        \textbf{\color{primaryblue}Blue}: partial overlap (recurse) \quad
+        \textbf{\color{codegreen!85!black}Green}: full cover (return immediately: $\min(2, 7, 1) = \mathbf{1}$)\\[2pt]
+        \textbf{\color{red!70!black}Red dashed}: disjoint (return $+\infty$) \quad
+        \textbf{\color{codegray}Gray}: skipped below full-cover hit.
+    };
+\end{tikzpicture}
+\caption{Recursive Segment Tree on $A = [5, 2, 7, 1, 8, 3]$ ($N = 6$). Notice that the deepest leaf reaches heap index $v = 13 > 2N = 12$, demonstrating why recursive trees allocate $4N$ storage.}
+\label{fig:m16_segtree_recursive}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 4 (REPAIRED --- Sec. 2.3): fig:m16_segtree_iterative
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+    % Outer container frame 0..15.2 cm (height 8.15 cm to fit wrap-split callout cleanly above tree[1])
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0, 0) rectangle (15.2, 8.15);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.35, 7.78)
+        {Iterative $2N$ Segment Tree ($N = 6$, $A = [5, 2, 7, 1, 8, 3]$, Range Min) --- Half-Open \texttt{query(1, 5)}};
+    \draw[codeframe, thin] (0.2, 7.48) -- (15.0, 7.48);
+
+    % Flat 2N array label
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegray] at (0.40, 7.16)
+        {Flat Array \texttt{tree[0..2N-1]} (Internal $1..5$ in blue; Leaves $6..11$ in white/green):};
+
+    % Wrap-split annotation pointing cleanly to tree[1] (cell 1 center x = 2.20)
+    \node[anchor=west, draw=accentamber, fill=accentamber!8, thick, rounded corners=2pt, inner sep=2.5pt, font=\tiny, text=codeink] (wrapnote) at (3.20, 6.62)
+        {\textbf{\color{accentamber}Wrap-split root:} \texttt{tree[1]} merges $[2..5] \cup [0..1]$ (out of order for non-commutative ops; \texttt{while (l < r)} stops before touching it)};
+    \draw[-{Stealth[length=4.5pt]}, thick, accentamber] (wrapnote.west) -| (2.20, 6.06);
+
+    % Flat 2N array cells: indices 0..11 across x = 0.40 .. 14.80 (12 cells * 1.20 cm)
+    \foreach \idx/\val/\fillc/\bordc/\txtc in {
+        0/{--}/codebg/codeframe/codegray,
+        1/1/accentamber!12/accentamber/accentamber,
+        2/1/primaryblue!8/primaryblue/primaryblue,
+        3/2/primaryblue!8/primaryblue/primaryblue,
+        4/1/codegreen!14/codegreen/codegreen!85!black,
+        5/3/primaryblue!8/primaryblue/primaryblue,
+        6/5/white/codeframe/codeink,
+        7/2/codegreen!14/codegreen/codegreen!85!black,
+        8/7/white/codeframe/codeink,
+        9/1/white/codeframe/codeink,
+        10/8/codegreen!14/codegreen/codegreen!85!black,
+        11/3/white/codeframe/codeink%
+    } {
+        \pgfmathsetmacro{\xL}{0.40 + \idx*1.20}
+        \pgfmathsetmacro{\xC}{\xL + 0.60}
+        \draw[\bordc, thick, fill=\fillc] (\xL, 5.38) rectangle ({\xL + 1.20}, 6.04);
+        \node[font=\small\bfseries, text=\txtc] at (\xC, 5.71) {\val};
+        \node[font=\tiny\color{codegray}] at (\xC, 5.20) {\idx};
+    }
+
+    % Braces below internal vs leaf halves
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, primaryblue, thick]
+        (1.64, 4.94) -- (7.56, 4.94) node[midway, below=4pt, font=\scriptsize\bfseries, text=primaryblue] {Internal: \texttt{tree[i] = min(tree[2i], tree[2i+1])}};
+    \draw[decorate, decoration={brace, amplitude=4pt, mirror}, accentteal, thick]
+        (7.64, 4.94) -- (14.76, 4.94) node[midway, below=4pt, font=\scriptsize\bfseries, text=accentteal] {Leaves: \texttt{tree[N + i] = A[i]} ($i = 0..5$)};
+
+    % Two step cards tracing query(1, 5) -> l = 1+6=7, r = 5+6=11 (all bullets single-line!)
+    \draw[primaryblue!45, thick, fill=primaryblue!4, rounded corners=3pt] (0.40, 1.44) rectangle (7.40, 4.04);
+    \node[anchor=north west, font=\scriptsize, text=codeink, text width=6.64cm] at (0.56, 3.88) {\raggedright
+        \textbf{\color{primaryblue}Iteration 1: \texttt{l = 7}, \texttt{r = 11}} (init $\text{res}_L{=}\infty, \text{res}_R{=}\infty$)\\[6pt]
+        $\bullet$ \texttt{l=7} odd $\Rightarrow$ \textbf{\color{codegreen!85!black}pick \texttt{tree[l++]}} (idx $7$: $2$) $\to \text{res}_L{=}2$.\\[5pt]
+        $\bullet$ \texttt{r=11} odd $\Rightarrow$ \textbf{\color{codegreen!85!black}pick \texttt{tree[--r]}} (idx $10$: $8$) $\to \text{res}_R{=}8$.\\[5pt]
+        $\bullet$ Climb one level: \texttt{l >>= 1} $\to 4$, \texttt{r >>= 1} $\to 5$.
+    };
+
+    \draw[codegreen!55, thick, fill=codegreen!5, rounded corners=3pt] (7.80, 1.44) rectangle (14.80, 4.04);
+    \node[anchor=north west, font=\scriptsize, text=codeink, text width=6.64cm] at (7.96, 3.88) {\raggedright
+        \textbf{\color{codegreen!85!black}Iteration 2: \texttt{l = 4}, \texttt{r = 5}} ($\text{tree}[4] = \min(\text{tree}[8], \text{tree}[9])$)\\[6pt]
+        $\bullet$ \texttt{l=4} even $\Rightarrow$ skip (parent covers it).\\[5pt]
+        $\bullet$ \texttt{r=5} odd $\Rightarrow$ \textbf{\color{codegreen!85!black}pick \texttt{tree[--r]}} (idx $4$: $1$) $\to \text{res}_R{=}1$.\\[5pt]
+        $\bullet$ Climb: \texttt{l=2, r=2} $\Rightarrow$ \textbf{STOP!} Return $\min(2, 1) = \mathbf{1}$.
+    };
+
+    % Arrow between Iteration 1 and Iteration 2
+    \draw[lmarrow] (7.42, 2.74) -- (7.78, 2.74);
+
+    % Bottom takeaway bar (y = 0.22 .. 1.14), text width narrowed to 13.7 cm for clean padding
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt] (0.40, 0.22) rectangle (14.80, 1.14);
+    \node[anchor=west, font=\scriptsize, text=codeink, text width=13.70cm] at (0.62, 0.68) {\raggedright
+        \textbf{\color{primaryblue}Why this is so fast:} Zero recursion, $2N$ contiguous cache-friendly memory, and \textbf{green cells} $\{7, 4, 10\}$ partition $[1, 5)$ into $\{[1],\; [2, 3],\; [4]\}$ in left-to-right order when combined as $\text{res}_L \star \text{res}_R$.
+    };
+\end{tikzpicture}
+\caption{Iterative bottom-up $2N$ Segment Tree on $N = 6$. Shifting $l, r$ by $+N$ and peeling odd boundaries inward answers any half-open query $[l, r)$ in a tight bit-shift loop without ever touching wrap-split root \texttt{tree[1]}.}
+\label{fig:m16_segtree_iterative}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 5 (NEW --- Sec. 3.3): fig:m16_segtree_walk
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+    wknode/.style={draw=codeframe, fill=codebg, thick, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize, text=codegray, minimum width=1.70cm},
+    wkpart/.style={draw=primaryblue, fill=primaryblue!9, very thick, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize, text=primaryblue, minimum width=1.70cm},
+    wkhit/.style={draw=codegreen, fill=codegreen!12, very thick, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize\bfseries, text=codegreen!85!black, minimum width=1.80cm},
+    wkprune/.style={draw=red!70!black, fill=red!70!black!6, thick, dashed, rounded corners=2.5pt, align=center, inner sep=2.5pt, font=\scriptsize, text=red!70!black, minimum width=1.70cm}
+]
+    % Outer frame 0.0 to 15.2 cm, height 7.95 cm
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0, 0) rectangle (15.2, 7.95);
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.35, 7.58)
+        {Segment Tree Walk ($N = 6$, $A = [9, 3, 2, 7, 4, 8]$, Range Max) --- \texttt{find\_first(l=1, r=5, X=6)}};
+    \draw[codeframe, thin] (0.20, 7.28) -- (15.00, 7.28);
+
+    % Level 0 (y = 6.50)
+    \node[wkpart] (w1) at (7.60, 6.50) {\textbf{v=1} $[0,5]$\\[-1pt]$\max = 9 \ge 6$};
+
+    % Level 1 (y = 5.08)
+    \node[wkpart] (w2) at (3.95, 5.08) {\textbf{v=2} $[0,2]$\\[-1pt]$\max = 9 \ge 6$};
+    \node[wkpart] (w3) at (11.25, 5.08) {\textbf{v=3} $[3,5]$\\[-1pt]$\max = 8 \ge 6$};
+
+    % Level 2 (y = 3.64)
+    \node[wkpart]  (w4) at (2.15, 3.64) {\textbf{v=4} $[0,1]$\\[-1pt]$\max = 9 \ge 6$};
+    \node[wkprune] (w5) at (5.80, 3.64) {v=5 $[2,2]$\\[-1pt]PRUNE: $2 < 6$};
+    \node[wkpart]  (w6) at (9.65, 3.64) {\textbf{v=6} $[3,4]$\\[-1pt]$\max = 7 \ge 6$};
+    \node[wknode]  (w7) at (13.35, 3.64) {v=7 $[5,5]$\\[-1pt]$8$ (skipped)};
+
+    % Level 3 (y = 2.18)
+    \node[wkprune] (w8)  at (1.20, 2.18) {v=8 $[0,0]$\\[-1pt]DISJOINT ($9$)};
+    \node[wkprune] (w9)  at (3.45, 2.18) {v=9 $[1,1]$\\[-1pt]PRUNE: $3 < 6$};
+    \node[wkhit]   (w12) at (8.55, 2.18) {v=12 $[3,3]$\\[-1pt]HIT: $7 \ge 6 \Rightarrow \mathbf{3}$};
+    \node[wknode]  (w13) at (11.15, 2.18) {v=13 $[4,4]$\\[-1pt]$4$ (skipped)};
+
+    % Edges with crisp left-before-right annotations
+    \draw[lmarrow] (w1.south) -- (w2.north) node[midway, above left=0pt, font=\tiny\bfseries, text=primaryblue] {1. left first};
+    \draw[lmarrow] (w1.south) -- (w3.north) node[midway, above right=0pt, font=\tiny\bfseries, text=primaryblue] {2. then right};
+    \draw[lmarrow] (w2.south) -- (w4.north);
+    \draw[lmprunedarrow] (w2.south) -- (w5.north);
+    \draw[lmarrow] (w3.south) -- (w6.north) node[midway, left=2pt, font=\tiny\bfseries, text=primaryblue] {left first};
+    \draw[lmmuted, dashed] (w3.south) -- (w7.north);
+    \draw[lmprunedarrow] (w4.south) -- (w8.north);
+    \draw[lmprunedarrow] (w4.south) -- (w9.north);
+    \draw[lmarrow, codegreen, very thick] (w6.south) -- (w12.north) node[midway, left=2pt, font=\tiny\bfseries, text=codegreen!85!black] {left first};
+    \draw[lmmuted, dashed] (w6.south) -- (w13.north);
+
+    % Bottom Legend / Summary Strip (y = 0.20 .. 1.24, height 1.04 cm)
+    \draw[codeframe, thick, fill=codebg, rounded corners=2pt] (0.28, 0.20) rectangle (14.92, 1.24);
+    \node[anchor=center, font=\scriptsize, text=codeink, text width=14.25cm] at (7.60, 0.72) {\centering
+        \textbf{\color{red!70!black}Red dashed (pruned):} $[0,0]$ disjoint ($0{<}l{=}1$) despite $A[0]{=}9$; $[1,1]$ ($3{<}6$) \& $[2,2]$ ($2{<}6$) fail $\max{<}6$ (pruning $[1,2]$).\\[4pt]
+        \textbf{\color{codegreen!85!black}Green (HIT):} Left-first descent $v{=}3 \to v{=}6 \to v{=}12$ returns \textbf{index $3$} ($A[3]{=}7 \ge 6$) and \textbf{\color{codegray}skips} $v{=}13, 7$ in $O(\log N)$ time.
+    };
+\end{tikzpicture}
+\caption{Recursive $O(\log N)$ Segment Tree Walk on $A = [9, 3, 2, 7, 4, 8]$ finding the leftmost index $i \in [1, 5]$ with $A[i] \ge 6$. Left-before-right recursion with two early guards (disjoint interval or $\text{tree}[v] < X$) descends directly to leaf $v = 12$ (index $3$).}
+\label{fig:m16_segtree_walk}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 6 (NEW --- Sec. 3.4): fig:m16_max_subarray_merge
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+    % Outer container frame: 0.0 to 15.2 cm, height 7.90 cm
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0, 0) rectangle (15.2, 7.90);
+
+    % Header strip
+    \node[anchor=west, font=\small\bfseries, text=primaryblue] at (0.35, 7.53)
+        {Seam Closure: Merging $4$-Tuple Nodes for Maximum Subarray Sum ($L = [2, -1] \;\star\; R = [3, -4]$)};
+    \draw[codeframe, thin] (0.20, 7.23) -- (15.00, 7.23);
+
+    % Child headers and 4-tuple summaries (y = 6.21 .. 7.01)
+    \draw[primaryblue!40, thick, fill=primaryblue!5, rounded corners=2.5pt] (1.35, 6.21) rectangle (7.25, 7.01);
+    \node[align=center, font=\scriptsize, text=codeink] at (4.30, 6.61) {
+        \textbf{\color{primaryblue}Left Child $L = [2, -1]$}\\[1pt]
+        $(\text{tot}, \text{pref}, \text{suff}, \text{best}) = (\mathbf{1},\; \mathbf{2},\; \mathbf{1},\; \mathbf{2})$
+    };
+
+    \draw[primaryblue!40, thick, fill=primaryblue!5, rounded corners=2.5pt] (7.95, 6.21) rectangle (13.85, 7.01);
+    \node[align=center, font=\scriptsize, text=codeink] at (10.90, 6.61) {
+        \textbf{\color{primaryblue}Right Child $R = [3, -4]$}\\[1pt]
+        $(\text{tot}, \text{pref}, \text{suff}, \text{best}) = (\mathbf{-1},\; \mathbf{3},\; \mathbf{-1},\; \mathbf{3})$
+    };
+
+    % Array cells spanning x = 1.90 .. 7.30 (L) and 7.90 .. 13.30 (R), each cell 2.70 cm wide
+    \draw[accentteal, very thick, fill=accentteal!10] (1.90, 5.21) rectangle (4.60, 5.91);
+    \node[font=\normalsize\bfseries, text=codeink] at (3.25, 5.56) {$2$};
+    \node[font=\tiny\color{codegray}] at (3.25, 6.05) {$L[0]$};
+
+    \draw[accentteal, very thick, fill=accentteal!10] (4.60, 5.21) rectangle (7.30, 5.91);
+    \node[font=\normalsize\bfseries, text=codeink] at (5.95, 5.56) {$-1$};
+    \node[font=\tiny\color{codegray}] at (5.95, 6.05) {$L[1]$};
+
+    \draw[accentteal, very thick, fill=accentteal!10] (7.90, 5.21) rectangle (10.60, 5.91);
+    \node[font=\normalsize\bfseries, text=codeink] at (9.25, 5.56) {$3$};
+    \node[font=\tiny\color{codegray}] at (9.25, 6.05) {$R[0]$};
+
+    \draw[codeframe, thick, fill=codebg] (10.60, 5.21) rectangle (13.30, 5.91);
+    \node[font=\normalsize\bfseries, text=codegray] at (11.95, 5.56) {$-4$};
+    \node[font=\tiny\color{codegray}] at (11.95, 6.05) {$R[1]$};
+
+    % Vertical dashed amber Seam L | R line at x = 7.60
+    \draw[accentamber, very thick, dashed] (7.60, 3.22) -- (7.60, 7.07);
+    \node[draw=accentamber, fill=accentamber!12, thick, rounded corners=2pt, inner sep=2pt, font=\tiny\bfseries, text=accentamber] at (7.60, 5.56) {SEAM};
+
+    % Horizontal braces for L.suff and R.pref meeting at the seam
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, accentteal, very thick]
+        (1.94, 5.05) -- (7.26, 5.05)
+        node[midway, below=5pt, font=\scriptsize\bfseries, text=accentteal] {$L.\text{suff} = 1\;\;([2, -1])$};
+
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, accentteal, very thick]
+        (7.94, 5.05) -- (10.56, 5.05)
+        node[midway, below=5pt, font=\scriptsize\bfseries, text=accentteal] {$R.\text{pref} = 3\;\;([3])$};
+
+    % Crossing candidate brace spanning [2, -1, 3] right across the seam
+    \draw[decorate, decoration={brace, amplitude=6pt, mirror}, codegreen, very thick]
+        (1.94, 4.17) -- (10.56, 4.17)
+        node[midway, below=6pt, font=\scriptsize\bfseries, text=codegreen!85!black, fill=codegreen!8, draw=codegreen, rounded corners=2pt, inner sep=3pt]
+        {Crossing Seam Candidate: $L.\text{suff} + R.\text{pref} = 1 + 3 = \mathbf{4}$ \quad (subarray $[2, -1, 3]$)};
+
+    % Bottom Merged Parent 4-Tuple Card (y = 0.22 .. 3.04)
+    \draw[codegreen, very thick, fill=codegreen!4, rounded corners=3pt] (0.35, 0.22) rectangle (14.85, 3.04);
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen!85!black] at (0.58, 2.74)
+        {Merged Parent $P = L \star R$ on $[2, -1, 3, -4]$ --- All $4$ Closure Rules:};
+    \node[anchor=east, draw=codegreen, fill=codegreen!14, thick, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=codegreen!85!black] at (14.62, 2.74)
+        {Resulting $4$-Tuple: $(0,\; 4,\; 0,\; 4)$};
+    \draw[codegreen!40, thin] (0.50, 2.46) -- (14.70, 2.46);
+
+    % Left column of equations (single line each, raggedright)
+    \node[anchor=north west, font=\scriptsize, text=codeink, text width=6.42cm] at (0.50, 2.30) {\raggedright
+        $\bullet\; P.\text{tot} = L.\text{tot} + R.\text{tot} = 1 + (-1) = \mathbf{0}$\\[7pt]
+        $\bullet\; P.\text{pref} = \max(L.\text{pref}, L.\text{tot}{+}R.\text{pref}) = \max(2, 4) = \mathbf{4}$
+    };
+
+    % Right column of equations (single line each, raggedright)
+    \node[anchor=north west, font=\scriptsize, text=codeink, text width=7.70cm] at (7.02, 2.30) {\raggedright
+        $\bullet\; P.\text{suff} = \max(R.\text{suff}, L.\text{suff}{+}R.\text{tot}) = \max(-1, 0) = \mathbf{0}$\\[7pt]
+        $\bullet\; P.\text{best} = \max(L.\text{best}, R.\text{best}, L.\text{suff}{+}R.\text{pref}) = \max(2,3,4) = \mathbf{4}$
+    };
+
+    % Full-width bottom closure takeaway note inside green card (single clean line)
+    \draw[codegreen!30, thin] (0.50, 0.90) -- (14.70, 0.90);
+    \node[anchor=center, font=\scriptsize, text=codegray, text width=14.10cm] at (7.60, 0.56) {\centering
+        \textbf{\color{accentteal}Why $4$ fields are closed:} crossing $\text{best}$ uses $L.\text{suff}{+}R.\text{pref}$; extending $\text{pref}$ or $\text{suff}$ across the seam uses $L.\text{tot}, R.\text{tot}$.
+    };
+\end{tikzpicture}
+\caption{Visualizing Seam Closure for Maximum Subarray Sum. Storing the $4$-tuple $(\text{tot}, \text{pref}, \text{suff}, \text{best})$ lets any two adjacent intervals $L$ and $R$ merge in $O(1)$ time by gluing $L.\text{suff}$ and $R.\text{pref}$ across the seam $L \mid R$.}
+\label{fig:m16_max_subarray_merge}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 7 (REPAIRED --- Sec. 3.5): fig:m16_lazy_propagation
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm,
+    lnode/.style={draw=codeframe, fill=codebg, thick, rounded corners=2pt, align=center, inner sep=1.8pt, font=\tiny, minimum width=1.45cm},
+    lstale/.style={draw=codeframe, fill=white, thick, dashed, rounded corners=2pt, align=center, inner sep=1.8pt, font=\tiny, text=codegray, minimum width=1.45cm},
+    ltag/.style={draw=accentamber, fill=accentamber!12, very thick, rounded corners=2pt, align=center, inner sep=1.8pt, font=\tiny\bfseries, text=accentamber, minimum width=1.52cm},
+    lhit/.style={draw=codegreen, fill=codegreen!12, very thick, rounded corners=2pt, align=center, inner sep=1.8pt, font=\tiny\bfseries, text=codegreen!85!black, minimum width=1.45cm},
+    lpush/.style={draw=primaryblue, fill=primaryblue!8, very thick, rounded corners=2pt, align=center, inner sep=1.8pt, font=\tiny\bfseries, text=primaryblue, minimum width=1.45cm}
+]
+    % Left Panel: Stage A (x = 0.0 .. 7.45, height 7.40 cm for +0.16 cm vertical breathing room)
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (0.0, 0.0) rectangle (7.45, 7.40);
+    \node[anchor=west, font=\scriptsize\bfseries, text=accentamber] at (0.25, 7.06)
+        {Stage A: \texttt{range\_add([0, 4], +3)} (Stop \& Tag)};
+    \draw[codeframe, thin] (0.15, 6.78) -- (7.30, 6.78);
+
+    % Left Tree coords (center 3.72)
+    \node[lpush]  (a1) at (3.72, 6.14) {v=1 $[0,5]$\\[-1pt]sum=32};
+    \node[ltag]   (a2) at (1.92, 4.88) {v=2 $[0,2]$\\[-1pt]sum=16, \textbf{lz=+3}};
+    \node[lpush]  (a3) at (5.52, 4.88) {v=3 $[3,5]$\\[-1pt]sum=16};
+    \node[lstale] (a4) at (1.05, 3.48) {v=4 $[0,1]$\\[-1pt]sum=3 (stale)};
+    \node[lstale] (a5) at (2.82, 3.48) {v=5 $[2,2]$\\[-1pt]sum=4 (stale)};
+    \node[ltag]   (a6) at (4.70, 3.48) {v=6 $[3,4]$\\[-1pt]sum=14, \textbf{lz=+3}};
+    \node[lnode]  (a7) at (6.52, 3.48) {v=7 $[5,5]$\\[-1pt]sum=2};
+    \node[lstale] (a12) at (3.85, 2.12) {v=12 $[3,3]$\\[-1pt]sum=3 (stale)};
+    \node[lstale] (a13) at (5.58, 2.12) {v=13 $[4,4]$\\[-1pt]sum=5 (stale)};
+
+    \draw[lmarrow] (a1.south) -- (a2.north);
+    \draw[lmarrow] (a1.south) -- (a3.north);
+    \draw[lmmuted, dashed] (a2.south) -- (a4.north);
+    \draw[lmmuted, dashed] (a2.south) -- (a5.north);
+    \draw[lmarrow] (a3.south) -- (a6.north);
+    \draw[lmmuted] (a3.south) -- (a7.north);
+    \draw[lmmuted, dashed] (a6.south) -- (a12.north);
+    \draw[lmmuted, dashed] (a6.south) -- (a13.north);
+
+    % Stage A amber summary box (text width narrowed to 6.60 cm + vertical breathing room)
+    \draw[accentamber!45, thick, fill=accentamber!6, rounded corners=2pt] (0.22, 0.20) rectangle (7.23, 1.38);
+    \node[anchor=west, font=\tiny, text=codeink, text width=6.60cm] at (0.38, 0.79) {\raggedright
+        \textbf{\color{accentamber}Deferred stop:} $v=2$ adds $3 \times 3 = +9$ ($7 \to 16$) and tags \texttt{lz=+3}; $v=6$ adds $3 \times 2 = +6$ ($8 \to 14$) and tags \texttt{lz=+3}. Dashed children stay untouched until needed.
+    };
+
+    % Right Panel: Stage B (x = 7.75 .. 15.20)
+    \draw[codeframe, thick, rounded corners=4pt, fill=white] (7.75, 0.0) rectangle (15.20, 7.40);
+    \node[anchor=west, font=\scriptsize\bfseries, text=codegreen!85!black] at (8.00, 7.06)
+        {Stage B: \texttt{query([2, 3])} Triggers \texttt{push} $\to$ 13};
+    \draw[codeframe, thin] (7.90, 6.78) -- (15.05, 6.78);
+
+    % Right Tree coords (center 11.47)
+    \node[lpush]  (b1) at (11.47, 6.14) {v=1 $[0,5]$\\[-1pt]sum=32};
+    \node[lpush]  (b2) at (9.67, 4.88) {v=2 $[0,2]$\\[-1pt]sum=16, lz=0};
+    \node[lpush]  (b3) at (13.27, 4.88) {v=3 $[3,5]$\\[-1pt]sum=16};
+    \node[ltag]   (b4) at (8.75, 3.48) {v=4 $[0,1]$\\[-1pt]sum=9, \textbf{lz=+3}};
+    \node[lhit]   (b5) at (10.55, 3.48) {v=5 $[2,2]$\\[-1pt]HIT: \textbf{7}};
+    \node[lpush]  (b6) at (12.45, 3.48) {v=6 $[3,4]$\\[-1pt]sum=14, lz=0};
+    \node[lnode]  (b7) at (14.27, 3.48) {v=7 $[5,5]$\\[-1pt]sum=2};
+    \node[lhit]   (b12) at (11.60, 2.12) {v=12 $[3,3]$\\[-1pt]HIT: \textbf{6}};
+    \node[lnode]  (b13) at (13.35, 2.12) {v=13 $[4,4]$\\[-1pt]sum=8};
+
+    \draw[lmarrow] (b1.south) -- (b2.north);
+    \draw[lmarrow] (b1.south) -- (b3.north);
+    \draw[lmarrow, accentamber, very thick] (b2.south) -- (b4.north) node[midway, left=1pt, font=\tiny\bfseries, text=accentamber] {push};
+    \draw[lmarrow, accentamber, very thick] (b2.south) -- (b5.north);
+    \draw[lmarrow] (b3.south) -- (b6.north);
+    \draw[lmmuted] (b3.south) -- (b7.north);
+    \draw[lmarrow, accentamber, very thick] (b6.south) -- (b12.north) node[midway, left=1pt, font=\tiny\bfseries, text=accentamber] {push};
+    \draw[lmarrow, accentamber, very thick] (b6.south) -- (b13.north);
+
+    % Stage B green summary box (text width matched at 6.60 cm + vertical breathing room)
+    \draw[codegreen!50, thick, fill=codegreen!6, rounded corners=2pt] (7.97, 0.20) rectangle (14.98, 1.38);
+    \node[anchor=west, font=\tiny, text=codeink, text width=6.60cm] at (8.13, 0.79) {\raggedright
+        \textbf{\color{codegreen!85!black}Pay on descent:} Both $v=2$ and $v=6$ push $+3$ down and reset \texttt{lz=0}. Notice $v=4$ absorbs \texttt{lz=+3} without touching $[0,0]$ or $[1,1]$; leaves $v=5, 12$ return $7 + 6 = \mathbf{13}$.
+    };
+\end{tikzpicture}
+\caption{Lazy Propagation on $A = [2, 1, 4, 3, 5, 2]$ ($N = 6$). Leaves never need lazy tags because they have no children.}
+\label{fig:m16_lazy_propagation}
+\end{figure}
