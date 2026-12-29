@@ -708,6 +708,13 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"heaviest / narrowest edge on static tree path u..v (Q queries)"` $\to$ Binary Lifting Path Aggregates (parallel associative + commutative `agg[v][k]` jump table alongside `up[v][k]`, $\Theta(N \log N)$ build / $O(\log N)$ query, `\modlink{m15}{Mod.~15}`).
   - `"minimize max distance to any node / all node eccentricities"` $\to$ Tree Centers (onion-peeling leaf trim to $1$--$2$ centers) / 3-BFS Eccentricities from diameter endpoints ($w \ge 0$, $\Theta(N)$, `\modlink{m15}{Mod.~15}`).
   - `"dynamic root-to-node path sum on a tree"` $\to$ Length-$2N$ Entry/Exit Euler Tour (`+w` on entry, `-w` on exit + Fenwick BIT, $O(\log N)$, `\modlink{m15}{Mod.~15}` + `\modlink{m16}{Mod.~16}`).
+- *(From E4.4 `16.fenwick_and_segment_trees.tex`):* Add symptom rows & False-Friends refinements routing to `\modlink{m16}{Mod.~16}`:
+  - `"leftmost index in [l, r] with A[i] >= X"` / `"bin packing with live updates"` $\to$ Recursive Segment Tree Walk (`find_first`, $O(\log N)$ pruned left-first descent, `\modlink{m16}{Mod.~16}`).
+  - `"count distinct elements in Q static ranges [l, r] (offline)"` $\to$ Coordinate Compression + Offline Sweep-Line BIT (`last_pos` toggle sorted by $r$, $O((N+Q)\log N)$, `\modlink{m16}{Mod.~16}`).
+  - `"interleaved range multiply, range add, and range assign mod M"` $\to$ Affine Lazy Segment Tree ($4N$, unified tag $(a, b)$ with identity $(1, 0)$, $O(\log N)$, `\modlink{m16}{Mod.~16}`).
+  - `"strictly online point updates and range sums over [0, 10^9]"` $\to$ Implicit (Dynamic) Vector-Pool Segment Tree ($O(Q \log U)$ time/memory, `\modlink{m16}{Mod.~16}`).
+  - `"live 2D grid point additions + subrectangle sum queries"` $\to$ 2D Fenwick Tree (`Fenwick2D`, $O(\log R \log C)$ + 4-term inclusion-exclusion, `\modlink{m16}{Mod.~16}`).
+  - False-Friends Refinements: clarify (a) zero updates alone does NOT imply Prefix Sums (static non-invertible $\min/\max/\gcd$ need static SegTree/Sparse Table; static distinct-range queries need Offline Sweep + BIT) and (b) dynamic Fenwick Trees require a **commutative (Abelian) group** (non-commutative invertible $GL_2(\mathbb{R})$ matrices require a Segment Tree).
 
 ---
 
