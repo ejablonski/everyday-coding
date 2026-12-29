@@ -1527,7 +1527,7 @@ Figure~\ref{fig:m16_lazy_propagation} traces $A = [2, 1, 4, 3, 5, 2]$ across two
 
 \breaksbeat \textbf{Range-Add + Range-GCD fails Distributivity!} Both $[3, 5]$ and $[2, 5]$ have $\gcd = 1$. Add $+1$ to every element: $[3, 5] \to [4, 6]$ has $\gcd = \mathbf{2}$, while $[2, 5] \to [3, 6]$ has $\gcd = \mathbf{3}$! Knowing only the old $\gcd = 1$ and $\delta = +1$ cannot determine the new $\gcd$. (To support Range-Add + Range-GCD, practitioners combine a Difference BIT with a Segment Tree storing $\gcd$ of adjacent differences, since $\gcd(a_l, a_{l+1}, \dots, a_r) = \gcd(a_l, a_{l+1}-a_l, \dots, a_r-a_{r-1})$!)
 
-\textbf{When Two Post-it Notes Collide: Range-Assign Sentinel Trap \& Affine Tags.} Before mixing tags, guard against the #1 bug in Lazy Range Assignment:
+\textbf{When Two Post-it Notes Collide: Range-Assign Sentinel Trap \& Affine Tags.} Before mixing tags, guard against the \#1 bug in Lazy Range Assignment:
 
 \begin{watchoutbox}[Watch Out --- Why \texttt{if (lazy[v] != 0)} Silently Breaks Range Assignment!]
 For range addition, $0$ is the do-nothing update ($x + 0 = x$). For \textbf{range assignment} (\texttt{set A[l..r] = val}), however, \texttt{val = 0} is a \textbf{real, destructive overwrite}!
