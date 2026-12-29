@@ -897,17 +897,19 @@ Recursive Segment Trees allocate $4N$ memory and pay recursive call-frame overhe
 
 Instead of dropping straight onto a tricky non-power-of-$2$ array, build the intuition on a clean power-of-$2$ tree ($N = 8$) first. Pack all $8$ leaves contiguously in the second half of a $16$-slot array at $\text{tree}[8..15]$ ($\text{tree}[N + i] = A[i]$), and compute internal parents bottom-up from $i = N - 1$ down to $1$:
 $$\text{tree}[i] = \text{tree}[2i] \star \text{tree}[2i + 1].$$
+A bottom-up \textbf{point update} \texttt{set(idx0, val)} is just as compact: overwrite leaf $\text{tree}[N + \text{idx0}] = \text{val}$, then climb ancestors via \texttt{i >>= 1} down to $1$, recomputing $\text{tree}[i] = \text{tree}[2i] \star \text{tree}[2i + 1]$ in $\lfloor \log_2 N \rfloor$ steps on power-of-$2$ trees (at most $\lceil \log_2 N \rceil$ for arbitrary $N$). Always combining left child $2i$ before right child $2i + 1$ preserves exact non-commutative order (Example~4.4, Listing~\ref{lst:m16_iter_segtree}).
+
 Now trace a \textbf{half-open} query $[l, r)$ by shifting both pointers straight down into the leaf row ($l \mathrel{+}= N$, $r \mathrel{+}= N$). Remember our heap-indexing rule: every \textbf{even} index $2p$ is a left child, and every \textbf{odd} index $2p + 1$ is a right child.
 
 Look at the left boundary $l$:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item If $l$ is \textbf{even} (a left child), its right twin $l + 1$ also sits inside $[l, r)$ (unless $l + 1 = r$, which the right boundary handles). Do \emph{nothing} yet --- let their parent $l / 2$ scoop up both twins at once one level higher!
-    \item If $l$ is \textbf{odd} (a right child), its left twin $l - 1$ lies \emph{outside} $[l, r)$, so their parent is tainted! Grab $\text{tree}[l]$ right now into $\text{res}_L = \text{res}_L \star \text{tree}[l\text{++}]$ and step right onto the next clean pair.
+    \item If $l$ is \textbf{odd} (a right child), its left twin $l - 1$ lies \emph{outside} $[l, r)$, so their parent is tainted! Grab $\text{tree}[l]$ right now into $\text{res}_L = \text{res}_L \star \texttt{tree[l++]}$ and step right onto the next clean pair.
 \end{itemize}
 Now mirror that exact thought on the \textbf{exclusive} right boundary $r$ (remember, the last \emph{included} node is $r - 1$):
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item If $r$ is \textbf{even}, then $r - 1$ is an odd right child whose left twin $r - 2$ is also inside $[l, r)$. Wait for their parent!
-    \item If $r$ is \textbf{odd}, then $r - 1$ is an even left child whose right twin $r$ lies \emph{outside} $[l, r)$ --- the parent is tainted! Step back with \texttt{--r} and prepend $\text{tree}[r]$ onto $\text{res}_R = \text{tree}[\text{--}r] \star \text{res}_R$.
+    \item If $r$ is \textbf{odd}, then $r - 1$ is an even left child whose right twin $r$ lies \emph{outside} $[l, r)$ --- the parent is tainted! Step back with \texttt{--r} and prepend $\text{tree}[r]$ onto $\text{res}_R = \texttt{tree[--r]} \star \text{res}_R$.
 \end{itemize}
 After peeling any odd boundaries, both $l$ and $r$ are even. Divide both by $2$ (\texttt{l >>= 1; r >>= 1;}) to climb one level, and repeat while $l < r$!
 
@@ -1006,6 +1008,7 @@ Figure~\ref{fig:m16_segtree_iterative} walks through \texttt{query(1, 5)} on $N 
 \label{fig:m16_segtree_iterative}
 \end{figure}
 
+\Needspace*{12\baselineskip}
 That wrap-split quirk plus the two-sided peeling loop give rise to two classic non-commutative pitfalls worth locking in right now:
 
 \begin{watchoutbox}[Watch Out --- Two Accumulators and Never Peek Directly at \texttt{tree[1]}!]
@@ -1109,9 +1112,11 @@ What if your array starts with non-zero initial values instead of zeros? You do 
 Notice that $B_2$ multiplies every difference $D[i]$ by index $(i - 1)$, and \texttt{prefix\_sum} multiplies $\operatorname{prefix}_{B_1}(p)$ by $p$. Even when every individual value stays safely below $10^{13}$ (far under \texttt{int64\_t}'s limit of $9.22 \times 10^{18}$), an array of length $N = 10^6$ amplifies $B_2$ entries to $\sim 10^{19}$ --- triggering silent signed overflow UB! Whenever $N \cdot \max|A|$ can approach $9 \times 10^{18}$, switch the internal $B_1, B_2$ accumulators (or use \texttt{\_\_int128} on 64-bit compilers) to prevent overflow.
 \end{watchoutbox}
 
-\textbf{Pattern 3 --- 2D Fenwick Tree ($O(\log R \log C)$ Grid Queries).} Because Fenwick updates and prefix queries are just tiny \texttt{for} loops, extending a BIT to an $R \times C$ grid requires literally nesting one \texttt{lowbit} loop inside another! Updating cell $(r, c)$ climbs both \texttt{r += lowbit(r)} and \texttt{c += lowbit(c)} in $O(\log R \log C)$ time, and querying any subrectangle $[r_1, r_2] \times [c_1, c_2]$ applies the exact four-term inclusion-exclusion formula from \modlink{m04}{Module~04}:
+\textbf{Pattern 3 --- 2D Fenwick Tree ($O(\log R \log C)$ Grid Queries).} Extending a Fenwick Tree to an $R \times C$ grid literally nests one \texttt{lowbit} loop inside another. Geometrically, each bucket $\text{bit}[r][c]$ stores the sum of the $\operatorname{lowbit}(r) \times \operatorname{lowbit}(c)$ sub-rectangle ending at bottom-right cell $(r, c)$ --- rows $[r - \operatorname{lowbit}(r) + 1,\, r]$ by columns $[c - \operatorname{lowbit}(c) + 1,\, c]$. On a $4 \times 4$ grid, \texttt{add(2, 2, }$+\delta$\texttt{)} climbs rows $r \in \{2, 4\}$ and columns $c \in \{2, 4\}$, updating the $2 \times 2 = 4$ enclosing buckets $\{(2, 2), (2, 4), (4, 2), (4, 4)\}$ in $O(\log R \log C)$ time.
+
+The matching nested \texttt{r -= lowbit(r)} and \texttt{c -= lowbit(c)} loops read any origin-anchored prefix sum $P(r, c)$ in $O(\log R \log C)$ time, and any sub-rectangle $[r_1, r_2] \times [c_1, c_2]$ follows from the four-term inclusion-exclusion rule (\modlink{m04}{Module~04}):
 $$\text{rect}(r_1, c_1, r_2, c_2) = P(r_2, c_2) - P(r_1 - 1, c_2) - P(r_2, c_1 - 1) + P(r_1 - 1, c_1 - 1).$$
-Memory is $O(RC)$, making \texttt{Fenwick2D} (Listing~\ref{lst:m16_fenwick}) ideal for live 2D point-add / rectangle-sum grids up to roughly $4{,}000 \times 4{,}000$.
+Because the table stores $O(RC)$ $64$-bit integers, a $4{,}000 \times 4{,}000$ grid uses $16 \times 10^6 \times 8\text{ B} \approx 128\text{ MB}$ --- making \texttt{Fenwick2D} (Listing~\ref{lst:m16_fenwick}) fast and compact up to roughly $4{,}000 \times 4{,}000$, beyond which dense 2D tables outgrow memory.
 
 \begin{tryitbox}{Trace}{Difference BIT and Two-BIT Boundary Check}{ex6}
 Start with a $1$-based array of six zeros ($N = 6$). Apply \texttt{range\_add(1, 4, +2)} followed by \texttt{range\_add(3, 6, +5)}:
@@ -1273,9 +1278,9 @@ Figure~\ref{fig:m16_segtree_walk} traces \texttt{find\_first(l=1, r=5, X=6)} on 
 \label{fig:m16_segtree_walk}
 \end{figure}
 
-\textbf{Why does \texttt{find\_first} ALWAYS visit $O(\log N)$ nodes?} Look at the standard Segment Tree decomposition of $[l, r]$: it splits $[l, r]$ into at most $2\lceil \log_2 N \rceil$ full-cover canonical nodes visited strictly left to right (reaching them touches at most $4\lceil \log_2 N \rceil$ partial-overlap ancestors). Every canonical node whose $\max < X$ returns immediately in $O(1)$ without descending inside it!
+\textbf{Why does \texttt{find\_first} ALWAYS visit $O(\log N)$ nodes?} Look at the standard Segment Tree decomposition of $[l, r]$ from Section~2.2: it splits $[l, r]$ into at most $2\lceil \log_2 N \rceil$ full-cover canonical nodes visited strictly left to right, touching fewer than $4\lceil \log_2 N \rceil$ standard query nodes in total (at most $2$ partial-overlap ancestors per depth). Every canonical node whose $\max < X$ returns immediately in $O(1)$ without descending inside it!
 
-The \emph{very first} canonical node with $\max \ge X$ is guaranteed to contain a qualifying leaf inside $[l, r]$. Once the walk steps inside that winning canonical node, every single level below it has at least one child with $\max \ge X$, so the walk dives down a \textbf{single} root-to-leaf path with zero backtracking (at most $\lceil \log_2 N \rceil$ extra nodes) and immediately unwinds the entire recursion! Total work: $O(\log N)$!
+The \emph{very first} canonical node with $\max \ge X$ is guaranteed to contain a qualifying leaf inside $[l, r]$. Once \texttt{walk\_first} steps inside that single winning canonical node, every level below it has at least one child with $\max \ge X$: testing left child $2v$ first (which returns in $O(1)$ if $\text{tree}[2v] < X$) before stepping into $2v + 1$ visits at most $2$ extra nodes per level ($1$ pruned left sibling plus $1$ continuing child, with zero deep backtracking) --- at most $2\lceil \log_2 N \rceil$ extra nodes before unwinding the entire recursion! Total work stays strictly $O(\log N)$.
 
 \begin{tryitbox}{Trace}{Binary Lifting and Segment Tree Walk}{ex8}
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
@@ -1527,6 +1532,7 @@ Figure~\ref{fig:m16_lazy_propagation} traces $A = [2, 1, 4, 3, 5, 2]$ across two
 
 \breaksbeat \textbf{Range-Add + Range-GCD fails Distributivity!} Both $[3, 5]$ and $[2, 5]$ have $\gcd = 1$. Add $+1$ to every element: $[3, 5] \to [4, 6]$ has $\gcd = \mathbf{2}$, while $[2, 5] \to [3, 6]$ has $\gcd = \mathbf{3}$! Knowing only the old $\gcd = 1$ and $\delta = +1$ cannot determine the new $\gcd$. (To support Range-Add + Range-GCD, practitioners combine a Difference BIT with a Segment Tree storing $\gcd$ of adjacent differences, since $\gcd(a_l, a_{l+1}, \dots, a_r) = \gcd(a_l, a_{l+1}-a_l, \dots, a_r-a_{r-1})$!)
 
+\Needspace*{11\baselineskip}
 \textbf{When Two Post-it Notes Collide: Range-Assign Sentinel Trap \& Affine Tags.} Before mixing tags, guard against the \#1 bug in Lazy Range Assignment:
 
 \begin{watchoutbox}[Watch Out --- Why \texttt{if (lazy[v] != 0)} Silently Breaks Range Assignment!]
@@ -1553,11 +1559,11 @@ Even better: \textbf{one single affine tag $(a, b)$} representing $x \mapsto (a 
 \end{itemize}
 \examplebeat Check on segment $[2, 5]$ (length $L = 2$, sum $7$): first apply $(a_1, b_1) = (2, 3) \to [7, 13]$ (new sum $2 \cdot 7 + 3 \cdot 2 = 20$); then apply $(a_2, b_2) = (5, 1) \to [36, 66]$ (new sum $5 \cdot 20 + 1 \cdot 2 = \mathbf{102}$). Now test the composed tag $(5 \cdot 2,\; 5 \cdot 3 + 1) = (10, 16)$ directly on original sum $7$: $10 \cdot 7 + 16 \cdot 2 = 70 + 32 = \mathbf{102}$ --- exact match! (Note: affine tags also work on Range-Min via $\min(ax + b) = a \cdot \min(x) + b$ \textbf{only when $a \ge 0$}; a negative multiplier $a < 0$ reverses inequalities and flips the minimum into the maximum!)
 
-\textbf{Dynamic (Implicit / Sparse) Segment Trees for Strictly Online $10^9$ Coordinates.} Coordinate compression (Section~3.2) shrinks $[0, 10^9]$ down to $N$ slots when you know all coordinates offline. What if updates and queries arrive strictly \textbf{online} (each query depends on the previous answer, so you cannot sort coordinates upfront)?
+\textbf{Dynamic (Implicit / Sparse) Segment Trees for Strictly Online $10^9$ Coordinates.} Coordinate compression (Section~3.2) shrinks $[0, 10^9]$ down to $N$ slots when you know all coordinates offline, but fails when updates and queries arrive strictly \textbf{online}. Nor can you keep our usual $2v$ / $2v + 1$ heap array: indexing $[0, 10^9]$ directly demands $4 \times 10^9 \times 8\text{ B} \approx 32\text{ GB}$ of RAM before a single update runs! Instead, store nodes in a flat \texttt{std::vector<Node>} pool with explicit \texttt{left}/\texttt{right} child indices, reserving index $0$ as a zero-sum null sentinel and index $1$ as the root covering $[0, U]$ (Listing~\ref{lst:m16_implicit_segtree}).
 
-Start with \emph{only} a single root node covering $[0, U]$ (e.g.\ $U = 10^9$) and create left or right child nodes \textbf{on demand} only when \texttt{point\_add} descends into them. Each update creates at most $\lceil \log_2 U \rceil + 1 \approx 31$ nodes, so $Q$ updates take $O(Q \log U)$ time and memory, while \texttt{range\_sum} allocates \textbf{zero} nodes (absent arms return identity $0$). Rather than slow raw \texttt{new}/\texttt{delete} pointers, store nodes in a flat \texttt{std::vector<Node>} pool where index $0$ is an all-zero null sentinel and index $1$ is the root (Listing~\ref{lst:m16_implicit_segtree})!
+\examplebeat Watch \texttt{point\_add(6, +5)} on $[0, 7]$: starting from root $1\,[0, 7]$, the descent allocates children strictly along one path --- $[0, 7] \to [4, 7] \to [6, 7] \to [6, 6]$ --- creating only \textbf{4 tree nodes} (pool size $5$ including sentinel $0$) and pulling sum $5$ back to the root. Next call \texttt{range\_sum(0, 5)}: the query hits sentinel $0$ on both $[0, 3]$ and $[4, 5]$ (and stops as disjoint on $[6, 7]$), returning $0$ with \textbf{zero new allocations}! In general, each update allocates at most $\lceil \log_2(U + 1) \rceil \approx 30$ new children, keeping $Q$ online operations within $O(Q \log U)$ time and memory.
 
-\textbf{The Master-Key Bridge to Rooted Trees (\modlink{m15}{Module~15}).} Recall from \modlink{m15}{Module~15} that an entry-only \textbf{Euler Tour} assigns every node $u$ in a rooted tree $1$-based entry/exit timestamps $[\text{tin}[u], \text{tout}[u]]$ so that $u$'s entire subtree becomes a single contiguous array slice! That two-line flattening immediately hands \emph{every} Fenwick Tree, Two-BIT, and Lazy Segment Tree in this chapter over to live rooted-tree subtree updates and subtree queries (walked end-to-end in Example~4.6). And if a problem asks for dynamic \textbf{root-to-node path sums} instead of subtrees, see \modlink{m15}{Module~15}'s Length-$2N$ Euler Tour: placing $+W[u]$ at $\text{tin}[u]$ and $-W[u]$ at $\text{tout}[u] + 1$ makes every off-path subtree cancel cleanly inside a single BIT prefix sum!
+\textbf{The Master-Key Bridge to Rooted Trees (\modlink{m15}{Module~15}).} Recall from \modlink{m15}{Module~15} that an entry-only \textbf{Euler Tour} assigns every node $u$ in a rooted tree $1$-based entry/exit timestamps $[\text{tin}[u], \text{tout}[u]]$ so that $u$'s entire subtree becomes a single contiguous array slice! That two-line flattening immediately hands \emph{every} Fenwick Tree, Two-BIT, and Lazy Segment Tree in this chapter over to live rooted-tree subtree updates and subtree queries (walked end-to-end in Example~4.6). And if a problem asks for dynamic \textbf{root-to-node path sums} instead of subtrees, turn to \modlink{m15}{Module~15}'s Length-$2N$ Entry/Exit Tour: placing $+W[u]$ at $\text{entry}[u]$ and $-W[u]$ at $\text{exit}[u]$ inside a length-$2N$ Fenwick Tree cancels every finished side-branch cleanly, so the prefix sum through $\text{entry}[v]$ equals the exact live root-to-$v$ path sum in $O(\log N)$ time!
 
 \begin{tryitbox}{Twist}{Lazy Range-Assign, Range-Min, and Affine Sign Guard}{ex9}
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
@@ -2388,7 +2394,7 @@ private:
 \subsection{Lazy Segment Tree: Range Assignment and Range Minimum}
 \label{sec:m16_impl_lazy_assign}
 
-\textbf{Conceptual Overview --- Spot the 95\% Shared Scaffolding:} Compare Listings~\ref{lst:m16_lazy_add_sum}, \ref{lst:m16_lazy_assign_min}, and \ref{lst:m16_lazy_affine_sum} side by side. Nearly $95\%$ of every Lazy Segment Tree (\texttt{build}, \texttt{update}, \texttt{query}) is identical plumbing --- you only swap the tag type (\texttt{std::optional<std::int64\_t>} so assigning $0$ never collides with ``no tag'') and the three tiny hooks \texttt{apply}, \texttt{push}, and \texttt{pull}! (To switch to \textbf{Range-Add + Range-Min} instead, simply change \texttt{apply} to \texttt{tree\_[v] += delta; if (tl < tr) lazy\_[v] += delta;} with zero length multiplier, keeping \texttt{pull} as \texttt{std::min}!)
+\textbf{Conceptual Overview --- Spot the 95\% Shared Scaffolding:} Compare Listings~\ref{lst:m16_lazy_add_sum}, \ref{lst:m16_lazy_assign_min}, and \ref{lst:m16_lazy_affine_sum} side by side. Nearly $95\%$ of every Lazy Segment Tree (\texttt{build}, \texttt{update}, \texttt{query}) is identical plumbing --- you only swap the tag type (\texttt{std::optional<std::int64\_t>} here so assigning $0$ never collides with ``no tag'') and the three tiny hooks \texttt{apply}, \texttt{push}, and \texttt{pull}! (Need \textbf{Range-Add + Range-Min} instead? Start from Listing~\ref{lst:m16_lazy_add_sum}'s plain \texttt{std::int64\_t lazy\_} with identity \texttt{0}, switch \texttt{pull} and \texttt{query} to \texttt{std::min} / \texttt{kInf}, and drop the \texttt{(tr - tl + 1)} length multiplier in \texttt{apply}: \texttt{tree\_[v] += delta; if (tl < tr) lazy\_[v] += delta;}!)
 
 \begin{lstlisting}[caption={Sentinel-safe Lazy Segment Tree for range assignment (including $0$) and range minimum.}, label=lst:m16_lazy_assign_min]
 #include <algorithm>
@@ -2765,8 +2771,8 @@ Cold algorithmic problems rarely say ``implement a Lazy Segment Tree.'' Instead,
 Watch how a problem solver peels off three real-world story wrappers using that exact three-step diagnostic:
 
 \begin{itemize}[itemsep=4pt, topsep=3pt]
-    \item \textbf{Vignette 1 --- Warehouse Crate Allocation:} \emph{``$N$ loading bays have live remaining capacities. Whenever a crate of size $s$ arrives for bays $[l, r]$, assign it to the leftmost bay with capacity $\ge s$ and reduce that bay's capacity by $s$.''}
-    \emph{Peel the disguise:} Interleaved point updates + leftmost threshold search ($A[i] \ge s$). Not a cumulative sum, so a BIT cannot search it; binary search + \texttt{range\_max} would cost $O(\log^2 N)$. Reach straight for \textbf{\texttt{RangeMaxWalkSegTree::find\_first}} ($O(\log N)$ per crate)!
+    \item \textbf{Vignette 1 --- Cloud Cluster Scheduler:} \emph{``$N$ servers in a data center track live free RAM in gigabytes. Whenever a microservice needing $m\text{ GB}$ arrives for rack window $[l, r]$, place it on the leftmost server in $[l, r]$ with at least $m\text{ GB}$ free, then deduct $m\text{ GB}$ from that server.''}
+    \emph{Peel the disguise:} Interleaved point updates + leftmost threshold search ($A[i] \ge m$). Free RAM per server is not a cumulative sum, so a BIT cannot search it; binary search + \texttt{range\_max} would cost $O(\log^2 N)$. Reach straight for \textbf{\texttt{RangeMaxWalkSegTree::find\_first}} ($O(\log N)$ per deployment)!
 
     \item \textbf{Vignette 2 --- Historical Unique Visitors:} \emph{``Given a static log of $N$ user IDs (up to $10^9$) and $Q$ reporting windows $[l, r]$, count how many distinct users visited during each window.''}
     \emph{Peel the disguise:} Zero updates, but distinct count is \emph{not} mergeable inside a plain Segment Tree (Section~1.2). Because all $Q$ windows are known upfront, compress the $10^9$ IDs, sort windows by right endpoint $r$, and run the \textbf{Offline Sweep-Line + BIT} (\texttt{last\_pos} toggle trick, Listing~\ref{lst:m16_coord_compress}) in $O((N + Q)\log N)$!
@@ -2875,7 +2881,7 @@ Euler Tour + BIT/Two-BIT/Lazy & $O(N)$ / $O(\log N)$ & $O(N)$ & Dynamic tree sub
     \item $[l, r],\; [l, r)$: Inclusive (recursive) and half-open (iterative) query interval bounds.
     \item $\text{res}_L,\; \text{res}_R$: Left and right accumulators preserving non-commutative merge order.
     \item $\text{lazy}[v],\; \delta,\; (a, b)$: Pending deferred update tag on node $v$, additive delta, and affine tag parameters.
-    \item $\text{tin}[u],\; \text{tout}[u]$: $1$-based Euler Tour entry/exit timestamps (\modlink{m15}{Module~15}).
+    \item $\text{tin}[u],\; \text{tout}[u],\; \text{entry}[u],\; \text{exit}[u]$: $1$-based Euler Tour entry/exit timestamps for length-$N$ entry-only and length-$2N$ entry/exit flattenings (\modlink{m15}{Module~15}).
 \end{itemize}
 
 % ============================================================================
@@ -2981,8 +2987,8 @@ In a recursive $4N$ Segment Tree, prove in 4 crisp steps why any query $[l, r]$ 
     \item \label{sol:ex4}\textbf{Exercise 4 (Derive) --- Maximum Recursive Heap Index:}
     (1) For $N = 5$: $[0, 4]$ splits to $[0, 2]\,(v=2)$ and $[3, 4]\,(v=3)$; deepest leaves sit under $[0, 1]\,(v=4)$ at $v = 8\,[0, 0]$ and $v = 9\,[1, 1]$, so $v_{\max}(5) = \mathbf{9}$.
     For $N = 10$: $[0, 9] \to [5, 9]\,(v=3) \to [5, 7]\,(v=6) \to [5, 6]\,(v=12) \to [5, 5]\,(v=24)$ and $[6, 6]\,(v=25)$, so $v_{\max}(10) = \mathbf{25}$.
-    (2) Let $P = 2^{\lceil \log_2 N \rceil}$ and let $R = \lfloor N / 2 \rfloor$ be the right-half size at root $v = 1$. The right half pushes leaves onto the deepest level $d = \lceil \log_2 N \rceil$ (which starts at index $P$ on the left half and $3P/2$ on the right half) if and only if $R > P / 4$! Check the exact boundary: for $N = 9$, $P = 16$ and $P/4 = 4$, so $R = \lfloor 9/2 \rfloor = 4 \not> 4$ keeps the right half $[5, 8]$ at depth $3$ and $v_{\max}(9) = \mathbf{17} < 18 = 2N$; for $N = 10$, $R = \lfloor 10/2 \rfloor = 5 > 4$ pushes leaves into the right half at depth $4$, jumping straight to $v_{\max}(10) = \mathbf{25} > 20 = 2N$ (just as $N = 6$ has $P = 8, R = 3 > 2$, giving $v_{\max}(6) = 13 > 12$).
-    \trapnote{Testing a $2N$-sized recursive Segment Tree only on $N = 4, 5, 8, 9$ (where $R \le P/4$ keeps $v_{\max} < 2N$) and shipping an out-of-bounds crash that fires at $N = 6$ or $N = 10$.}
+    (2) Let $P = 2^{\lceil \log_2 N \rceil}$ and let $R = \lfloor N / 2 \rfloor$ be the right-half size at root $v = 1$. The right half pushes leaves onto the deepest level $d = \lceil \log_2 N \rceil$ (which starts at index $P$ on the left half and $3P/2$ on the right half) if and only if $R > P / 4$. Putting the upper edge together, $v_{\max}(N) > 2N$ holds if and only if $R > P / 4$ \textbf{and} $N \le P - 2$: exact powers of two ($N = P$, such as $N = 4, 8$) give $v_{\max}(P) = 2P - 1 < 2N$, and $N = P - 1$ still stays below $2N$ (e.g., $v_{\max}(7) = 13 < 14$ and $v_{\max}(15) = 29 < 30$). Check the lower threshold on $N = 9$ vs.\ $N = 10$ ($P = 16, P/4 = 4$): for $N = 9$, $R = \lfloor 9/2 \rfloor = 4 \not> 4$ keeps the right half $[5, 8]$ at depth $3$ and $v_{\max}(9) = \mathbf{17} < 18 = 2N$; for $N = 10$, $R = 5 > 4$ and $10 \le 14$ push leaves into the right half at depth $4$, jumping straight to $v_{\max}(10) = \mathbf{25} > 20 = 2N$ (just as $N = 6$ has $P = 8, R = 3 > 2, 6 \le 6$, giving $v_{\max}(6) = 13 > 12$).
+    \trapnote{Testing a $2N$-sized recursive Segment Tree only on exact powers of two ($N = 4, 8$, where $P = N$ gives $v_{\max} = 2N - 1$), on $N = P - 1$ ($N = 7, 15$), or on $N = 5, 9$ (where $R \le P/4$ keeps the right half shallower) and shipping an out-of-bounds crash that fires at $N = 6$ or $N = 10$.}
 
     \item \label{sol:ex5}\textbf{Exercise 5 (Trace) --- Iterative $2N$ Non-Commutative Monoid:}
     (1) Leaves $\text{tree}[6..11] = [\text{``p''}, \text{``q''}, \text{``r''}, \text{``s''}, \text{``t''}, \text{``u''}]$. Internals: $\text{tree}[5] = \text{``tu''}$, $\text{tree}[4] = \text{``rs''}$, $\text{tree}[3] = \text{``pq''}$, $\text{tree}[2] = \text{``rstu''}$, and $\text{tree}[1] = \text{tree}[2] + \text{tree}[3] = \mathbf{\text{``rstupq''}}$ (wrap-split because $N = 6$ is not a power of $2$, so $[2..5]$ wraps before $[0..1]$).

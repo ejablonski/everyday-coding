@@ -576,7 +576,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 - [x] **E4.1** `learning_materials/12.bit_manipulation_and_bitmasks.tex` *(Completed 2026-12-26 — 31 → 61 pages, 0 errors, 0 warnings, `cpp_checked=5`, 29/29 Python math suites, 3 new + 3 upgraded TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E4.2** `learning_materials/14.heaps_and_priority_queues.tex` *(Completed 2026-12-26 — 36 → 56 pages, 0 errors, 0 warnings, `cpp_checked=8`, 36/36 Python math suites, 2 new + 3 upgraded TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E4.3** `learning_materials/15.trees_and_bsts.tex` *(Completed 2026-12-29 — 37 → 60 pages, 0 errors, 0 warnings, `cpp_checked=8`, 34/34 Python math suites, 3 new + 5 upgraded/fixed TikZ diagrams, 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E4.4** `learning_materials/16.fenwick_and_segment_trees.tex`
+- [x] **E4.4** `learning_materials/16.fenwick_and_segment_trees.tex` *(Completed 2026-12-29 — 40 → 66 pages, 0 errors, 0 warnings, `cpp_checked=9`, 40/40 Python math checks across 12 suites, 3 new + 4 repaired/prefixed TikZ diagrams, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [ ] **E4.5** `learning_materials/17.computational_geometry.tex` *(+ Phase E4 boundary `--book` check)*
 
 ### Phase E5: Meta Guides & Full Compendium Finalization
@@ -744,8 +744,8 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E4.1:** `12.bit_manipulation_and_bitmasks.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
 | **E4.2:** `14.heaps_and_priority_queues.tex` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` | `DONE (2026-12-26)` |
 | **E4.3:** `15.trees_and_bsts.tex` | `DONE (2026-12-29)` | `DONE (2026-12-29)` | `DONE (2026-12-29)` | `DONE (2026-12-29)` |
-| **E4.4 (NEXT):** `16.fenwick_and_segment_trees.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E4.5:** `17.computational_geometry.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
+| **E4.4:** `16.fenwick_and_segment_trees.tex` | `DONE (2026-12-29)` | `DONE (2026-12-29)` | `DONE (2026-12-29)` | `DONE (2026-12-29)` |
+| **E4.5 (NEXT):** `17.computational_geometry.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E5.1:** `00.cpp_reference.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E5.2:** `00.problem_solving_guide.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
 | **E5.3:** `complete_study_guide.pdf` Existing-19 Rebuild & Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
