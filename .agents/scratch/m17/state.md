@@ -1,0 +1,13 @@
+# Active Module State: m17
+- **Deliverable:** E4.5 *(+ Phase E4 boundary `--book` check in Stage 4)*
+- **Target File:** `learning_materials/17.computational_geometry.tex`
+- **Module ID:** `m17`
+- **Baseline Pages:** 42
+- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **C++ Work Needed:** `YES`
+- **Stage 1 (Blind 5-Persona Review):** `DONE (2026-12-29)`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
+- **Next Prompt to Resume:** `Run Stage 2 for E4.5 (m17)`
