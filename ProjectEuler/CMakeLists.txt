@@ -10,6 +10,7 @@ add_executable(
     8.largest_product_in_a_series/8.largest_product_in_a_series_tests.cpp
     9.special_pythagorean_triplet/9.special_pythagorean_triplet_tests.cpp
     10.summation_of_primes/10.summation_of_primes_tests.cpp
+    11.largest_product_in_a_grid/11.largest_product_in_a_grid_tests.cpp
 )
 
 target_include_directories(
