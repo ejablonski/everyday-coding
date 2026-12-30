@@ -2672,11 +2672,10 @@ Table~\ref{tab:m12_pattern_recognition} maps the most common disguised problem p
 \label{sec:m12_complexity_reference}
 % ============================================================================
 
-Table~\ref{tab:m12_complexity_reference} consolidates every algorithm, bit idiom, and DP pattern taught in this chapter along with its exact time complexity, space complexity, and practical size threshold ($B \in \{32, 64\}$ denotes the machine word width).
+The master summary table below consolidates every algorithm, bit idiom, and DP pattern taught in this chapter along with its exact time complexity, space complexity, and practical size threshold ($B \in \{32, 64\}$ denotes the machine word width).
 
 \begingroup\small\rowcolors{2}{codebg}{white}
 \begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{4.4cm} >{\centering\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X}
-\rowcolor{white}\caption{Master summary and complexity reference for Module~12 bitwise operations and bitmask algorithms ($B \in \{32, 64\}$).}\label{tab:m12_complexity_reference}\\
 \arrayrulecolor{primaryblue}\toprule[1.2pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\textbf{Task / Operation}} & \textcolor{primaryblue}{\textbf{Time}} & \textcolor{primaryblue}{\textbf{Space}} & \textcolor{primaryblue}{\textbf{Use When}} \\
@@ -2946,6 +2945,7 @@ Let $A, B \in \mathbb{Z}_{\ge 0}$ be \textbf{non-negative integers}, and define 
 2026-11-29 & Added standalone-safe \texttt{\textbackslash idxterm} anchors for the unified compendium index. \\
 2026-11-29 & Mentoring audit (Phase 3 M4): added \texttt{prereqbox}, 4-bit Two's Complement walkthrough, 3-region LSB and decimal-borrow Kernighan explanations, 3-choice/$N=3$ Binomial $3^N$ check, step-by-step Gosper's Hack bit trace, $N=3$ TSP trace, and plain-English symbol cleanup. \\
 2026-12-26 & Full editorial overhaul: synced canonical preamble, rewrote Sections~1--4 and 6--8 with Dominance Law, arithmetic-bitwise bridge, Range AND, Period-4/Subarray XOR, 26-bit parity masks, Log-Trick, Linear XOR Basis, Gray Code, Assignment/Submask/SOS DP, and \texttt{std::bitset}; added 8 worked examples, 5 verified C++23 listings, and 8 TikZ figures; rebalanced 14 drills across all 6 modes and expanded index and glossary. \\
+2026-12-30 & Removed caption inside Section~7 \texttt{xltabular} to match Modules~15--17 and eliminate a duplicate \texttt{hyperref} destination warning in the unified compendium. \\
 \arrayrulecolor{primaryblue}\bottomrule[1.2pt]
 \end{tabularx}
 \endgroup

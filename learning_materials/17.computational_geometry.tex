@@ -375,9 +375,9 @@ Draw the tight upright bounding rectangle from $(0,0)$ to $(4,3)$ around the par
 \begin{itemize}[itemsep=1pt, topsep=2pt]
     \item Two right triangles of legs $3 \times 1$ (bottom-right and top-left): combined area $2 \times \frac{3 \cdot 1}{2} = 3$.
     \item Two right triangles of legs $1 \times 2$ (left and right): combined area $2 \times \frac{1 \cdot 2}{2} = 2$.
-    \item Two small $1 \times 1$ corner squares (bottom-right and top-left): combined area $2 \times (1 \cdot 1) = 2$.
+    \item Two small $b_x \times a_y$ ($1 \times 1$) corner rectangles (bottom-right and top-left): combined area $2 \times (1 \cdot 1) = 2$.
 \end{itemize}
-Subtracting all six scraps leaves $12 - 3 - 2 - 2 = 5$. Watch what happens when we expand that exact subtraction algebraically for general first-quadrant vectors $(a_x, a_y)$ and $(b_x, b_y)$:
+Subtracting all six scraps leaves $12 - 3 - 2 - 2 = 5$. Watch what happens when we expand that exact subtraction algebraically for general first-quadrant vectors $\vec{a} = (a_x, a_y)$ and $\vec{b} = (b_x, b_y)$ with $\vec{b}$ counterclockwise from $\vec{a}$ ($a_x b_y \ge a_y b_x$):
 \[
     (a_x + b_x)(a_y + b_y) - a_x a_y - b_x b_y - 2 a_y b_x
     = (a_x a_y + a_x b_y + b_x a_y + b_x b_y) - a_x a_y - b_x b_y - 2 a_y b_x
@@ -412,7 +412,7 @@ Before moving on, cash in these two products immediately on three classic game a
 
 \begin{enumerate}[itemsep=3pt]
     \item \textbf{Stealth Guard Field-of-View (FOV) Cone (Zero Trig):}
-    A guard at $G$ looks along $\vec{f}$ with half-angle $\phi$ (for example, a $90^\circ$ cone has $\phi = 45^\circ$, so $\cos\phi = \frac{\sqrt{2}}{2}$ and $\cos^2\phi = \frac{1}{2}$). Let $\vec{d} = P - G$ be the vector to the player. First check $\vec{d} \cdot \vec{f} > 0$ so nobody standing directly \emph{behind} the guard gets spotted! Then square $\frac{\vec{d} \cdot \vec{f}}{|\vec{d}|\,|\vec{f}|} \ge \cos\phi$ to kill both square roots:
+    A guard at $G$ looks along non-zero $\vec{f}$ with acute half-angle $\phi \in (0^\circ, 90^\circ)$ (so $\cos\phi > 0$; for example, a $90^\circ$ cone has $\phi = 45^\circ$, $\cos\phi = \frac{\sqrt{2}}{2}$, and $\cos^2\phi = \frac{1}{2}$). Let $\vec{d} = P - G$ be the vector to the player, assuming $\vec{d} \ne \vec{0}$ (if $P = G$, the player stands right on the guard). First check $\vec{d} \cdot \vec{f} > 0$ so nobody standing \emph{behind} the guard gets spotted and both sides of $\frac{\vec{d} \cdot \vec{f}}{|\vec{d}|\,|\vec{f}|} \ge \cos\phi$ are strictly positive; then square both sides to kill both square roots:
     \[
         (\vec{d} \cdot \vec{f})^2 \ge |\vec{d}|^2\,|\vec{f}|^2 \cos^2\phi.
     \]
@@ -429,7 +429,7 @@ Before moving on, cash in these two products immediately on three classic game a
     Almost every sliding-character physics engine and cold geometry puzzle asks: ``How close is point $P$ to wall $\overline{AB}$, and which point $Q$ on the wall is nearest?''
     \begin{itemize}[itemsep=2pt, topsep=2pt]
         \item \emph{Infinite line $AB$:} The parallelogram spanned by $\overrightarrow{AB}$ and $\overrightarrow{AP}$ has area $|\overrightarrow{AB} \times \overrightarrow{AP}|$ and base $|B - A|$, so its perpendicular height is simply $d_\perp = \frac{|\overrightarrow{AB} \times \overrightarrow{AP}|}{|B - A|}$.
-        \item \emph{Finite segment $\overline{AB}$:} Let $\vec{ab} = B - A$. If $|\vec{ab}|^2 = 0$ (degenerate point segment $A = B$), immediately return $Q = A$ so we never divide by zero! Otherwise, project $\overrightarrow{AP}$ onto $\vec{ab}$ to get the fractional position $t$ along the segment, then \textbf{clamp} $t$ to $[0, 1]$ so points past $A$ snap to $A$ and points past $B$ snap to $B$:
+        \item \emph{Finite segment $\overline{AB}$:} Let $\vec{ab} = B - A$. If $|\vec{ab}|^2 = 0$ (degenerate point segment $A = B$), immediately return $Q = A$ so we never divide by zero! Otherwise, recall that $(P - A) \cdot \vec{ab} = |\vec{ab}|\,|\overrightarrow{AP}|\cos\theta$: dividing once by $|\vec{ab}|$ gives the signed shadow length $|\overrightarrow{AP}|\cos\theta$ along $\vec{ab}$, and dividing a second time by $|\vec{ab}|$ normalizes that shadow into the $[0, 1]$ fraction $t$ of the full segment (so the denominator is $|\vec{ab}|^2 = \vec{ab} \cdot \vec{ab}$, with zero square roots!). Then \textbf{clamp} $t$ to $[0, 1]$ so points past $A$ snap to $A$ and points past $B$ snap to $B$:
         \[
             t = \operatorname{clamp}\!\left(\frac{(P - A) \cdot \vec{ab}}{\vec{ab} \cdot \vec{ab}},\; 0,\; 1\right), \qquad Q = A + t\,\vec{ab}, \qquad d^2 = |P - Q|^2.
         \]
@@ -645,7 +645,7 @@ Place a pinhole camera eye at $O = (0, 0)$, a screen plane at $z = 1$, and a fla
     \item At the $\frac{2}{3}$ screen mark ($y_s = -0.50$), naive linear $z$ guesses $2 + \frac{2}{3}(8 - 2) = 6$, missing the true depth $z = 4$ by two full units!
 \end{itemize}
 
-Now compute the \textbf{reciprocal depth} $1 / z_{\text{view}}$ at those exact four floor hits: $\frac{1}{2}, \frac{3}{8}, \frac{1}{4}, \frac{1}{8} = \frac{4}{8}, \frac{3}{8}, \frac{2}{8}, \frac{1}{8}$---exact uniform steps of $-\frac{1}{8}$! Why did $1/z_{\text{view}}$ magically become linear? Look at the 3-line algebraic proof: every 3D triangle sits on a flat plane $aX + bY + cZ = d$ in camera view space ($Z = z_{\text{view}} > 0$). Divide both sides by $Z$ and substitute pinhole screen coordinates $x_s = X/Z$ and $y_s = Y/Z$:
+Now compute the \textbf{reciprocal depth} $1 / z_{\text{view}}$ at those exact four floor hits: $\frac{1}{2}, \frac{3}{8}, \frac{1}{4}, \frac{1}{8} = \frac{4}{8}, \frac{3}{8}, \frac{2}{8}, \frac{1}{8}$---exact uniform steps of $-\frac{1}{8}$! Why did $1/z_{\text{view}}$ magically become linear? Look at the 3-line algebraic proof: every 3D triangle sits on a flat plane $aX + bY + cZ = d$ in camera view space ($Z = z_{\text{view}} > 0$), where $d \ne 0$ for any non-edge-on triangle (if $d = 0$, the plane passes through the camera eye $O$ and projects to a degenerate $2\Delta = 0$ segment, already culled). Divide both sides by $Z$, substitute pinhole screen coordinates $x_s = X/Z$ and $y_s = Y/Z$, and divide by $d \ne 0$:
 \[
     a\frac{X}{Z} + b\frac{Y}{Z} + c = \frac{d}{Z}
     \;\implies\;
@@ -1059,7 +1059,7 @@ Before leaving 2D primitives, notice how \textbf{Circle Primitives} obey the exa
 
         % Bottom invariant bar inside Panel (b)
         \node[draw=primaryblue!30, fill=white, rounded corners=2pt, inner sep=4pt, font=\scriptsize, text=codeink] at (3.825, 0.44) {
-            \textbf{\color{primaryblue}Hit iff:}\; $u \ge 0,\; v \ge 0,\; u + v \le 1,\; t > t_{\min}$
+            \textbf{\color{primaryblue}Hit when:}\; $u \ge 0,\; v \ge 0,\; u + v \le 1,\; t \ge t_{\min}$
         };
     \end{scope}
 \end{tikzpicture}
@@ -1242,7 +1242,7 @@ Crucially, linear attribute interpolation $I = S + t(E - S)$ for texture coordin
 \label{fig:m17_clipping}
 \end{figure}
 
-One half-plane pass over a $V$-vertex polygon runs in $O(V)$ time and adds at most one extra vertex. Chaining output-to-input across $P$ clipping planes runs in $O(P(V + P))$ time: fun engine fact, clipping a single 3-vertex triangle against all 6 camera \textbf{frustum} planes (the 3D viewing pyramid: near, far, left, right, top, bottom) can produce up to $3 + 6 = 9$ vertices! Even better, clipping a subject polygon $A$ ($N$ vertices) against all $M$ directed edges of a CCW convex polygon $B$ computes the exact 2D convex intersection $A \cap B$ in $O(NM)$ time (\texttt{clip\_convex\_polygons} in Listing~\ref{lst:m17_clipping}). \emph{(Engine polish: when two adjacent mesh triangles share a clipped edge, evaluating \texttt{lerp} in canonical endpoint order $\min(S, E) \to \max(S, E)$ prevents 1-ULP floating-point cracks along the clip plane.)}
+One half-plane pass over a \textbf{convex} $V$-vertex polygon runs in $O(V)$ time and adds at most one extra vertex (whereas a concave $V$-gon can gain up to $\lfloor V/2 \rfloor$ vertices in a single pass). Chaining output-to-input across $P$ clipping planes therefore runs in $O(P(V + P))$ time for a convex subject: fun engine fact, clipping a single 3-vertex triangle against all 6 camera \textbf{frustum} planes (the 3D viewing pyramid: near, far, left, right, top, bottom) can produce up to $3 + 6 = 9$ vertices! Even better, clipping a convex subject polygon $A$ ($N$ vertices) against all $M$ directed edges of a CCW convex polygon $B$ computes the exact 2D convex intersection $A \cap B$ in $O(M(N + M))$ time (\texttt{clip\_convex\_polygons} in Listing~\ref{lst:m17_clipping}); swapping the two convex inputs so $M \le N$ yields $O(\min(N, M)(N + M)) = O(NM)$. \emph{(Engine polish: when two adjacent mesh triangles share a clipped edge, evaluating \texttt{lerp} in canonical endpoint order $\min(S, E) \to \max(S, E)$ prevents 1-ULP floating-point cracks along the clip plane.)}
 
 \begin{watchoutbox}[Watch Out --- The $f(V) = 0$ Duplicate \& Degenerate \texttt{[V, V, V]} Bug]
 Naive Sutherland--Hodgman breaks whenever a vertex sits squarely on the clipping plane ($f(V) = 0$):
@@ -1253,6 +1253,7 @@ Naive Sutherland--Hodgman breaks whenever a vertex sits squarely on the clipping
 \textbf{Fix (Listing~\ref{lst:m17_clipping}):} Guard \texttt{n < 3}, suppress emitting \texttt{lerp} when \texttt{fs == 0.0} (in IN $\to$ OUT) or \texttt{fe == 0.0} (in OUT $\to$ IN), and return \texttt{\{\}} whenever \texttt{out.size() < 3}.
 \end{watchoutbox}
 
+\Needspace*{11\baselineskip}
 Walk through one complete near-plane clip by hand to verify both the edge emission order and the interpolated texture attribute:
 
 \begin{tryitbox}{Trace}{Sutherland--Hodgman Clip Against $z \ge 1$}{ex6}
@@ -1344,12 +1345,12 @@ Pause and verify \textbf{Exact 3-Case Vertex Invariance} whenever the rightward 
     \item \textbf{Local maximum peak} (edge 1 rises into $V$, edge 2 falls out of $V$): $V$ is the \emph{top} of \emph{both} edges, excluded by both strict inequalities $\implies$ net change $0 + 0 = 0$.
     \item \textbf{Local minimum valley} (edge 1 falls into $V$, edge 2 rises out of $V$): $V$ is the \emph{bottom} of \emph{both} edges, so edge 1 decrements ($-1$) and edge 2 increments ($+1$) $\implies$ net change $-1 + 1 = 0$!
 \end{enumerate}
-Every single vertex configuration resolves without a single special case! In code (\texttt{point\_in\_polygon\_winding}, Listing~\ref{lst:m17_polygons_sat}), we first run \texttt{on\_segment(a, b, p)} on every edge so boundary points are caught explicitly before evaluating $\text{wn} \ne 0$.
+Every single vertex configuration resolves without a single special case! In \texttt{point\_in\_polygon\_winding} (Listing~\ref{lst:m17_polygons_sat}), we first run \texttt{on\_segment(a, b, p)} on every edge so boundary points are caught explicitly before evaluating $\text{wn} \ne 0$.
 
 \examplebeat Scale a concave L-shape to pure integers: $(0,0) \to (8,0) \to (8,2) \to (2,2) \to (2,8) \to (0,8)$.
 \begin{itemize}[itemsep=1pt]
     \item Query $P = (1, 1)$ (inside): upward right edge $(8,0)\to(8,2)$ has $0 \le 1 < 2$ and $\operatorname{orient}((8,0),(8,2),(1,1)) = +14 > 0 \implies \text{wn} = +1$. Downward left edge $(0,8)\to(0,0)$ has $\operatorname{orient}((0,8),(0,0),(1,1)) = +8 > 0$ (not $< 0$, sits to $P$'s left), contributing $0$. Final $\text{wn} = +1 \ne 0 \implies$ \textbf{inside}! (Reverse the polygon to CW and the exact same loop returns $\text{wn} = -1 \ne 0$, still correctly \textbf{inside}!)
-    \item Query $Q = (4, 2)$ (in the concave cutout, aligned with horizontal edge $(8,2)\to(2,2)$): horizontal edge is skipped, upward edge $(8,0)\to(8,2)$ excludes its top $b_y = 2$, and upward edge $(2,2)\to(2,8)$ sits to $Q$'s left ($\operatorname{orient} < 0$). Final $\text{wn} = 0 \implies$ \textbf{outside}!
+    \item Query $Q = (-1, 2)$ (strictly outside to the left, aligned with horizontal edge $(8,2)\to(2,2)$): horizontal edges $(0,0)\to(8,0)$, $(8,2)\to(2,2)$, and $(2,8)\to(0,8)$ are skipped; upward edge $(8,0)\to(8,2)$ excludes its top endpoint ($b_y = 2$, since $2 < 2$ is false); upward edge $(2,2)\to(2,8)$ satisfies $2 \le 2 < 8$ with $\operatorname{orient}((2,2),(2,8),(-1,2)) = (0)(0) - (6)(-3) = +18 > 0 \implies \text{wn} \mathrel{+}= 1$; and downward edge $(0,8)\to(0,0)$ satisfies $0 \le 2 < 8$ with $\operatorname{orient}((0,8),(0,0),(-1,2)) = (0)(-6) - (-8)(-1) = -8 < 0 \implies \text{wn} \mathrel{-}= 1$. Together they cancel to $\text{wn} = +1 - 1 = 0 \implies$ \textbf{outside}!
 \end{itemize}
 
 % ----------------------------------------------------------------------------
@@ -1364,12 +1365,12 @@ Suppose a security perimeter is a convex polygon with $N = 10^5$ corners, and a 
 
 Walk through the three clean stages matching \texttt{point\_in\_convex\_polygon} (Listing~\ref{lst:m17_polygons_sat}):
 \begin{enumerate}[itemsep=2pt]
-    \item \textbf{Outer Wedge Check + Boundary-Ray Guards:} Test the two extreme spokes $P_0 \to P_1$ and $P_0 \to P_{N-1}$. If $\operatorname{orient}(P_0, P_1, Q) < 0$ or $\operatorname{orient}(P_0, P_{N-1}, Q) > 0$, then $Q$ sits strictly outside the entire fan---return \texttt{false} immediately. \textbf{Crucially:} if $\operatorname{orient}(P_0, P_1, Q) = 0$, return \texttt{on\_segment(P\_0, P\_1, Q)}; if $\operatorname{orient}(P_0, P_{N-1}, Q) = 0$, return \texttt{on\_segment(P\_0, P\_\{N-1\}, Q)}!
+    \item \textbf{Outer Wedge Check + Boundary-Ray Guards:} Test the two extreme spokes $P_0 \to P_1$ and $P_0 \to P_{N-1}$. If $\operatorname{orient}(P_0, P_1, Q) < 0$ or $\operatorname{orient}(P_0, P_{N-1}, Q) > 0$, then $Q$ sits strictly outside the entire fan---return \texttt{false} immediately. \textbf{Crucially:} if $\operatorname{orient}(P_0, P_1, Q) = 0$, return \texttt{on\_segment}$(P_0, P_1, Q)$; if $\operatorname{orient}(P_0, P_{N-1}, Q) = 0$, return \texttt{on\_segment}$(P_0, P_{N-1}, Q)$!
     \item \textbf{Monotonic Binary Search ($O(\log N)$):} Now $Q$ lies strictly between rays $P_0 \to P_1$ and $P_0 \to P_{N-1}$. As $i$ goes from $1$ to $N - 1$, the predicate $\operatorname{orient}(P_0, P_i, Q) \ge 0$ forms a monotonic \texttt{T, T, \dots, T, F, \dots, F} prefix! Binary search (\modlink{m08}{Module~08}) locates the last \texttt{T} index $i \in [1, N-2]$ in $O(\log N)$ turns, isolating the unique candidate wedge $\triangle P_0 P_i P_{i+1}$.
     \item \textbf{One Final Edge Test:} Since $Q$ already sits inside the angular cone of $\triangle P_0 P_i P_{i+1}$, $Q$ lies inside (or on the boundary of) the polygon if and only if $\operatorname{orient}(P_i, P_{i+1}, Q) \ge 0$!
 \end{enumerate}
 
-\examplebeat Trace Figure~\ref{fig:m17_convex_fan_bs}'s strictly convex 6-gon $P_0(0,2),\; P_1(2,0),\; P_2(6,1),\; P_3(7,4),\; P_4(4,6),\; P_5(1,5)$ with query $Q(5,2)$. First, $\operatorname{orient}(P_0, P_1, Q) = (2)(0) - (-2)(5) = +10 > 0$ and $\operatorname{orient}(P_0, P_5, Q) = (1)(0) - (3)(5) = -15 < 0$, so $Q$ sits strictly inside the outer cone. Checking the spokes gives $\operatorname{orient}(P_0, P_i, Q) = [+10, +5, -10, -20]$ for $i = 1..4$---the exact monotonic pattern \texttt{T, T, F, F}! Binary search locks onto last \texttt{T} at $i = 2$, isolating wedge $\triangle P_0 P_2 P_3$. Finally, $\operatorname{orient}(P_2, P_3, Q) = (1)(1) - (3)(-1) = +4 \ge 0$, confirming $Q$ is \textbf{inside}!
+\examplebeat Trace Figure~\ref{fig:m17_convex_fan_bs}'s strictly convex 6-gon $P_0(0,2)$, $P_1(2,0)$, $P_2(6,1)$, $P_3(7,4)$, $P_4(4,6)$, $P_5(1,5)$ with query $Q(5,2)$. First, $\operatorname{orient}(P_0, P_1, Q) = (2)(0) - (-2)(5) = +10 > 0$ and $\operatorname{orient}(P_0, P_5, Q) = (1)(0) - (3)(5) = -15 < 0$, so $Q$ sits strictly inside the outer cone. Checking the spokes gives $\operatorname{orient}(P_0, P_i, Q) = [+10, +5, -10, -20]$ for $i = 1..4$---the exact monotonic pattern \texttt{T, T, F, F}! Binary search locks onto last \texttt{T} at $i = 2$, isolating wedge $\triangle P_0 P_2 P_3$. Finally, $\operatorname{orient}(P_2, P_3, Q) = (1)(1) - (3)(-1) = +4 \ge 0$, confirming $Q$ is \textbf{inside}!
 
 \begin{figure}[htbp]
 \centering
@@ -1443,6 +1444,7 @@ Walk through the three clean stages matching \texttt{point\_in\_convex\_polygon}
 \label{fig:m17_convex_fan_bs}
 \end{figure}
 
+\Needspace*{20\baselineskip}
 This logarithmic query is deceptively short, which makes one subtle boundary bug remarkably easy to introduce if you forget its strict-convexity precondition:
 
 \begin{watchoutbox}[Watch Out --- The Collinear Closing-Edge False-Positive Trap]
@@ -1781,13 +1783,13 @@ Stack $N$ wide horizontal bars $[0, 100] \times [2i, 2i + 1]$ vertically along $
 
 \subsubsection*{2.\ $O(N \log N)$ Closest Pair of Points Sweep-Line}
 
-Suppose $N = 10^5$ aircraft appear on a radar screen and you must find the two closest planes. Sort all points by $(x, y)$ (returning $0$ immediately if any adjacent sorted pair is identical). As the sweep line visits point $p = \text{pts}[i]$, keep track of the best squared distance $\text{best} = d_{\min}^2$ found so far, let $d = \lceil\sqrt{\text{best}}\rceil$, and maintain an active \texttt{std::set} ordered by $Y$ (\modlink{m15}{Module~15}):
+Suppose $N = 10^5$ aircraft appear on a radar screen and you must find the two closest planes. Sort all points by $(x, y)$ (returning $0$ immediately if any adjacent sorted pair is identical). As the sweep line visits point $p = \text{pts}[i]$, keep track of the best squared distance $\text{best} = \delta^2$ found so far (exact minimum separation $\delta = \sqrt{\text{best}}$), let $d = \lceil \delta \rceil = \lceil\sqrt{\text{best}}\rceil$ for safe integer window bounds, and maintain an active \texttt{std::set} ordered by $Y$ (\modlink{m15}{Module~15}):
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item Evict every lagging point $q$ with $p_x - q_x \ge d$ using a trailing pointer \texttt{left} (each point is inserted once and erased at most once).
     \item Query only active points whose $y$-coordinate sits in $[p_y - d,\; p_y + d]$ via \texttt{lower\_bound} / \texttt{upper\_bound}, updating \texttt{best} on each candidate, then insert $p$.
 \end{enumerate}
 
-Wait---how many active points can possibly crowd into that $d \times 2d$ rectangle to the left of $p$? Every already-processed pair inside that rectangle is separated by at least $\sqrt{\text{best}}$! Slice the $d \times 2d$ rectangle into eight $\frac{d}{2} \times \frac{d}{2}$ sub-squares (each having diagonal $\frac{d}{\sqrt{2}} < d$): by the pigeonhole principle, \emph{at most one} active point can sit inside each sub-square! Therefore the inner loop inspects at most a tiny constant ($\le 8$) number of candidates per point, guaranteeing \textbf{$O(N \log N)$ worst-case time} (\texttt{closest\_pair\_dist\_sq} in Listing~\ref{lst:m17_sweep_line})! On the 5 points $(0,0), (2,3), (4,1), (5,2), (9,0)$, the active $Y$-window shrinks from $\text{best}=13$ down to $\text{best}=8$ and finally discovers the closest pair $(4,1)$--$(5,2)$ with squared distance $2$.
+Wait---how many active points can possibly crowd into the search window to the left of $p$? Every already-processed pair is separated by at least $\delta = \sqrt{\text{best}}$! First slice the exact $\delta \times 2\delta$ rectangle $[p_x - \delta, p_x] \times [p_y - \delta, p_y + \delta]$ into eight $\frac{\delta}{2} \times \frac{\delta}{2}$ sub-squares (each having diagonal $\frac{\delta}{\sqrt{2}} < \delta$): by the pigeonhole principle, \emph{at most one} active point can sit inside each sub-square, so the exact box holds $\le 8$ points! Using the integer ceiling $d = \lceil \delta \rceil < \delta + 1$ in code widens the window by less than $1$ unit in each direction, which still holds only $O(1)$ candidates (and on the integer grid $\mathbb{Z}^2$, $\le 8$ candidates even at $\text{best} = 2$ where $\delta = \sqrt{2}$ and $d = 2$), guaranteeing \textbf{$O(N \log N)$ worst-case time} (\texttt{closest\_pair\_dist\_sq} in Listing~\ref{lst:m17_sweep_line})! On the 5 points $(0,0), (2,3), (4,1), (5,2), (9,0)$, the active $Y$-window shrinks from $\text{best}=13$ down to $\text{best}=8$ and finally discovers the closest pair $(4,1)$--$(5,2)$ with squared distance $2$.
 
 \subsubsection*{3.\ Union Area of Axis-Aligned Rectangles (Vertical-Strip Lens)}
 
@@ -1839,7 +1841,7 @@ $T_1 = ((1, 1),\; (5, 1),\; (3, 5))$ and $T_2 = ((1, 1),\; (3, 5),\; (0, 4))$.
 (a) Determine every edge's Top-Left bias and confirm disjoint ownership of $(2, 3)$.
 (b) Compute $T_1$'s incremental additive Pineda steps $(\Delta_x, \Delta_y)$ and step across scanline $y = 3$ from $x = 1$ to $x = 5$ using zero multiplications!
 
-\textbf{Step 1 --- Winding \& Edge Biases (Y-up top-left iff $e_y < 0$ or ($e_y = 0, e_x < 0$)):}
+\textbf{Step 1 --- Winding \& Edge Biases (Y-up top-left if and only if $e_y < 0$ or ($e_y = 0, e_x < 0$)):}
 Check winding first: $\operatorname{orient}(T_1) = (4)(4) - (0)(2) = +16 > 0$ and $\operatorname{orient}(T_2) = (2)(3) - (4)(-1) = +10 > 0$. Now classify every edge:
 \begin{itemize}[itemsep=1pt]
     \item $T_1$: $(1,1)\to(5,1)$ has $\vec{e} = (4, 0)$ (bottom, $\text{bias} = -1$); $(5,1)\to(3,5)$ has $\vec{e} = (-2, 4)$ (right, $\text{bias} = -1$); shared diagonal $(3,5)\to(1,1)$ has $\vec{e} = (-2, -4)$ ($e_y < 0 \implies$ \textbf{left edge, $\text{bias} = 0$}).
@@ -1913,7 +1915,7 @@ Final clipped quad: $[(3, 0, 2, \frac{3}{4}),\; (3, 1, \frac{5}{2}, 1),\; (0, 4,
 Consider the 6-vertex concave crown $C_0(0,0) \to C_1(6,0) \to C_2(6,4) \to C_3(4,2) \to C_4(2,4) \to C_5(0,2)$.
 \begin{enumerate}[itemsep=1pt]
     \item \textbf{Shoelace \& Pick:} $2A = 0 + 24 + (12 - 16) + (16 - 4) + (4 - 0) + 0 = 36 \implies A = 18$. Boundary lattice steps via $\gcd$: $6 + 4 + 2 + 2 + 2 + 2 = 18 = B$. Pick's Theorem gives $I = \frac{36 - 18 + 2}{2} = 10$ strictly interior lattice points!
-    \item \textbf{Winding at interior $P = (1, 2)$ (ray hits concave valley $C_3(4, 2)$!):} Downward edge $(6,4)\to(4,2)$ has $2 \le 2 < 4$ and $\operatorname{orient} = (-2)(0) - (-2)(-5) = -10 < 0 \implies \text{wn} = -1$. Upward edge $(4,2)\to(2,4)$ has $2 \le 2 < 4$ and $\operatorname{orient} = (-2)(0) - (2)(-3) = +6 > 0 \implies \text{wn} = 0$ (valley cancels cleanly to $0$!). Finally, upward right wall $(6,0)\to(6,4)$ has $0 \le 2 < 4$ and $\operatorname{orient} = +20 > 0 \implies \text{wn} = +1 \ne 0$ (\textbf{INSIDE!}).
+    \item \textbf{Winding at interior $P = (1, 2)$ (ray hits concave valley $C_3(4, 2)$!):} Downward edge $(6,4)\to(4,2)$ has $2 \le 2 < 4$ and $\operatorname{orient} = (-2)(-2) - (-2)(-5) = 4 - 10 = -6 < 0 \implies \text{wn} = -1$. Upward edge $(4,2)\to(2,4)$ has $2 \le 2 < 4$ and $\operatorname{orient} = (-2)(0) - (2)(-3) = +6 > 0 \implies \text{wn} = 0$ (valley cancels cleanly to $0$!). Finally, upward right wall $(6,0)\to(6,4)$ has $0 \le 2 < 4$ and $\operatorname{orient} = +20 > 0 \implies \text{wn} = +1 \ne 0$ (\textbf{INSIDE!}).
     \item \textbf{Winding at exterior $Q = (1, 4)$ (ray grazes peaks $C_4(2, 4)$ and $C_2(6, 4)$!):} Both peaks are local maxima ($y = 4$ is the \emph{top} of every incident edge), excluded by strict $< b_y$ / $< a_y \implies \text{wn} = 0$ (\textbf{OUTSIDE!}).
 \end{enumerate}
 
@@ -2541,7 +2543,8 @@ template <typename PlaneFn>
         });
 }
 
-// 2D intersection of subject polygon with CCW convex clipper in O(NM).
+// 2D intersection of convex subject (N) and CCW convex clipper (M) in
+// O(M(N + M)) time (swap convex inputs so M <= N for O(NM)).
 [[nodiscard]] inline std::vector<ClipVertex> clip_convex_polygons(
     std::span<const ClipVertex> subject,
     std::span<const ClipVertex> clipper_ccw) {
@@ -3102,8 +3105,8 @@ Pineda + Top-Left + $1/z_{\text{view}}$ & $O(B_w \cdot B_h)$ & $O(1)^\dagger$ & 
 2D Segment Intersect \& Hit & $O(1)$ & $O(1)$ & Exact crossing / endpoint / collinear check + parametric hit. \\
 M\"oller--Trumbore Ray--Triangle & $O(1)$ & $O(1)$ & 3D raycast picking, hitscan, shadow rays, BVH leaf tests. \\
 Kay--Kajiya Ray--AABB Slab & $O(1)$ & $O(1)$ & Fast 3D BVH internal-node rejection before triangle tests. \\
-Sutherland--Hodgman (1 plane) & $O(V)$ & $O(V)$ & Clipping a $V$-vertex polygon against 1 plane ($O(P(V{+}P))$ for $P$). \\
-Convex Polygon Intersection & $O(NM)$ & $O(N{+}M)$ & Computing exact 2D overlap $A \cap B$ of convex polygons. \\
+Sutherland--Hodgman (1 plane) & $O(V)$ & $O(V)$ & Clipping a convex $V$-vertex polygon against 1 plane ($O(P(V{+}P))$ for $P$). \\
+Convex Polygon Intersection & $O(M(N{+}M))$ & $O(N{+}M)$ & Exact 2D overlap $A \cap B$ of convex polygons (swap for $M \le N \implies O(NM)$). \\
 Shoelace Area / Pick's Theorem & $O(N)$ & $O(1)$ & Exact twice-area $2A$ or interior lattice points $I$ (simple poly). \\
 Dan Sunday Winding Number & $O(N)$ & $O(1)$ & Exact point inclusion in any simple (possibly concave) polygon. \\
 Convex Fan Binary Search & $O(\log N)$ & $O(1)$ & Repeated point queries against a strictly convex CCW polygon. \\
@@ -3281,9 +3284,9 @@ For each scenario, identify the exact algorithm(s), target complexity, and main 
     \trapnote{Writing $t = f(S)/(f(S) + f(E))$ instead of $f(S)/(f(S) - f(E))$, which divides by zero whenever $f(S) = -f(E)$.}
 
     \item \label{sol:ex7}\textbf{Exercise 7 (Twist) --- Strict vs.\ Non-Strict Hull and Diameter Check:}
-    (a) Strict ($\le 0$): $[(0,0), (4,0), (4,4), (0,4)]$. Farthest pair is opposite corners $(0,0)$ and $(4,4)$ (or $(4,0)$ and $(0,4)$), giving exact squared diameter $4^2 + 4^2 = 32$.
-    (b) Non-strict ($< 0$): $[(0,0), (2,0), (4,0), (4,4), (0,4)]$ (keeps collinear boundary point $(2,0)$, still removes interior point $(2,2)$).
-    (c) On $(0,0),(1,1),(2,2),(3,3)$ with $< 0$, both $L$ and $U$ keep all 4 points; dropping the last vertex of each and concatenating produces $[(0,0),(1,1),(2,2),(3,3),(2,2),(1,1)]$ (repeating interior points backward). Checking \texttt{lower.size() == pts.size()} returns the clean chain $[(0,0),(1,1),(2,2),(3,3)]$.
+    (a) Strict ($\le 0$): [$(0,0)$, $(4,0)$, $(4,4)$, $(0,4)$]. Farthest pair is opposite corners $(0,0)$ and $(4,4)$ (or $(4,0)$ and $(0,4)$), giving exact squared diameter $4^2 + 4^2 = 32$.
+    (b) Non-strict ($< 0$): [$(0,0)$, $(2,0)$, $(4,0)$, $(4,4)$, $(0,4)$] (keeps collinear boundary point $(2,0)$, still removes interior point $(2,2)$).
+    (c) On $(0,0)$, $(1,1)$, $(2,2)$, $(3,3)$ with $< 0$, both $L$ and $U$ keep all 4 points; dropping the last vertex of each and concatenating produces [$(0,0)$, $(1,1)$, $(2,2)$, $(3,3)$, $(2,2)$, $(1,1)$] (repeating interior points backward). Checking \texttt{lower.size() == pts.size()} returns the clean chain [$(0,0)$, $(1,1)$, $(2,2)$, $(3,3)$].
     \trapnote{Omitting the \texttt{lower.size() == pts.size()} guard when enabling \texttt{keep\_collinear = true}, creating a folded double-covered polygon.}
 
     \item \label{sol:ex8}\textbf{Exercise 8 (Trace) --- Sweep-and-Prune Event Trace on 4 AABBs:}
@@ -3301,8 +3304,8 @@ For each scenario, identify the exact algorithm(s), target complexity, and main 
     \trapnote{Flipping the signs of $\Delta_x$ and $\Delta_y$ (writing $+(b_y - a_y)$ instead of $-(b_y - a_y)$), which walks the half-plane backward across the screen.}
 
     \item \label{sol:ex10}\textbf{Exercise 10 (Debug) --- Subtle Exterior False Positive in a Fast Polygon Query:}
-    On $[(0,0),(4,0),(4,4),(0,4),(0,2)]$ and $Q = (0, 6)$: $\operatorname{orient}(P_0, P_i, Q)$ for $i = 1..4$ gives $[+24, +24, 0, 0]$, so both outer guards pass and binary search selects $i = 3$ (wedge $\triangle P_0 P_3 P_4$). The final edge check evaluates $\operatorname{orient}((0,4),(0,2),(0,6)) = 0 \ge 0$, \textbf{falsely reporting exterior point $(0, 6)$ as inside!}
-    The violated precondition is \textbf{strict convexity} (vertices $(0,4), (0,2), (0,0)$ are collinear on the closing edge). The two-line fix explicitly handles $\operatorname{orient}(P_0, P_1, Q) == 0$ with \texttt{on\_segment(P\_0, P\_1, Q)} and $\operatorname{orient}(P_0, P_{N-1}, Q) == 0$ with \texttt{on\_segment(P\_0, P\_\{N-1\}, Q)} before binary search (Listing~\ref{lst:m17_polygons_sat}).
+    On [$(0,0)$, $(4,0)$, $(4,4)$, $(0,4)$, $(0,2)$] and $Q = (0, 6)$: $\operatorname{orient}(P_0, P_i, Q)$ for $i = 1..4$ gives $[+24, +24, 0, 0]$, so both outer guards pass and binary search selects $i = 3$ (wedge $\triangle P_0 P_3 P_4$). The final edge check evaluates $\operatorname{orient}((0,4),(0,2),(0,6)) = 0 \ge 0$, \textbf{falsely reporting exterior point $(0, 6)$ as inside!}
+    The violated precondition is \textbf{strict convexity} (vertices $(0,4), (0,2), (0,0)$ are collinear on the closing edge). The two-line fix explicitly handles $\operatorname{orient}(P_0, P_1, Q) == 0$ with \texttt{on\_segment}$(P_0, P_1, Q)$ and $\operatorname{orient}(P_0, P_{N-1}, Q) == 0$ with \texttt{on\_segment}$(P_0, P_{N-1}, Q)$ before binary search (Listing~\ref{lst:m17_polygons_sat}).
     \trapnote{Passing a polygon with collinear boundary vertices directly into $O(\log N)$ fan binary search without stripping collinear vertices or guarding the two boundary rays.}
 
     \item \label{sol:ex11}\textbf{Exercise 11 (Trace) --- 3D Laser Hit Without a Plane Equation:}
