@@ -1,0 +1,1234 @@
+\section{Modern C++23 Implementations}
+\label{sec:m17_cpp_impl}
+% ============================================================================
+% Stage 3A verified Section 5 standalone C++23 listings for Module 17 (m17).
+% Unified types/helpers across all 7 listings:
+%   Vec2i, Vec2d, Vec3, dot, cross, orient, orient_128, orient_sign,
+%   in_segment_bbox, on_segment, dist_sq_128.
+% Every listing compiles standalone under:
+%   g++ -std=c++23 -fsyntax-only -Wall -Wextra -Werror -Wshadow
+% and passes ASan/UBSan runtime unit + randomized brute-force stress tests.
+
+Every listing below is standalone C++23 (\texttt{-std=c++23 -Wall -Wextra -Werror} clean, zero \texttt{using namespace std;}), shares one unified \texttt{Vec2i}/\texttt{Vec2d}/\texttt{Vec3} vocabulary, uses \texttt{[[nodiscard]]} and \texttt{constexpr} where appropriate, and guards all degenerate inputs (zero-area triangles, \texttt{NaN} coordinates, parallel rays, $N \le 2$ point clouds, and collinear polygons).
+
+% ----------------------------------------------------------------------------
+% Listing 5.1 (lst:m17_primitives)
+% PARITY SPEC:
+%   Types: Vec2i {int64_t x, y; + - <=>}, Vec2d {double x, y; + - *},
+%          Vec3 {double x, y, z; + - *}.
+%   Functions:
+%     - dot(Vec2i, Vec2i) -> int64_t (exact for |x|,|y| <= 1e9)
+%     - cross(Vec2i, Vec2i) -> int64_t (exact for |x|,|y| <= 1e9)
+%     - orient(Vec2i a, Vec2i b, Vec2i c) -> int64_t (max 4M^2; safe for M <= 1e9)
+%     - orient_128(Vec2i a, Vec2i b, Vec2i c) -> __int128 (safe for full 32-bit M = 2e9)
+%     - orient_sign(Vec2i a, Vec2i b, Vec2i c) -> int in {-1, 0, +1} via orient_128
+%     - dot(Vec2d, Vec2d) -> double; dot(Vec3, Vec3) -> double; cross(Vec3, Vec3) -> Vec3
+%     - polar_less(Vec2i a, Vec2i b) -> bool:
+%         Exact strict weak ordering around (0,0) in CCW angle [0, 2*pi).
+%         Origin (0,0) sorts strictly first; upper half-plane (y > 0 or (y == 0 && x > 0))
+%         precedes lower half-plane (y < 0 or (y == 0 && x < 0)); within each half-plane
+%         ordered by 128-bit cross(a, b) > 0, tie-breaking collinear rays by 128-bit norm^2.
+%     - closest_point_on_segment(Vec2d a, Vec2d b, Vec2d p) -> Vec2d:
+%         Clamped projection t in [0, 1]; returns a when A == B (len_sq == 0).
+%     - dist_sq_point_segment(Vec2d a, Vec2d b, Vec2d p) -> double.
+%     - barycentric_weights(Vec2i a, Vec2i b, Vec2i c, Vec2i p) -> optional<array<double,3>>:
+%         Returns {alpha, beta, gamma} via orient_128, or nullopt if area2 == 0.
+% ----------------------------------------------------------------------------
+\subsection{Vectors, Exact Orientation, Polar Ordering, and Projection}
+\label{subsec:m17_cpp_primitives}
+
+Use \texttt{orient} for exact 2D integer predicates when $|x|, |y| \le 10^9$ (since $|\operatorname{orient}| \le 4M^2 \le 4 \times 10^{18} < 2^{63}$), and switch to \texttt{\_\_int128}-backed \texttt{orient\_128} / \texttt{orient\_sign} whenever inputs span the full 32-bit range ($M = 2 \times 10^9$). The two-half-plane comparator \texttt{polar\_less} forms a true strict weak ordering even when $(0, 0)$ or $120^\circ$-spaced rays appear, while \texttt{closest\_point\_on\_segment} and \texttt{barycentric\_weights} explicitly guard zero-length segments and zero-area triangles.
+
+\begin{lstlisting}[label=lst:m17_primitives, caption={2D/3D Vectors, Exact Orientation, Polar Sort, Segment Projection, and Barycentrics (C++23)}]
+#include <algorithm>
+#include <array>
+#include <compare>
+#include <cstdint>
+#include <optional>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr Vec2i operator+(Vec2i o) const noexcept {
+        return {x + o.x, y + o.y};
+    }
+    constexpr Vec2i operator-(Vec2i o) const noexcept {
+        return {x - o.x, y - o.y};
+    }
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+struct Vec2d {
+    double x{};
+    double y{};
+
+    constexpr Vec2d operator+(Vec2d o) const noexcept {
+        return {x + o.x, y + o.y};
+    }
+    constexpr Vec2d operator-(Vec2d o) const noexcept {
+        return {x - o.x, y - o.y};
+    }
+    constexpr Vec2d operator*(double s) const noexcept {
+        return {x * s, y * s};
+    }
+};
+
+struct Vec3 {
+    double x{};
+    double y{};
+    double z{};
+
+    constexpr Vec3 operator+(Vec3 o) const noexcept {
+        return {x + o.x, y + o.y, z + o.z};
+    }
+    constexpr Vec3 operator-(Vec3 o) const noexcept {
+        return {x - o.x, y - o.y, z - o.z};
+    }
+    constexpr Vec3 operator*(double s) const noexcept {
+        return {x * s, y * s, z * s};
+    }
+};
+
+[[nodiscard]] constexpr std::int64_t dot(Vec2i a, Vec2i b) noexcept {
+    return a.x * b.x + a.y * b.y;
+}
+
+[[nodiscard]] constexpr std::int64_t cross(Vec2i a, Vec2i b) noexcept {
+    return a.x * b.y - a.y * b.x;
+}
+
+// Exact signed turn test for |x|, |y| <= 1e9 (max |orient| = 4 * M^2).
+[[nodiscard]] constexpr std::int64_t orient(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    return cross(b - a, c - a);
+}
+
+// Overflow-safe 128-bit turn test (safe for full 32-bit int M = 2e9).
+[[nodiscard]] constexpr __int128 orient_128(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const auto dx1 = static_cast<__int128>(b.x) - a.x;
+    const auto dy1 = static_cast<__int128>(b.y) - a.y;
+    const auto dx2 = static_cast<__int128>(c.x) - a.x;
+    const auto dy2 = static_cast<__int128>(c.y) - a.y;
+    return dx1 * dy2 - dy1 * dx2;
+}
+
+[[nodiscard]] constexpr int orient_sign(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const __int128 v = orient_128(a, b, c);
+    return (v > 0) - (v < 0);
+}
+
+[[nodiscard]] constexpr double dot(Vec2d a, Vec2d b) noexcept {
+    return a.x * b.x + a.y * b.y;
+}
+
+[[nodiscard]] constexpr double dot(Vec3 a, Vec3 b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+[[nodiscard]] constexpr Vec3 cross(Vec3 a, Vec3 b) noexcept {
+    return {
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    };
+}
+
+// Exact two-half-plane CCW polar comparator around (0, 0).
+// Origin (0, 0) sorts strictly first; ties along a ray break by norm^2.
+[[nodiscard]] constexpr bool polar_less(Vec2i a, Vec2i b) noexcept {
+    const bool az = (a.x == 0 && a.y == 0);
+    const bool bz = (b.x == 0 && b.y == 0);
+    if (az != bz) {
+        return az;
+    }
+    if (az) {
+        return false;
+    }
+
+    const bool ha = (a.y < 0) || (a.y == 0 && a.x < 0);
+    const bool hb = (b.y < 0) || (b.y == 0 && b.x < 0);
+    if (ha != hb) {
+        return !ha; // Upper half [0, pi) before lower half [pi, 2*pi)
+    }
+
+    const __int128 c = static_cast<__int128>(a.x) * b.y
+                     - static_cast<__int128>(a.y) * b.x;
+    if (c != 0) {
+        return c > 0;
+    }
+    const __int128 na = static_cast<__int128>(a.x) * a.x
+                      + static_cast<__int128>(a.y) * a.y;
+    const __int128 nb = static_cast<__int128>(b.x) * b.x
+                      + static_cast<__int128>(b.y) * b.y;
+    return na < nb;
+}
+
+[[nodiscard]] constexpr Vec2d closest_point_on_segment(
+    Vec2d a, Vec2d b, Vec2d p) noexcept {
+    const Vec2d ab = b - a;
+    const double len_sq = dot(ab, ab);
+    if (len_sq == 0.0) {
+        return a; // Degenerate segment A == B
+    }
+    const double t = std::clamp(dot(p - a, ab) / len_sq, 0.0, 1.0);
+    return a + ab * t;
+}
+
+[[nodiscard]] constexpr double dist_sq_point_segment(
+    Vec2d a, Vec2d b, Vec2d p) noexcept {
+    const Vec2d q = closest_point_on_segment(a, b, p);
+    const Vec2d d = p - q;
+    return dot(d, d);
+}
+
+// Returns {alpha, beta, gamma} for P relative to triangle (a, b, c),
+// or std::nullopt if degenerate (zero signed area).
+[[nodiscard]] constexpr std::optional<std::array<double, 3>>
+barycentric_weights(Vec2i a, Vec2i b, Vec2i c, Vec2i p) noexcept {
+    const __int128 area2 = orient_128(a, b, c);
+    if (area2 == 0) {
+        return std::nullopt;
+    }
+    const double inv = 1.0 / static_cast<double>(area2);
+    return std::array<double, 3>{
+        static_cast<double>(orient_128(b, c, p)) * inv,
+        static_cast<double>(orient_128(c, a, p)) * inv,
+        static_cast<double>(orient_128(a, b, p)) * inv
+    };
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.2 (lst:m17_rasterizer)
+% PARITY SPEC:
+%   Types: Vec2i {int64_t x, y; - <=>}.
+%   Functions:
+%     - cross(Vec2i, Vec2i), orient(Vec2i, Vec2i, Vec2i) -> int64_t.
+%     - is_top_left_yup(Vec2i u, Vec2i v) -> bool:
+%         Y-up CCW convention (orient > 0): (dy < 0) || (dy == 0 && dx < 0).
+%     - is_top_left_ydown(Vec2i u, Vec2i v) -> bool:
+%         Y-down framebuffer convention (orient > 0 = visually CW):
+%         (dy < 0) || (dy == 0 && dx > 0).
+%     - rasterize_triangle_pineda(Vec2i a, Vec2i b, Vec2i c,
+%                                 int64_t width, int64_t height,
+%                                 bool y_down = false) -> vector<Vec2i>:
+%         Returns empty vector when width <= 0, height <= 0, or orient(a,b,c) <= 0
+%         (degenerate or back-facing). Clamps bbox to [0, width-1] x [0, height-1].
+%         Precomputes bias (0 top-left, -1 otherwise), initial edge values at
+%         (min_x, min_y), and additive steps step_x = u.y - v.y = -(v.y - u.y)
+%         and step_y = v.x - u.x. Inner pixel test uses two's-complement sign-bit
+%         OR (e_ab | e_bc | e_ca) >= 0 with zero multiplications inside the loops.
+% ----------------------------------------------------------------------------
+\subsection{Top-Left Fill Rule and Incremental Pineda Triangle Rasterizer}
+\label{subsec:m17_cpp_rasterizer}
+
+Precomputing the three Top-Left biases ($0$ for owned edges, $-1$ otherwise) and clamping the bounding box to the viewport $[0, \text{width}-1] \times [0, \text{height}-1]$ eliminates every multiplication from the inner scanline loops. Stepping each edge value additively ($\Delta_x E_{UV} = -(v_y - u_y)$ across columns, $\Delta_y E_{UV} = +(v_x - u_x)$ across rows) and testing the sign-bit OR \texttt{(e\_ab | e\_bc | e\_ca) >= 0} reproduces exact integer edge evaluation at minimal cost.
+
+\begin{lstlisting}[label=lst:m17_rasterizer, caption={Top-Left Fill Rule and Incremental Additive Pineda Triangle Rasterizer (C++23)}]
+#include <algorithm>
+#include <compare>
+#include <cstdint>
+#include <vector>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr Vec2i operator-(Vec2i o) const noexcept {
+        return {x - o.x, y - o.y};
+    }
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+[[nodiscard]] constexpr std::int64_t cross(Vec2i a, Vec2i b) noexcept {
+    return a.x * b.y - a.y * b.x;
+}
+
+[[nodiscard]] constexpr std::int64_t orient(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    return cross(b - a, c - a);
+}
+
+// Y-up CCW convention (orient > 0): left edge goes down (dy < 0);
+// top edge goes left (dy == 0, dx < 0).
+[[nodiscard]] constexpr bool is_top_left_yup(Vec2i u, Vec2i v) noexcept {
+    const std::int64_t dx = v.x - u.x;
+    const std::int64_t dy = v.y - u.y;
+    return (dy < 0) || (dy == 0 && dx < 0);
+}
+
+// Y-down framebuffer convention (orient > 0 is visually CW): left edge
+// goes up on screen (dy < 0); top edge goes right (dy == 0, dx > 0).
+[[nodiscard]] constexpr bool is_top_left_ydown(Vec2i u, Vec2i v) noexcept {
+    const std::int64_t dx = v.x - u.x;
+    const std::int64_t dy = v.y - u.y;
+    return (dy < 0) || (dy == 0 && dx > 0);
+}
+
+// Incremental additive Pineda rasterizer clamped to [0, width) x [0, height).
+// Requires front-facing triangle with orient(a, b, c) > 0.
+[[nodiscard]] inline std::vector<Vec2i> rasterize_triangle_pineda(
+    Vec2i a, Vec2i b, Vec2i c,
+    std::int64_t width, std::int64_t height,
+    bool y_down = false) {
+    std::vector<Vec2i> pixels;
+    if (width <= 0 || height <= 0 || orient(a, b, c) <= 0) {
+        return pixels; // Empty viewport, back-facing, or degenerate
+    }
+
+    const std::int64_t min_x = std::max<std::int64_t>(
+        0, std::min({a.x, b.x, c.x}));
+    const std::int64_t max_x = std::min(
+        width - 1, std::max({a.x, b.x, c.x}));
+    const std::int64_t min_y = std::max<std::int64_t>(
+        0, std::min({a.y, b.y, c.y}));
+    const std::int64_t max_y = std::min(
+        height - 1, std::max({a.y, b.y, c.y}));
+    if (min_x > max_x || min_y > max_y) {
+        return pixels; // Completely outside viewport
+    }
+
+    auto is_tl = [y_down](Vec2i u, Vec2i v) noexcept {
+        return y_down ? is_top_left_ydown(u, v) : is_top_left_yup(u, v);
+    };
+    const std::int64_t bias_ab = is_tl(a, b) ? 0 : -1;
+    const std::int64_t bias_bc = is_tl(b, c) ? 0 : -1;
+    const std::int64_t bias_ca = is_tl(c, a) ? 0 : -1;
+
+    const Vec2i start{min_x, min_y};
+    std::int64_t row_ab = orient(a, b, start) + bias_ab;
+    std::int64_t row_bc = orient(b, c, start) + bias_bc;
+    std::int64_t row_ca = orient(c, a, start) + bias_ca;
+
+    const std::int64_t step_x_ab = a.y - b.y; // Delta_x E_AB = -(b.y - a.y)
+    const std::int64_t step_x_bc = b.y - c.y;
+    const std::int64_t step_x_ca = c.y - a.y;
+    const std::int64_t step_y_ab = b.x - a.x; // Delta_y E_AB = +(b.x - a.x)
+    const std::int64_t step_y_bc = c.x - b.x;
+    const std::int64_t step_y_ca = a.x - c.x;
+
+    for (std::int64_t y = min_y; y <= max_y; ++y) {
+        std::int64_t e_ab = row_ab;
+        std::int64_t e_bc = row_bc;
+        std::int64_t e_ca = row_ca;
+        for (std::int64_t x = min_x; x <= max_x; ++x) {
+            // Two's-complement sign bit is 0 iff all three values are >= 0.
+            if ((e_ab | e_bc | e_ca) >= 0) {
+                pixels.push_back({x, y});
+            }
+            e_ab += step_x_ab;
+            e_bc += step_x_bc;
+            e_ca += step_x_ca;
+        }
+        row_ab += step_y_ab;
+        row_bc += step_y_bc;
+        row_ca += step_y_ca;
+    }
+    return pixels;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.3 (lst:m17_intersections)
+% PARITY SPEC:
+%   Types: Vec2i, Vec2d, Vec3, RayHit {double t, u, v}, AABB3 {Vec3 min_pt, max_pt},
+%          SlabHit {double t_enter, t_exit}.
+%   Functions:
+%     - orient_128(a, b, c), orient_sign(a, b, c) -> overflow-safe for M = 2e9.
+%     - in_segment_bbox(Vec2i a, Vec2i b, Vec2i p) -> bool (bbox only, assumes collinear).
+%     - on_segment(Vec2i a, Vec2i b, Vec2i p) -> bool:
+%         Exact check: orient_128(a, b, p) == 0 && in_segment_bbox(a, b, p).
+%     - segments_intersect(Vec2i a, Vec2i b, Vec2i c, Vec2i d) -> bool:
+%         Exact straddle + collinear endpoint bbox test (handles degenerate points).
+%     - segment_intersection_point(Vec2i a, Vec2i b, Vec2i c, Vec2i d) -> optional<Vec2d>:
+%         Returns unique intersection point (including T-junctions & single-endpoint
+%         collinear touches); returns nullopt when disjoint or infinitely overlapping.
+%     - ray_triangle_intersect(origin, dir, v0, v1, v2,
+%                              bool cull_backface = false, double t_min = 0.0,
+%                              double eps = 1e-9) -> optional<RayHit>:
+%         NaN-safe Moller-Trumbore using inverted !(...) guards.
+%         det = -dir . (e1 x e2): det > eps is front-facing, det < -eps is back-facing.
+%         Note: det scales with triangle area and |dir|.
+%     - ray_aabb_intersect(origin, dir, box, t_min = 0.0, t_max = +inf) -> optional<SlabHit>:
+%         NaN-safe Kay-Kajiya slab test. Explicitly branches on d == 0.0 (avoiding
+%         IEEE-754 0 * inf = NaN when ray lies ON a slab face), handles subnormal d,
+%         and rejects inverted boxes (lo > hi) or any NaN input.
+% ----------------------------------------------------------------------------
+\subsection{2D Segment Intersection and 3D Raycasting}
+\label{subsec:m17_cpp_intersections}
+
+Separating the bounding-box check \texttt{in\_segment\_bbox} from the full collinear-guarded predicate \texttt{on\_segment} prevents callers from accidentally testing bounding boxes without verifying collinearity. In 3D, both M\"oller--Trumbore and Kay--Kajiya use inverted \texttt{NaN}-rejecting guards (\texttt{!(...)}) and explicit $d = 0$ slab handling so corrupted floats or axis-aligned rays lying directly on a box face never slip through silently.
+
+\begin{lstlisting}[label=lst:m17_intersections, caption={Exact 2D Segment Intersection, M\"oller--Trumbore Ray--Triangle, and Kay--Kajiya Ray--AABB (C++23)}]
+#include <algorithm>
+#include <cmath>
+#include <compare>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <utility>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+struct Vec2d {
+    double x{};
+    double y{};
+};
+
+struct Vec3 {
+    double x{};
+    double y{};
+    double z{};
+
+    constexpr Vec3 operator-(Vec3 o) const noexcept {
+        return {x - o.x, y - o.y, z - o.z};
+    }
+};
+
+[[nodiscard]] constexpr __int128 orient_128(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const auto dx1 = static_cast<__int128>(b.x) - a.x;
+    const auto dy1 = static_cast<__int128>(b.y) - a.y;
+    const auto dx2 = static_cast<__int128>(c.x) - a.x;
+    const auto dy2 = static_cast<__int128>(c.y) - a.y;
+    return dx1 * dy2 - dy1 * dx2;
+}
+
+[[nodiscard]] constexpr int orient_sign(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const __int128 v = orient_128(a, b, c);
+    return (v > 0) - (v < 0);
+}
+
+// Bounding-box test only (caller must know P is collinear with A, B).
+[[nodiscard]] constexpr bool in_segment_bbox(
+    Vec2i a, Vec2i b, Vec2i p) noexcept {
+    return p.x >= std::min(a.x, b.x) && p.x <= std::max(a.x, b.x)
+        && p.y >= std::min(a.y, b.y) && p.y <= std::max(a.y, b.y);
+}
+
+// Full exact point-on-segment predicate (checks collinearity + bbox).
+[[nodiscard]] constexpr bool on_segment(
+    Vec2i a, Vec2i b, Vec2i p) noexcept {
+    return orient_128(a, b, p) == 0 && in_segment_bbox(a, b, p);
+}
+
+[[nodiscard]] constexpr bool segments_intersect(
+    Vec2i a, Vec2i b, Vec2i c, Vec2i d) noexcept {
+    const int s1 = orient_sign(a, b, c);
+    const int s2 = orient_sign(a, b, d);
+    const int s3 = orient_sign(c, d, a);
+    const int s4 = orient_sign(c, d, b);
+
+    if (s1 * s2 < 0 && s3 * s4 < 0) return true;
+    if (s1 == 0 && in_segment_bbox(a, b, c)) return true;
+    if (s2 == 0 && in_segment_bbox(a, b, d)) return true;
+    if (s3 == 0 && in_segment_bbox(c, d, a)) return true;
+    if (s4 == 0 && in_segment_bbox(c, d, b)) return true;
+    return false;
+}
+
+// Returns the unique intersection point of segments AB and CD, or
+// std::nullopt if disjoint or overlapping along a positive-length segment.
+[[nodiscard]] constexpr std::optional<Vec2d> segment_intersection_point(
+    Vec2i a, Vec2i b, Vec2i c, Vec2i d) noexcept {
+    if (!segments_intersect(a, b, c, d)) {
+        return std::nullopt;
+    }
+    const auto rx = static_cast<__int128>(b.x) - a.x;
+    const auto ry = static_cast<__int128>(b.y) - a.y;
+    const auto ux = static_cast<__int128>(d.x) - c.x;
+    const auto uy = static_cast<__int128>(d.y) - c.y;
+    const __int128 denom = rx * uy - ry * ux;
+
+    if (denom == 0) {
+        // Collinear or point-segment: unique hit iff overlap interval collapses.
+        const Vec2i lo = std::max(std::min(a, b), std::min(c, d));
+        const Vec2i hi = std::min(std::max(a, b), std::max(c, d));
+        if (lo == hi) {
+            return Vec2d{static_cast<double>(lo.x), static_cast<double>(lo.y)};
+        }
+        return std::nullopt;
+    }
+
+    const auto qx = static_cast<__int128>(c.x) - a.x;
+    const auto qy = static_cast<__int128>(c.y) - a.y;
+    const __int128 num = qx * uy - qy * ux;
+    const double t = std::clamp(
+        static_cast<double>(num) / static_cast<double>(denom), 0.0, 1.0);
+    return Vec2d{
+        static_cast<double>(a.x) + t * static_cast<double>(rx),
+        static_cast<double>(a.y) + t * static_cast<double>(ry)
+    };
+}
+
+[[nodiscard]] constexpr double dot(Vec3 a, Vec3 b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+[[nodiscard]] constexpr Vec3 cross(Vec3 a, Vec3 b) noexcept {
+    return {
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    };
+}
+
+struct RayHit {
+    double t{}; // Ray parameter along dir (t >= t_min)
+    double u{}; // Barycentric weight of v1
+    double v{}; // Barycentric weight of v2 (v0 weight is 1 - u - v)
+};
+
+// NaN-safe Moller-Trumbore ray-triangle intersection.
+// Note: det = -dir . (e1 x e2) scales with triangle area and |dir|.
+[[nodiscard]] inline std::optional<RayHit> ray_triangle_intersect(
+    Vec3 origin, Vec3 dir, Vec3 v0, Vec3 v1, Vec3 v2,
+    bool cull_backface = false,
+    double t_min = 0.0,
+    double eps = 1e-9) noexcept {
+    const Vec3 e1 = v1 - v0;
+    const Vec3 e2 = v2 - v0;
+    const Vec3 pvec = cross(dir, e2);
+    const double det = dot(e1, pvec);
+
+    if (cull_backface) {
+        if (!(det > eps)) {
+            return std::nullopt; // Back-facing, parallel, or NaN
+        }
+    } else {
+        if (!(std::abs(det) > eps)) {
+            return std::nullopt; // Parallel or NaN
+        }
+    }
+
+    const double inv_det = 1.0 / det;
+    const Vec3 tvec = origin - v0;
+    const double u = dot(tvec, pvec) * inv_det;
+    if (!(u >= -eps && u <= 1.0 + eps)) {
+        return std::nullopt;
+    }
+
+    const Vec3 qvec = cross(tvec, e1);
+    const double v = dot(dir, qvec) * inv_det;
+    if (!(v >= -eps && u + v <= 1.0 + eps)) {
+        return std::nullopt;
+    }
+
+    const double t = dot(e2, qvec) * inv_det;
+    if (!(t >= t_min && std::isfinite(t))) {
+        return std::nullopt;
+    }
+    return RayHit{t, u, v};
+}
+
+struct AABB3 {
+    Vec3 min_pt{};
+    Vec3 max_pt{};
+};
+
+struct SlabHit {
+    double t_enter{};
+    double t_exit{};
+};
+
+// NaN-safe Kay-Kajiya 3D ray-AABB slab test (avoids 0 * inf = NaN).
+[[nodiscard]] inline std::optional<SlabHit> ray_aabb_intersect(
+    Vec3 origin, Vec3 dir, const AABB3& box,
+    double t_min = 0.0,
+    double t_max = std::numeric_limits<double>::infinity()) noexcept {
+    if (!(t_min <= t_max)) {
+        return std::nullopt;
+    }
+    double t_enter = t_min;
+    double t_exit = t_max;
+
+    auto clip_axis = [&](double o, double d, double lo, double hi) noexcept {
+        if (!(lo <= hi) || std::isnan(o) || std::isnan(d)) {
+            return false; // Inverted slab or NaN input
+        }
+        if (d == 0.0) {
+            return (o >= lo && o <= hi); // Parallel: avoid 0 * inf = NaN
+        }
+        const double inv_d = 1.0 / d;
+        double t0 = std::isfinite(inv_d) ? (lo - o) * inv_d : (lo - o) / d;
+        double t1 = std::isfinite(inv_d) ? (hi - o) * inv_d : (hi - o) / d;
+        if (std::isnan(t0) || std::isnan(t1)) {
+            return false;
+        }
+        if (t0 > t1) {
+            std::swap(t0, t1);
+        }
+        t_enter = std::max(t_enter, t0);
+        t_exit = std::min(t_exit, t1);
+        return t_enter <= t_exit;
+    };
+
+    if (!clip_axis(origin.x, dir.x, box.min_pt.x, box.max_pt.x)
+        || !clip_axis(origin.y, dir.y, box.min_pt.y, box.max_pt.y)
+        || !clip_axis(origin.z, dir.z, box.min_pt.z, box.max_pt.z)) {
+        return std::nullopt;
+    }
+    return SlabHit{t_enter, t_exit};
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.4 (lst:m17_clipping)
+% PARITY SPEC:
+%   Types: ClipVertex {double x, y, z, u, v}.
+%   Functions:
+%     - lerp_vertex(const ClipVertex& a, const ClipVertex& b, double t) -> ClipVertex.
+%         Linear attribute interpolation holds in pre-projection 3D view space or
+%         4D homogeneous clip space (not post-perspective 2D screen space).
+%     - clip_polygon_halfplane(std::span<const ClipVertex> poly, PlaneFn eval_plane)
+%         -> vector<ClipVertex>:
+%         Guards poly.size() < 3 -> {}. Rejects NaN plane evaluations -> {}.
+%         Suppresses emitting lerp when fs == 0.0 (in in_s && !in_e) or fe == 0.0
+%         (in !in_s && in_e), eliminating [V, V, V] degenerates on f=(0,-1,-1) and
+%         duplicate boundary vertices on f=(0,-1,+1).
+%         Returns {} if out.size() < 3.
+%     - clip_near_plane(std::span<const ClipVertex> poly, double z_near) -> vector<ClipVertex>.
+%     - clip_convex_polygons(std::span<const ClipVertex> subject,
+%                            std::span<const ClipVertex> clipper_ccw) -> vector<ClipVertex>:
+%         Computes 2D intersection A cap B in O(NM) by clipping subject against each
+%         CCW directed edge of clipper_ccw (uses x, y coordinates).
+% ----------------------------------------------------------------------------
+\subsection{Sutherland--Hodgman Half-Plane and Convex Polygon Clipping}
+\label{subsec:m17_cpp_clipping}
+
+Suppressing interpolated emissions whenever an endpoint already sits squarely on the clipping plane ($f(S) = 0$ on exit, or $f(E) = 0$ on entry) prevents both duplicate boundary vertices and degenerate $[V, V, V]$ polygons when a vertex merely grazes the plane. Linear interpolation of attributes $(u, v)$ applies in pre-projection 3D view space or 4D homogeneous clip space, before perspective division.
+
+\begin{lstlisting}[label=lst:m17_clipping, caption={Duplicate-Free Sutherland--Hodgman Half-Plane and Convex Polygon Clipping (C++23)}]
+#include <cmath>
+#include <cstddef>
+#include <span>
+#include <vector>
+
+struct ClipVertex {
+    double x{}, y{}, z{};
+    double u{}, v{}; // Linear attributes (pre-projection / clip space)
+};
+
+[[nodiscard]] constexpr ClipVertex lerp_vertex(
+    const ClipVertex& a, const ClipVertex& b, double t) noexcept {
+    return {
+        a.x + t * (b.x - a.x),
+        a.y + t * (b.y - a.y),
+        a.z + t * (b.z - a.z),
+        a.u + t * (b.u - a.u),
+        a.v + t * (b.v - a.v)
+    };
+}
+
+// Clips a polygon against linear half-plane eval_plane(v) >= 0.
+// Suppresses duplicate vertices on f(v) == 0 and rejects < 3 outputs.
+template <typename PlaneFn>
+[[nodiscard]] std::vector<ClipVertex> clip_polygon_halfplane(
+    std::span<const ClipVertex> poly, PlaneFn eval_plane) {
+    const std::size_t n = poly.size();
+    if (n < 3) {
+        return {};
+    }
+
+    std::vector<ClipVertex> out;
+    out.reserve(n + 1);
+
+    for (std::size_t i = 0; i < n; ++i) {
+        const ClipVertex& s = poly[i];
+        const ClipVertex& e = poly[(i + 1) % n];
+        const double fs = eval_plane(s);
+        const double fe = eval_plane(e);
+        if (std::isnan(fs) || std::isnan(fe)) {
+            return {};
+        }
+
+        const bool in_s = (fs >= 0.0);
+        const bool in_e = (fe >= 0.0);
+
+        if (in_s && in_e) {
+            out.push_back(e);
+        } else if (in_s && !in_e) {
+            if (fs > 0.0) { // Skip if s already sits on f == 0
+                out.push_back(lerp_vertex(s, e, fs / (fs - fe)));
+            }
+        } else if (!in_s && in_e) {
+            if (fe > 0.0) { // Skip duplicate if e sits on f == 0
+                out.push_back(lerp_vertex(s, e, fs / (fs - fe)));
+            }
+            out.push_back(e);
+        }
+    }
+
+    if (out.size() < 3) {
+        return {}; // Degenerate point or edge graze
+    }
+    return out;
+}
+
+// Convenience wrapper: clip against near plane z >= z_near.
+[[nodiscard]] inline std::vector<ClipVertex> clip_near_plane(
+    std::span<const ClipVertex> poly, double z_near) {
+    return clip_polygon_halfplane(
+        poly, [z_near](const ClipVertex& v) noexcept {
+            return v.z - z_near;
+        });
+}
+
+// 2D intersection of subject polygon with CCW convex clipper in O(NM).
+[[nodiscard]] inline std::vector<ClipVertex> clip_convex_polygons(
+    std::span<const ClipVertex> subject,
+    std::span<const ClipVertex> clipper_ccw) {
+    const std::size_t m = clipper_ccw.size();
+    if (subject.size() < 3 || m < 3) {
+        return {};
+    }
+
+    std::vector<ClipVertex> cur(subject.begin(), subject.end());
+    for (std::size_t i = 0; i < m; ++i) {
+        const ClipVertex& a = clipper_ccw[i];
+        const ClipVertex& b = clipper_ccw[(i + 1) % m];
+        const double ex = b.x - a.x;
+        const double ey = b.y - a.y;
+        cur = clip_polygon_halfplane(
+            cur, [a, ex, ey](const ClipVertex& p) noexcept {
+                return ex * (p.y - a.y) - ey * (p.x - a.x);
+            });
+        if (cur.empty()) {
+            return {};
+        }
+    }
+    return cur;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.5 (lst:m17_polygons_sat)
+% PARITY SPEC:
+%   Types: Vec2i, WindingResult {int winding; bool on_boundary; contains()}.
+%   Functions:
+%     - orient_128(a, b, c), orient_sign(a, b, c), in_segment_bbox(a, b, p),
+%       on_segment(a, b, p).
+%     - polygon_area2_128(std::span<const Vec2i> poly) -> __int128:
+%         Exact signed twice-area (> 0 CCW, < 0 CW); returns 0 if n < 3.
+%         128-bit accumulator prevents mid-loop int64_t UB on spirals in [-1e9, 1e9]^2.
+%     - pick_interior_points(std::span<const Vec2i> poly) -> __int128:
+%         Simple lattice polygon interior count I = (|2A| - B + 2) / 2 via std::gcd.
+%         Returns 0 if n < 3 or area2 == 0.
+%     - point_in_polygon_winding(std::span<const Vec2i> poly, Vec2i p) -> WindingResult:
+%         Dan Sunday exact integer winding number; checks on_segment explicitly for
+%         boundary, uses half-open y-intervals (a.y <= p.y < b.y upward, b.y <= p.y < a.y
+%         downward) guaranteeing exact 3-case vertex invariance.
+%     - point_in_convex_polygon(std::span<const Vec2i> poly, Vec2i p) -> bool:
+%         O(log N) fan binary search. Precondition: poly is STRICTLY convex CCW
+%         (N >= 3, no 3 consecutive collinear vertices). Explicitly guards N < 3 and
+%         boundary rays P0->P1 and P0->P_{N-1} via on_segment (blocks the collinear
+%         closing-edge exterior false-positive trap). Treats boundary as inside.
+%     - convex_polygons_intersect_sat(std::span<const Vec2i> a,
+%                                     std::span<const Vec2i> b,
+%                                     bool strict_interior = false) -> bool:
+%         Exact 128-bit integer 2D SAT in O((N + M)^2). Requires non-degenerate 2D
+%         convex polygons (N, M >= 3). strict_interior=false treats touching boundaries
+%         as intersecting; strict_interior=true requires positive-area overlap.
+% ----------------------------------------------------------------------------
+\subsection{Shoelace Area, Pick's Theorem, Winding Number, Convex Fan Search, and 2D SAT}
+\label{subsec:m17_cpp_polygons_sat}
+
+Accumulating Shoelace terms in \texttt{\_\_int128} eliminates mid-loop signed overflow even on long spirals inside $[-10^9, 10^9]^2$. Every polygon query takes a non-owning \texttt{std::span<const Vec2i>}: Dan Sunday's winding test handles arbitrary simple polygons (including explicit boundary detection), \texttt{point\_in\_convex\_polygon} answers strictly convex queries in $O(\log N)$ while guarding the two fan-boundary rays with \texttt{on\_segment}, and \texttt{convex\_polygons\_intersect\_sat} performs exact integer Separating Axis checks with configurable closed-contact or strict-interior semantics.
+
+\begin{lstlisting}[label=lst:m17_polygons_sat, caption={Exact Polygon Area, Pick's Theorem, Dan Sunday Winding Number, O(log N) Fan Search, and 2D SAT (C++23)}]
+#include <algorithm>
+#include <compare>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <span>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+[[nodiscard]] constexpr __int128 orient_128(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const auto dx1 = static_cast<__int128>(b.x) - a.x;
+    const auto dy1 = static_cast<__int128>(b.y) - a.y;
+    const auto dx2 = static_cast<__int128>(c.x) - a.x;
+    const auto dy2 = static_cast<__int128>(c.y) - a.y;
+    return dx1 * dy2 - dy1 * dx2;
+}
+
+[[nodiscard]] constexpr int orient_sign(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const __int128 v = orient_128(a, b, c);
+    return (v > 0) - (v < 0);
+}
+
+[[nodiscard]] constexpr bool in_segment_bbox(
+    Vec2i a, Vec2i b, Vec2i p) noexcept {
+    return p.x >= std::min(a.x, b.x) && p.x <= std::max(a.x, b.x)
+        && p.y >= std::min(a.y, b.y) && p.y <= std::max(a.y, b.y);
+}
+
+[[nodiscard]] constexpr bool on_segment(
+    Vec2i a, Vec2i b, Vec2i p) noexcept {
+    return orient_128(a, b, p) == 0 && in_segment_bbox(a, b, p);
+}
+
+// Exact signed twice-area (> 0 CCW, < 0 CW), immune to int64_t mid-loop UB.
+[[nodiscard]] constexpr __int128 polygon_area2_128(
+    std::span<const Vec2i> poly) noexcept {
+    const std::size_t n = poly.size();
+    if (n < 3) {
+        return 0;
+    }
+    __int128 sum = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const Vec2i a = poly[i];
+        const Vec2i b = poly[(i + 1) % n];
+        sum += static_cast<__int128>(a.x) * b.y
+             - static_cast<__int128>(a.y) * b.x;
+    }
+    return sum;
+}
+
+// Pick's Theorem: interior lattice points I = (|2A| - B + 2) / 2.
+// Precondition: poly is a simple (non-self-intersecting) lattice polygon.
+[[nodiscard]] constexpr __int128 pick_interior_points(
+    std::span<const Vec2i> poly) noexcept {
+    if (poly.size() < 3) {
+        return 0;
+    }
+    const __int128 area2 = polygon_area2_128(poly);
+    const __int128 abs_area2 = area2 < 0 ? -area2 : area2;
+    if (abs_area2 == 0) {
+        return 0;
+    }
+
+    __int128 boundary = 0;
+    const std::size_t n = poly.size();
+    for (std::size_t i = 0; i < n; ++i) {
+        const Vec2i a = poly[i];
+        const Vec2i b = poly[(i + 1) % n];
+        const std::uint64_t dx = (a.x >= b.x)
+            ? static_cast<std::uint64_t>(a.x) - static_cast<std::uint64_t>(b.x)
+            : static_cast<std::uint64_t>(b.x) - static_cast<std::uint64_t>(a.x);
+        const std::uint64_t dy = (a.y >= b.y)
+            ? static_cast<std::uint64_t>(a.y) - static_cast<std::uint64_t>(b.y)
+            : static_cast<std::uint64_t>(b.y) - static_cast<std::uint64_t>(a.y);
+        boundary += std::gcd(dx, dy);
+    }
+    return (abs_area2 - boundary + 2) / 2;
+}
+
+struct WindingResult {
+    int winding{};
+    bool on_boundary{};
+
+    [[nodiscard]] constexpr bool contains() const noexcept {
+        return on_boundary || winding != 0;
+    }
+};
+
+// Dan Sunday exact integer winding number (O(N), explicit boundary check).
+[[nodiscard]] constexpr WindingResult point_in_polygon_winding(
+    std::span<const Vec2i> poly, Vec2i p) noexcept {
+    const std::size_t n = poly.size();
+    if (n == 0) return {};
+    if (n == 1) return {0, poly[0] == p};
+    if (n == 2) return {0, on_segment(poly[0], poly[1], p)};
+
+    int wn = 0;
+    for (std::size_t i = 0; i < n; ++i) {
+        const Vec2i a = poly[i];
+        const Vec2i b = poly[(i + 1) % n];
+        if (on_segment(a, b, p)) {
+            return {0, true};
+        }
+        if (a.y <= p.y) {
+            if (b.y > p.y && orient_128(a, b, p) > 0) {
+                ++wn; // Upward crossing strictly to the right of P
+            }
+        } else {
+            if (b.y <= p.y && orient_128(a, b, p) < 0) {
+                --wn; // Downward crossing strictly to the right of P
+            }
+        }
+    }
+    return {wn, false};
+}
+
+// O(log N) point-in-convex-polygon fan binary search (boundary inclusive).
+// Precondition: poly is STRICTLY convex in CCW order (N >= 3, no 3
+// consecutive collinear vertices).
+[[nodiscard]] constexpr bool point_in_convex_polygon(
+    std::span<const Vec2i> poly, Vec2i p) noexcept {
+    const std::size_t n = poly.size();
+    if (n < 3) {
+        return false;
+    }
+
+    const int o_first = orient_sign(poly[0], poly[1], p);
+    const int o_last = orient_sign(poly[0], poly[n - 1], p);
+    if (o_first < 0 || o_last > 0) {
+        return false; // Strictly outside the fan wedge at poly[0]
+    }
+    if (o_first == 0) {
+        return on_segment(poly[0], poly[1], p);
+    }
+    if (o_last == 0) {
+        return on_segment(poly[0], poly[n - 1], p);
+    }
+
+    std::size_t lo = 1;
+    std::size_t hi = n - 1;
+    while (hi - lo > 1) {
+        const std::size_t mid = lo + (hi - lo) / 2;
+        if (orient_128(poly[0], poly[mid], p) >= 0) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    return orient_128(poly[lo], poly[lo + 1], p) >= 0;
+}
+
+// Exact integer 2D Separating Axis Theorem in O((N + M)^2).
+// Precondition: a and b are non-degenerate 2D convex polygons (N, M >= 3).
+[[nodiscard]] constexpr bool convex_polygons_intersect_sat(
+    std::span<const Vec2i> a,
+    std::span<const Vec2i> b,
+    bool strict_interior = false) noexcept {
+    if (a.size() < 3 || b.size() < 3) {
+        return false;
+    }
+
+    auto has_separating_axis = [&](std::span<const Vec2i> src) noexcept {
+        const std::size_t n = src.size();
+        for (std::size_t i = 0; i < n; ++i) {
+            const Vec2i u = src[i];
+            const Vec2i v = src[(i + 1) % n];
+            const auto nx = static_cast<__int128>(u.y) - v.y;
+            const auto ny = static_cast<__int128>(v.x) - u.x;
+            if (nx == 0 && ny == 0) {
+                continue;
+            }
+
+            auto proj = [nx, ny](Vec2i p) noexcept -> __int128 {
+                return nx * p.x + ny * p.y;
+            };
+            __int128 min_a = proj(a[0]);
+            __int128 max_a = min_a;
+            for (std::size_t k = 1; k < a.size(); ++k) {
+                const __int128 val = proj(a[k]);
+                if (val < min_a) min_a = val;
+                if (val > max_a) max_a = val;
+            }
+
+            __int128 min_b = proj(b[0]);
+            __int128 max_b = min_b;
+            for (std::size_t k = 1; k < b.size(); ++k) {
+                const __int128 val = proj(b[k]);
+                if (val < min_b) min_b = val;
+                if (val > max_b) max_b = val;
+            }
+
+            const bool separated = strict_interior
+                ? (max_a <= min_b || max_b <= min_a)
+                : (max_a < min_b || max_b < min_a);
+            if (separated) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    return !has_separating_axis(a) && !has_separating_axis(b);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.6 (lst:m17_hull_calipers)
+% PARITY SPEC:
+%   Types: Vec2i {int64_t x, y; <=>}.
+%   Functions:
+%     - orient_128(a, b, c) -> __int128; dist_sq_128(a, b) -> __int128.
+%     - convex_hull(std::vector<Vec2i> pts, bool keep_collinear = false) -> vector<Vec2i>:
+%         Andrew's Monotone Chain in O(N log N). Lexicographically sorts & deduplicates.
+%         keep_collinear=false returns strictly convex CCW hull (ideal input for
+%         point_in_convex_polygon and convex_hull_diameter_sq).
+%         keep_collinear=true retains boundary collinear points; early-returns lower
+%         when lower.size() == pts.size() (every point already sits on lower chain,
+%         covering both all-collinear sets and lower-only convex hulls).
+%     - convex_hull_diameter_sq(std::span<const Vec2i> hull) -> __int128:
+%         O(H) Rotating Calipers returning exact squared Euclidean diameter.
+%         Precondition: hull is strictly convex CCW (as output by convex_hull(pts, false)).
+%         Guards H == 0 -> 0, H == 1 -> 0, H == 2 -> dist_sq_128(hull[0], hull[1]).
+%         Uses 128-bit orient_128 and dist_sq_128 (overflow-safe for M = 2e9).
+% ----------------------------------------------------------------------------
+\subsection{Andrew's Monotone Chain Convex Hull and Rotating Calipers}
+\label{subsec:m17_cpp_hull_calipers}
+
+Andrew's Monotone Chain builds the lower and upper convex chains in $O(N \log N)$ using only exact integer turns and lexicographical sorting, completely avoiding trigonometry. Feeding the resulting strictly convex CCW hull into \texttt{convex\_hull\_diameter\_sq} sweeps an antipodal pointer around the boundary in $O(H)$ linear time to find the exact squared farthest-pair distance.
+
+\begin{lstlisting}[label=lst:m17_hull_calipers, caption={Andrew's Monotone Chain Convex Hull and O(H) Rotating Calipers Diameter (C++23)}]
+#include <algorithm>
+#include <compare>
+#include <cstddef>
+#include <cstdint>
+#include <ranges>
+#include <span>
+#include <vector>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+[[nodiscard]] constexpr __int128 orient_128(
+    Vec2i a, Vec2i b, Vec2i c) noexcept {
+    const auto dx1 = static_cast<__int128>(b.x) - a.x;
+    const auto dy1 = static_cast<__int128>(b.y) - a.y;
+    const auto dx2 = static_cast<__int128>(c.x) - a.x;
+    const auto dy2 = static_cast<__int128>(c.y) - a.y;
+    return dx1 * dy2 - dy1 * dx2;
+}
+
+[[nodiscard]] constexpr __int128 dist_sq_128(Vec2i a, Vec2i b) noexcept {
+    const auto dx = static_cast<__int128>(b.x) - a.x;
+    const auto dy = static_cast<__int128>(b.y) - a.y;
+    return dx * dx + dy * dy;
+}
+
+// Andrew's Monotone Chain: returns CCW convex hull in O(N log N).
+[[nodiscard]] inline std::vector<Vec2i> convex_hull(
+    std::vector<Vec2i> pts, bool keep_collinear = false) {
+    std::ranges::sort(pts);
+    auto [first, last] = std::ranges::unique(pts);
+    pts.erase(first, last);
+    if (pts.size() <= 1) {
+        return pts;
+    }
+
+    auto should_pop = [keep_collinear](Vec2i a, Vec2i b, Vec2i c) noexcept {
+        const __int128 o = orient_128(a, b, c);
+        return keep_collinear ? (o < 0) : (o <= 0);
+    };
+
+    std::vector<Vec2i> lower;
+    lower.reserve(pts.size());
+    for (const Vec2i& p : pts) {
+        while (lower.size() >= 2
+               && should_pop(lower[lower.size() - 2], lower.back(), p)) {
+            lower.pop_back();
+        }
+        lower.push_back(p);
+    }
+
+    if (keep_collinear && lower.size() == pts.size()) {
+        // Every point is on the lower chain (collinear or lower-only hull).
+        return lower;
+    }
+
+    std::vector<Vec2i> upper;
+    upper.reserve(pts.size());
+    for (const Vec2i& p : pts | std::views::reverse) {
+        while (upper.size() >= 2
+               && should_pop(upper[upper.size() - 2], upper.back(), p)) {
+            upper.pop_back();
+        }
+        upper.push_back(p);
+    }
+
+    lower.pop_back();
+    upper.pop_back();
+    lower.insert(lower.end(), upper.begin(), upper.end());
+    return lower;
+}
+
+// O(H) Rotating Calipers: exact squared diameter of a strictly convex CCW hull.
+[[nodiscard]] constexpr __int128 convex_hull_diameter_sq(
+    std::span<const Vec2i> hull) noexcept {
+    const std::size_t h = hull.size();
+    if (h < 2) {
+        return 0;
+    }
+    if (h == 2) {
+        return dist_sq_128(hull[0], hull[1]);
+    }
+
+    __int128 best = 0;
+    std::size_t j = 1;
+    for (std::size_t i = 0; i < h; ++i) {
+        const std::size_t ni = (i + 1) % h;
+        while (orient_128(hull[i], hull[ni], hull[(j + 1) % h])
+               > orient_128(hull[i], hull[ni], hull[j])) {
+            j = (j + 1) % h;
+        }
+        best = std::max(best, dist_sq_128(hull[i], hull[j]));
+        best = std::max(best, dist_sq_128(hull[ni], hull[j]));
+    }
+    return best;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5.7 (lst:m17_sweep_line)
+% PARITY SPEC:
+%   Types: Vec2i {int64_t x, y; <=>}, AABB {int id; double min_x, max_x, min_y, max_y}.
+%   Functions:
+%     - sweep_and_prune_aabb(std::vector<AABB> boxes) -> vector<pair<int, int>>:
+%         Filters out any box with NaN or inverted bounds (min_x > max_x or min_y > max_y)
+%         BEFORE sorting (preventing strict-weak-ordering UB).
+%         Exact runtime: O(N log N + K_X), where K_X is the count of X-overlapping pairs
+%         (worst-case O(N^2) on vertical stacks even when K = 0).
+%         Emits normalized pairs (min(u, v), max(u, v)).
+%     - dist_sq_128(Vec2i a, Vec2i b) -> __int128.
+%     - closest_pair_dist_sq(std::vector<Vec2i> pts) -> optional<__int128>:
+%         O(N log N) sweep-line with std::set active Y-window.
+%         Returns std::nullopt if N < 2. Returns 0 immediately on duplicate points.
+%         Uses exact integer ceiling sqrt via __int128 and saturated 64-bit Y-window
+%         bounds so large coordinates (M = 2e9) never overflow or lose precision.
+% ----------------------------------------------------------------------------
+\subsection{Sweep-and-Prune Broad Phase and Closest Pair Sweep-Line}
+\label{subsec:m17_cpp_sweep_line}
+
+Both sweep-line templates sort along $X$ and maintain a sliding active set of candidates. In \texttt{sweep\_and\_prune\_aabb}, discarding \texttt{NaN} or inverted boxes before sorting prevents comparator undefined behavior, and the runtime is $O(N \log N + K_X)$ where $K_X$ counts $X$-overlapping pairs. In \texttt{closest\_pair\_dist\_sq}, maintaining the active set ordered by $Y$ in a \texttt{std::set} bounds each candidate scan to at most a constant number of neighbors inside the $d \times 2d$ window, guaranteeing $O(N \log N)$ worst-case time.
+
+\begin{lstlisting}[label=lst:m17_sweep_line, caption={NaN-Guarded Sweep-and-Prune AABB Overlap and O(N log N) Closest Pair Sweep-Line (C++23)}]
+#include <algorithm>
+#include <cmath>
+#include <compare>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <ranges>
+#include <set>
+#include <utility>
+#include <vector>
+
+struct Vec2i {
+    std::int64_t x{};
+    std::int64_t y{};
+
+    constexpr auto operator<=>(const Vec2i&) const = default;
+};
+
+[[nodiscard]] constexpr __int128 dist_sq_128(Vec2i a, Vec2i b) noexcept {
+    const auto dx = static_cast<__int128>(b.x) - a.x;
+    const auto dy = static_cast<__int128>(b.y) - a.y;
+    return dx * dx + dy * dy;
+}
+
+struct AABB {
+    int id{};
+    double min_x{}, max_x{};
+    double min_y{}, max_y{};
+};
+
+// Sweep-and-Prune broad-phase AABB overlap in O(N log N + K_X), where K_X
+// is the number of X-overlapping pairs (rejects NaN and inverted boxes).
+[[nodiscard]] inline std::vector<std::pair<int, int>> sweep_and_prune_aabb(
+    std::vector<AABB> boxes) {
+    std::erase_if(boxes, [](const AABB& b) noexcept {
+        return !(b.min_x <= b.max_x) || !(b.min_y <= b.max_y);
+    });
+    std::ranges::sort(boxes, {}, &AABB::min_x);
+
+    std::vector<AABB> active;
+    std::vector<std::pair<int, int>> overlaps;
+
+    for (const AABB& curr : boxes) {
+        std::erase_if(active, [&](const AABB& b) noexcept {
+            return b.max_x < curr.min_x;
+        });
+        for (const AABB& b : active) {
+            if (b.min_y <= curr.max_y && curr.min_y <= b.max_y) {
+                const int u = std::min(b.id, curr.id);
+                const int v = std::max(b.id, curr.id);
+                overlaps.emplace_back(u, v);
+            }
+        }
+        active.push_back(curr);
+    }
+    return overlaps;
+}
+
+// O(N log N) sweep-line returning exact minimum squared Euclidean distance,
+// or std::nullopt when N < 2.
+[[nodiscard]] inline std::optional<__int128> closest_pair_dist_sq(
+    std::vector<Vec2i> pts) {
+    const std::size_t n = pts.size();
+    if (n < 2) {
+        return std::nullopt;
+    }
+
+    std::ranges::sort(pts);
+    for (std::size_t i = 1; i < n; ++i) {
+        if (pts[i] == pts[i - 1]) {
+            return __int128{0}; // Duplicate points: zero distance
+        }
+    }
+
+    auto isqrt_ceil = [](__int128 v) noexcept -> __int128 {
+        if (v <= 0) return 0;
+        auto r = static_cast<__int128>(std::sqrt(static_cast<double>(v)));
+        while (r * r < v) ++r;
+        while (r > 0 && (r - 1) * (r - 1) >= v) --r;
+        return r;
+    };
+
+    struct ByY {
+        [[nodiscard]] constexpr bool operator()(
+            Vec2i a, Vec2i b) const noexcept {
+            return (a.y != b.y) ? (a.y < b.y) : (a.x < b.x);
+        }
+    };
+
+    constexpr std::int64_t kMinI64 = std::numeric_limits<std::int64_t>::min();
+    constexpr std::int64_t kMaxI64 = std::numeric_limits<std::int64_t>::max();
+    constexpr __int128 kMin128 = kMinI64;
+    constexpr __int128 kMax128 = kMaxI64;
+
+    __int128 best = dist_sq_128(pts[0], pts[1]);
+    std::set<Vec2i, ByY> active;
+    std::size_t left = 0;
+
+    for (std::size_t i = 0; i < n; ++i) {
+        const Vec2i p = pts[i];
+        const __int128 d = isqrt_ceil(best);
+
+        while (left < i
+               && static_cast<__int128>(p.x) - pts[left].x >= d) {
+            active.erase(pts[left]);
+            ++left;
+        }
+
+        const auto lo_y = static_cast<std::int64_t>(
+            std::max(kMin128, static_cast<__int128>(p.y) - d));
+        const auto hi_y = static_cast<std::int64_t>(
+            std::min(kMax128, static_cast<__int128>(p.y) + d));
+
+        auto it = active.lower_bound(Vec2i{kMinI64, lo_y});
+        const auto end_it = active.upper_bound(Vec2i{kMaxI64, hi_y});
+        for (; it != end_it; ++it) {
+            best = std::min(best, dist_sq_128(p, *it));
+        }
+        active.insert(p);
+    }
+    return best;
+}
+\end{lstlisting}

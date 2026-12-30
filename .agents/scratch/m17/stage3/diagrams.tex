@@ -1,0 +1,776 @@
+% ============================================================================
+% Stage 3A Verified TikZ Figures for Module 17 (17.computational_geometry.tex)
+% ============================================================================
+% Dependencies (all active in canonical_preamble.tex & complete_study_guide.tex):
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+%   Canonical styles: lmbox, lmactive, lmaccepted, lmpruned, lmarrow, lmmuted, lmprunedarrow
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% FIGURE 1 (REPAIRED -- Sec. 2.1): Barycentric Coordinates & Pineda Half-Space
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Left panel: Triangle ABC split into 3 sub-triangles at P=(2,1)
+    % Mapping logical (x,y) -> (1.06*x, 0.90*y):
+    % A=(0,0), B=(6,0)->(6.36,0), C=(0,6)->(0,5.40), P=(2,1)->(2.12,0.90)
+    \coordinate (A) at (0.00, 0.00);
+    \coordinate (B) at (6.36, 0.00);
+    \coordinate (C) at (0.00, 5.40);
+    \coordinate (P) at (2.12, 0.90);
+
+    % Shaded sub-triangles using canonical soft fills
+    \fill[primaryblue!12] (P) -- (B) -- (C) -- cycle;
+    \fill[accentteal!12]  (P) -- (C) -- (A) -- cycle;
+    \fill[codegreen!14]   (P) -- (A) -- (B) -- cycle;
+
+    % Sub-triangle dividers
+    \draw[dashed, thick, codegray] (P) -- (A);
+    \draw[dashed, thick, codegray] (P) -- (B);
+    \draw[dashed, thick, codegray] (P) -- (C);
+
+    % Outer CCW triangle edges with directional arrows at midpoints
+    \draw[very thick, primaryblue] (A) -- (B) -- (C) -- cycle;
+    \draw[lmarrow] (2.70, 0.00) -- (3.70, 0.00);
+    \draw[lmarrow] (3.50, 2.43) -- (2.86, 2.97);
+    \draw[lmarrow] (0.00, 3.15) -- (0.00, 2.25);
+
+    % Sub-triangle weight labels (centered cleanly in open shaded interiors)
+    \node[font=\footnotesize\bfseries, text=primaryblue, align=center, inner sep=1pt] at (2.85, 2.06) {$\alpha = \tfrac{1}{2}$\\[-1pt]{\scriptsize ($\triangle PBC$)}};
+    \node[font=\footnotesize\bfseries, text=accentteal, align=center, inner sep=1pt] at (0.84, 1.54) {$\beta = \tfrac{1}{3}$\\[-1pt]{\scriptsize ($\triangle PCA$)}};
+    \node[font=\footnotesize\bfseries, text=codegreen!85!black, inner sep=1pt] at (2.92, 0.29) {$\gamma = \tfrac{1}{6}$ {\scriptsize ($\triangle PAB$)}};
+
+    % Vertices and interior sample point P
+    \fill[primaryblue] (A) circle (3pt) node[below left, font=\footnotesize\bfseries] {$A(0,0)$};
+    \fill[primaryblue] (B) circle (3pt) node[below right, font=\footnotesize\bfseries] {$B(6,0)$};
+    \fill[primaryblue] (C) circle (3pt) node[above left, font=\footnotesize\bfseries] {$C(0,6)$};
+    \fill[accentamber] (P) circle (3.5pt) node[above right, xshift=2pt, yshift=1pt, font=\footnotesize\bfseries, text=accentamber] {$P(2,1)$};
+
+    % Right panel: Formula & Invariant summary card
+    \node[draw=primaryblue!40, fill=codebg, thick, rounded corners=3pt, text width=7.1cm, align=left, inner sep=7.5pt, anchor=west] at (7.35, 2.70) {
+        \textbf{\small\color{primaryblue}Pineda Half-Space Test (CCW, $2\Delta = 36 > 0$)}\\[5pt]
+        {\footnotesize\raggedright
+        1.\ $E_{BC}(P) = \operatorname{orient}(B,C,P) = +18 \ge 0 \implies \alpha = \frac{18}{36}$\\[3pt]
+        2.\ $E_{CA}(P) = \operatorname{orient}(C,A,P) = +12 \ge 0 \implies \beta = \frac{12}{36}$\\[3pt]
+        3.\ $E_{AB}(P) = \operatorname{orient}(A,B,P) = +6 \ge 0 \implies \gamma = \frac{6}{36}$\\[6pt]
+        \textbf{\color{accentteal}Check:} $\alpha + \beta + \gamma = \frac{18 + 12 + 6}{36} = 1$.\\[3pt]
+        \textbf{\color{accentteal}Reconstruction:} $\frac{1}{2}A + \frac{1}{3}B + \frac{1}{6}C = (2, 1) = P$.\\[5pt]
+        \textbf{\color{accentamber}Backface Culling:} If $2\Delta \le 0$, the triangle faces away (or has zero area) --- reject it before testing any pixel!
+        }
+    };
+\end{tikzpicture}
+\caption{Barycentric coordinates as normalized sub-triangle signed areas: each vertex weight equals the signed edge function of the \emph{opposite} edge divided by $2\Delta = \operatorname{orient}(A,B,C)$.}
+\label{fig:m17_barycentric}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 2 (NEW -- Sec. 2.1): Perspective-Correct 1/z_view Interpolation
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Side-view pinhole camera:
+    % World (z, y) -> Plot (1.20 + 0.90*z, 4.65 + 1.80*y)
+    % Eye O = (0, 0) -> (1.20, 4.65)
+    % Screen plane at z = 1 -> x = 2.10
+    % Receding 3D floor at y = -2 -> y_plot = 1.05, from z = 2 (3.00) to z = 8 (8.40)
+    % Equal screen ticks y_s in {-1.00, -0.75, -0.50, -0.25} -> y_plot in {2.85, 3.30, 3.75, 4.20}
+    % Exact floor hits: z in {2, 8/3=2.667, 4, 8} -> x_plot in {3.00, 3.60, 4.80, 8.40}
+    % False linear z = 6 (at t = 2/3 screen tick) -> x_plot = 6.60
+    \coordinate (O)  at (1.20, 4.65);
+    \coordinate (S0) at (2.10, 2.85);
+    \coordinate (S1) at (2.10, 3.30);
+    \coordinate (S2) at (2.10, 3.75);
+    \coordinate (S3) at (2.10, 4.20);
+    \coordinate (F0) at (3.00, 1.05);
+    \coordinate (F1) at (3.60, 1.05);
+    \coordinate (F2) at (4.80, 1.05);
+    \coordinate (F3) at (8.40, 1.05);
+    \coordinate (Flin) at (6.60, 1.05);
+
+    % Title cleanly above the left camera diagram
+    \node[font=\footnotesize\bfseries, text=primaryblue, anchor=west] at (0.15, 5.60) {Side-View Pinhole Camera ($O \to \text{Screen} \to \text{3D Floor}$)};
+
+    % Optical axis (y = 0)
+    \draw[lmmuted, dashed] (O) -- (8.85, 4.65);
+    \node[font=\scriptsize, text=codegray, above left] at (8.85, 4.68) {$+z_{\text{view}}$};
+
+    % Subtle frustum fill between near ray and far ray
+    \fill[primaryblue!6] (O) -- (F0) -- (F3) -- cycle;
+
+    % Projection rays from eye O through equal screen ticks to 3D floor
+    \draw[thick, primaryblue] (O) -- (F0);
+    \draw[thick, accentteal]  (O) -- (F1);
+    \draw[thick, accentteal]  (O) -- (F2);
+    \draw[thick, primaryblue] (O) -- (F3);
+
+    % Screen plane at z = 1
+    \draw[very thick, accentamber] (2.10, 2.35) -- (2.10, 4.92);
+    \node[font=\scriptsize\bfseries, text=accentamber, above] at (2.10, 4.92) {Screen ($z=1$)};
+
+    % Highlight 3 equal steps on screen plane
+    \draw[line width=2.2pt, accentamber] (S0) -- (S3);
+    \foreach \pt in {S0,S1,S2,S3} {
+        \fill[accentamber] (\pt) circle (2.2pt);
+    }
+    % Clean amber callout in ray-free left region pointing to screen ticks
+    \node[font=\scriptsize\bfseries, text=accentamber, align=right, anchor=east] at (1.58, 2.40) {3 equal\\[-1pt]screen steps\\[-1pt]($\Delta y_s = 0.25$)};
+    \draw[-{Stealth[length=4.5pt]}, thick, accentamber] (1.62, 2.65) -- (2.03, 3.25);
+
+    % 3D floor line at y = -2
+    \draw[codeframe, thick] (2.40, 1.05) -- (8.80, 1.05);
+    \draw[line width=2.4pt, primaryblue] (F0) -- (F3);
+    \node[font=\scriptsize, text=codegray, anchor=east] at (2.34, 1.05) {3D floor ($y=-2$)};
+
+    % Floor hit dots and cleanly spaced z labels
+    \fill[primaryblue] (F0) circle (2.7pt) node[below left, xshift=-2pt, yshift=3pt, font=\scriptsize\bfseries, text=primaryblue] {$z{=}2$};
+    \fill[accentteal]  (F1) circle (2.7pt) node[above right, xshift=-2pt, yshift=4pt, font=\scriptsize\bfseries, text=accentteal] {$\tfrac{8}{3}$};
+    \fill[accentteal]  (F2) circle (2.7pt) node[above right, xshift=1pt, yshift=2pt, font=\scriptsize\bfseries, text=accentteal] {$z{=}4$};
+    \fill[primaryblue] (F3) circle (2.7pt) node[above, yshift=3pt, font=\scriptsize\bfseries, text=primaryblue] {$z{=}8$};
+
+    % False linear-z prediction marker at t = 2/3 (z_lin = 6), label placed cleanly ABOVE rays
+    \draw[thick, red!70!black] (6.60, 0.92) -- (6.60, 1.18);
+    \fill[red!70!black] (Flin) circle (2.5pt);
+    \draw[lmprunedarrow] (6.60, 3.10) -- (6.60, 1.24);
+    \node[font=\scriptsize\bfseries, text=red!70!black, align=center, anchor=south] at (6.60, 3.12) {Naive linear $z$\\[-1pt]guesses $z{=}6$!};
+
+    % Unequal 3D floor gap braces underneath
+    \draw[decorate, decoration={brace, mirror, amplitude=3.2pt}, thick, accentteal] (3.02, 0.88) -- (3.58, 0.88)
+        node[midway, below, yshift=-3pt, font=\scriptsize\bfseries, text=accentteal] {$0.67$};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.2pt}, thick, accentteal] (3.62, 0.88) -- (4.78, 0.88)
+        node[midway, below, yshift=-3pt, font=\scriptsize\bfseries, text=accentteal] {$1.33$};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, thick, primaryblue] (4.82, 0.88) -- (8.38, 0.88)
+        node[midway, below, yshift=-3pt, font=\scriptsize\bfseries, text=primaryblue] {$\Delta z = 4.00$ ($6\times$ wider!)};
+
+    % Camera eye symbol at O
+    \fill[primaryblue] (O) circle (3.1pt);
+    \node[font=\scriptsize\bfseries, text=primaryblue, left, xshift=-3pt] at (O) {Eye $O(0,0)$};
+
+    % Right panel: Comparison summary card (x = 9.35 .. 15.35)
+    \node[draw=primaryblue!40, fill=codebg, thick, rounded corners=3pt, text width=5.45cm, align=left, inner sep=7pt, anchor=west] at (9.35, 3.00) {
+        \textbf{\footnotesize\color{primaryblue}Why $1/z_{\text{view}}$ Stays Linear}\\[4pt]
+        {\scriptsize\raggedright
+        On the screen plane ($z=1$), stepping evenly by $\Delta y_s = 0.25$ hits floor depths:\\[3pt]
+        \textbf{\color{accentamber}Raw $z$:} $2 \to 2.67 \to 4 \to 8$\\
+        \quad Gaps: $0.67,\; 1.33,\; 4.00$ (curved!).\\[4pt]
+        \textbf{\color{codegreen!85!black}Reciprocal $1/z$:} $\frac{4}{8} \to \frac{3}{8} \to \frac{2}{8} \to \frac{1}{8}$\\
+        \quad Exact uniform steps of $-\frac{1}{8}$!\\[5pt]
+        \textbf{\color{red!70!black}Linear $z$ bug:} At the $\frac{2}{3}$ screen tick, linear $z$ predicts $6$ instead of true $z=4$, making floor textures swim.\\[4pt]
+        \textbf{\color{accentteal}Fix:} Interpolate $1/z_{\text{view}}$ and $f/z_{\text{view}}$ linearly, then divide at each pixel.
+        }
+    };
+\end{tikzpicture}
+\caption{Side-view pinhole projection of a receding 3D floor ($y = -2$, $z \in [2, 8]$) onto the screen plane ($z = 1$). Equal screen-pixel steps map to rapidly widening 3D floor gaps ($0.67,\; 1.33,\; 4.00$), whereas reciprocal depth $1/z_{\text{view}}$ changes in exact uniform steps ($\frac{4}{8}, \frac{3}{8}, \frac{2}{8}, \frac{1}{8}$).}
+\label{fig:m17_perspective_interp}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 3 (REPAIRED -- Sec. 2.2): Top-Left Fill Rule vs. Naive >= 0 & Strict > 0
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Each 4x4 grid drawn at 0.85 cm/unit -> 3.40 cm wide x 3.40 cm tall.
+    % Panels placed at x = 0.0, x = 5.65, x = 11.30 (total width ~15.2 cm).
+
+    % Panel (a): Naive E >= 0 (ALL 25 grid pixels drawn: 10 T1-only + 10 T2-only + 5 double-drawn red diagonal)
+    \begin{scope}[xshift=0.0cm, x=0.85cm, y=0.85cm]
+        \node[font=\footnotesize\bfseries, text=accentamber, align=center] at (2.0, 4.95) {(a) Naive $E \ge 0$\\[-1pt]{\scriptsize 25 px Drawn (5 Double-Drawn)}};
+        \draw[step=1, codeframe, thin] (0,0) grid (4,4);
+        \fill[primaryblue!13] (0,0) -- (4,0) -- (4,4) -- cycle;
+        \fill[accentteal!13]  (0,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[thick, primaryblue] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[very thick, red!70!black] (0,0) -- (4,4);
+        \foreach \i in {0,1,2,3,4} {
+            \node[font=\tiny, text=codegray, below, yshift=-4.5pt] at (\i, 0) {\i};
+            \node[font=\tiny, text=codegray, left, xshift=-4.5pt] at (0, \i) {\i};
+        }
+        % 10 pixels drawn only by T1 (interior + bottom + right outer edges)
+        \foreach \x/\y in {1/0,2/0,3/0,4/0,2/1,3/1,4/1,3/2,4/2,4/3} {
+            \fill[primaryblue] (\x,\y) circle (3.0pt);
+        }
+        % 10 pixels drawn only by T2 (interior + left + top outer edges)
+        \foreach \x/\y in {0/1,0/2,0/3,0/4,1/2,1/3,1/4,2/3,2/4,3/4} {
+            \fill[accentteal] (\x,\y) circle (3.0pt);
+        }
+        % 5 shared-diagonal pixels drawn TWICE (including (0,0) and (4,4))
+        \foreach \x/\y in {0/0,1/1,2/2,3/3,4/4} {
+            \fill[red!70!black!20] (\x,\y) circle (5.4pt);
+            \draw[thick, red!70!black] (\x,\y) circle (5.4pt);
+            \fill[red!70!black] (\x,\y) circle (2.5pt);
+        }
+        \node[font=\scriptsize, text=red!70!black, align=center] at (2.0, -1.05) {All 5 diagonal px drawn $2\times$\\[-1pt]{\scriptsize (blending overdraw + outer edges)}};
+    \end{scope}
+
+    % Panel (b): Strict E > 0 (3 + 3 = 6 interior pixels; 5-pixel diagonal crack + 14 outer edges dropped)
+    \begin{scope}[xshift=5.65cm, x=0.85cm, y=0.85cm]
+        \node[font=\footnotesize\bfseries, text=red!70!black, align=center] at (2.0, 4.95) {(b) Strict $E > 0$\\[-1pt]{\scriptsize 6 Interior px (5-px Crack)}};
+        \draw[step=1, codeframe, thin] (0,0) grid (4,4);
+        \fill[primaryblue!13] (0,0) -- (4,0) -- (4,4) -- cycle;
+        \fill[accentteal!13]  (0,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[thick, primaryblue] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[very thick, dashed, red!70!black] (0,0) -- (4,4);
+        \foreach \i in {0,1,2,3,4} {
+            \node[font=\tiny, text=codegray, below, yshift=-4.5pt] at (\i, 0) {\i};
+            \node[font=\tiny, text=codegray, left, xshift=-4.5pt] at (0, \i) {\i};
+        }
+        % Dropped outer-edge pixels shown as faint hollow rings
+        \foreach \x/\y in {1/0,2/0,3/0,4/0,4/1,4/2,4/3,0/1,0/2,0/3,0/4,1/4,2/4,3/4} {
+            \fill[white] (\x,\y) circle (2.6pt);
+            \draw[thin, codegray] (\x,\y) circle (2.6pt);
+        }
+        % 3 strictly interior T1 pixels + 3 strictly interior T2 pixels
+        \foreach \x/\y in {2/1,3/1,3/2} {\fill[primaryblue] (\x,\y) circle (3.2pt);}
+        \foreach \x/\y in {1/2,1/3,2/3} {\fill[accentteal]  (\x,\y) circle (3.2pt);}
+        % 5 missing diagonal pixels (hollow dashed red rings)
+        \foreach \x/\y in {0/0,1/1,2/2,3/3,4/4} {
+            \fill[white] (\x,\y) circle (5.0pt);
+            \draw[thick, dashed, red!70!black] (\x,\y) circle (5.0pt);
+        }
+        \node[font=\scriptsize, text=red!70!black, align=center] at (2.0, -1.05) {Diagonal drawn $0\times$ (5-px gap)\\[-1pt]{\scriptsize + all 14 outer-edge px dropped}};
+    \end{scope}
+
+    % Panel (c): Exact Top-Left Fill Rule (6 + 10 = 16 disjoint pixels covering {0..3} x {1..4})
+    \begin{scope}[xshift=11.30cm, x=0.85cm, y=0.85cm]
+        \node[font=\footnotesize\bfseries, text=codegreen!85!black, align=center] at (2.0, 4.95) {(c) Top-Left Fill Rule\\[-1pt]{\scriptsize Exact $6 + 10 = 16$ Disjoint px}};
+        \draw[step=1, codeframe, thin] (0,0) grid (4,4);
+        \fill[primaryblue!13] (0,0) -- (4,0) -- (4,4) -- cycle;
+        \fill[accentteal!13]  (0,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[thick, primaryblue] (0,0) -- (4,0) -- (4,4) -- (0,4) -- cycle;
+        \draw[very thick, codegreen!85!black] (0,0) -- (4,4);
+        \foreach \i in {0,1,2,3,4} {
+            \node[font=\tiny, text=codegray, below, yshift=-4.5pt] at (\i, 0) {\i};
+            \node[font=\tiny, text=codegray, left, xshift=-4.5pt] at (0, \i) {\i};
+        }
+        % Unowned bottom row (y=0) and right column (x=4) reserved for adjacent tiles
+        \foreach \x/\y in {0/0,1/0,2/0,3/0,4/0,4/1,4/2,4/3,4/4} {
+            \fill[white] (\x,\y) circle (2.6pt);
+            \draw[thin, codegray] (\x,\y) circle (2.6pt);
+        }
+        % T1 owns 6 pixels: diagonal interior (1,1),(2,2),(3,3) + lower-right interior (2,1),(3,1),(3,2)
+        \foreach \x/\y in {1/1,2/1,3/1,2/2,3/2,3/3} {\fill[primaryblue] (\x,\y) circle (3.3pt);}
+        % T2 owns 10 pixels: upper-left interior + left edge (x=0, y=1..4) + top edge (y=4, x=0..3)
+        \foreach \x/\y in {0/1,0/2,1/2,0/3,1/3,2/3,0/4,1/4,2/4,3/4} {\fill[accentteal] (\x,\y) circle (3.3pt);}
+        \node[font=\scriptsize\bfseries, text=primaryblue] at (3.42, 0.42) {$T_1$};
+        \node[font=\scriptsize\bfseries, text=accentteal]  at (0.58, 3.50) {$T_2$};
+        \node[font=\scriptsize, text=codegreen!85!black, align=center] at (2.0, -1.05) {Exact tile $\{0..3\}\times\{1..4\}$ ($1\times$)\\[-1pt]{\scriptsize Bottom/right left for neighbors}};
+    \end{scope}
+\end{tikzpicture}
+\caption{Shared-edge tie-breaking on $T_1 = ((0,0),(4,0),(4,4))$ and $T_2 = ((0,0),(4,4),(0,4))$ in Y-up coordinates across all 25 lattice samples $\{0..4\}^2$. (a) Inclusive $E \ge 0$ draws all 25 samples and double-draws all 5 shared-diagonal samples (red rings). (b) Strict $E > 0$ draws only the $3 + 3 = 6$ strictly interior samples, leaving a 5-pixel diagonal crack and dropping all 14 outer-edge samples. (c) The Top-Left Fill Rule assigns $T_1$ 6 pixels and $T_2$ 10 pixels ($16$ disjoint samples covering $\{0,1,2,3\} \times \{1,2,3,4\}$) with zero overlaps and zero cracks.}
+\label{fig:m17_topleft_rule}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 4 (NEW -- Sec. 2.3/2.4): 2D Segment Intersection Cases & 3D Ray-Triangle
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % === Panel (a): 2x2 grid of 2D Segment Intersection Cases (x in [0, 7.45], y in [0, 5.20]) ===
+    \node[font=\footnotesize\bfseries, text=primaryblue] at (3.725, 5.55) {(a) 2D Segment Intersection: Four Core Cases};
+
+    % Case 1 (Top-Left): Proper Crossing (HIT)
+    \begin{scope}[shift={(0.00, 2.75)}]
+        \draw[draw=codeframe, fill=codebg, thick, rounded corners=2.5pt] (0,0) rectangle (3.60, 2.45);
+        \node[font=\scriptsize\bfseries, text=codegreen!85!black, anchor=north west] at (0.10, 2.37) {1.\ Proper Crossing (HIT)};
+        \draw[very thick, primaryblue] (0.58, 0.72) -- (3.02, 1.78);
+        \draw[very thick, accentteal]  (0.78, 1.82) -- (2.82, 0.68);
+        \fill[primaryblue] (0.58, 0.72) circle (2.2pt) node[left, font=\tiny\bfseries, text=primaryblue] {$A$};
+        \fill[primaryblue] (3.02, 1.78) circle (2.2pt) node[right, font=\tiny\bfseries, text=primaryblue] {$B$};
+        \fill[accentteal]  (0.78, 1.82) circle (2.2pt) node[left, font=\tiny\bfseries, text=accentteal] {$C$};
+        \fill[accentteal]  (2.82, 0.68) circle (2.2pt) node[right, font=\tiny\bfseries, text=accentteal] {$D$};
+        \fill[codegreen!85!black] (1.80, 1.25) circle (3.0pt);
+        \node[font=\tiny, text=codegray] at (1.80, 0.24) {Both straddle: $(+,-)$ and $(+,-)$};
+    \end{scope}
+
+    % Case 2 (Top-Right): T-Endpoint Touch (HIT)
+    \begin{scope}[shift={(3.85, 2.75)}]
+        \draw[draw=codeframe, fill=codebg, thick, rounded corners=2.5pt] (0,0) rectangle (3.60, 2.45);
+        \node[font=\scriptsize\bfseries, text=codegreen!85!black, anchor=north west] at (0.10, 2.37) {2.\ T-Endpoint Touch (HIT)};
+        \draw[very thick, primaryblue] (0.48, 0.90) -- (3.12, 0.90);
+        \draw[very thick, accentteal]  (1.90, 0.90) -- (2.60, 1.88);
+        \fill[primaryblue] (0.48, 0.90) circle (2.2pt) node[below, font=\tiny\bfseries, text=primaryblue] {$A$};
+        \fill[primaryblue] (3.12, 0.90) circle (2.2pt) node[below, font=\tiny\bfseries, text=primaryblue] {$B$};
+        \fill[accentteal]  (2.60, 1.88) circle (2.2pt) node[right, font=\tiny\bfseries, text=accentteal] {$D$};
+        \fill[codegreen!85!black] (1.90, 0.90) circle (3.0pt) node[below, yshift=-1pt, font=\tiny\bfseries, text=codegreen!85!black] {$C$};
+        \node[font=\tiny, text=codegray] at (1.80, 0.24) {$\operatorname{orient}(A,B,C)=0$ \& on segment};
+    \end{scope}
+
+    % Case 3 (Bottom-Left): Collinear Overlap (HIT)
+    \begin{scope}[shift={(0.00, 0.00)}]
+        \draw[draw=codeframe, fill=codebg, thick, rounded corners=2.5pt] (0,0) rectangle (3.60, 2.45);
+        \node[font=\scriptsize\bfseries, text=codegreen!85!black, anchor=north west] at (0.10, 2.37) {3.\ Collinear Overlap (HIT)};
+        \draw[dashed, codegray, thin] (0.28, 0.96) -- (3.32, 1.66);
+        \draw[very thick, primaryblue] (0.55, 1.02) -- (2.20, 1.40);
+        \draw[very thick, accentteal]  (1.40, 1.22) -- (3.05, 1.60);
+        \draw[line width=3.2pt, codegreen!85!black] (1.40, 1.22) -- (2.20, 1.40);
+        \fill[primaryblue] (0.55, 1.02) circle (2.2pt) node[below right, xshift=-2pt, yshift=-1pt, font=\tiny\bfseries, text=primaryblue] {$A$};
+        \fill[accentteal]  (1.40, 1.22) circle (2.3pt) node[above left, xshift=1pt, font=\tiny\bfseries, text=accentteal] {$C$};
+        \fill[primaryblue] (2.20, 1.40) circle (2.3pt) node[below right, xshift=-1pt, yshift=-1pt, font=\tiny\bfseries, text=primaryblue] {$B$};
+        \fill[accentteal]  (3.05, 1.60) circle (2.2pt) node[above, yshift=1pt, font=\tiny\bfseries, text=accentteal] {$D$};
+        \node[font=\tiny, text=codegray] at (1.80, 0.24) {All $\operatorname{orient}=0$ \& bbox overlap};
+    \end{scope}
+
+    % Case 4 (Bottom-Right): Single-Straddle Near-Miss (MISS)
+    \begin{scope}[shift={(3.85, 0.00)}]
+        \draw[draw=red!70!black!40, fill=red!70!black!4, thick, rounded corners=2.5pt] (0,0) rectangle (3.60, 2.45);
+        \node[font=\scriptsize\bfseries, text=red!70!black, anchor=north west] at (0.10, 2.37) {4.\ Single Straddle (MISS)};
+        \draw[dashed, thick, red!70!black] (1.72, 1.25) -- (0.82, 1.25);
+        \draw[very thick, primaryblue] (0.95, 0.68) -- (1.15, 1.84);
+        \draw[very thick, accentteal]  (1.80, 1.25) -- (3.12, 1.25);
+        \fill[primaryblue] (0.95, 0.68) circle (2.2pt) node[left, font=\tiny\bfseries, text=primaryblue] {$A$};
+        \fill[primaryblue] (1.15, 1.84) circle (2.2pt) node[left, font=\tiny\bfseries, text=primaryblue] {$B$};
+        \fill[accentteal]  (1.80, 1.25) circle (2.2pt) node[above, yshift=1pt, font=\tiny\bfseries, text=accentteal] {$C$};
+        \fill[accentteal]  (3.12, 1.25) circle (2.2pt) node[above, yshift=1pt, font=\tiny\bfseries, text=accentteal] {$D$};
+        \node[font=\scriptsize\bfseries, text=red!70!black] at (1.44, 1.44) {$\times$};
+        \node[font=\tiny, text=red!70!black] at (1.80, 0.24) {$C,D$ same side of $AB$ (need both!)};
+    \end{scope}
+
+    % === Panel (b): 3D Moller-Trumbore Triangle Carpet & Piercing Ray (x in [7.95, 15.60]) ===
+    \node[font=\footnotesize\bfseries, text=primaryblue] at (11.775, 5.55) {(b) 3D M\"oller--Trumbore Ray--Triangle Test};
+    \begin{scope}[shift={(7.95, 0.00)}]
+        \draw[draw=codeframe, fill=codebg, thick, rounded corners=2.5pt] (0,0) rectangle (7.65, 5.20);
+
+        % Triangle vertices in clean 2.5D projection
+        \coordinate (V0) at (1.20, 1.35);
+        \coordinate (V1) at (6.50, 1.85);
+        \coordinate (V2) at (3.25, 4.30);
+        % E1 = (5.30, 0.50), E2 = (2.05, 2.95)
+        % Hit point P = V0 + u*E1 + v*E2 with u = 0.28, v = 0.28:
+        % V0 + u*E1 = (2.684, 1.490)
+        % P = (3.258, 2.316) -> sits deep inside the wide open center of the triangle!
+        \coordinate (Upt) at (2.684, 1.490);
+        \coordinate (Hit) at (3.258, 2.316);
+        \coordinate (RayO) at (0.65, 4.55);
+        % Ray direction from RayO to Hit = (2.608, -2.234); extend 0.60 beyond Hit:
+        \coordinate (RayEnd) at (4.823, 0.976);
+
+        % Shaded triangle carpet
+        \fill[primaryblue!11] (V0) -- (V1) -- (V2) -- cycle;
+
+        % Hidden continuation of ray behind triangle (dashed muted)
+        \draw[thick, dashed, codegray] (Hit) -- (RayEnd);
+
+        % Outer triangle edges & basis vectors E1, E2
+        \draw[thick, primaryblue!75] (V1) -- (V2);
+        \draw[-{Stealth[length=6pt]}, very thick, primaryblue] (V0) -- (V1);
+        \draw[-{Stealth[length=6pt]}, very thick, accentteal]  (V0) -- (V2);
+        \node[font=\scriptsize\bfseries, text=primaryblue, below] at (5.65, 1.62) {$\vec{E}_1 = V_1 - V_0$};
+        \node[font=\scriptsize\bfseries, text=accentteal, above left, xshift=-1pt] at (2.78, 3.68) {$\vec{E}_2$};
+
+        % Barycentric carpet decomposition u*E1 + v*E2
+        \draw[line width=1.6pt, primaryblue] (V0) -- (Upt);
+        \draw[thick, dashed, accentteal] (Upt) -- (Hit);
+        \node[font=\scriptsize\bfseries, text=primaryblue, below] at (1.96, 1.38) {$u\vec{E}_1$};
+        \node[font=\scriptsize\bfseries, text=accentteal, right, xshift=1pt] at (2.97, 1.88) {$v\vec{E}_2$};
+
+        % Incoming ray O + t*D (solid amber) piercing at Hit
+        \draw[-{Stealth[length=6pt]}, very thick, accentamber] (RayO) -- (Hit);
+        \node[font=\scriptsize\bfseries, text=accentamber, below left, xshift=2pt, yshift=-2pt] at (1.58, 3.80) {$O + t\vec{D}$};
+
+        % Vertices, ray origin, and piercing point
+        \fill[primaryblue] (V0) circle (2.8pt) node[below left, font=\scriptsize\bfseries, text=primaryblue] {$V_0$};
+        \fill[primaryblue] (V1) circle (2.8pt) node[right, font=\scriptsize\bfseries, text=primaryblue] {$V_1$};
+        \fill[primaryblue] (V2) circle (2.8pt) node[above, yshift=1pt, font=\scriptsize\bfseries, text=primaryblue] {$V_2$};
+        \fill[accentamber] (RayO) circle (3.0pt) node[above right, xshift=2pt, font=\scriptsize\bfseries, text=accentamber] {$O$};
+        \fill[codegreen!85!black] (Hit) circle (3.3pt) node[above right, xshift=3pt, yshift=2pt, font=\scriptsize\bfseries, text=codegreen!85!black] {Hit $P(u,v)$};
+
+        % Bottom invariant bar inside Panel (b)
+        \node[draw=primaryblue!30, fill=white, rounded corners=2pt, inner sep=4pt, font=\scriptsize, text=codeink] at (3.825, 0.44) {
+            \textbf{\color{primaryblue}Hit iff:}\; $u \ge 0,\; v \ge 0,\; u + v \le 1,\; t > t_{\min}$
+        };
+    \end{scope}
+\end{tikzpicture}
+\caption{(a) Exact 2D segment intersection requires checking \emph{both} straddles plus collinear bounding-box overlap; Case~4 proves why a one-way straddle produces a false positive. (b) M\"oller--Trumbore solves $O + t\vec{D} = V_0 + u\vec{E}_1 + v\vec{E}_2$ directly in triangle-carpet coordinates $(u, v, t)$ without explicitly constructing the plane equation.}
+\label{fig:m17_segment_and_ray}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 5 (REPAIRED -- Sec. 2.5): Sutherland-Hodgman Near-Plane Clipping
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Native scale (1.0): Panel (a) x in [0, 6.2], Arrow [6.55, 8.35], Panel (b) x in [8.70, 14.90]
+    % Geometry: V0=(3.10, 0.52), V1=(5.45, 4.05), V2=(0.85, 4.05), near plane y = 1.95
+    % Exact t = (1.95 - 0.52) / (4.05 - 0.52) = 1.43 / 3.53 = 0.4051
+    % I1 = (4.05, 1.95), I2 = (2.19, 1.95)
+
+    % Left panel: Before clipping (top-down X-Z view)
+    \begin{scope}[xshift=0.0cm]
+        \node[font=\footnotesize\bfseries, text=primaryblue] at (3.10, 5.45) {(a) Triangle Straddling $z = z_{\text{near}}$};
+        \fill[red!70!black!6] (0.0, 0.15) rectangle (6.20, 1.95);
+        \fill[codegreen!6]    (0.0, 1.95) rectangle (6.20, 5.05);
+        \draw[very thick, accentamber] (0.0, 1.95) -- (6.20, 1.95);
+        \node[font=\scriptsize, text=red!70!black, anchor=west] at (0.14, 0.45) {Clipped ($z < 1$)};
+        \node[font=\scriptsize, text=codegreen!85!black, anchor=west] at (0.14, 4.78) {Visible ($z \ge 1$)};
+
+        \coordinate (V0) at (3.10, 0.52);
+        \coordinate (V1) at (5.45, 4.05);
+        \coordinate (V2) at (0.85, 4.05);
+        \coordinate (I1) at (4.05, 1.95);
+        \coordinate (I2) at (2.19, 1.95);
+
+        % Clipped-away portion (dashed red)
+        \draw[very thick, dashed, red!70!black] (I1) -- (V0) -- (I2);
+        % Kept portion (solid blue)
+        \fill[primaryblue!12] (I1) -- (V1) -- (V2) -- (I2) -- cycle;
+        \draw[very thick, primaryblue] (I1) -- (V1) -- (V2) -- (I2) -- cycle;
+
+        \node[font=\scriptsize\bfseries, text=accentamber, anchor=east] at (6.08, 2.20) {$z = 1$};
+
+        \fill[red!70!black] (V0) circle (3.0pt) node[right, xshift=4pt, font=\scriptsize\bfseries, text=red!70!black] {$V_0$ (OUT)};
+        \fill[primaryblue]  (V1) circle (3.0pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$V_1$ (IN)};
+        \fill[primaryblue]  (V2) circle (3.0pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$V_2$ (IN)};
+        \fill[codegreen!85!black] (I1) circle (3.3pt) node[below right, xshift=2pt, yshift=-1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$I_1$};
+        \fill[codegreen!85!black] (I2) circle (3.3pt) node[below left, xshift=-2pt, yshift=-1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$I_2$};
+    \end{scope}
+
+    % Connecting arrow
+    \draw[lmarrow, line width=1.4pt] (6.55, 2.85) -- (8.35, 2.85) node[midway, above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {Clip \& Fan};
+
+    % Right panel: Clipped convex quad triangulated into 2 triangles
+    \begin{scope}[xshift=8.70cm]
+        \node[font=\footnotesize\bfseries, text=codegreen!85!black] at (3.10, 5.45) {(b) Output Quad Split into 2 Triangles};
+        \fill[codegreen!6] (0.0, 1.95) rectangle (6.20, 5.05);
+        \draw[very thick, accentamber] (0.0, 1.95) -- (6.20, 1.95);
+        \node[font=\scriptsize, text=accentamber, anchor=west] at (0.14, 4.78) {All vertices satisfy $z \ge 1$ (safe $x/z$)};
+
+        \coordinate (Q0) at (4.05, 1.95);
+        \coordinate (Q1) at (5.45, 4.05);
+        \coordinate (Q2) at (0.85, 4.05);
+        \coordinate (Q3) at (2.19, 1.95);
+
+        \fill[primaryblue!14] (Q0) -- (Q1) -- (Q2) -- cycle;
+        \fill[accentteal!16]  (Q0) -- (Q2) -- (Q3) -- cycle;
+        \draw[very thick, primaryblue] (Q0) -- (Q1) -- (Q2) -- (Q3) -- cycle;
+        \draw[very thick, dashed, accentteal] (Q0) -- (Q2);
+
+        % Both triangle labels centered strictly inside open interiors
+        \node[font=\scriptsize\bfseries, text=primaryblue] at (3.65, 3.40) {Tri 1};
+        \node[font=\scriptsize\bfseries, text=accentteal]  at (2.68, 2.34) {Tri 2};
+
+        \fill[codegreen!85!black] (Q0) circle (3.3pt) node[below right, xshift=1pt, yshift=-1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$I_1$};
+        \fill[primaryblue]  (Q1) circle (3.3pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$V_1$};
+        \fill[primaryblue]  (Q2) circle (3.3pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$V_2$};
+        \fill[codegreen!85!black] (Q3) circle (3.3pt) node[below left, xshift=-1pt, yshift=-1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$I_2$};
+
+        \node[font=\scriptsize, text=codegray, align=center] at (3.10, 0.90) {Fan from $I_1$: $(I_1, V_1, V_2)$ and $(I_1, V_2, I_2)$};
+    \end{scope}
+\end{tikzpicture}
+\caption{Sutherland--Hodgman near-plane clipping: discarding outside vertex $V_0$ produces two linearly interpolated boundary vertices $I_1, I_2$, turning the straddling triangle into a safe convex quad that fans into two triangles.}
+\label{fig:m17_clipping}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 6 (NEW -- Sec. 3.2): O(log N) Convex Polygon Fan Binary Search
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Left panel: 6-vertex strictly convex CCW polygon P0..P5 with fan spokes from P0
+    % Logical vertices: P0=(0,2), P1=(2,0), P2=(6,1), P3=(7,4), P4=(4,6), P5=(1,5), Q=(5,2)
+    % Mapping: (x,y) -> (0.55 + 0.90*x, 0.35 + 0.85*y)
+    \coordinate (P0) at (0.55, 2.05);
+    \coordinate (P1) at (2.35, 0.35);
+    \coordinate (P2) at (5.95, 1.20);
+    \coordinate (P3) at (6.85, 3.75);
+    \coordinate (P4) at (4.15, 5.45);
+    \coordinate (P5) at (1.45, 4.60);
+    \coordinate (Q)  at (5.05, 2.05);
+
+    % Subtle polygon fill + green winning wedge triangle P0 P2 P3
+    \fill[codebg]       (P0) -- (P1) -- (P2) -- (P3) -- (P4) -- (P5) -- cycle;
+    \fill[codegreen!16] (P0) -- (P2) -- (P3) -- cycle;
+
+    % Fan spokes from P0
+    \draw[thick, accentteal]           (P0) -- (P2);
+    \draw[thick, dashed, red!70!black] (P0) -- (P3);
+    \draw[thick, dashed, red!70!black] (P0) -- (P4);
+
+    % Outer polygon boundary (highlight winning outer edge P2 -> P3 in green)
+    \draw[very thick, primaryblue]        (P3) -- (P4) -- (P5) -- (P0) -- (P1) -- (P2);
+    \draw[very thick, codegreen!85!black] (P2) -- (P3);
+
+    % Monotonic T, T, F, F turn badges along spokes P1..P4 (cleanly clear of Wedge & Q)
+    \node[draw=codegreen!85!black, fill=codegreen!12, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=codegreen!85!black] at (1.50, 1.15) {T};
+    \node[draw=codegreen!85!black, fill=codegreen!12, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=codegreen!85!black] at (3.15, 1.64) {T};
+    \node[draw=red!70!black, fill=red!70!black!8, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=red!70!black] at (2.82, 2.66) {F};
+    \node[draw=red!70!black, fill=red!70!black!8, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=red!70!black] at (2.35, 3.75) {F};
+
+    % Vertices P0..P5
+    \fill[primaryblue] (P0) circle (3.2pt) node[left, xshift=-2pt, font=\scriptsize\bfseries, text=primaryblue] {$P_0(0,2)$};
+    \fill[primaryblue] (P1) circle (3.0pt) node[below, yshift=-2pt, font=\scriptsize\bfseries, text=primaryblue] {$P_1(2,0)$};
+    \fill[codegreen!85!black] (P2) circle (3.2pt) node[below right, xshift=1pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$P_2(6,1)$};
+    \fill[codegreen!85!black] (P3) circle (3.2pt) node[right, xshift=2pt, font=\scriptsize\bfseries, text=codegreen!85!black] {$P_3(7,4)$};
+    \fill[primaryblue] (P4) circle (3.0pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$P_4(4,6)$};
+    \fill[primaryblue] (P5) circle (3.0pt) node[above left, font=\scriptsize\bfseries, text=primaryblue] {$P_5(1,5)$};
+
+    % Query point Q and winning wedge label placed in wide open green space
+    \fill[accentamber] (Q) circle (3.4pt) node[below, yshift=-3pt, font=\scriptsize\bfseries, text=accentamber] {$Q(5,2)$};
+    \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (5.05, 2.75) {Wedge $\triangle P_0 P_2 P_3$};
+
+    % Right panel: Binary Search Trace Card (x = 8.15 .. 15.35)
+    \node[draw=primaryblue!40, fill=codebg, thick, rounded corners=3pt, text width=6.65cm, align=left, inner sep=8pt, anchor=west] at (8.15, 2.90) {
+        \textbf{\small\color{primaryblue}$O(\log N)$ Fan Binary Search Trace}\\[5pt]
+        {\footnotesize\raggedright
+        \textbf{1.\ Outer Wedge Guard:}\\
+        $\operatorname{orient}(P_0, P_1, Q) = +10 \ge 0$,\; $\operatorname{orient}(P_0, P_5, Q) = -15 \le 0$.\\
+        {\scriptsize\color{codegray}(If either equals $0$, verify \texttt{on\_segment} explicitly!)}\\[5pt]
+        \textbf{2.\ Monotonic Predicate $\operatorname{orient}(P_0, P_i, Q) \ge 0$:}\\[3pt]
+        {\scriptsize\setlength{\tabcolsep}{4pt}%
+        \begin{tabular}{@{}cccc@{}}
+        \color{codegray}$i=1$ & \color{codegreen!85!black}\textbf{$i=2$ (last T)} & \color{codegray}$i=3$ & \color{codegray}$i=4$ \\[-1pt]
+        \textbf{\color{codegreen!85!black}T ($+10$)} &
+        \fbox{\textbf{\color{codegreen!85!black}T ($+5$)}} &
+        \textbf{\color{red!70!black}F ($-10$)} &
+        \textbf{\color{red!70!black}F ($-20$)}
+        \end{tabular}}\\[4pt]
+        Binary search finds last \textbf{\color{codegreen!85!black}T} at $i = 2$ in $O(\log N)$ turns.\\[5pt]
+        \textbf{3.\ Single Final Edge Test:}\\
+        $\operatorname{orient}(P_2, P_3, Q) = +4 \ge 0 \implies$ \textbf{\color{codegreen!85!black}Q IS INSIDE!}\\[5pt]
+        \textbf{\color{accentamber}Precondition:} Strictly convex CCW polygon (no 3 consecutive collinear vertices).
+        }
+    };
+\end{tikzpicture}
+\caption{$O(\log N)$ Point-in-Convex-Polygon Fan Binary Search on a 6-vertex strictly convex CCW polygon anchored at $P_0$. Because spokes $P_0 \to P_i$ sweep strictly counterclockwise, $\operatorname{orient}(P_0, P_i, Q) \ge 0$ forms a monotonic \texttt{T, T, F, F} prefix whose last \texttt{T} isolates the unique candidate triangle $\triangle P_0 P_2 P_3$.}
+\label{fig:m17_convex_fan_bs}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 7 (REPAIRED -- Sec. 3.3): Andrew's Monotone Chain Convex Hull
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Grid & polygon scaled natively at 0.90 cm/unit -> x in [0, 6.75], y in [0, 4.95]
+    \begin{scope}[x=0.90cm, y=0.90cm]
+        \draw[step=1, codeframe!70, very thin] (0,0) grid (7,5);
+        \draw[lmmuted] (0,0) -- (7.55,0) node[right, font=\scriptsize] {$x$};
+        \draw[lmmuted] (0,0) -- (0,5.50) node[above, font=\scriptsize] {$y$};
+
+        % Final Convex Hull fill & solid outline
+        \fill[codegreen!8] (0,2) -- (4,0) -- (7,2) -- (4,5) -- cycle;
+        \draw[very thick, primaryblue] (0,2) -- (4,0) -- (7,2);
+        \draw[very thick, accentteal]  (7,2) -- (4,5) -- (0,2);
+
+        % Pruned / popped tentative lower-hull path showing pop cascade at (4,0)
+        \draw[very thick, dashed, red!70!black] (0,2) -- (2,1) -- (3,3) -- (4,0);
+        \draw[thick, dashed, red!70!black] (4,0) -- (5,2) -- (7,2);
+
+        % Final hull vertices
+        \fill[primaryblue] (0,2) circle (3.3pt) node[left, xshift=-2pt, font=\scriptsize\bfseries, text=primaryblue] {$(0,2)$};
+        \fill[primaryblue] (4,0) circle (3.3pt) node[below, yshift=-2pt, font=\scriptsize\bfseries, text=primaryblue] {$(4,0)$};
+        \fill[primaryblue] (7,2) circle (3.3pt) node[right, xshift=2pt, font=\scriptsize\bfseries, text=primaryblue] {$(7,2)$};
+        \fill[accentteal]  (4,5) circle (3.3pt) node[above, yshift=2pt, font=\scriptsize\bfseries, text=accentteal] {$(4,5)$};
+
+        % Popped interior / collinear points (muted red)
+        \fill[red!70!black] (2,1) circle (2.9pt) node[below left, xshift=-1pt, yshift=-1pt, font=\scriptsize, text=red!70!black] {$(2,1)$};
+        \fill[red!70!black] (3,3) circle (2.9pt) node[above left, xshift=-1pt, yshift=1pt, font=\scriptsize, text=red!70!black] {$(3,3)$};
+        \fill[red!70!black] (5,2) circle (2.9pt) node[above, yshift=3pt, font=\scriptsize, text=red!70!black] {$(5,2)$};
+    \end{scope}
+
+    % Right-side legend & pop trace panel (x = 7.65 .. 15.35)
+    \node[draw=primaryblue!35, fill=codebg, thick, rounded corners=3pt, text width=7.1cm, align=left, inner sep=7.5pt, anchor=west] at (7.65, 2.35) {
+        \textbf{\small\color{primaryblue}Monotone Chain Pop Cascade}\\[4pt]
+        {\footnotesize\raggedright
+        \textbf{\color{primaryblue}Blue solid:} Lower hull $L = [(0,2),(4,0),(7,2)]$\\[2pt]
+        \textbf{\color{accentteal}Teal solid:} Upper hull $U = [(7,2),(4,5),(0,2)]$\\[2pt]
+        \textbf{\color{red!70!black}Red dashed:} Popped chains ($\operatorname{orient} \le 0$):\\[3pt]
+        $\bullet$ At $(4,0)$: right turn pops $(3,3)$, then collinear $\operatorname{orient}=0$ pops $(2,1)$!\\[2pt]
+        $\bullet$ At $(5,2)$: right turn pops $(4,5)$ from $L$.\\[2pt]
+        $\bullet$ At $(7,2)$: right turn pops $(5,2)$ from $L$.\\[5pt]
+        \textbf{\color{accentamber}Collinear boundary toggle:}\\
+        Pop $\le 0 \to$ minimal corners (4 verts).\\
+        Pop $< 0 \to$ keeps $(2,1)$ on edge (5 verts).
+        }
+    };
+\end{tikzpicture}
+\caption{Andrew's Monotone Chain on 7 sorted points: arriving at $(4,0)$ triggers a two-step pop cascade (dashed red) that removes both the interior dent $(3,3)$ and the collinear boundary point $(2,1)$, leaving the closed 4-vertex CCW convex hull.}
+\label{fig:m17_convex_hull}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 8 (NEW -- Sec. 3.4): 2D Separating Axis Theorem (SAT) Shadow Gap
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Left scene shifted by (+0.75, 0) so all coordinates sit cleanly in x in [0.5, 7.6], y in [0.0, 6.4]
+    % Polygon A: A0=(2.6,3.2), A1=(4.0,6.0), A2=(2.2,6.2), A3=(1.2,4.4)
+    %   Facing edge e_A = A1 - A0 = (1.4, 2.8) parallel to (1, 2); normal n_perp = (2, -1)
+    %   2x - y: A0=2.0, A1=2.0, A2=-1.8, A3=-2.0 -> [min_A, max_A] = [-2.0, +2.0]
+    %   AABB(A): [1.2, 4.0] x [3.2, 6.2]
+    % Polygon B: B0=(3.1,2.1), B1=(5.7,2.1), B2=(6.4,3.9), B3=(4.6,4.9)
+    %   2x - y: B0=4.1, B1=9.3, B2=8.9, B3=4.3 -> [min_B, max_B] = [+4.1, +9.3]
+    %   AABB(B): [3.1, 6.4] x [2.1, 4.9]
+    %   AABB overlap: [3.1, 4.0] x [3.2, 4.9]
+    % Projection axis x + 2y = 5.4 (direction (2,-1)):
+    %   minA(-2.0)=(0.28,2.56), maxA(2.0)=(1.88,1.76), minB(4.1)=(2.72,1.34), maxB(9.3)=(4.80,0.30)
+    \begin{scope}[xshift=0.75cm]
+        % Overlapping dashed AABBs (with subtle amber highlight on overlap region)
+        \fill[accentamber!12] (3.10, 3.20) rectangle (4.00, 4.90);
+        \draw[dashed, thick, primaryblue!65] (1.20, 3.20) rectangle (4.00, 6.20);
+        \draw[dashed, thick, accentteal!70]  (3.10, 2.10) rectangle (6.40, 4.90);
+        \node[font=\tiny\bfseries, text=primaryblue!75, anchor=south west] at (1.22, 6.22) {AABB($A$)};
+        \node[font=\tiny\bfseries, text=accentteal!85, anchor=south east]  at (6.40, 4.92) {AABB($B$)};
+
+        % Orthogonal projection drop lines from extreme vertices to axis
+        \draw[dotted, thick, primaryblue!75] (1.20, 4.40) -- (0.28, 2.56);
+        \draw[dotted, thick, primaryblue!75] (2.60, 3.20) -- (1.88, 1.76);
+        \draw[dotted, thick, accentteal!80]  (3.10, 2.10) -- (2.72, 1.34);
+        \draw[dotted, thick, accentteal!80]  (5.70, 2.10) -- (4.80, 0.30);
+
+        % Separating line midway through the gap (2x - y = 3.05)
+        \draw[very thick, dashed, codegreen!85!black] (2.30, 1.55) -- (4.58, 6.11);
+        \node[font=\scriptsize\bfseries, text=codegreen!85!black, anchor=west] at (4.60, 5.98) {Separating line};
+
+        % Polygon A (blue) and Polygon B (teal)
+        \fill[primaryblue!16] (2.60, 3.20) -- (4.00, 6.00) -- (2.20, 6.20) -- (1.20, 4.40) -- cycle;
+        \draw[very thick, primaryblue] (2.60, 3.20) -- (4.00, 6.00) -- (2.20, 6.20) -- (1.20, 4.40) -- cycle;
+        % Highlight the generating edge of A
+        \draw[line width=2.2pt, accentamber] (2.60, 3.20) -- (4.00, 6.00);
+        \node[font=\small\bfseries, text=primaryblue] at (2.40, 4.85) {$A$};
+
+        \fill[accentteal!16] (3.10, 2.10) -- (5.70, 2.10) -- (6.40, 3.90) -- (4.60, 4.90) -- cycle;
+        \draw[very thick, accentteal] (3.10, 2.10) -- (5.70, 2.10) -- (6.40, 3.90) -- (4.60, 4.90) -- cycle;
+        \node[font=\small\bfseries, text=accentteal] at (4.95, 3.25) {$B$};
+
+        % Crisp AABB overlap badge centered strictly in open gap between A and B
+        \node[fill=accentamber!12, rounded corners=1.5pt, inner sep=1.2pt, font=\tiny\bfseries, text=accentamber, align=center] at (3.55, 4.18) {AABBs\\[-1pt]overlap!};
+
+        % Edge normal vector n_perp drawn cleanly above B in open space (at t=0.75 of A0--A1: (3.65, 5.30))
+        \draw[-{Stealth[length=5.5pt]}, very thick, accentamber] (3.65, 5.30) -- (4.35, 4.95)
+            node[above right, xshift=-1pt, yshift=0pt, font=\scriptsize\bfseries, text=accentamber] {$\vec{n}_{\perp}$};
+
+        % 1D Projection Axis line parallel to n_perp
+        \draw[-{Stealth[length=5.5pt]}, thick, codegray] (-0.12, 2.76) -- (5.45, -0.025)
+            node[right, font=\scriptsize\bfseries, text=codegray] {Axis $\vec{n}_{\perp}$};
+
+        % Shadow interval of A [min_A, max_A]
+        \draw[line width=4.0pt, primaryblue] (0.28, 2.56) -- (1.88, 1.76);
+        \fill[primaryblue] (0.28, 2.56) circle (2.6pt);
+        \fill[primaryblue] (1.88, 1.76) circle (2.6pt);
+        \node[font=\scriptsize\bfseries, text=primaryblue, below left, xshift=-1pt, yshift=-2pt] at (0.28, 2.56) {$\min_A$};
+        \node[font=\scriptsize\bfseries, text=primaryblue, below left, xshift=1pt, yshift=-3pt] at (1.88, 1.76) {$\max_A$};
+
+        % Highlighted GREEN GAP between max_A and min_B
+        \draw[line width=4.2pt, codegreen!85!black] (1.88, 1.76) -- (2.72, 1.34);
+        \node[draw=codegreen!85!black, fill=codegreen!12, rounded corners=2pt, inner sep=2pt, font=\scriptsize\bfseries, text=codegreen!85!black] at (2.15, 0.72) {GAP!};
+        \draw[-{Stealth[length=4pt]}, thick, codegreen!85!black] (2.22, 0.98) -- (2.30, 1.46);
+
+        % Shadow interval of B [min_B, max_B]
+        \draw[line width=4.0pt, accentteal] (2.72, 1.34) -- (4.80, 0.30);
+        \fill[accentteal] (2.72, 1.34) circle (2.6pt);
+        \fill[accentteal] (4.80, 0.30) circle (2.6pt);
+        \node[font=\scriptsize\bfseries, text=accentteal, below, yshift=-4pt] at (3.00, 1.20) {$\min_B$};
+        \node[font=\scriptsize\bfseries, text=accentteal, below left, xshift=2pt, yshift=-3pt] at (4.80, 0.30) {$\max_B$};
+    \end{scope}
+
+    % Right panel: SAT Summary Card (x = 8.45 .. 15.65)
+    \node[draw=primaryblue!40, fill=codebg, thick, rounded corners=3pt, text width=6.65cm, align=left, inner sep=8pt, anchor=west] at (8.45, 3.25) {
+        \textbf{\small\color{primaryblue}Separating Axis Theorem (2D Convex)}\\[5pt]
+        {\footnotesize\raggedright
+        \textbf{1.\ Broad Phase Says ``Maybe'':}\\
+        The dashed upright AABBs of $A$ and $B$ visibly overlap (amber region).\\[5pt]
+        \textbf{2.\ Pick an Edge Normal $\vec{n}_{\perp} = (-e_y, e_x)$:}\\
+        No square root or normalization needed --- multiplying every dot product by $|\vec{n}_{\perp}| > 0$ preserves interval order!\\[5pt]
+        \textbf{3.\ Compare 1D Shadows via $V \cdot \vec{n}_{\perp}$:}\\
+        $A$ casts $[\min_A, \max_A]$; $B$ casts $[\min_B, \max_B]$.\\
+        Here $\max_A < \min_B$ $\implies$ \textbf{\color{codegreen!85!black}Green Gap (No Collision)!}\\[5pt]
+        \textbf{\color{accentamber}Scope:} Exact for 2D compact convex polygons; test all edge normals of $A$ and $B$ in $O((N+M)^2)$.
+        }
+    };
+\end{tikzpicture}
+\caption{2D Separating Axis Theorem (SAT): although the dashed upright AABBs of rotated convex polygons $A$ and $B$ overlap, projecting all vertices onto the unnormalized edge normal $\vec{n}_{\perp}$ of $A$'s amber edge produces disjoint 1D shadow intervals $[\min_A, \max_A]$ and $[\min_B, \max_B]$ separated by a green gap, proving no collision.}
+\label{fig:m17_sat_shadows}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% FIGURE 9 (REPAIRED -- Sec. 3.5): Sweep-and-Prune Broad-Phase AABB Sweep Line
+% ----------------------------------------------------------------------------
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+    % Native scale (1.0): x_plot = 0.77 * x_val (0..12 -> 0..9.24 cm)
+    % Top plot: y_plot = 2.85 + 0.52 * y_val (0..7 -> 2.85..6.49 cm)
+    % Bottom plot: 1D X-intervals (y in [0.0, 2.25])
+    % Right status card: anchor=west at (9.85, 3.60), text width=5.55 cm -> total width ~15.85 cm
+
+    \node[font=\footnotesize\bfseries, text=primaryblue, anchor=west] at (0.20, 7.65) {2D Scene AABBs (Vertical Sweep Line Arrives at Box $D$: $x = 6$)};
+    \draw[lmmuted] (0.00, 2.85) -- (9.65, 2.85) node[right, font=\scriptsize] {$x$};
+    \draw[lmmuted] (0.00, 2.85) -- (0.00, 7.05) node[above, font=\scriptsize] {$y$};
+
+    % A: x=[1,5], y=[1,4] -> x=[0.77, 3.85], y=[3.37, 4.93] (EXPIRED)
+    \fill[codegray!14] (0.77, 3.37) rectangle (3.85, 4.93);
+    \draw[thick, dashed, codegray] (0.77, 3.37) rectangle (3.85, 4.93);
+    \node[font=\scriptsize\bfseries, text=codegray] at (1.58, 4.15) {$A$ (expired)};
+
+    % B: x=[3,7], y=[3,6] -> x=[2.31, 5.39], y=[4.41, 5.97] (ACTIVE & HITS D)
+    \fill[primaryblue!14] (2.31, 4.41) rectangle (5.39, 5.97);
+    \draw[very thick, primaryblue] (2.31, 4.41) rectangle (5.39, 5.97);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (3.42, 5.48) {$B$ (active)};
+
+    % C: x=[4,8], y=[0,2] -> x=[3.08, 6.16], y=[2.85, 3.89] (ACTIVE on X, Y miss)
+    \fill[accentteal!12] (3.08, 2.85) rectangle (6.16, 3.89);
+    \draw[thick, accentteal] (3.08, 2.85) rectangle (6.16, 3.89);
+    \node[font=\scriptsize\bfseries, text=accentteal] at (3.94, 3.37) {$C$ (active)};
+
+    % D: x=[6,10], y=[4,7] -> x=[4.62, 7.70], y=[4.93, 6.49] (CURRENT event)
+    \fill[codegreen!16] (4.62, 4.93) rectangle (7.70, 6.49);
+    \draw[very thick, codegreen!85!black] (4.62, 4.93) rectangle (7.70, 6.49);
+    \node[font=\scriptsize\bfseries, text=codegreen!85!black] at (6.56, 5.71) {$D$ (current)};
+
+    % Overlap region B cap D: x=[6,7], y=[4,6] -> x=[4.62, 5.39], y=[4.93, 5.97]
+    \fill[codegreen!35] (4.62, 4.93) rectangle (5.39, 5.97);
+    \draw[very thick, codegreen!85!black] (4.62, 4.93) rectangle (5.39, 5.97);
+
+    % E: x=[9,12], y=[1,3] -> x=[6.93, 9.24], y=[3.37, 4.41] (FUTURE)
+    \fill[codebg] (6.93, 3.37) rectangle (9.24, 4.41);
+    \draw[thick, codeframe] (6.93, 3.37) rectangle (9.24, 4.41);
+    \node[font=\scriptsize, text=codegray] at (8.09, 3.89) {$E$ (future)};
+
+    % Bottom plot: 1D X-axis interval projections
+    \node[font=\footnotesize\bfseries, text=primaryblue, anchor=west] at (0.00, 2.30) {Projected 1D $X$-Intervals};
+    \draw[lmmuted] (0.00, 0.00) -- (9.65, 0.00);
+    \foreach \x in {0,1,...,12} {
+        \draw[codeframe] (0.77*\x, -0.08) -- (0.77*\x, 0.08);
+        \node[below, font=\tiny, text=codegray] at (0.77*\x, -0.08) {\x};
+    }
+
+    \draw[line width=3.0pt, codegray!70, dashed] (0.77, 1.85) -- (3.85, 1.85);
+    \node[left, font=\scriptsize\bfseries, text=codegray] at (0.69, 1.85) {$A$};
+
+    \draw[line width=3.4pt, primaryblue] (2.31, 1.48) -- (5.39, 1.48);
+    \node[left, font=\scriptsize\bfseries, text=primaryblue] at (2.23, 1.48) {$B$};
+
+    \draw[line width=3.4pt, accentteal] (3.08, 1.11) -- (6.16, 1.11);
+    \node[left, font=\scriptsize\bfseries, text=accentteal] at (3.00, 1.11) {$C$};
+
+    \draw[line width=3.4pt, codegreen!85!black] (4.62, 0.74) -- (7.70, 0.74);
+    \node[left, font=\scriptsize\bfseries, text=codegreen!85!black] at (4.54, 0.74) {$D$};
+
+    \draw[line width=3.0pt, codeframe] (6.93, 0.37) -- (9.24, 0.37);
+    \node[left, font=\scriptsize, text=codegray] at (6.85, 0.37) {$E$};
+
+    % Vertical Sweep Line x = 6 (x_plot = 4.62) spanning BOTH plots
+    \draw[very thick, dashed, accentamber] (4.62, -0.10) -- (4.62, 6.80);
+    \node[draw=accentamber, fill=accentamber!10, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=accentamber, anchor=south] at (4.62, 6.80) {Sweep $x = 6$};
+
+    % Right-side status card (widened so HIT!, miss., and removed. sit cleanly on single lines)
+    \node[draw=primaryblue!35, fill=codebg, thick, rounded corners=3pt, text width=5.55cm, align=left, inner sep=7pt, anchor=west] at (9.90, 3.60) {
+        \textbf{\footnotesize\color{primaryblue}At Sweep Line $x = 6$:}\\[5pt]
+        {\scriptsize\raggedright
+        $\bullet$ \textbf{Expired:} $A$ ($x_{\max}=5 < 6$) removed.\\[3.5pt]
+        $\bullet$ \textbf{Active $\mathcal{A}$:} $\{B, C\}$.\\[3.5pt]
+        $\bullet$ \textbf{Test $(B,D)$:} $Y\;[4,6]$ $\implies$ \textbf{\color{codegreen!85!black}HIT!}\\[3.5pt]
+        $\bullet$ \textbf{Test $(C,D)$:} $Y\;[0,2]$ vs.\ $[4,7]$ $\implies$ miss.\\[3.5pt]
+        $\bullet$ \textbf{Future:} $E$ not reached yet (skipped).
+        }
+    };
+\end{tikzpicture}
+\caption{Sweep-and-Prune broad-phase AABB detection: at sweep line $x = 6$ (box $D$'s left edge), box $A$ has already expired, box $E$ is untouched, and only active $X$-overlaps $\{B, C\}$ are tested on $Y$, immediately reporting hit $(B, D)$.}
+\label{fig:m17_sweep_line}
+\end{figure}
