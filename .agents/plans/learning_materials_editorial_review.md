@@ -715,6 +715,14 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"strictly online point updates and range sums over [0, 10^9]"` $\to$ Implicit (Dynamic) Vector-Pool Segment Tree ($O(Q \log U)$ time/memory, `\modlink{m16}{Mod.~16}`).
   - `"live 2D grid point additions + subrectangle sum queries"` $\to$ 2D Fenwick Tree (`Fenwick2D`, $O(\log R \log C)$ + 4-term inclusion-exclusion, `\modlink{m16}{Mod.~16}`).
   - False-Friends Refinements: clarify (a) zero updates alone does NOT imply Prefix Sums (static non-invertible $\min/\max/\gcd$ need static SegTree/Sparse Table; static distinct-range queries need Offline Sweep + BIT) and (b) dynamic Fenwick Trees require a **commutative (Abelian) group** (non-commutative invertible $GL_2(\mathbb{R})$ matrices require a Segment Tree).
+- *(From E4.5 `17.computational_geometry.tex`):* Add symptom rows & complexity refinements routing to `\modlink{m17}{Mod.~17}`:
+  - `"sort N points 360 deg around a pivot without floats"` $\to$ Exact Two-Half-Plane Polar Sort (`polar_less` via 128-bit `cross > 0` + `(0,0)` guard, $O(N \log N)$, `\modlink{m17}{Mod.~17}`).
+  - `"closest point on a wall/segment"` / `"FOV cone"` / `"mirror bounce"` $\to$ Clamped Point-to-Segment Projection ($t \in [0, 1]$) / Squared Dot-Cross ($O(1)$, `\modlink{m17}{Mod.~17}`).
+  - `"fast 3D bounding-box ray test (BVH internal nodes)"` $\to$ Kay--Kajiya Ray--AABB Slab Test (explicit $d = 0$ `NaN` guard, $O(1)$, `\modlink{m17}{Mod.~17}`).
+  - `"count integer grid points strictly inside a simple polygon"` $\to$ Shoelace ($|2A|$ via `__int128`) + Pick's Theorem ($|2A| = 2I + B - 2$, $B = \sum \gcd(|\Delta x_i|, |\Delta y_i|)$, $O(N \log M)$, `\modlink{m17}{Mod.~17}` + `\modlink{m03}{Mod.~03}`).
+  - `"farthest pair of N <= 10^5 points (diameter)"` $\to$ Andrew's Monotone Chain + Rotating Calipers ($O(N \log N)$ build + $O(H)$ antipodal sweep, `\modlink{m17}{Mod.~17}` + `\modlink{m13}{Mod.~13}`).
+  - `"closest pair of N <= 10^5 points in 2D"` $\to$ Closest Pair Sweep-Line (`std::set` $Y$-window of $d \times 2d$, $\le 8$ candidates/pt, $O(N \log N)$, `\modlink{m17}{Mod.~17}`).
+  - Complexity Refinement: update Sweep-and-Prune (SAP) bound to $O(N \log N + K_X)$ ($X$-overlapping pairs, noting vertical-stack $\Theta(N^2)$ trap & axis-variance / Segment Tree on $Y$ fix via `\modlink{m16}{Mod.~16}`).
 
 ---
 
