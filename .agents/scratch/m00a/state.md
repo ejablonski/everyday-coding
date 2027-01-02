@@ -9,5 +9,5 @@
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2027-01-02)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2027-01-02)` *(cpp-engineer SKIPPED; diagram-artist 4 figures verified)*
 - **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2027-01-02)`
-- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 4 for E5.2 (m00a)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `REVISE_R1` *(post-tech-visual: PASS; post-human: REVISE [3]; post-scholar: REVISE [2] -> 4 deduplicated text items in stage4/revise_r1.md)*
+- **Next Prompt to Resume:** `Run Stage 4-Revise (Round 2) for E5.2 (m00a)`
