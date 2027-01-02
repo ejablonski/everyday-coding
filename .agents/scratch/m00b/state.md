@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/00.cpp_reference.tex`
 - **Module ID:** `m00b`
 - **Baseline Pages:** 22
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
-- **C++ Work Needed:** `YES`
+- **Diagram Work Needed:** `YES` *(2 repaired/prefixed + 3 new = 5 TikZ figures)*
+- **C++ Work Needed:** `YES` *(11 standalone ASan/UBSan-verified C++23 listings)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2027-01-02)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2027-01-02)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E5.1 (m00b)`
+- **Next Prompt to Resume:** `Run Stage 3A for E5.1 (m00b)`
