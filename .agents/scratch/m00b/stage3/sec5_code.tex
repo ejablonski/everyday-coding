@@ -1,0 +1,699 @@
+% ============================================================================
+% Stage 3A Verified C++23 Code Listings for learning_materials/00.cpp_reference.tex
+% Module: m00b (Deliverable E5.1)
+% Total standalone listings: 11 (all pure ASCII, lines <= 86 chars, zero unused
+% headers, zero 'using namespace std', zero '(void)x;' boilerplate).
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% Listing 1 (Placement: Section 1.3 -- Priority Queues & Comparators)
+% Label: lst:m00b_pq_comparators
+% Signatures:
+%   struct Task { int deadline; int cost; };
+%   struct WorseTask { bool operator()(const Task&, const Task&) const noexcept; };
+%   std::tuple<std::int64_t, Task, std::size_t> pq_comparator_demo();
+%   int lookup_score(const std::map<std::string, int, std::less<>>& scores,
+%                    std::string_view key);
+% Invariants & Preconditions:
+%   - WorseTask uses std::tie(a.deadline, a.cost) > std::tie(b.deadline, b.cost)
+%     (Strict Weak Ordering; avoids signed subtraction overflow a.x - b.x > 0).
+%   - Capturing-lambda PQ passes (by_rank) to constructor; captured rank vector
+%     must outlive rank_pq and stay immutable while indices remain in the heap.
+%   - Transparent std::less<> enables find(std::string_view) with zero temp
+%     std::string allocation.
+%   - pq_comparator_demo() returns {7, Task{5, 10}, 1}.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Priority queue comparators (min-heap, \texttt{std::tie}, capturing lambda) and transparent lookup}, label={lst:m00b_pq_comparators}]
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <queue>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+struct Task {
+    int deadline;
+    int cost;
+};
+
+struct WorseTask {
+    [[nodiscard]] bool operator()(const Task& a,
+                                  const Task& b) const noexcept {
+        // Smaller deadline first, then smaller cost; avoids a.x - b.x overflow
+        return std::tie(a.deadline, a.cost) > std::tie(b.deadline, b.cost);
+    }
+};
+
+[[nodiscard]] std::tuple<std::int64_t, Task, std::size_t>
+pq_comparator_demo() {
+    // 1. Standard Dijkstra min-heap: (distance, node) with transparent greater<>
+    using State = std::pair<std::int64_t, int>;
+    std::priority_queue<State, std::vector<State>, std::greater<>> min_pq;
+    min_pq.emplace(15, 2);
+    min_pq.emplace(7, 1);
+
+    // 2. Multi-key tie-breaker functor using std::tie
+    std::priority_queue<Task, std::vector<Task>, WorseTask> task_pq;
+    task_pq.push(Task{5, 20});
+    task_pq.push(Task{5, 10});
+
+    // 3. Capturing-lambda PQ requires passing (by_rank) to the constructor
+    const std::vector<int> rank = {30, 10, 20};
+    auto by_rank = [&rank](std::size_t a, std::size_t b) noexcept {
+        return rank[a] > rank[b]; // Smaller rank has higher priority
+    };
+    std::priority_queue<std::size_t, std::vector<std::size_t>,
+                        decltype(by_rank)> rank_pq(by_rank);
+    rank_pq.push(0);
+    rank_pq.push(1);
+    rank_pq.push(2);
+
+    return {min_pq.top().first, task_pq.top(), rank_pq.top()};
+}
+
+// 4. Transparent std::less<> allows zero-allocation std::string_view lookup
+[[nodiscard]] int lookup_score(
+    const std::map<std::string, int, std::less<>>& scores,
+    std::string_view key) {
+    if (const auto it = scores.find(key); it != scores.end()) {
+        return it->second;
+    }
+    return -1;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 2 (Placement: Section 2 -- Constrained Algorithms & Projections)
+% Label: lst:m00b_ranges_folds
+% Signatures:
+%   struct Player { std::string name; int score; };
+%   std::pair<std::string, std::int64_t> summarize_players(
+%       std::vector<Player> players);
+% Invariants & Preconditions:
+%   - Returns {"", 0} when players is empty.
+%   - Computes fold_left BEFORE sort so input {"Alice", 50}, {"Bob", 80},
+%     {"Charlie", 40} traces accumulator 0 -> 50 -> 130 -> 170.
+%   - Uses std::int64_t{0} initial value to prevent 32-bit int sum overflow.
+%   - Uses &Player::score projection with std::less<>{} (sort) and {} default
+%     comparator (max_element).
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Projections (\texttt{\&Player::score}) and overflow-safe C++23 \texttt{std::ranges::fold\_left}}, label={lst:m00b_ranges_folds}]
+#include <algorithm>
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <utility>
+#include <vector>
+
+struct Player {
+    std::string name;
+    int score;
+};
+
+[[nodiscard]] std::pair<std::string, std::int64_t> summarize_players(
+    std::vector<Player> players) {
+    if (players.empty()) return {"", 0};
+
+    // C++23 fold_left lives in <algorithm>; int64_t{0} prevents 32-bit overflow
+    const std::int64_t total = std::ranges::fold_left(
+        players, std::int64_t{0},
+        [](std::int64_t acc, const Player& p) noexcept {
+            return acc + p.score;
+        });
+
+    // Projections inspect Player::score without writing a comparator lambda
+    std::ranges::sort(players, std::less<>{}, &Player::score);
+    const auto best = std::ranges::max_element(players, {}, &Player::score);
+    return {best->name, total};
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 3 (Placement: Section 2.1 -- Coordinate Compression & Uniform Erasure)
+% Label: lst:m00b_coord_erase
+% Signatures:
+%   std::vector<int> compress_coordinates(std::span<const int> vals);
+%   std::vector<int> modern_erase_demo();
+% Invariants & Preconditions:
+%   - compress_coordinates accepts any contiguous range via std::span<const int>.
+%   - On {100, -5, 100, 42}: sorted={-5, 42, 100, 100} -> unique+erase={-5, 42,
+%     100} -> returns {2, 0, 2, 1}. On empty {}, returns {}.
+%   - modern_erase_demo removes all 0s via std::erase and all negatives via
+%     std::erase_if (both from <vector>), returning {3, 5}.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Coordinate compression with \texttt{std::span} and C++20 \texttt{std::erase} / \texttt{std::erase\_if}}, label={lst:m00b_coord_erase}]
+#include <algorithm>
+#include <iterator>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::vector<int> compress_coordinates(
+    std::span<const int> vals) {
+    std::vector<int> sorted(vals.begin(), vals.end());
+    std::ranges::sort(sorted);
+    const auto dup = std::ranges::unique(sorted);
+    sorted.erase(dup.begin(), dup.end());
+
+    std::vector<int> ranks;
+    ranks.reserve(vals.size());
+    for (int x : vals) {
+        const auto it = std::ranges::lower_bound(sorted, x);
+        ranks.push_back(static_cast<int>(std::distance(sorted.begin(), it)));
+    }
+    return ranks;
+}
+
+[[nodiscard]] std::vector<int> modern_erase_demo() {
+    std::vector<int> v = {3, -1, 0, 5, -2, 0};
+    std::erase(v, 0);                                      // Remove all 0s
+    std::erase_if(v, [](int x) noexcept { return x < 0; }); // Keep >= 0
+    return v;                                              // {3, 5}
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 4 (Placement: Section 3.1 -- Numeric Helpers, Midpoint & Sentinels)
+% Label: lst:m00b_numeric_midpoint
+% Signatures:
+%   inline constexpr std::int64_t INF = std::numeric_limits<std::int64_t>::max() / 4;
+%   constexpr std::pair<std::int64_t, std::int64_t> midpoint_pair(
+%       std::int64_t lo, std::int64_t hi) noexcept;
+%   constexpr std::int64_t relax_min(std::int64_t cur, std::int64_t d1,
+%       std::int64_t d2, std::int64_t w) noexcept;
+%   constexpr std::int64_t safe_mod(std::int64_t x, std::int64_t mod) noexcept;
+%   std::optional<std::int64_t> parse_int_view(std::string_view sv) noexcept;
+% Invariants & Preconditions:
+%   - std::midpoint rounds toward its first argument: for lo <= hi,
+%     midpoint(lo, hi) floors and midpoint(hi, lo) ceils (zero signed overflow
+%     even on [-5e18, 5e18]).
+%   - INF = max()/4 prevents signed overflow in INF + INF + w (for w <= INF).
+%   - safe_mod requires mod > 0; computes r = x % mod; return r < 0 ? r + mod : r
+%     (equivalent to ((x % mod) + mod) % mod for mod <= max()/2, and safe for
+%     all mod > 0 up to INT64_MAX).
+%   - parse_int_view rejects empty strings, overflow, and trailing non-digits.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Overflow-safe \texttt{std::midpoint}, \texttt{INF} sentinel, non-negative modulo, and \texttt{std::from\_chars}}, label={lst:m00b_numeric_midpoint}]
+#include <charconv>
+#include <cstdint>
+#include <limits>
+#include <numeric>
+#include <optional>
+#include <string_view>
+#include <system_error>
+#include <utility>
+
+// max()/4 keeps INF + INF + w safe from signed int64_t overflow (for w <= INF)
+inline constexpr std::int64_t INF =
+    std::numeric_limits<std::int64_t>::max() / 4;
+
+[[nodiscard]] constexpr std::pair<std::int64_t, std::int64_t> midpoint_pair(
+    std::int64_t lo, std::int64_t hi) noexcept {
+    // Rounds toward the 1st argument: floor when lo <= hi, ceil when hi >= lo
+    return {std::midpoint(lo, hi), std::midpoint(hi, lo)};
+}
+
+[[nodiscard]] constexpr std::int64_t relax_min(std::int64_t cur,
+                                               std::int64_t d1,
+                                               std::int64_t d2,
+                                               std::int64_t w) noexcept {
+    const std::int64_t cand = d1 + d2 + w;
+    return cand < cur ? cand : cur;
+}
+
+[[nodiscard]] constexpr std::int64_t safe_mod(std::int64_t x,
+                                              std::int64_t mod) noexcept {
+    // Precondition: mod > 0 (yields residue in 0 .. mod - 1)
+    const std::int64_t r = x % mod;
+    return r < 0 ? r + mod : r;
+}
+
+[[nodiscard]] std::optional<std::int64_t> parse_int_view(
+    std::string_view sv) noexcept {
+    if (sv.empty()) return std::nullopt;
+    std::int64_t val = 0;
+    const char* first = sv.data();
+    const char* last = first + sv.size();
+    const auto [ptr, ec] = std::from_chars(first, last, val);
+    if (ec != std::errc{} || ptr != last) return std::nullopt;
+    return val;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 5 (Placement: Section 3.2 -- <bit>, std::bitset<M>, and std::ssize)
+% Label: lst:m00b_bit_bitset_ssize
+% Signatures:
+%   struct BitSummary { int ones; int tz; int zero_w; unsigned ceil13;
+%                       std::size_t lowbit; };
+%   constexpr BitSummary bit_ops_demo() noexcept;
+%   std::int64_t sum_adjacent_diffs(const std::vector<int>& vals) noexcept;
+%   std::vector<int> reverse_copy_unsigned(const std::vector<int>& vals);
+%   bool can_make_subset_sum(const std::vector<std::size_t>& weights,
+%                            std::size_t target) noexcept;
+% Invariants & Preconditions:
+%   - <bit> requires standard/extended unsigned integer types (returns int for
+%     bit_width per LWG 3656; bit_width(0U) == 0).
+%   - Fenwick lowbit idx & (~idx + 1) requires idx > 0 (unsigned arithmetic).
+%   - sum_adjacent_diffs uses signed std::ptrdiff_t i with std::ssize(vals) - 1
+%     so empty vectors evaluate 0 < -1 (false) without unsigned conversion.
+%   - reverse_copy_unsigned uses i-- > 0 safe unsigned countdown (safe for n=0).
+%   - can_make_subset_sum shifts std::bitset<256> in O(256 / 64) word ops.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={\texttt{<bit>} utilities, Fenwick lowbit, safe \texttt{std::ssize} / countdown loops, and \texttt{std::bitset}}, label={lst:m00b_bit_bitset_ssize}]
+#include <bit>
+#include <bitset>
+#include <cstddef>
+#include <cstdint>
+#include <iterator>
+#include <vector>
+
+struct BitSummary {
+    int ones;
+    int tz;
+    int zero_width;
+    unsigned ceil13;
+    std::size_t lowbit;
+};
+
+[[nodiscard]] constexpr BitSummary bit_ops_demo() noexcept {
+    constexpr std::uint64_t mask = (1ULL << 40) | (1ULL << 3);
+    constexpr std::size_t idx = 12; // 0b1100 (precondition: idx > 0)
+    return {
+        std::popcount(mask),      // 2
+        std::countr_zero(mask),   // 3
+        std::bit_width(0U),       // 0 (returns int per LWG 3656)
+        std::bit_ceil(13U),       // 16U
+        idx & (~idx + 1)          // 0b0100 == 4 (unsigned Fenwick step)
+    };
+}
+
+[[nodiscard]] std::int64_t sum_adjacent_diffs(
+    const std::vector<int>& vals) noexcept {
+    std::int64_t total = 0;
+    // Signed ptrdiff_t avoids unsigned conversion when vals is empty
+    for (std::ptrdiff_t i = 0; i < std::ssize(vals) - 1; ++i) {
+        const auto u = static_cast<std::size_t>(i);
+        total += static_cast<std::int64_t>(vals[u + 1]) - vals[u];
+    }
+    return total;
+}
+
+[[nodiscard]] std::vector<int> reverse_copy_unsigned(
+    const std::vector<int>& vals) {
+    std::vector<int> out;
+    out.reserve(vals.size());
+    for (std::size_t i = vals.size(); i-- > 0;) {
+        out.push_back(vals[i]);
+    }
+    return out;
+}
+
+[[nodiscard]] bool can_make_subset_sum(
+    const std::vector<std::size_t>& weights, std::size_t target) noexcept {
+    if (target >= 256) return false;
+    std::bitset<256> reachable;
+    reachable.set(0);
+    for (std::size_t w : weights) {
+        if (w < 256) reachable |= (reachable << w); // O(256 / 64) word ops
+    }
+    return reachable.test(target);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 6 (Placement: Section 4 -- Lazy Views & C++23 Views Cookbook)
+% Label: lst:m00b_views_cookbook
+% Signatures:
+%   int sum_first_five_even_squares();
+%   struct ViewsCookbookResult {
+%       std::vector<std::pair<std::ptrdiff_t, int>> positive_indexed;
+%       std::vector<int> adjacent_diffs;
+%       std::vector<std::int64_t> triple_sums;
+%   };
+%   ViewsCookbookResult views_cookbook_demo(const std::vector<int>& nums);
+% Invariants & Preconditions:
+%   - sum_first_five_even_squares pulls 2->4, 4->16, 6->36, 8->64, 10->100
+%     lazily (0 heap allocations) and returns 220.
+%   - views_cookbook_demo demonstrates C++23 views::enumerate, views::pairwise,
+%     views::slide(3), and materialization via std::ranges::to<std::vector>().
+%   - Safe on empty or short (< 3) vectors: pairwise/slide yield empty vectors.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Lazy \texttt{std::views} pipeline and C++23 cookbook (\texttt{enumerate}, \texttt{pairwise}, \texttt{slide}, \texttt{ranges::to})}, label={lst:m00b_views_cookbook}]
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <ranges>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+[[nodiscard]] int sum_first_five_even_squares() {
+    auto even_squares = std::views::iota(1)
+                      | std::views::filter([](int x) { return x % 2 == 0; })
+                      | std::views::transform([](int x) { return x * x; })
+                      | std::views::take(5);
+
+    int sum = 0;
+    for (int val : even_squares) sum += val;
+    return sum; // 4 + 16 + 36 + 64 + 100 = 220
+}
+
+struct ViewsCookbookResult {
+    std::vector<std::pair<std::ptrdiff_t, int>> positive_indexed;
+    std::vector<int> adjacent_diffs;
+    std::vector<std::int64_t> triple_sums;
+};
+
+[[nodiscard]] ViewsCookbookResult views_cookbook_demo(
+    const std::vector<int>& nums) {
+    auto positive_indexed = nums
+        | std::views::enumerate
+        | std::views::filter([](auto iv) { return std::get<1>(iv) > 0; })
+        | std::views::transform([](auto iv) {
+              auto [idx, val] = iv;
+              return std::pair<std::ptrdiff_t, int>{idx, val};
+          })
+        | std::ranges::to<std::vector>();
+
+    auto adjacent_diffs = nums
+        | std::views::pairwise
+        | std::views::transform([](auto ab) {
+              auto [a, b] = ab;
+              return b - a;
+          })
+        | std::ranges::to<std::vector>();
+
+    auto triple_sums = nums
+        | std::views::slide(3)
+        | std::views::transform([](auto win) {
+              return std::ranges::fold_left(
+                  win, std::int64_t{0},
+                  [](std::int64_t acc, int x) noexcept { return acc + x; });
+          })
+        | std::ranges::to<std::vector>();
+
+    return {std::move(positive_indexed), std::move(adjacent_diffs),
+            std::move(triple_sums)};
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 7 (Placement: Section 5 -- Strings, std::string_view & Formatting)
+% Label: lst:m00b_string_view_format
+% Signatures:
+%   std::string format_trimmed_tag(std::string_view sv);
+% Invariants & Preconditions:
+%   - Passes 16-byte std::string_view by value.
+%   - Guards !sv.empty() before remove_prefix(1)/remove_suffix(1) (k > sv.size()
+%     is UB).
+%   - Returns "[hi] (len=02)" on "  hi  ", "[] (len=00)" on "" or "   ".
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Zero-copy \texttt{std::string\_view} trimming and \texttt{std::format} (C++20)}, label={lst:m00b_string_view_format}]
+#include <format>
+#include <string>
+#include <string_view>
+
+[[nodiscard]] std::string format_trimmed_tag(std::string_view sv) {
+    // Guard !sv.empty() before shrinking (k > sv.size() is UB)
+    while (!sv.empty() && sv.front() == ' ') sv.remove_prefix(1); // O(1)
+    while (!sv.empty() && sv.back() == ' ')  sv.remove_suffix(1); // O(1)
+    return std::format("[{}] (len={:02d})", sv, sv.size());
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 8 (Placement: Section 6 -- std::span and Flat Buffer + std::mdspan)
+% Label: lst:m00b_span_mdspan
+% Signatures:
+%   std::int64_t compute_sum(std::span<const int> data) noexcept;
+%   std::array<std::int64_t, 4> span_subslice_demo() noexcept;
+%   std::int64_t flat_grid_mdspan_demo(std::size_t rows, std::size_t cols);
+% Invariants & Preconditions:
+%   - compute_sum accumulates in std::int64_t to avoid 32-bit overflow on large
+%     inputs (e.g., multiple INT_MAX elements).
+%   - subspan(offset, count) is unchecked UB if offset + count > size(); demo
+%     checks view.size() >= 2 before slicing.
+%   - flat_grid_mdspan_demo allocates one contiguous vector<int>(rows * cols)
+%     wrapped in C++23 std::mdspan(buf.data(), rows, cols) using grid[r, c].
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Zero-copy \texttt{std::span} interfaces and flat 1D buffer wrapped in C++23 \texttt{std::mdspan}}, label={lst:m00b_span_mdspan}]
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <mdspan>
+#include <span>
+#include <vector>
+
+[[nodiscard]] std::int64_t compute_sum(std::span<const int> data) noexcept {
+    std::int64_t total = 0;
+    for (int x : data) total += x;
+    return total;
+}
+
+[[nodiscard]] std::array<std::int64_t, 4> span_subslice_demo() {
+    const std::vector<int> vec = {1, 2, 3, 4};
+    const std::array<int, 3> arr = {5, 6, 7};
+    const int raw_arr[] = {8, 9, 10};
+    const std::span<const int> view{vec};
+
+    const std::int64_t s1 = compute_sum(vec);     // std::vector
+    const std::int64_t s2 = compute_sum(arr);     // std::array
+    const std::int64_t s3 = compute_sum(raw_arr); // raw C array
+    const std::int64_t s4 = view.size() >= 2
+        ? compute_sum(view.subspan(0, 2)) : 0;    // bounds-checked sub-slice
+    return {s1, s2, s3, s4};
+}
+
+[[nodiscard]] std::int64_t flat_grid_mdspan_demo(std::size_t rows,
+                                                 std::size_t cols) {
+    // One contiguous heap block (vs. R + 1 allocations for vector<vector>)
+    std::vector<int> buf(rows * cols, 0);
+    std::mdspan grid(buf.data(), rows, cols);
+
+    for (std::size_t r = 0; r < grid.extent(0); ++r) {
+        for (std::size_t c = 0; c < grid.extent(1); ++c) {
+            grid[r, c] = static_cast<int>(r * cols + c + 1);
+        }
+    }
+    return compute_sum(buf);
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 9 (Placement: Section 6 -- RAII Smart Pointers, optional & expected)
+% Label: lst:m00b_optional_expected_raii
+% Signatures:
+%   struct TreeNode { std::int64_t val{}; std::unique_ptr<TreeNode> left, right; };
+%   bool is_valid_bst(const TreeNode* node,
+%                     std::optional<std::int64_t> lo = std::nullopt,
+%                     std::optional<std::int64_t> hi = std::nullopt) noexcept;
+%   struct LazyAssignNode { std::int64_t sum = 0;
+%                           std::optional<std::int64_t> pending_assign; };
+%   std::expected<std::int64_t, std::string> safe_divide(
+%       std::int64_t a, std::int64_t b);
+%   std::pair<bool, std::int64_t> raii_optional_expected_demo();
+% Invariants & Preconditions:
+%   - is_valid_bst uses std::nullopt for unbounded sides, handling INT64_MIN
+%     and INT64_MAX keys without sentinel collisions.
+%   - safe_divide guards both b == 0 and INT64_MIN / -1 signed overflow UB.
+%   - Demo exercises RAII cleanup, LazyAssignNode{0, 0}.has_value(), and
+%     C++23 std::expected .transform() / .value_or().
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Sentinel-free \texttt{std::optional}, RAII \texttt{std::unique\_ptr} trees, and C++23 \texttt{std::expected}}, label={lst:m00b_optional_expected_raii}]
+#include <cstdint>
+#include <expected>
+#include <limits>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+
+struct TreeNode {
+    std::int64_t val{};
+    std::unique_ptr<TreeNode> left{};
+    std::unique_ptr<TreeNode> right{};
+};
+
+// No INT64_MIN/MAX sentinel needed: std::nullopt means "unbounded"
+[[nodiscard]] bool is_valid_bst(
+    const TreeNode* node,
+    std::optional<std::int64_t> lo = std::nullopt,
+    std::optional<std::int64_t> hi = std::nullopt) noexcept {
+    if (!node) return true;
+    if ((lo && node->val <= *lo) || (hi && node->val >= *hi)) return false;
+    return is_valid_bst(node->left.get(), lo, node->val) &&
+           is_valid_bst(node->right.get(), node->val, hi);
+}
+
+// Lazy tag: std::nullopt cleanly separates "no update" from "assign 0"
+struct LazyAssignNode {
+    std::int64_t sum = 0;
+    std::optional<std::int64_t> pending_assign;
+};
+
+[[nodiscard]] std::expected<std::int64_t, std::string> safe_divide(
+    std::int64_t a, std::int64_t b) {
+    if (b == 0) return std::unexpected("division by zero");
+    if (a == std::numeric_limits<std::int64_t>::min() && b == -1) {
+        return std::unexpected("signed overflow");
+    }
+    return a / b;
+}
+
+[[nodiscard]] std::pair<bool, std::int64_t> raii_optional_expected_demo() {
+    auto root = std::make_unique<TreeNode>(10);
+    root->left = std::make_unique<TreeNode>(5);
+    root->right = std::make_unique<TreeNode>(15);
+
+    const LazyAssignNode seg{0, 0}; // Active assign-0 (has_value() == true)
+    const bool ok = is_valid_bst(root.get()) && seg.pending_assign.has_value();
+    const std::int64_t doubled = safe_divide(42, 6)
+        .transform([](std::int64_t q) noexcept { return q * 2; })
+        .value_or(0);
+    return {ok, doubled}; // {true, 14}; root and children freed automatically
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 10 (Placement: Section 7.1 -- <concepts> & C++23 Deducing 'this')
+% Label: lst:m00b_concepts_deducing_this
+% Signatures:
+%   template <std::unsigned_integral U>
+%   constexpr U lowest_set_bit(U x) noexcept;
+%   template <std::predicate<std::int64_t> Pred>
+%   std::int64_t first_true(std::int64_t lo, std::int64_t hi, Pred pred);
+%   int count_reachable_dfs(const std::vector<std::vector<int>>& adj, int start);
+% Invariants & Preconditions:
+%   - lowest_set_bit casts back to U so narrow unsigned types (uint8_t, uint16_t)
+%     compile cleanly under -Wconversion; returns 0 when x == 0.
+%   - first_true searches half-open [lo, hi) (precondition: lo <= hi, predicate
+%     monotonic false..false, true..true) using std::midpoint(lo, hi) to avoid
+%     signed overflow even on [-5e18, 5e18].
+%   - count_reachable_dfs uses C++23 deducing 'this' recursive lambda with
+%     explicit -> void return type and std::vector<std::uint8_t> visited flags.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Constrained templates (\texttt{<concepts>}), overflow-safe \texttt{first\_true}, and C++23 deducing \texttt{this}}, label={lst:m00b_concepts_deducing_this}]
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <numeric>
+#include <vector>
+
+template <std::unsigned_integral U>
+[[nodiscard]] constexpr U lowest_set_bit(U x) noexcept {
+    // Explicit cast handles integer promotion on narrow types (uint8_t/uint16_t)
+    return static_cast<U>(x & (~x + U{1}));
+}
+
+// Binary search over half-open [lo, hi) for the smallest x with pred(x) == true
+// Precondition: lo <= hi and pred is monotonic (false..false, then true..true)
+template <std::predicate<std::int64_t> Pred>
+[[nodiscard]] std::int64_t first_true(std::int64_t lo, std::int64_t hi,
+                                      Pred pred) {
+    while (lo < hi) {
+        const std::int64_t mid = std::midpoint(lo, hi); // Overflow-safe floor
+        if (pred(mid)) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}
+
+[[nodiscard]] int count_reachable_dfs(
+    const std::vector<std::vector<int>>& adj, int start) {
+    const std::size_t n = adj.size();
+    if (start < 0 || static_cast<std::size_t>(start) >= n) return 0;
+
+    std::vector<std::uint8_t> vis(n, 0);
+    int visited = 0;
+    auto dfs = [&](this auto&& self, int u) -> void {
+        vis[static_cast<std::size_t>(u)] = 1;
+        ++visited;
+        for (int v : adj[static_cast<std::size_t>(u)]) {
+            if (!vis[static_cast<std::size_t>(v)]) self(v);
+        }
+    };
+    dfs(start);
+    return visited;
+}
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+% Listing 11 (Placement: Section 7.2 -- Fast I/O & Randomized SplitMix64 Hashing)
+% Label: lst:m00b_fast_io_splitmix
+% Signatures:
+%   void enable_fast_io();
+%   struct SplitMix64 {
+%       static std::uint64_t mix(std::uint64_t x) noexcept;
+%       std::size_t operator()(std::uint64_t x) const noexcept;
+%   };
+%   struct PairHash {
+%       template <typename T1, typename T2>
+%       std::size_t operator()(const std::pair<T1, T2>& p) const noexcept;
+%   };
+%   int pair_hash_demo();
+% Invariants & Preconditions:
+%   - enable_fast_io MUST be called before any I/O; never mix with C stdio
+%     (printf/scanf), and emit '\n' instead of std::endl to avoid flushes.
+%   - SplitMix64 salts keys once per process using steady_clock to defeat
+%     predictable power-of-2 / prime bucket collision attacks.
+%   - PairHash asymmetrically mixes both halves via SplitMix64 so {a, b} !=
+%     {b, a} and {x, x} does not cancel to 0.
+%   - pair_hash_demo sets max_load_factor(0.7f) + reserve(16) and returns 141.
+% ----------------------------------------------------------------------------
+\begin{lstlisting}[caption={Fast I/O setup and randomized \texttt{SplitMix64} + \texttt{PairHash} for \texttt{std::unordered\_map}}, label={lst:m00b_fast_io_splitmix}]
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <iostream>
+#include <unordered_map>
+#include <utility>
+
+void enable_fast_io() {
+    // Call before any I/O; never mix with printf/scanf; use '\n' not std::endl
+    std::ios_base::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+}
+
+struct SplitMix64 {
+    [[nodiscard]] static std::uint64_t mix(std::uint64_t x) noexcept {
+        x += 0x9e3779b97f4a7c15ULL;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+        return x ^ (x >> 31);
+    }
+
+    [[nodiscard]] std::size_t operator()(std::uint64_t x) const noexcept {
+        static const std::uint64_t salt = static_cast<std::uint64_t>(
+            std::chrono::steady_clock::now().time_since_epoch().count());
+        return static_cast<std::size_t>(mix(x + salt));
+    }
+};
+
+struct PairHash {
+    template <typename T1, typename T2>
+    [[nodiscard]] std::size_t operator()(
+        const std::pair<T1, T2>& p) const noexcept {
+        const std::uint64_t h1 = SplitMix64{}(
+            static_cast<std::uint64_t>(std::hash<T1>{}(p.first)));
+        const std::uint64_t h2 = SplitMix64{}(
+            static_cast<std::uint64_t>(std::hash<T2>{}(p.second)));
+        return static_cast<std::size_t>(
+            SplitMix64::mix(h1 ^ (h2 + 0x9e3779b97f4a7c15ULL
+                                  + (h1 << 6) + (h1 >> 2))));
+    }
+};
+
+[[nodiscard]] int pair_hash_demo() {
+    std::unordered_map<std::pair<int, int>, int, PairHash> grid;
+    grid.max_load_factor(0.7f);
+    grid.reserve(16);
+    grid[{1, 2}] = 42;
+    grid[{2, 1}] = 99;
+    return grid[{1, 2}] + grid[{2, 1}]; // 141
+}
+\end{lstlisting}

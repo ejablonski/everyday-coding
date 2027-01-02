@@ -1,0 +1,481 @@
+% ============================================================================
+% Stage 3A Verified TikZ Figures for learning_materials/00.cpp_reference.tex (m00b)
+% Active TikZ libraries required (canonical_preamble.tex / complete_study_guide.tex):
+%   \usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+% Active shared styles required: lmbox, lmactive, lmaccepted, lmpruned,
+%   lmarrow, lmmuted, lmprunedarrow
+% All 5 figures natively sized within 0..15.30cm (A4 0.85in margins),
+% zero double-scaling, 0 errors, 0 Overfull/Underfull \hbox warnings,
+% visually verified at 150 DPI.
+% ============================================================================
+
+% ============================================================================
+% Figure 1: fig:m00b_vector_reallocation
+% Placement: Section 1.1 (Sequence Containers), immediately after the sequence
+%            containers table / amortized reallocation explanation.
+% Cite in adjacent prose as: Figure~\ref{fig:m00b_vector_reallocation}
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    slot/.style={draw=primaryblue, fill=codebg, thick, minimum width=1.18cm, minimum height=0.90cm, font=\normalsize\bfseries, text=primaryblue, align=center},
+    copied/.style={draw=codeframe, fill=white, thick, minimum width=1.18cm, minimum height=0.90cm, font=\normalsize\bfseries, text=primaryblue, align=center},
+    fresh/.style={draw=codegreen, fill=codegreen!14, line width=1.3pt, minimum width=1.18cm, minimum height=0.90cm, font=\normalsize\bfseries, text=codegreen, align=center},
+    spare/.style={draw=codeframe, fill=white, thick, dashed, minimum width=1.18cm, minimum height=0.90cm, font=\scriptsize, text=codegray, align=center}
+]
+    % Stage 1 Box (x: 0.0..3.62)
+    \node[draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=flush left, font=\scriptsize, text width=3.20cm, inner sep=6pt, anchor=west] (s1) at (0.0, 4.55) {
+        \textbf{\color{primaryblue}Stage 1: Capacity Full}\\
+        $\text{size} = 2,\; \text{cap} = 2$\\
+        \color{codegray}Addr: \texttt{0x1000}
+    };
+
+    % Old buffer slots (aligned vertically with Stage 2 A2/B2)
+    \node[slot] (A1) at (4.85, 4.55) {A};
+    \node[slot] (B1) at (6.15, 4.55) {B};
+    \node[below=2pt of A1, font=\tiny, text=codegray] {Slot 0};
+    \node[below=2pt of B1, font=\tiny, text=codegray] {Slot 1};
+
+    % Danger box on right (x: 8.15..15.30)
+    \node[draw=red!70!black, fill=red!70!black!5, thick, dashed, rounded corners=3pt, font=\scriptsize, align=flush left, text width=6.73cm, inner sep=6pt, anchor=west] (inval) at (8.15, 4.55) {
+        \textbf{\color{red!70!black}Pointer / Iterator Invalidation Hazard:}\\
+        Reallocation frees \texttt{0x1000}. Any raw pointer, reference, \texttt{std::span}, or iterator into the old buffer becomes \textbf{dangling}!
+    };
+    \draw[lmprunedarrow] (B1.east) -- (inval.west);
+
+    % Transition Banner across 0.0..15.30
+    \draw[draw=primaryblue!40, fill=primaryblue!6, rounded corners=3pt, thick] (0.0, 2.55) rectangle (15.30, 3.25);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (7.65, 2.90) {
+        \texttt{vec.push\_back(C)} $\implies$ Full! Allocate $2\times$ block ($\text{cap}_{\text{new}} = 4$), move/copy $A, B$, append $C$, free \texttt{0x1000}.
+    };
+
+    % Stage 2 Box (x: 0.0..3.62)
+    \node[draw=codeframe, fill=codebg, rounded corners=3pt, thick, align=flush left, font=\scriptsize, text width=3.20cm, inner sep=6pt, anchor=west] (s2) at (0.0, 0.85) {
+        \textbf{\color{codegreen}Stage 2: Fresh Buffer}\\
+        $\text{size} = 3,\; \text{cap} = 4$\\
+        \color{codegray}Addr: \texttt{0x2500}
+    };
+
+    % New buffer slots (x: 4.26..9.34)
+    \node[copied] (A2) at (4.85, 0.85) {A};
+    \node[copied] (B2) at (6.15, 0.85) {B};
+    \node[fresh]  (C2) at (7.45, 0.85) {C};
+    \node[spare]  (D2) at (8.75, 0.85) {Spare};
+    \node[above=1pt of A2, font=\tiny, text=codegray] {Moved};
+    \node[above=1pt of B2, font=\tiny, text=codegray] {Moved};
+    \node[above=1pt of C2, font=\tiny\bfseries, text=codegreen] {Inserted};
+    \node[above=1pt of D2, font=\tiny, text=codegray] {Reserved};
+    \node[below=2pt of A2, font=\tiny, text=codegray] {Slot 0};
+    \node[below=2pt of B2, font=\tiny, text=codegray] {Slot 1};
+    \node[below=2pt of C2, font=\tiny, text=codegray] {Slot 2};
+    \node[below=2pt of D2, font=\tiny, text=codegray] {Slot 3};
+
+    % Amortized card (x: 9.80..15.30)
+    \node[draw=codeframe, fill=codebg, rounded corners=3pt, thick, font=\scriptsize, align=flush left, text width=5.14cm, inner sep=5pt, anchor=west] at (9.80, 0.85) {
+        \textbf{\color{primaryblue}Amortized $O(1)$ Guarantee:}\\
+        Doubling keeps total copies across $N$ pushes $< 2N$ ($< N$ when $N$ is a power of $2$; typically $2\times$ in libstdc++/libc++, $1.5\times$ in MSVC). Call \texttt{vec.reserve(N)} to avoid reallocations.
+    };
+\end{tikzpicture}
+\caption{Geometric reallocation of \texttt{std::vector}: doubling capacity keeps total element copies below $2N$ across $N$ pushes (amortized $O(1)$ \texttt{push\_back}), while freeing the old block invalidates every pointer, reference, span, and iterator pointing into it.}
+\label{fig:m00b_vector_reallocation}
+\end{figure}
+
+% ============================================================================
+% Figure 2: fig:m00b_lazy_pipeline
+% Placement: Section 4 (Lazy Pipelines with std::views), right after the
+%            pull-based demand walkthrough and before the C++23 Views Cookbook.
+% Cite in adjacent prose as: Figure~\ref{fig:m00b_lazy_pipeline}
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    stage/.style={draw=primaryblue, fill=primaryblue!8, thick, rounded corners=3pt, minimum width=2.35cm, minimum height=1.08cm, align=center, font=\scriptsize\bfseries, text=primaryblue, inner sep=3pt},
+    sink/.style={draw=codegreen, fill=codegreen!12, thick, rounded corners=3pt, minimum width=2.25cm, minimum height=1.08cm, align=center, font=\scriptsize\bfseries, text=codegreen, inner sep=3pt},
+    eagerbox/.style={draw=codeframe, fill=white, thick, rounded corners=2pt, minimum height=0.66cm, align=center, font=\scriptsize, text=codegray, inner sep=4pt},
+    pill/.style={draw=codegreen!60, fill=codegreen!8, rounded corners=2pt, font=\scriptsize, text=codeink, inner xsep=4.5pt, inner ysep=2.5pt}
+]
+    % Top Contrast Band: Eager Copies (y: 4.30..5.85)
+    \draw[draw=codeframe, fill=codebg, thick, dashed, rounded corners=4pt] (0.0, 4.30) rectangle (15.30, 5.85);
+    \node[font=\scriptsize\bfseries, text=codegray, anchor=west] at (0.25, 5.56) {Eager Pipeline (Materialized Intermediates)};
+    \node[font=\scriptsize\bfseries, text=accentamber, anchor=east] at (15.05, 5.56) {2 temp heap vectors \;\textbar\; cannot materialize infinite \texttt{iota(1)}};
+
+    \node[eagerbox, minimum width=2.55cm] (e1) at (1.58, 4.82) {Bounded \texttt{1..N}};
+    \node[eagerbox, minimum width=3.10cm] (e2) at (5.60, 4.82) {\texttt{temp1} (all evens)};
+    \node[eagerbox, minimum width=3.20cm] (e3) at (9.95, 4.82) {\texttt{temp2} (all squares)};
+    \node[eagerbox, minimum width=2.35cm] (e4) at (13.82, 4.82) {first 5 $\to 220$};
+
+    \draw[lmmuted] (e1.east) -- (e2.west) node[midway, above=1pt, font=\tiny\bfseries, text=accentamber] {alloc \#1};
+    \draw[lmmuted] (e2.east) -- (e3.west) node[midway, above=1pt, font=\tiny\bfseries, text=accentamber] {alloc \#2};
+    \draw[lmmuted] (e3.east) -- (e4.west) node[midway, above=1pt, font=\tiny, text=codegray] {slice};
+
+    % Bottom Main Band: Lazy Pull Pipeline (y: 0.0..3.95)
+    \draw[draw=codegreen!60, fill=codegreen!3, thick, rounded corners=4pt] (0.0, 0.0) rectangle (15.30, 3.95);
+    \node[font=\scriptsize\bfseries, text=codegreen, anchor=west] at (0.25, 3.65) {Lazy Pull Pipeline (\texttt{std::views})};
+    \node[font=\scriptsize\bfseries, text=codegreen, anchor=east] at (15.05, 3.65) {0 Heap Allocations \;\textbar\; Stops Immediately at $x = 10$};
+
+    % Pull-demand arrow across the top of the stages
+    \draw[-{Stealth[length=4.5pt]}, thick, dashed, accentteal] (13.85, 3.22) -- (1.45, 3.22)
+        node[midway, fill=codegreen!3, inner xsep=5pt, font=\tiny\bfseries, text=accentteal] {$\longleftarrow$ demand pull: each stage calls \texttt{++it} on its upstream view only when asked $\longleftarrow$};
+
+    % Five pipeline stages (y = 2.28)
+    \node[stage] (p1) at (1.45, 2.28) {\texttt{views::iota(1)}\\[2pt]\normalfont\color{codegray}$1, 2, 3, \dots$};
+    \node[stage] (p2) at (4.48, 2.28) {\texttt{views::filter}\\[2pt]\normalfont\color{codegray}even ($x\,\%\,2 == 0$)};
+    \node[stage, minimum width=2.55cm] (p3) at (7.63, 2.28) {\texttt{views::transform}\\[2pt]\normalfont\color{codegray}square ($x \mapsto x^2$)};
+    \node[stage] (p4) at (10.78, 2.28) {\texttt{views::take(5)}\\[2pt]\normalfont\color{codegray}stop after 5};
+    \node[sink]  (p5) at (13.85, 2.28) {\texttt{fold\_left(+)}\\[2pt]\normalfont\color{codegreen}\textbf{sum $= 220$}};
+
+    \draw[lmarrow] (p1.east) -- (p2.west) node[midway, above=2pt, font=\tiny, text=codegray] {$x$};
+    \draw[lmarrow] (p2.east) -- (p3.west) node[midway, above=2pt, font=\tiny, text=codegray] {even};
+    \draw[lmarrow] (p3.east) -- (p4.west) node[midway, above=2pt, font=\tiny, text=codegray] {$x^2$};
+    \draw[lmarrow] (p4.east) -- (p5.west) node[midway, above=2pt, font=\tiny, text=codegray] {5 vals};
+
+    % Pulled Value Trace Strip (y: 0.24..1.42)
+    \draw[draw=codegreen!35, fill=white, thick, rounded corners=3pt] (0.28, 0.24) rectangle (15.02, 1.42);
+    \node[font=\tiny\bfseries, text=accentteal, anchor=west] at (0.48, 1.18) {Pulled one element at a time (in CPU registers):};
+    \node[font=\tiny, text=codegray, anchor=east] at (14.82, 1.18) {odds $1, 3, 5, 7, 9$ skipped; $11, 12, \dots$ never generated};
+
+    \node[pill] (v1) at (1.55, 0.62) {$2 \to 4$};
+    \node[pill] (v2) at (3.65, 0.62) {$4 \to 16$};
+    \node[pill] (v3) at (5.80, 0.62) {$6 \to 36$};
+    \node[pill] (v4) at (7.95, 0.62) {$8 \to 64$};
+    \node[pill] (v5) at (10.22, 0.62) {$10 \to 100$};
+    \node[draw=codegreen, fill=codegreen!14, thick, rounded corners=2pt, font=\scriptsize\bfseries, text=codegreen, inner xsep=6pt, inner ysep=2.5pt] (vsum) at (13.38, 0.62) {$\sum = 220$ (done!)};
+
+    \draw[-{Stealth[length=3.5pt]}, codegray] (v1.east) -- (v2.west);
+    \draw[-{Stealth[length=3.5pt]}, codegray] (v2.east) -- (v3.west);
+    \draw[-{Stealth[length=3.5pt]}, codegray] (v3.east) -- (v4.west);
+    \draw[-{Stealth[length=3.5pt]}, codegray] (v4.east) -- (v5.west);
+    \draw[-{Stealth[length=4pt]}, thick, codegreen] (v5.east) -- (vsum.west);
+\end{tikzpicture}
+\caption{Pull-based lazy evaluation in \texttt{std::views} vs.\ eager intermediate copies: each adaptor yields elements on demand with zero heap allocations and halts immediately after pulling the fifth even square ($x = 10$, total $220$).}
+\label{fig:m00b_lazy_pipeline}
+\end{figure}
+
+% ============================================================================
+% Figure 3: fig:m00b_view_lifetime
+% Placement: Section 5 (Strings, std::string_view & Formatting), right after
+%            introducing std::string_view's non-owning (ptr, len) semantics
+%            and lifetime / non-null-termination warnings.
+% Cite in adjacent prose as: Figure~\ref{fig:m00b_view_lifetime}
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    charcell/.style={draw=codeframe, fill=codebg, thick, minimum width=0.86cm, minimum height=0.74cm, font=\small\ttfamily, text=codegray, align=center},
+    slicecell/.style={draw=codegreen, fill=codegreen!12, line width=1.2pt, minimum width=0.86cm, minimum height=0.74cm, font=\small\ttfamily\bfseries, text=codegreen, align=center},
+    ambcell/.style={draw=accentamber, fill=accentamber!12, line width=1.1pt, minimum width=0.86cm, minimum height=0.74cm, font=\small\ttfamily\bfseries, text=accentamber, align=center},
+    deadcell/.style={draw=red!70!black!65, fill=red!70!black!6, thick, dashed, minimum width=0.86cm, minimum height=0.74cm, font=\small\ttfamily, text=red!70!black!70, align=center}
+]
+    % =========================================================
+    % TOP PANEL: Safe Borrowed Slice (y: 3.45..8.00)
+    % =========================================================
+    \draw[draw=codegreen!55, fill=codegreen!3, thick, rounded corners=4pt] (0.0, 3.45) rectangle (15.30, 8.00);
+    \node[font=\scriptsize\bfseries, text=codegreen, anchor=west] at (0.25, 7.68) {Safe Borrowed Slice (Owner Outlives View)};
+    \node[font=\scriptsize, text=codeink, anchor=east] at (15.05, 7.68) {\texttt{std::string s = "\ \ hi\ \ ";\;\; std::string\_view sv = trim(s);}};
+
+    % Owner header box (left top)
+    \node[draw=primaryblue, fill=white, thick, rounded corners=3pt, align=flush left, font=\scriptsize, text width=3.55cm, inner sep=5pt, anchor=west] (owner) at (0.30, 6.50) {
+        \textbf{\color{primaryblue}\texttt{std::string s}} {\color{codegray}(owner)}\\
+        owns heap buffer \texttt{0x5010}
+    };
+
+    % View header box (left bottom)
+    \node[draw=accentteal, fill=accentteal!6, thick, rounded corners=3pt, align=flush left, font=\scriptsize, text width=3.55cm, inner sep=5pt, anchor=west] (view) at (0.30, 4.35) {
+        \textbf{\color{accentteal}\texttt{std::string\_view sv}} {\color{codegray}(16B)}\\
+        \texttt{ptr = 0x5012}\;\; \texttt{len = 2}
+    };
+
+    % Backing buffer frame (right top: y = 5.05..7.32)
+    \draw[draw=codeframe, fill=white, thick, rounded corners=3pt] (5.35, 5.05) rectangle (15.00, 7.32);
+    \node[font=\tiny\bfseries, text=primaryblue, anchor=west] at (5.58, 7.08) {Live \texttt{std::string} Buffer at \texttt{0x5010}};
+
+    % 7 character cells: "  hi  \0" centered at y = 5.88
+    \node[charcell]  (c0) at (6.05, 5.88) {' '};
+    \node[charcell]  (c1) at (6.95, 5.88) {' '};
+    \node[slicecell] (c2) at (7.85, 5.88) {'h'};
+    \node[slicecell] (c3) at (8.75, 5.88) {'i'};
+    \node[ambcell]   (c4) at (9.65, 5.88) {' '};
+    \node[charcell]  (c5) at (10.55, 5.88) {' '};
+    \node[charcell, dashed] (c6) at (11.45, 5.88) {\textbackslash 0};
+
+    \foreach \i/\nd in {0/c0, 1/c1, 2/c2, 3/c3, 4/c4, 5/c5, 6/c6} {
+        \node[below=1.5pt of \nd, font=\tiny, text=codegray] {[\i]};
+    }
+
+    % Brace above sv slice [2..3]
+    \draw[decorate, decoration={brace, amplitude=4pt, raise=2pt}, thick, codegreen]
+        (c2.north west) -- (c3.north east)
+        node[midway, above=5pt, font=\tiny\bfseries, text=codegreen] {\texttt{sv} (\texttt{len = 2})};
+
+    % Right-side label for null terminator
+    \node[font=\tiny, text=codegray, align=flush left, anchor=west] at (12.08, 5.88) {Null terminator\\lives at \texttt{[6]},\\not at \texttt{ptr+len}!};
+
+    % Pointer arrows in top panel
+    \draw[lmarrow] (owner.east) -- (5.35, 6.50)
+        node[midway, above=2pt, font=\tiny\bfseries, text=primaryblue] {owns};
+    \draw[-{Stealth[length=4.5pt]}, thick, accentteal] (view.east) -- (7.85, 4.35) -- (7.85, 5.05);
+    \node[font=\tiny\bfseries, text=accentteal, anchor=south] at (6.10, 4.40) {\texttt{sv.data()} $\to$ \texttt{[2]}};
+
+    % Explicit Non-Null-Terminated Warning Box (bottom right of top panel)
+    \node[draw=accentamber, fill=accentamber!8, thick, rounded corners=3pt, align=flush left, font=\scriptsize, text width=6.15cm, inner sep=4.5pt, anchor=west] (nonull) at (8.45, 4.10) {
+        \textbf{\color{accentamber}Not null-terminated at \texttt{ptr + len}:} cell \texttt{[4]} holds \mbox{\texttt{' '}}, not \mbox{\texttt{'\textbackslash 0'}}. Never pass \texttt{sv.data()} directly to C APIs (\texttt{printf}, \texttt{fopen}).
+    };
+    \draw[-{Stealth[length=4pt]}, thick, accentamber] (9.65, 4.62) -- (9.65, 5.05);
+
+    % =========================================================
+    % BOTTOM PANEL: Dangling Temporary UB (y: 0.0..3.05)
+    % =========================================================
+    \draw[draw=red!70!black!70, fill=red!70!black!3, thick, dashed, rounded corners=4pt] (0.0, 0.0) rectangle (15.30, 3.05);
+    \node[font=\scriptsize\bfseries, text=red!70!black, anchor=west] at (0.25, 2.74) {Dangling Temporary --- Undefined Behavior!};
+    \node[font=\scriptsize, text=red!70!black, anchor=east] at (15.05, 2.74) {\texttt{std::string\_view bad = std::string("hi");}};
+
+    % Dangling view box (left)
+    \node[lmpruned, align=flush left, font=\scriptsize, text width=3.55cm, inner sep=5pt, anchor=west] (badview) at (0.30, 1.25) {
+        \textbf{\texttt{std::string\_view bad}}\\
+        \texttt{ptr = 0x6020}\;\; \texttt{len = 2}\\
+        \color{red!70!black}\textbf{still holds freed address!}
+    };
+
+    % Freed buffer box (right)
+    \draw[draw=red!70!black, fill=white, thick, dashed, rounded corners=3pt] (7.55, 0.35) rectangle (15.00, 2.28);
+    \node[font=\tiny\bfseries, text=red!70!black, anchor=west] at (7.75, 2.02) {Freed Temporary Buffer at \texttt{0x6020} (Destroyed at semicolon \texttt{;})};
+
+    \node[deadcell] (d0) at (8.30, 1.16) {'h'};
+    \node[deadcell] (d1) at (9.20, 1.16) {'i'};
+    \node[deadcell] (d2) at (10.10, 1.16) {\textbackslash 0};
+    % Cross-out lines over the freed cells
+    \draw[thick, red!70!black!70] (7.83, 0.76) -- (10.57, 1.56);
+    \draw[thick, red!70!black!70] (7.83, 1.56) -- (10.57, 0.76);
+
+    \node[font=\scriptsize, text=red!70!black, align=flush left, text width=3.95cm, anchor=west] at (10.80, 1.16) {
+        \textbf{FREED MEMORY}\\
+        Reading \texttt{bad[0]} is \textbf{UB}. Same hazard if a live \texttt{std::string} reallocates!
+    };
+
+    % Red dashed dangling pointer arrow
+    \draw[lmprunedarrow] (badview.east) -- (7.55, 1.25)
+        node[midway, above=2pt, font=\scriptsize\bfseries, text=red!70!black] {dangling \texttt{ptr}!}
+        node[midway, below=2pt, font=\tiny, text=red!70!black] {temp dies at \texttt{;}};
+\end{tikzpicture}
+\caption{Lifetime rules for \texttt{std::string\_view}: a view is a non-owning \texttt{(ptr, len)} pair. Top: borrowing a live \texttt{std::string} slice is zero-copy, but \texttt{ptr + len} is not guaranteed to hold \texttt{'\textbackslash 0'}. Bottom: binding to a temporary \texttt{std::string} leaves a dangling pointer once the semicolon ends the full-expression (Undefined Behavior).}
+\label{fig:m00b_view_lifetime}
+\end{figure}
+
+% ============================================================================
+% Figure 4: fig:m00b_memory_layout
+% Placement: Section 6 (Memory, Views, Smart Pointers & Vocabulary Types),
+%            in the Stack vs. Heap walkthrough right before std::span.
+% Cite in adjacent prose as: Figure~\ref{fig:m00b_memory_layout}
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    panel/.style={draw=codeframe, fill=codebg, thick, rounded corners=4pt},
+    framebox/.style={draw=codeframe, fill=white, thick, rounded corners=3pt},
+    varbox/.style={draw=codeframe, fill=codebg, thick, rounded corners=2pt}
+]
+    % Stack Growth Arrow on far left (x: 0.0..1.05)
+    \draw[-{Stealth[length=4pt]}, thick, codegray] (0.98, 5.45) -- (0.98, 0.55);
+    \node[font=\tiny\bfseries, text=codegray, align=center, anchor=east] at (0.90, 3.00) {Stack\\Grows\\Down\\($-$addr)};
+
+    % Left Stack Panel: x = 1.20 .. 7.05
+    \draw[panel] (1.20, -0.45) rectangle (7.05, 6.75);
+    \node[font=\bfseries\small, text=primaryblue] at (4.125, 6.35) {Call Stack (Automatic --- LIFO)};
+
+    \draw[framebox] (1.45, -0.15) rectangle (6.80, 5.95);
+    \node[font=\bfseries\scriptsize, text=primaryblue] at (4.125, 5.65) {Stack Frame: \texttt{main()}};
+
+    % Stack grows DOWN: addresses DECREASE top-to-bottom (0x7ffef8 -> 0x7ffef0 -> 0x7ffed8)
+    \draw[varbox] (1.70, 4.35) rectangle (6.55, 5.25);
+    \node[font=\scriptsize, align=left, text width=4.55cm] at (4.125, 4.80) {
+        \texttt{int val = 42;}\\[2pt]
+        \color{codegray}Addr: \texttt{0x7ffef8} \hfill Size: 4B
+    };
+
+    \draw[varbox] (1.70, 3.05) rectangle (6.55, 3.95);
+    \node[font=\scriptsize, align=left, text width=4.55cm] at (4.125, 3.50) {
+        \texttt{int* ptr = new int(99);}\\[2pt]
+        \color{codegray}Addr: \texttt{0x7ffef0} \hfill Holds: \texttt{0x55aa10}
+    };
+
+    \draw[varbox] (1.70, 0.25) rectangle (6.55, 2.65);
+    \node[font=\scriptsize\bfseries, text=primaryblue] at (4.125, 2.35) {\texttt{std::vector<int> vec;}};
+    \node[font=\scriptsize, align=left, text width=4.55cm] at (4.125, 1.25) {
+        \texttt{data:     0x55aa40} \hfill (8B)\\
+        \texttt{size:     3} \hfill (8B)\\
+        \texttt{capacity: 4} \hfill (8B)\\[2pt]
+        \color{codegray}Addr: \texttt{0x7ffed8} \hfill Total: 24B
+    };
+
+    % Right Heap Panel: x = 9.45 .. 15.30 (2.40 cm gap for arrow labels)
+    \draw[panel] (9.45, -0.45) rectangle (15.30, 6.75);
+    \node[font=\bfseries\small, text=primaryblue] at (12.375, 6.35) {Free Store / Heap (Dynamic)};
+
+    % Ownership Best-Practice Note in upper-right Heap quadrant (aligned with stack frame top 5.95)
+    \draw[draw=accentteal!45, fill=accentteal!6, thick, rounded corners=3pt] (9.70, 4.25) rectangle (15.05, 5.95);
+    \node[font=\scriptsize, align=flush left, text width=4.95cm] at (12.375, 5.10) {
+        \textbf{\color{accentteal}Modern C++23 Note:}\\
+        Raw \texttt{new} is shown solely to illustrate a heap pointer; prefer \texttt{std::make\_unique} or containers in production.
+    };
+
+    \draw[framebox] (9.70, 3.05) rectangle (15.05, 3.95);
+    \node[font=\scriptsize, align=left, text width=5.00cm] at (12.375, 3.50) {
+        \textbf{Heap Object} (\texttt{new int(99)})\\[2pt]
+        Value: \texttt{99} \hfill \color{codegray}Addr: \texttt{0x55aa10}
+    };
+
+    \draw[framebox] (9.70, 0.25) rectangle (15.05, 2.65);
+    \node[font=\scriptsize\bfseries, text=primaryblue, align=left, text width=5.00cm] at (12.375, 2.32) {Contiguous Buffer \hfill \normalfont\color{codegray}\texttt{0x55aa40}};
+
+    \foreach \i/\val in {0/10, 1/20, 2/30} {
+        \draw[thick, draw=primaryblue, fill=codebg] (9.92 + \i*1.22, 0.82) rectangle (10.95 + \i*1.22, 1.72)
+            node[midway, font=\small\bfseries, text=primaryblue] {\val};
+        \node[font=\tiny, text=codegray] at (10.435 + \i*1.22, 0.56) {[\i]};
+    }
+    \draw[thick, dashed, draw=codeframe, fill=white] (13.58, 0.82) rectangle (14.61, 1.72)
+        node[midway, font=\tiny, text=codegray, align=center] {Spare\\Cap};
+    \node[font=\tiny, text=codegray] at (14.095, 0.56) {[3]};
+
+    % Pointer Arrows cleanly inside [6.55, 9.70]
+    \draw[lmarrow] (6.55, 3.50) -- (9.70, 3.50)
+        node[midway, above=3pt, font=\scriptsize\bfseries, text=primaryblue] {points to};
+    \draw[lmarrow] (6.55, 1.45) -- (9.70, 1.45)
+        node[midway, above=3pt, font=\scriptsize\bfseries, text=primaryblue, align=center] {owns heap\\[-1pt]buffer};
+\end{tikzpicture}
+\caption{Stack vs.\ Heap layout (64-bit x86-64/ARM64 ABI illustration): stack addresses decrease downward as automatic variables are pushed (\texttt{0x7ffef8} $\to$ \texttt{0x7ffed8}), while \texttt{std::vector}'s 24-byte stack header owns a contiguous buffer on the heap. Raw \texttt{new} is shown strictly to illustrate a heap pointer; prefer \texttt{std::make\_unique} in production code.}
+\label{fig:m00b_memory_layout}
+\end{figure}
+
+% ============================================================================
+% Figure 5: fig:m00b_flat_vs_jagged
+% Placement: Section 6 (Flat 1D Buffer + C++23 std::mdspan vs. Jagged 2D
+%            Vectors subsection), paired with lst:m00b_span_mdspan.
+% Cite in adjacent prose as: Figure~\ref{fig:m00b_flat_vs_jagged}
+% ============================================================================
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    cellr0/.style={draw=primaryblue, fill=primaryblue!10, thick, minimum width=0.56cm, minimum height=0.60cm, font=\tiny\bfseries, text=primaryblue, align=center, inner sep=0pt},
+    cellr1/.style={draw=accentteal, fill=accentteal!10, thick, minimum width=0.56cm, minimum height=0.60cm, font=\tiny\bfseries, text=accentteal, align=center, inner sep=0pt},
+    cellr2/.style={draw=codegreen, fill=codegreen!10, thick, minimum width=0.56cm, minimum height=0.60cm, font=\tiny\bfseries, text=codegreen, align=center, inner sep=0pt},
+    jcell/.style={draw=codeframe, fill=white, thick, minimum width=0.54cm, minimum height=0.54cm, font=\tiny\bfseries, text=codeink, align=center, inner sep=0pt}
+]
+    % =========================================================
+    % LEFT PANEL: Jagged vector<vector<int>> (x: 0.0..7.40)
+    % =========================================================
+    \draw[draw=accentamber!55, fill=accentamber!4, thick, rounded corners=4pt] (0.0, 0.0) rectangle (7.40, 6.85);
+    \node[font=\small\bfseries, text=accentamber] at (3.70, 6.46) {Jagged: \texttt{vector<vector<int>>}};
+    \node[font=\tiny, text=codegray] at (3.70, 6.08) {$R + 1 = 4$ separate heap blocks (pointer chasing)};
+
+    % Outer header on stack (x: 0.22..1.72)
+    \node[draw=primaryblue, fill=white, thick, rounded corners=2.5pt, align=center, font=\tiny, text width=1.36cm, inner sep=3.5pt] (outer) at (0.98, 3.65) {
+        \textbf{\color{primaryblue}\texttt{grid}}\\
+        {\color{codegray}(stack 24B)}\\
+        \texttt{0x2000}
+    };
+
+    % Row headers array at 0x2000 (x: 2.22..3.78)
+    \draw[draw=codeframe, fill=codebg, thick, rounded corners=2.5pt] (2.22, 2.00) rectangle (3.78, 5.30);
+    \node[font=\tiny\bfseries, text=codegray] at (3.00, 5.10) {Row Headers};
+    \node[draw=codeframe, fill=white, rounded corners=1.5pt, font=\tiny, text width=1.30cm, align=center, inner sep=2.5pt] (rh0) at (3.00, 4.48) {\textbf{\texttt{row[0]}}\\\texttt{0x4100}};
+    \node[draw=codeframe, fill=white, rounded corners=1.5pt, font=\tiny, text width=1.30cm, align=center, inner sep=2.5pt] (rh1) at (3.00, 3.48) {\textbf{\texttt{row[1]}}\\\texttt{0x8920}};
+    \node[draw=codeframe, fill=white, rounded corners=1.5pt, font=\tiny, text width=1.30cm, align=center, inner sep=2.5pt] (rh2) at (3.00, 2.48) {\textbf{\texttt{row[2]}}\\\texttt{0x3b40}};
+
+    \draw[lmarrow] (outer.east) -- (2.22, 3.65);
+
+    % Three scattered heap rows (x: 4.88..7.12)
+    % Row 0 at y = 5.18
+    \node[font=\tiny, text=codegray, anchor=west] at (4.76, 5.64) {\texttt{0x4100} (Row 0)};
+    \foreach \c/\val in {0/0, 1/1, 2/2, 3/3} {
+        \node[jcell] (jr0_\c) at (5.05 + \c*0.56, 5.18) {\val};
+    }
+
+    % Row 1 at y = 3.55
+    \node[font=\tiny, text=codegray, anchor=west] at (4.76, 4.01) {\texttt{0x8920} (Row 1)};
+    \foreach \c/\val in {0/4, 1/5, 2/6, 3/7} {
+        \node[jcell] (jr1_\c) at (5.05 + \c*0.56, 3.55) {\val};
+    }
+
+    % Row 2 at y = 1.82
+    \node[font=\tiny, text=codegray, anchor=west] at (4.76, 2.28) {\texttt{0x3b40} (Row 2)};
+    \foreach \c/\val in {0/8, 1/9, 2/10, 3/11} {
+        \node[jcell] (jr2_\c) at (5.05 + \c*0.56, 1.82) {\val};
+    }
+
+    % Compact distant-heap indicators cleanly centered in gaps
+    \node[font=\tiny\itshape, text=accentamber] at (5.89, 4.48) {--- distant heap gap ---};
+    \node[font=\tiny\itshape, text=accentamber] at (5.89, 2.78) {--- cache-miss hop ---};
+
+    % Amber dashed pointer-hop arrows
+    \draw[-{Stealth[length=4pt]}, thick, dashed, accentamber] (rh0.east) -- (jr0_0.west);
+    \draw[-{Stealth[length=4pt]}, thick, dashed, accentamber] (rh1.east) -- (jr1_0.west);
+    \draw[-{Stealth[length=4pt]}, thick, dashed, accentamber] (rh2.east) -- (jr2_0.west);
+
+    % Left Bottom Takeaway
+    \node[draw=accentamber!50, fill=white, rounded corners=2.5pt, font=\tiny, align=flush left, text width=6.65cm, inner sep=4pt] at (3.70, 0.58) {
+        \textbf{\color{accentamber}Cache Penalty:} $R+1$ heap allocations and 2 pointer dereferences per cell; jumping between rows misses L1 cache lines.
+    };
+
+    % =========================================================
+    % RIGHT PANEL: Flat vector<int>(12) + std::mdspan (x: 7.90..15.30)
+    % =========================================================
+    \draw[draw=codegreen!55, fill=codegreen!3, thick, rounded corners=4pt] (7.90, 0.0) rectangle (15.30, 6.85);
+    \node[font=\small\bfseries, text=codegreen] at (11.60, 6.46) {Flat \texttt{vector<int>(12)} + \texttt{std::mdspan}};
+    \node[font=\tiny, text=codegray] at (11.60, 6.08) {1 contiguous heap allocation (sequential L1 prefetch)};
+
+    % Top stack headers: owning buf (left: 8.12..11.15) + mdspan view (right: 11.40..15.10)
+    \node[draw=primaryblue, fill=white, thick, rounded corners=2.5pt, align=flush left, font=\tiny, text width=2.75cm, inner sep=4pt] (flatbuf) at (9.62, 5.15) {
+        \textbf{\color{primaryblue}\texttt{vector<int> buf(12)}}\\
+        \texttt{data: 0x5000} (owns)\\
+        \texttt{size: 12,\; cap: 12}
+    };
+
+    \node[draw=accentteal, fill=accentteal!8, thick, rounded corners=2.5pt, align=flush left, font=\tiny, text width=3.45cm, inner sep=4pt] (mdv) at (13.25, 5.15) {
+        \textbf{\color{accentteal}\texttt{mdspan grid(buf.data(),3,4)}}\\
+        non-owning view: \texttt{ptr=0x5000}\\
+        \texttt{grid[r, c]} $\to$ \texttt{buf[r * 4 + c]}
+    };
+
+    % Outer subtle card framing the single contiguous heap block (y: 1.32..3.66)
+    \draw[draw=codeframe, fill=white, thick, rounded corners=3pt] (8.10, 1.32) rectangle (15.10, 3.66);
+
+    % 12 contiguous cells (x: 8.46 .. 14.73, step 0.57cm) centered at y = 3.16
+    \foreach \i in {0,1,2,3} {
+        \node[cellr0] (f\i) at (8.46 + \i*0.57, 3.16) {\i};
+        \node[below=1pt of f\i, font=\tiny, text=codegray] {\i};
+    }
+    \foreach \i in {4,5,6,7} {
+        \node[cellr1] (f\i) at (8.46 + \i*0.57, 3.16) {\i};
+        \node[below=1pt of f\i, font=\tiny, text=codegray] {\i};
+    }
+    \foreach \i in {8,9,10,11} {
+        \node[cellr2] (f\i) at (8.46 + \i*0.57, 3.16) {\i};
+        \node[below=1pt of f\i, font=\tiny, text=codegray] {\i};
+    }
+
+    % Row braces underneath the flat indices
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, thick, primaryblue]
+        (8.18, 2.48) -- (10.42, 2.48) node[midway, below=3.5pt, font=\tiny\bfseries, text=primaryblue] {Row 0 ($r{=}0$)};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, thick, accentteal]
+        (10.46, 2.48) -- (12.70, 2.48) node[midway, below=3.5pt, font=\tiny\bfseries, text=accentteal] {Row 1 ($r{=}1$)};
+    \draw[decorate, decoration={brace, mirror, amplitude=3.5pt}, thick, codegreen]
+        (12.74, 2.48) -- (14.98, 2.48) node[midway, below=3.5pt, font=\tiny\bfseries, text=codegreen] {Row 2 ($r{=}2$)};
+
+    % Clean unobstructed block footer label inside the contiguous buffer card
+    \node[font=\tiny\bfseries, text=primaryblue] at (11.60, 1.60) {Single Contiguous Heap Block at \texttt{0x5000} (12 \texttt{int}s = 48 bytes)};
+
+    % Straight vertical non-crossing arrows directly from stack cards to flat cells
+    \draw[lmarrow] (8.46, 4.62) -- (f0.north);
+    \node[font=\tiny\bfseries, text=primaryblue, anchor=west] at (8.58, 4.14) {owns \texttt{0x5000}};
+
+    \draw[-{Stealth[length=4.5pt]}, thick, accentteal] (11.88, 4.62) -- (f6.north);
+    \node[font=\tiny\bfseries, text=accentteal, anchor=west] at (12.00, 4.14) {\texttt{grid[1,2]} $\to$ \texttt{buf[6]}};
+
+    % Right Bottom Takeaway
+    \node[draw=codegreen!55, fill=white, rounded corners=2.5pt, font=\tiny, align=flush left, text width=6.65cm, inner sep=4pt] at (11.60, 0.58) {
+        \textbf{\color{codegreen}Cache Win:} 1 allocation, 0 extra indirection, and row-major \mbox{\texttt{r * C + c}} layout streams smoothly through 64B cache lines.
+    };
+\end{tikzpicture}
+\caption{Memory layout of a $3 \times 4$ integer grid: a jagged \texttt{std::vector<std::vector<int>>} (left) scatters $R + 1$ separate heap blocks across memory, whereas a single flat \texttt{std::vector<int>(12)} paired with a lightweight C++23 \texttt{std::mdspan} view (right) provides clean \texttt{grid[r, c]} indexing over one contiguous, cache-friendly buffer.}
+\label{fig:m00b_flat_vs_jagged}
+\end{figure}
