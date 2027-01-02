@@ -1,0 +1,13 @@
+# Active Module State: m00b
+- **Deliverable:** E5.1 *(meta-reference guide — apply E5.1 Special Module Adaptation Rules)*
+- **Target File:** `learning_materials/00.cpp_reference.tex`
+- **Module ID:** `m00b`
+- **Baseline Pages:** 22
+- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **C++ Work Needed:** `YES`
+- **Stage 1 (Blind 5-Persona Review):** `DONE (2027-01-02)`
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING`
+- **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
+- **Next Prompt to Resume:** `Run Stage 2 for E5.1 (m00b)`
