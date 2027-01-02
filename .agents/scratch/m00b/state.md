@@ -2,12 +2,12 @@
 - **Deliverable:** E5.1 *(meta-reference guide — apply E5.1 Special Module Adaptation Rules)*
 - **Target File:** `learning_materials/00.cpp_reference.tex`
 - **Module ID:** `m00b`
-- **Baseline Pages:** 22
-- **Diagram Work Needed:** `YES` *(2 repaired/prefixed + 3 new = 5 TikZ figures)*
-- **C++ Work Needed:** `YES` *(11 standalone ASan/UBSan-verified C++23 listings)*
+- **Baseline Pages:** 22 *(Stage 3B revised: 40 pages)*
+- **Diagram Work Needed:** `YES` *(2 repaired/prefixed + 3 new = 5 TikZ figures — all 5 PASSED R1!)*
+- **C++ Work Needed:** `YES` *(11 standalone listings — reflow to <= 73 cols in R2)*
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2027-01-02)`
 - **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2027-01-02)`
 - **Stage 3A (cpp-engineer + diagram-artist):** `DONE (2027-01-02)`
 - **Stage 3B (Fresh prose-writer Rewrite):** `DONE (2027-01-02)`
-- **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 4 for E5.1 (m00b)`
+- **Stage 4 (Verification & 3-Agent Post-Write):** `REVISE_R1` *(post-human: PASS; post-scholar: 3 MAJOR; post-tech-visual: 4 MAJOR)*
+- **Next Prompt to Resume:** `Run Stage 4-Revise (Round 2) for E5.1 (m00b)`
