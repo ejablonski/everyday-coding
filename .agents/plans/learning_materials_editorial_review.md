@@ -723,6 +723,7 @@ During Phases E1–E4, whenever a module adds a new problem-modeling pattern, si
   - `"farthest pair of N <= 10^5 points (diameter)"` $\to$ Andrew's Monotone Chain + Rotating Calipers ($O(N \log N)$ build + $O(H)$ antipodal sweep, `\modlink{m17}{Mod.~17}` + `\modlink{m13}{Mod.~13}`).
   - `"closest pair of N <= 10^5 points in 2D"` $\to$ Closest Pair Sweep-Line (`std::set` $Y$-window of $d \times 2d$, $\le 8$ candidates/pt, $O(N \log N)$, `\modlink{m17}{Mod.~17}`).
   - Complexity Refinement: update Sweep-and-Prune (SAP) bound to $O(N \log N + K_X)$ ($X$-overlapping pairs, noting vertical-stack $\Theta(N^2)$ trap & axis-variance / Segment Tree on $Y$ fix via `\modlink{m16}{Mod.~16}`).
+- *(From E5.1 `00.cpp_reference.tex`):* Update Module Registry (`\modlink{m00b}{00. C++ Reference}`, L852) summary to reflect expanded C++23 coverage: overflow-safe `std::midpoint` & `INF = max()/4`, `<bit>` & `std::bitset<M>` word-level DP, C++23 views cookbook (`enumerate`, `pairwise`, `slide`, `ranges::to`), `std::span` + flat-buffer `std::mdspan`, `std::optional` / `std::expected` + RAII ownership ladder, C++23 deducing `this` recursive lambdas, associative container traps ($O(N)$ free `lower_bound(set)`, silent `mp[k]` insert), and randomized `SplitMix64` anti-hack hashing.
 
 ---
 
