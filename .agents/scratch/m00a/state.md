@@ -3,11 +3,11 @@
 - **Target File:** `learning_materials/00.problem_solving_guide.tex`
 - **Module ID:** `m00a`
 - **Baseline Pages:** 24
-- **Diagram Work Needed:** `TBD` *(set in Stage 2)*
+- **Diagram Work Needed:** `YES` *(4 spacious TikZ figures: Input-Shape Router + split Goal A / Goal B / Goals C & D)*
 - **C++ Work Needed:** `SKIPPED (00A)`
 - **Stage 1 (Blind 5-Persona Review):** `DONE (2027-01-02)`
-- **Stage 2 (Triage, Pre-Python & Revision Brief):** `PENDING`
-- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING` *(cpp-engineer SKIPPED; diagram-artist TBD in Stage 2)*
+- **Stage 2 (Triage, Pre-Python & Revision Brief):** `DONE (2027-01-02)`
+- **Stage 3A (cpp-engineer + diagram-artist):** `PENDING` *(cpp-engineer SKIPPED; diagram-artist ONLY)*
 - **Stage 3B (Fresh prose-writer Rewrite):** `PENDING`
 - **Stage 4 (Verification & 3-Agent Post-Write):** `PENDING`
-- **Next Prompt to Resume:** `Run Stage 2 for E5.2 (m00a)`
+- **Next Prompt to Resume:** `Run Stage 3A for E5.2 (m00a)`
