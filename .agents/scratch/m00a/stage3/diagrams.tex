@@ -1,0 +1,293 @@
+% ============================================================================
+% Stage 3A Verified TikZ Figures for 00.problem_solving_guide.tex (m00a)
+% ============================================================================
+% Embed verbatim in learning_materials/00.problem_solving_guide.tex:
+%   - fig:m00a_input_router      -> Section 1.1 (Step 1: Input-Shape Router)
+%   - fig:m00a_goal_opt          -> Section 1.2 (Step 2, Part 1: Goal A)
+%   - fig:m00a_goal_feas         -> Section 1.2 (Step 2, Part 2: Goal B, after Goal A gut-check prose)
+%   - fig:m00a_goal_count_query  -> Section 1.2 (Step 2, Part 3: Goals C & D)
+% Active TikZ libraries required (already in canonical_preamble.tex & complete_study_guide.tex):
+%   arrows.meta, positioning, decorations.pathreplacing
+% ============================================================================
+
+% --- Placement: Section 1.1 (Step 1: Start With What You Are Given) ---
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    colhdr/.style={draw=primaryblue, fill=primaryblue!10, thick, rounded corners=2.5pt, align=center, font=\scriptsize\bfseries, text=primaryblue, inner sep=3.5pt, minimum height=0.56cm},
+    inshape/.style={draw=primaryblue!75, fill=primaryblue!5, thick, rounded corners=3pt, anchor=west, align=left, font=\scriptsize, text width=5.12cm, inner sep=4.5pt, minimum height=1.34cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    lane/.style={draw=codeframe, fill=codebg, line width=0.6pt, rounded corners=3pt},
+    mpill4/.style={draw=accentteal!75, fill=white, thick, rounded corners=2.2pt, align=center, font=\fontsize{7.0}{8.3}\selectfont, text width=2.14cm, inner sep=2.8pt, minimum height=1.10cm, execute at begin node={\centering\hyphenpenalty=10000\exhyphenpenalty=50}},
+    mpill3/.style={draw=accentteal!75, fill=white, thick, rounded corners=2.2pt, align=center, font=\fontsize{7.0}{8.3}\selectfont, text width=2.92cm, inner sep=3pt, minimum height=1.10cm, execute at begin node={\centering\hyphenpenalty=10000\exhyphenpenalty=50}}
+]
+    % Column Headers (total width 0.00..16.15 cm)
+    \node[colhdr, anchor=west, text width=5.15cm] at (0.00, 13.52) {RAW INPUT SHAPE IN THE PROMPT};
+    \node[colhdr, anchor=west, text width=9.84cm] at (6.05, 13.52) {CANDIDATE MODULES (ALL 17 COVERED)};
+
+    % 8 Rows: y = 12.26, 10.62, 8.98, 7.34, 5.70, 4.06, 2.42, 0.78 (dy = 1.64 cm; lane +/- 0.69 cm => 0.26 cm clean gap)
+    % --- Row 1: Strings, Patterns & Wildcards (y = 12.26) ---
+    \node[inshape] (s1) at (0.00, 12.26) {\textbf{\color{primaryblue}1. Strings, Patterns \& Wildcards}\\[2pt]\color{codegray}Substrings, palindromes, prefixes, \texttt{?} wildcards, repeating periods};
+    \filldraw[lane] (6.05, 11.57) rectangle (16.15, 12.95);
+    \draw[lmarrow] (s1.east) -- (6.05, 12.26);
+    \node[mpill4] at (7.37, 12.26) {\modlink{m09}{\textbf{\scriptsize\color{accentteal}Mod.~09}}\\[2pt]\color{codeink}Pattern Match, Hash, Trie};
+    \node[mpill4] at (9.86, 12.26) {\modlink{m02}{\textbf{\scriptsize\color{accentteal}Mod.~02}}\\[2pt]\color{codeink}Wildcard Bucket Periods};
+    \node[mpill4] at (12.34, 12.26) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[2pt]\color{codeink}Two-String DP (LCS, Edit)};
+    \node[mpill4] at (14.83, 12.26) {\modlink{m13}{\textbf{\scriptsize\color{accentteal}Mod.~13}}\\[2pt]\color{codeink}Sliding Window Substrings};
+
+    % --- Row 2: Numbers, Primes, Remainders & Bits (y = 10.62) ---
+    \node[inshape] (s2) at (0.00, 10.62) {\textbf{\color{primaryblue}2. Numbers, Primes, Mod \& Bits}\\[2pt]\color{codegray}Divisors, remainders ($\bmod\,m$), counting ways, bitwise masks \& XOR};
+    \filldraw[lane] (6.05, 9.93) rectangle (16.15, 11.31);
+    \draw[lmarrow] (s2.east) -- (6.05, 10.62);
+    \node[mpill4] at (7.37, 10.62) {\modlink{m02}{\textbf{\scriptsize\color{accentteal}Mod.~02}}\\[2pt]\color{codeink}Mod Powers, Inverses, CRT};
+    \node[mpill4] at (9.86, 10.62) {\modlink{m03}{\textbf{\scriptsize\color{accentteal}Mod.~03}}\\[2pt]\color{codeink}Primes, Sieves, GCD, {\scriptsize$\phi(N)$}};
+    \node[mpill4] at (12.34, 10.62) {\modlink{m01}{\textbf{\scriptsize\color{accentteal}Mod.~01}}\\[2pt]\color{codeink}Counting Formulas \& PIE};
+    \node[mpill4] at (14.83, 10.62) {\modlink{m12}{\textbf{\scriptsize\color{accentteal}Mod.~12}}\\[2pt]\color{codeink}Bitmasks, XOR Basis, Bits};
+
+    % --- Row 3: Arrays, Subarrays & Intervals (y = 8.98) ---
+    \node[inshape] (s3) at (0.00, 8.98) {\textbf{\color{primaryblue}3. Arrays, Subarrays \& Intervals}\\[2pt]\color{codegray}Contiguous slices, schedules, nearest greater/smaller, sequential picks};
+    \filldraw[lane] (6.05, 8.29) rectangle (16.15, 9.67);
+    \draw[lmarrow] (s3.east) -- (6.05, 8.98);
+    \node[mpill4] at (7.37, 8.98) {\modlink{m13}{\textbf{\scriptsize\color{accentteal}Mod.~13}}\\[2pt]\color{codeink}Two Pointers \& Windows};
+    \node[mpill4] at (9.86, 8.98) {\modlink{m11}{\textbf{\scriptsize\color{accentteal}Mod.~11}}\\[2pt]\color{codeink}Monotonic Stack \& Deque};
+    \node[mpill4] at (12.34, 8.98) {\modlink{m10}{\textbf{\scriptsize\color{accentteal}Mod.~10}}\\[2pt]\color{codeink}Greedy Picks \& Schedules};
+    \node[mpill4] at (14.83, 8.98) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[2pt]\color{codeink}1D, Knapsack \& Interval DP};
+
+    % --- Row 4: Sorted Data, Prefix & Live Ranges (y = 7.34) ---
+    \node[inshape] (s4) at (0.00, 7.34) {\textbf{\color{primaryblue}4. Sorted Data, Prefix \& Live Ranges}\\[2pt]\color{codegray}Monotonic thresholds, static sums/min/max, live range edits};
+    \filldraw[lane] (6.05, 6.65) rectangle (16.15, 8.03);
+    \draw[lmarrow] (s4.east) -- (6.05, 7.34);
+    \node[mpill4] at (7.37, 7.34) {\modlink{m08}{\textbf{\scriptsize\color{accentteal}Mod.~08}}\\[2pt]\color{codeink}Sorted Bounds \& BS Answer};
+    \node[mpill4] at (9.86, 7.34) {\modlink{m04}{\textbf{\scriptsize\color{accentteal}Mod.~04}}\\[2pt]\color{codeink}Static Prefix Sums \& Diff};
+    \node[mpill4] at (12.34, 7.34) {\modlink{m16}{\textbf{\scriptsize\color{accentteal}Mod.~16}}\\[2pt]\color{codeink}Static RMQ, BIT \& SegTree};
+    \node[mpill4] at (14.83, 7.34) {\modlink{m12}{\textbf{\scriptsize\color{accentteal}Mod.~12}}\\[2pt]\color{codeink}Prefix XOR \& Linear Basis};
+
+    % --- Row 5: Grids, Networks & Small Boards (y = 5.70) ---
+    \node[inshape] (s5) at (0.00, 5.70) {\textbf{\color{primaryblue}5. Grids, Networks \& Small Boards}\\[2pt]\color{codegray}Mazes, weighted paths, prereqs, small-$N$ array/board search};
+    \filldraw[lane] (6.05, 5.01) rectangle (16.15, 6.39);
+    \draw[lmarrow] (s5.east) -- (6.05, 5.70);
+    \node[mpill4] at (7.37, 5.70) {\modlink{m07}{\textbf{\scriptsize\color{accentteal}Mod.~07}}\\[2pt]\color{codeink}Shortest Paths, Topo, DSU};
+    \node[mpill4] at (9.86, 5.70) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[2pt]\color{codeink}Grid DP \& Bitmask DP};
+    \node[mpill4] at (12.34, 5.70) {\modlink{m04}{\textbf{\scriptsize\color{accentteal}Mod.~04}}\\[2pt]\color{codeink}2D Prefix Sums \& Diffs};
+    \node[mpill4] at (14.83, 5.70) {\modlink{m05}{\textbf{\scriptsize\color{accentteal}Mod.~05}}\\[2pt]\color{codeink}List Configs \& Prune Search};
+
+    % --- Row 6: Trees, Hierarchies & Ordered Keys (y = 4.06) ---
+    \node[inshape] (s6) at (0.00, 4.06) {\textbf{\color{primaryblue}6. Trees, Hierarchies \& Sets}\\[2pt]\color{codegray}Parent-child links, subtrees, ancestors, all-roots DP, sorted keys};
+    \filldraw[lane] (6.05, 3.37) rectangle (16.15, 4.75);
+    \draw[lmarrow] (s6.east) -- (6.05, 4.06);
+    \node[mpill3] at (7.77, 4.06) {\modlink{m15}{\textbf{\scriptsize\color{accentteal}Mod.~15}}\\[2pt]\color{codeink}Tree DP, Rerooting, LCA, Euler, BST};
+    \node[mpill3] at (11.10, 4.06) {\modlink{m16}{\textbf{\scriptsize\color{accentteal}Mod.~16}}\\[2pt]\color{codeink}Live Subtree \& Path BIT / SegTree};
+    \node[mpill3] at (14.43, 4.06) {\modlink{m06}{\textbf{\scriptsize\color{accentteal}Mod.~06}}\\[2pt]\color{codeink}DP State \& Transition Design};
+
+    % --- Row 7: Streams, Top-K & State Cycles (y = 2.42) ---
+    \node[inshape] (s7) at (0.00, 2.42) {\textbf{\color{primaryblue}7. Streams, Top-$K$ \& State Cycles}\\[2pt]\color{codegray}Live rankings, $K$ sorted lists, priority jobs, repeated $f(f(x))$ loops};
+    \filldraw[lane] (6.05, 1.73) rectangle (16.15, 3.11);
+    \draw[lmarrow] (s7.east) -- (6.05, 2.42);
+    \node[mpill4] at (7.37, 2.42) {\modlink{m14}{\textbf{\scriptsize\color{accentteal}Mod.~14}}\\[2pt]\color{codeink}Heaps, Top-{\scriptsize$K$}, Median};
+    \node[mpill4] at (9.86, 2.42) {\modlink{m11}{\textbf{\scriptsize\color{accentteal}Mod.~11}}\\[2pt]\color{codeink}Sliding Window Max Deque};
+    \node[mpill4] at (12.34, 2.42) {\modlink{m10}{\textbf{\scriptsize\color{accentteal}Mod.~10}}\\[2pt]\color{codeink}Heap \& Regret Greedy};
+    \node[mpill4] at (14.83, 2.42) {\modlink{m13}{\textbf{\scriptsize\color{accentteal}Mod.~13}}\\[2pt]\color{codeink}Floyd Cycle Detection};
+
+    % --- Row 8: 2D/3D Points, Polygons & Rays (y = 0.78) ---
+    \node[inshape] (s8) at (0.00, 0.78) {\textbf{\color{primaryblue}8. 2D/3D Points, Polygons \& Rays}\\[2pt]\color{codegray}Turns, pixel drawing, clipping, areas, hulls, ray hits, hitboxes};
+    \filldraw[lane] (6.05, 0.09) rectangle (16.15, 1.47);
+    \draw[lmarrow] (s8.east) -- (6.05, 0.78);
+    \node[mpill3] at (7.77, 0.78) {\modlink{m17}{\textbf{\scriptsize\color{accentteal}Mod.~17}}\\[2pt]\color{codeink}Turns, Clipping, Hulls, Rays, Hitboxes};
+    \node[mpill3] at (11.10, 0.78) {\modlink{m08}{\textbf{\scriptsize\color{accentteal}Mod.~08}}\\[2pt]\color{codeink}Convex Polygon Fan Binary Search};
+    \node[mpill3] at (14.43, 0.78) {\modlink{m10}{\textbf{\scriptsize\color{accentteal}Mod.~10}}\\[2pt]\color{codeink}Sweep-Line Event Sorting};
+\end{tikzpicture}
+\caption{Step 1 Input-Shape Router: match the raw data structure or domain in the prompt to narrow directly to a short list of candidate modules (covering all 17 topic modules).}
+\label{fig:m00a_input_router}
+\end{figure}
+
+% --- Placement: Section 1.2 (Step 2, Part 1: Goal A — Find Min / Max) ---
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    panelA/.style={draw=primaryblue!35, fill=primaryblue!3, rounded corners=4pt, line width=0.7pt},
+    bannerA/.style={draw=primaryblue, fill=primaryblue, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.30cm, inner sep=4.5pt},
+    qbox/.style={draw=primaryblue!75, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=5.95cm, inner sep=4.2pt, minimum height=1.22cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    leaf/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=8.00cm, inner sep=4.2pt, minimum height=1.22cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    fleaf/.style={draw=accentamber!85, fill=accentamber!7, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=15.30cm, inner sep=4.5pt, minimum height=0.86cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    yesarr/.style={-{Stealth[length=5pt]}, thick, codegreen!80!black},
+    noarr/.style={-{Stealth[length=4.8pt]}, thick, codegray},
+    yeslbl/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegreen!80!black, fill=primaryblue!3, inner sep=1.2pt},
+    nolbl/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegray, anchor=west}
+]
+    % Outer Panel A (0.00..16.15 cm, y = 0.00..16.80 cm)
+    \filldraw[panelA] (0.00, 0.00) rectangle (16.15, 16.80);
+    \node[bannerA, anchor=west] at (0.30, 16.24) {GOAL A: ``Find Min / Max'' (Cheapest, Shortest, Longest, Best Score, Fewest Steps)};
+
+    % A1 (y = 14.42; height 2.15 cm)
+    \node[qbox, minimum height=2.15cm] (a1) at (0.30, 14.42) {\textbf{\color{primaryblue}A1.} Shortest or cheapest path on a grid or network?};
+    \node[leaf, minimum height=2.15cm] (al1) at (7.55, 14.42) {\modlink{m07}{\textbf{Mod.~07}:} Unweighted / $K$ starts (BFS / Multi-Source); $\{0,1\}$ weights (0-1 BFS); $w \ge 0$ (Dijkstra); General DAG, any $w$ (Topo DP); Cyclic neg.\ $w$ (Bellman-Ford); Budget / keys (Layered Graph)\\[2pt]\modlink{m06}{\textbf{Mod.~06}:} Right/Down grid only (Grid DP)};
+    \draw[yesarr] (a1.east) -- node[yeslbl, above=1.5pt]{YES} (al1.west);
+
+    % A2 (y = 11.98; height 1.40 cm)
+    \node[qbox, minimum height=1.40cm] (a2) at (0.30, 11.98) {\textbf{\color{primaryblue}A2.} Can you test a guess $x$ where \texttt{can\_do(x)} flips at most once (\texttt{FFFTTT} / \texttt{TTTFFF}), or optimize a single-peaked curve?};
+    \node[leaf, minimum height=1.40cm] (al2) at (7.55, 11.98) {\modlink{m08}{\textbf{Mod.~08}:} Binary Search on Answer (min capacity/speed \texttt{FFFTTT}; max min-distance \texttt{TTTFFF}; $K$ splits)\\[2pt]Single-peaked curve $\to$ Unimodal / Ternary Search};
+    \draw[noarr] (a1.south) -- node[nolbl, right=3pt]{NO} (a2.north);
+    \draw[yesarr] (a2.east) -- node[yeslbl, above=1.5pt]{YES} (al2.west);
+
+    % A3 (y = 9.75; height 1.65 cm)
+    \node[qbox, minimum height=1.65cm] (a3) at (0.30, 9.75) {\textbf{\color{primaryblue}A3.} Optimizing a contiguous slice or nearest greater/smaller wall?};
+    \node[leaf, minimum height=1.65cm] (al3) at (7.55, 9.75) {Monotonic expand/shrink $\to$ \modlink{m13}{\textbf{Mod.~13}} (Sliding Window)\\[1.5pt]Negatives \texttt{sum >= S} / bounded length $\to$ \modlink{m04}{\textbf{Mod.~04}} + \modlink{m11}{\textbf{Mod.~11}} (Prefix + Inc.\ Deque)\\[1.5pt]Histogram / window max / span $\to$ \modlink{m11}{\textbf{Mod.~11}} (Mono Stack/Deque)};
+    \draw[noarr] (a2.south) -- node[nolbl, right=3pt]{NO} (a3.north);
+    \draw[yesarr] (a3.east) -- node[yeslbl, above=1.5pt]{YES} (al3.west);
+
+    % A4 (y = 7.42; height 1.62 cm)
+    \node[qbox, minimum height=1.62cm] (a4) at (0.30, 7.42) {\textbf{\color{primaryblue}A4.} Can you pick the best next item and confirm on 3 items that swapping never helps --- or undo the worst past pick on overflow?};
+    \node[leaf, minimum height=1.62cm] (al4) at (7.55, 7.42) {Irrevocable local swap holds $\to$ \modlink{m10}{\textbf{Mod.~10}} (Plain Greedy: intervals, jump horizon, gas tour)\\[2pt]Undo worst past pick on overflow $\to$ \modlink{m10}{\textbf{Mod.~10}} + \modlink{m14}{\textbf{Mod.~14}} (Regret-Heap Greedy)};
+    \draw[noarr] (a3.south) -- node[nolbl, right=3pt]{NO} (a4.north);
+    \draw[yesarr] (a4.east) -- node[yeslbl, above=1.5pt]{YES} (al4.west);
+
+    % A5 (y = 5.10; height 1.60 cm)
+    \node[qbox, minimum height=1.60cm] (a5) at (0.30, 5.10) {\textbf{\color{primaryblue}A5.} Do sub-choices overlap and repeat smaller subproblems?};
+    \node[leaf, minimum height=1.60cm] (al5) at (7.55, 5.10) {\modlink{m06}{\textbf{Mod.~06}:} 1D, Knapsack, LCS, Interval, Weighted Interval DP\\[1.5pt]$N \le 20$ subsets / SOS $\to$ \modlink{m06}{\textbf{Mod.~06}} + \modlink{m12}{\textbf{Mod.~12}} (Bitmask DP)\\[1.5pt]Trees / All-Roots $\to$ \modlink{m15}{\textbf{Mod.~15}} (+ \modlink{m06}{\textbf{Mod.~06}}) (Tree / Rerooting DP)};
+    \draw[noarr] (a4.south) -- node[nolbl, right=3pt]{NO} (a5.north);
+    \draw[yesarr] (a5.east) -- node[yeslbl, above=1.5pt]{YES} (al5.west);
+
+    % A6 (y = 2.75; height 1.65 cm)
+    \node[qbox, minimum height=1.65cm] (a6) at (0.30, 2.75) {\textbf{\color{primaryblue}A6.} Maximizing bitwise subset/pair XOR, bitwise AND/OR subarrays, or 2D closest/farthest point pairs?};
+    \node[leaf, minimum height=1.65cm] (al6) at (7.55, 2.75) {Max-XOR Subset / AND-OR Log-Trick $\to$ \modlink{m12}{\textbf{Mod.~12}} (Linear XOR Basis)\\[1.5pt]Max-XOR Pair / Subarray $\to$ \modlink{m09}{\textbf{Mod.~09}} (Bitwise Trie)\\[1.5pt]2D Closest / Farthest Pair $\to$ \modlink{m17}{\textbf{Mod.~17}} (Sweep-Line / Calipers)};
+    \draw[noarr] (a5.south) -- node[nolbl, right=3pt]{NO} (a6.north);
+    \draw[yesarr] (a6.east) -- node[yeslbl, above=1.5pt]{YES} (al6.west);
+
+    % Fallback (y = 0.78)
+    \node[fleaf] (af) at (0.30, 0.78) {\textbf{\color{accentamber}Fallback (all NO, $N \le 20$):} Messy global rules with no reusable state $\to$ \modlink{m05}{\textbf{Mod.~05}} (Constraint-Pruned / Branch-and-Bound Backtracking).};
+    \draw[noarr] (a6.south) -- node[nolbl, right=3pt]{NO} (a6.south |- af.north);
+\end{tikzpicture}
+\caption{Step 2 Yes/No Decision Ladder (Part 1 --- Goal A: Find Min / Max): walk straight down on \textbf{NO} until you branch right on \textbf{YES} to exact module numbers.}
+\label{fig:m00a_goal_opt}
+\end{figure}
+
+% --- Placement: Section 1.2 (Step 2, Part 2: Goal B — Feasibility, Periodicity, Cycles & Collisions) ---
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    panelB/.style={draw=accentteal!40, fill=accentteal!3, rounded corners=4pt, line width=0.7pt},
+    bannerB/.style={draw=accentteal, fill=accentteal, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.30cm, inner sep=4.5pt},
+    qboxB/.style={draw=accentteal!80, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=5.95cm, inner sep=4.2pt, minimum height=1.35cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    leafB/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=8.00cm, inner sep=4.2pt, minimum height=1.35cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    fleaf/.style={draw=accentamber!85, fill=accentamber!7, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=15.30cm, inner sep=4.5pt, minimum height=0.76cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    yesarr/.style={-{Stealth[length=5pt]}, thick, codegreen!80!black},
+    noarr/.style={-{Stealth[length=4.8pt]}, thick, codegray},
+    yeslbl/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegreen!80!black, fill=accentteal!3, inner sep=1.2pt},
+    nolbl/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegray, anchor=west}
+]
+    % Outer Panel B (0.00..16.15 cm, y = 0.00..11.20 cm)
+    \filldraw[panelB] (0.00, 0.00) rectangle (16.15, 11.20);
+    \node[bannerB, anchor=west] at (0.30, 10.64) {GOAL B: ``Is It Possible? / Find Smallest Valid $k$'' (Feasibility, Periodicity, Cycles, Collisions)};
+
+    % B1 (y = 9.05)
+    \node[qboxB, minimum height=1.55cm] (b1) at (0.30, 9.05) {\textbf{\color{accentteal}B1.} Testing candidate periods, divisors, remainders, or index buckets \mbox{\texttt{i \% k}}?};
+    \node[leafB, minimum height=1.55cm] (bl1) at (7.55, 9.05) {Exact string (no wildcards) $\to$ \modlink{m09}{\textbf{Mod.~09}} (KMP / Z-Function)\\[1.5pt]Wildcards, clocks, or CRT $\to$ \modlink{m02}{\textbf{Mod.~02}} (Mod.\ Buckets / CRT)\\[1.5pt]Primes, GCD, or LCM $\to$ \modlink{m03}{\textbf{Mod.~03}} (Number Theory)};
+    \draw[yesarr] (b1.east) -- node[yeslbl, above=1.5pt]{YES} (bl1.west);
+
+    % B2 (y = 6.85)
+    \node[qboxB, minimum height=1.35cm] (b2) at (0.30, 6.85) {\textbf{\color{accentteal}B2.} Does \texttt{can\_do(k)} flip at most once (\texttt{FFFTTT} or \texttt{TTTFFF}) as $k$ grows?};
+    \node[leafB, minimum height=1.35cm] (bl2) at (7.55, 6.85) {\modlink{m08}{\textbf{Mod.~08}:} Binary Search on Answer (\texttt{FFFTTT} for smallest valid $k$; \texttt{TTTFFF} for largest valid $k$) --- \emph{check monotonicity first! Periods/divisors can flip \texttt{T}\,$\to$\,\texttt{F}\,$\to$\,\texttt{T}.}};
+    \draw[noarr] (b1.south) -- node[nolbl, right=3pt]{NO} (b2.north);
+    \draw[yesarr] (b2.east) -- node[yeslbl, above=1.5pt]{YES} (bl2.west);
+
+    % B3 (y = 4.70)
+    \node[qboxB, minimum height=1.35cm] (b3) at (0.30, 4.70) {\textbf{\color{accentteal}B3.} Checking reachability, cycles, dependency order, or 2-team conflicts?};
+    \node[leafB, minimum height=1.35cm] (bl3) at (7.55, 4.70) {Graphs / no-cycle graphs (DAGs) / 2-Color $\to$ \modlink{m07}{\textbf{Mod.~07}} (BFS, DFS, Kahn Topo, DSU, 2-Color)\\[2pt]Sequence loop in $O(1)$ RAM $\to$ \modlink{m13}{\textbf{Mod.~13}} (Floyd Cycle)};
+    \draw[noarr] (b2.south) -- node[nolbl, right=3pt]{NO} (b3.north);
+    \draw[yesarr] (b3.east) -- node[yeslbl, above=1.5pt]{YES} (bl3.west);
+
+    % B4 (y = 2.55)
+    \node[qboxB, minimum height=1.35cm] (b4) at (0.30, 2.55) {\textbf{\color{accentteal}B4.} Testing 2D/3D turns, crossing segments/rays, point-in-polygon, or 2D/3D hitbox overlaps?};
+    \node[leafB, minimum height=1.35cm] (bl4) at (7.55, 2.55) {\modlink{m17}{\textbf{Mod.~17}:} Turn orientation, Segment \& Ray-Triangle Hit (M\"oller--Trumbore), Winding / Convex Fan BS, 2D/3D Separating Axis / Sweep-and-Prune};
+    \draw[noarr] (b3.south) -- node[nolbl, right=3pt]{NO} (b4.north);
+    \draw[yesarr] (b4.east) -- node[yeslbl, above=1.5pt]{YES} (bl4.west);
+
+    % Fallback (y = 0.72)
+    \node[fleaf] (bf) at (0.30, 0.72) {\textbf{\color{accentamber}Fallback (all NO, $N \le 20$):} Test whether any valid board or assignment exists $\to$ \modlink{m05}{\textbf{Mod.~05}} (Constraint-Pruned Backtracking).};
+    \draw[noarr] (b4.south) -- node[nolbl, right=3pt]{NO} (b4.south |- bf.north);
+\end{tikzpicture}
+\caption{Step 2 Yes/No Decision Ladder (Part 2 --- Goal B: Feasibility, Periodicity, Cycles \& Collisions): walk straight down on \textbf{NO} until you branch right on \textbf{YES} to exact module numbers.}
+\label{fig:m00a_goal_feas}
+\end{figure}
+
+% --- Placement: Section 1.2 (Step 2, Part 3: Goals C & D — Counting vs. Enumeration & Queries / Streams) ---
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    panelC/.style={draw=primaryblue!35, fill=primaryblue!3, rounded corners=4pt, line width=0.7pt},
+    panelD/.style={draw=accentteal!40, fill=accentteal!3, rounded corners=4pt, line width=0.7pt},
+    bannerC/.style={draw=primaryblue, fill=primaryblue, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.30cm, inner sep=4pt},
+    bannerD/.style={draw=accentteal, fill=accentteal, text=white, rounded corners=2.5pt, font=\footnotesize\bfseries, align=left, text width=15.30cm, inner sep=4pt},
+    qbox/.style={draw=primaryblue!75, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=5.95cm, inner sep=3.8pt, minimum height=1.18cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    qboxD/.style={draw=accentteal!80, fill=white, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=5.95cm, inner sep=3.8pt, minimum height=1.22cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    leaf/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=8.00cm, inner sep=3.8pt, minimum height=1.18cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    leafD/.style={draw=codegreen!80!black, fill=codegreen!6, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=8.00cm, inner sep=3.8pt, minimum height=1.22cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    fleaf/.style={draw=accentamber!85, fill=accentamber!7, thick, rounded corners=2.5pt, anchor=west, align=left, font=\scriptsize, text width=15.30cm, inner sep=4pt, minimum height=0.72cm, execute at begin node={\raggedright\hyphenpenalty=10000\exhyphenpenalty=50}},
+    yesarr/.style={-{Stealth[length=5pt]}, thick, codegreen!80!black},
+    noarr/.style={-{Stealth[length=4.8pt]}, thick, codegray},
+    yeslblC/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegreen!80!black, fill=primaryblue!3, inner sep=1.2pt},
+    yeslblD/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegreen!80!black, fill=accentteal!3, inner sep=1.2pt},
+    nolbl/.style={font=\fontsize{6.8}{8.0}\selectfont\bfseries, text=codegray, anchor=west}
+]
+    % ==================== PANEL C: GOAL C (COUNT WAYS VS LIST ALL) ====================
+    \filldraw[panelC] (0.00, 10.20) rectangle (16.15, 20.30);
+    \node[bannerC, anchor=west] at (0.30, 19.77) {GOAL C: ``Count Ways vs.\ List All'' (How Many Configurations vs.\ Output Every Configuration)};
+
+    % C1 (y = 18.42)
+    \node[qbox, minimum height=1.20cm] (c1) at (0.30, 18.42) {\textbf{\color{primaryblue}C1.} Must you actually output every valid subset, ordering, or board?};
+    \node[leaf, minimum height=1.20cm] (cl1) at (7.55, 18.42) {General configs ($N \le 20$) $\to$ \modlink{m05}{\textbf{Mod.~05}} (Backtracking)\\[1.5pt]Fixed-$K$ bitmasks or all submasks $\to$ \modlink{m12}{\textbf{Mod.~12}} (Gosper / $O(3^N)$)};
+    \draw[yesarr] (c1.east) -- node[yeslblC, above=1.5pt]{YES} (cl1.west);
+
+    % C2 (y = 16.52)
+    \node[qbox, minimum height=1.34cm] (c2) at (0.30, 16.52) {\textbf{\color{primaryblue}C2.} Counting primes, divisors, coprime numbers, or integer grid points inside a polygon?};
+    \node[leaf, minimum height=1.34cm] (cl2) at (7.55, 16.52) {Primes, divisors, $\phi(N)$ $\to$ \modlink{m03}{\textbf{Mod.~03}} (Sieves, SPF, Totient)\\[1.5pt]Polygon lattice points $\to$ \modlink{m17}{\textbf{Mod.~17}} + \modlink{m03}{\textbf{Mod.~03}} (Shoelace + Pick's Theorem)};
+    \draw[noarr] (c1.south) -- node[nolbl, right=3pt]{NO} (c2.north);
+    \draw[yesarr] (c2.east) -- node[yeslblC, above=1.5pt]{YES} (cl2.west);
+
+    % C3 (y = 14.48)
+    \node[qbox, minimum height=1.48cm] (c3) at (0.30, 14.48) {\textbf{\color{primaryblue}C3.} Counting contiguous subarrays with exact sum $K$, exact XOR $K$, or exact $K$ distinct?};
+    \node[leaf, minimum height=1.48cm] (cl3) at (7.55, 14.48) {Exact sum $K$ (any sign) $\to$ \modlink{m04}{\textbf{Mod.~04}} (Prefix + HashMap)\\[1.5pt]Exact XOR $K$ $\to$ \modlink{m12}{\textbf{Mod.~12}} (Prefix XOR + HashMap)\\[1.5pt]Exact $K$ distinct/odds $\to$ \modlink{m13}{\textbf{Mod.~13}} ($\text{atMost}(K)-\text{atMost}(K-1)$)};
+    \draw[noarr] (c2.south) -- node[nolbl, right=3pt]{NO} (c3.north);
+    \draw[yesarr] (c3.east) -- node[yeslblC, above=1.5pt]{YES} (cl3.west);
+
+    % C4 (y = 12.46)
+    \node[qbox, minimum height=1.34cm] (c4) at (0.30, 12.46) {\textbf{\color{primaryblue}C4.} Are all items/cells uniform (no obstacles or custom weights) with a direct counting formula?};
+    \node[leaf, minimum height=1.34cm] (cl4) at (7.55, 12.46) {\modlink{m01}{\textbf{Mod.~01}:} Combinatorics ($\binom{n}{k}$, Stars \& Bars, Derangements, Catalan, PIE)\\[1.5pt]+ \modlink{m02}{\textbf{Mod.~02}} (Modular Inverses if answer is $\bmod\,(10^9{+}7)$)};
+    \draw[noarr] (c3.south) -- node[nolbl, right=3pt]{NO} (c4.north);
+    \draw[yesarr] (c4.east) -- node[yeslblC, above=1.5pt]{YES} (cl4.west);
+
+    % C-Fallback (y = 10.80)
+    \node[fleaf] (cf) at (0.30, 10.80) {\textbf{\color{accentamber}Fallback (all NO):} Counting with obstacles, arbitrary weights, or step-by-step state rules $\to$ \modlink{m06}{\textbf{Mod.~06}} (Counting DP).};
+    \draw[noarr] (c4.south) -- node[nolbl, right=3pt]{NO} (c4.south |- cf.north);
+
+    % ==================== PANEL D: GOAL D (QUERIES / UPDATES / STREAMS) ====================
+    \filldraw[panelD] (0.00, 0.00) rectangle (16.15, 9.70);
+    \node[bannerD, anchor=west] at (0.30, 9.18) {GOAL D: ``Answer Many Queries / Maintain Live Updates / Process a Stream''};
+
+    % D1 (y = 7.36; matched height 2.42 cm for 6-line static domain leaf)
+    \node[qboxD, minimum height=2.42cm] (d1) at (0.30, 7.36) {\textbf{\color{accentteal}D1.} Is the array, string, tree, or polygon static (zero live edits; or offline batch updates before 1 readout)?};
+    \node[leafD, minimum height=2.42cm] (dl1) at (7.55, 7.36) {Sums/2D/batch diff $\to$ \modlink{m04}{\textbf{Mod.~04}} \;\;|\;\; Static \texttt{min}/\texttt{max}/\texttt{gcd} or offline distinct ranges $\to$ \modlink{m16}{\textbf{Mod.~16}} (SegTree / Sweep BIT)\\[1.5pt]XOR $\to$ \modlink{m12}{\textbf{Mod.~12}} \;\;|\;\; Strings/Trie $\to$ \modlink{m09}{\textbf{Mod.~09}} \;\;|\;\; Nearest walls / window max $\to$ \modlink{m11}{\textbf{Mod.~11}} \;\;|\;\; Window median $\to$ \modlink{m14}{\textbf{Mod.~14}}\\[1.5pt]Tree LCA / subtrees / batch path diffs $\to$ \modlink{m15}{\textbf{Mod.~15}} \;\;|\;\; 2D point-in-polygon / hulls / hitbox overlaps $\to$ \modlink{m17}{\textbf{Mod.~17}}};
+    \draw[yesarr] (d1.east) -- node[yeslblD, above=1.5pt]{YES} (dl1.west);
+
+    % D2 (y = 4.92; height 1.24 cm)
+    \node[qboxD, minimum height=1.24cm] (d2) at (0.30, 4.92) {\textbf{\color{accentteal}D2.} Live stream or updates needing only Top-$K$, min/max, priority updates, or running median?};
+    \node[leafD, minimum height=1.24cm] (dl2) at (7.55, 4.92) {\modlink{m14}{\textbf{Mod.~14}:} Size-$K$ Heap, $K$-Way Merge Frontier, Two-Heap Running Median, Lazy-Deletion / Indexed Heap};
+    \draw[noarr] (d1.south) -- node[nolbl, right=3pt]{NO} (d2.north);
+    \draw[yesarr] (d2.east) -- node[yeslblD, above=1.5pt]{YES} (dl2.west);
+
+    % D3 (y = 2.94; height 1.44 cm)
+    \node[qboxD, minimum height=1.44cm] (d3) at (0.30, 2.94) {\textbf{\color{accentteal}D3.} Live point updates + range queries with commutative invertible combine ($+$, XOR), or range-add + range-sum?};
+    \node[leafD, minimum height=1.44cm] (dl3) at (7.55, 2.94) {\modlink{m16}{\textbf{Mod.~16}:} Fenwick Tree (BIT), Two-BIT (range add + sum), BIT Binary Lifting\\[1.5pt]+ \modlink{m15}{\textbf{Mod.~15}} (Euler Tour + BIT for dynamic path / subtree sums)};
+    \draw[noarr] (d2.south) -- node[nolbl, right=3pt]{NO} (d3.north);
+    \draw[yesarr] (d3.east) -- node[yeslblD, above=1.5pt]{YES} (dl3.west);
+
+    % D-Fallback (y = 0.90; height 0.94 cm)
+    \node[fleaf, minimum height=0.94cm] (df) at (0.30, 0.90) {\textbf{\color{accentamber}Fallback (all NO):} Non-invertible (\texttt{min}/\texttt{max}/\texttt{gcd}), non-commutative groups, range assign, affine mods, or non-invertible live subtrees $\to$ \modlink{m16}{\textbf{Mod.~16}} (Segment Tree / Lazy / Implicit; + \modlink{m15}{\textbf{Mod.~15}}).};
+    \draw[noarr] (d3.south) -- node[nolbl, right=3pt]{NO} (d3.south |- df.north);
+\end{tikzpicture}
+\caption{Step 2 Yes/No Decision Ladders (Part 3 --- Goals C \& D: Counting vs.\ Enumeration and Queries / Live Updates / Streams). All 17 topic modules are directly reachable across Figures~\ref{fig:m00a_goal_opt}--\ref{fig:m00a_goal_count_query}.}
+\label{fig:m00a_goal_count_query}
+\end{figure}
