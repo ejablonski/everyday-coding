@@ -307,6 +307,7 @@ If your last brush with C++ involved manual \texttt{new}/\texttt{delete} calls, 
 \vspace{2pt}
 {\setlength{\parskip}{1pt}\small\tableofcontents}
 
+\clearpage
 \markboth{Before You Start}{}
 \begin{prereqbox}[Before You Start: Undefined Behavior, Amortized Time \& Memory Basics]
 You do not need a compiler-design background to use this reference. Nearly every safety rule and performance trade-off in C++23 grows out of four down-to-earth mental models:
@@ -461,7 +462,7 @@ std::priority\_queue & Binary max-heap on \texttt{std::vector}; $O(N)$ range hea
 \begin{center}
 \texttt{if (auto it = s.lower\_bound(5); it != s.begin()) \{ int pred = *std::prev(it); /* 2 */ \}}
 \end{center}
-If \texttt{x = 2}, \texttt{it == s.begin()}, so the guard cleanly reports ``no predecessor'' instead of stepping before the tree's root into UB.
+If \texttt{x = 2}, \texttt{it == s.begin()}, so the guard cleanly reports ``no predecessor'' instead of stepping before the minimum (leftmost) element into UB.
 
 Here is a war story from sliding-window median problems (\modlink{m14}{Module~14}, \modlink{m15}{Module~15}): your code passes every distinct-element test, then suddenly loses half the window on an input containing repeated numbers. You wrote \texttt{ms.erase(5)} on a \texttt{std::multiset<int>}, expecting to drop one copy of \texttt{5} as it leaves the window---but value-based \texttt{erase(5)} wipes out \emph{every} copy of \texttt{5} in the tree!
 
@@ -481,8 +482,8 @@ Your code compiles cleanly and passes small tests, then mysteriously times out, 
 
 Almost every C++ programmer writes Dijkstra's shortest-path heap upside down at least once, because \texttt{std::priority\_queue} seems to invert the comparison operator used by \texttt{std::sort}. Fortunately, one picture locks the rule into memory forever: imagine the heap's \texttt{top()} sitting at the \textbf{back} of a sorted array!
 \begin{itemize}[itemsep=2pt, topsep=2pt]
-    \item \texttt{std::ranges::sort(v, std::less<>\{\})} (or classic \texttt{std::sort(v.begin(), v.end(), std::less<>\{\})}) arranges elements from smallest to largest, so the \textbf{largest} sits at the back.
-    \item \texttt{std::priority\_queue<T, std::vector<T>, std::less<>>} puts that same back element on \textbf{top} (a max-heap). Flip the comparator to \texttt{std::greater<>}, and the \textbf{smallest} element sits on \textbf{top} (a min-heap), because returning \texttt{true} from \texttt{cmp(a, b)} means ``\texttt{a} has \emph{lower} priority than \texttt{b}.''
+    \item \texttt{std::ranges::sort(v, std::less<>\{\})} (classic \texttt{std::sort} with \texttt{begin()}/\texttt{end()}) arranges elements from smallest to largest, so the \textbf{largest} sits at the back.
+    \item \texttt{std::priority\_queue<\allowbreak T, std::vector<T>, std::less<>>} puts that same back element on \textbf{top} (a max-heap). Flip the comparator to \texttt{std::greater<>}, and the \textbf{smallest} element sits on \textbf{top} (a min-heap), because returning \texttt{true} from \texttt{cmp(a, b)} means ``\texttt{a} has \emph{lower} priority than \texttt{b}.''
 \end{itemize}
 
 When writing custom comparators, pick the lightest style that fits your state. Use the diamond functor \texttt{std::greater<>} for built-in types and \texttt{std::pair}: the empty angle brackets make it \emph{transparent}, avoiding type repetition and enabling zero-allocation heterogeneous lookups like \texttt{map.find(string\_view)}.
@@ -520,16 +521,18 @@ struct Task {
 struct WorseTask {
     [[nodiscard]] bool operator()(const Task& a,
                                   const Task& b) const noexcept {
-        // Smaller deadline first, then smaller cost; avoids a.x - b.x overflow
-        return std::tie(a.deadline, a.cost) > std::tie(b.deadline, b.cost);
+        // Smaller deadline first, then cost; avoids a.x - b.x overflow
+        return std::tie(a.deadline, a.cost) >
+               std::tie(b.deadline, b.cost);
     }
 };
 
 [[nodiscard]] std::tuple<std::int64_t, Task, std::size_t>
 pq_comparator_demo() {
-    // 1. Standard Dijkstra min-heap: (distance, node) with transparent greater<>
+    // 1. Dijkstra min-heap: (distance, node) with transparent greater<>
     using State = std::pair<std::int64_t, int>;
-    std::priority_queue<State, std::vector<State>, std::greater<>> min_pq;
+    std::priority_queue<State, std::vector<State>,
+                        std::greater<>> min_pq;
     min_pq.emplace(15, 2);
     min_pq.emplace(7, 1);
 
@@ -538,7 +541,7 @@ pq_comparator_demo() {
     task_pq.push(Task{5, 20});
     task_pq.push(Task{5, 10});
 
-    // 3. Capturing-lambda PQ requires passing (by_rank) to the constructor
+    // 3. Capturing-lambda PQ needs (by_rank) passed to the constructor
     const std::vector<int> rank = {30, 10, 20};
     auto by_rank = [&rank](std::size_t a, std::size_t b) noexcept {
         return rank[a] > rank[b]; // Smaller rank has higher priority
@@ -552,7 +555,7 @@ pq_comparator_demo() {
     return {min_pq.top().first, task_pq.top(), rank_pq.top()};
 }
 
-// 4. Transparent std::less<> allows zero-allocation std::string_view lookup
+// 4. Transparent std::less<>: zero-allocation std::string_view lookup
 [[nodiscard]] int lookup_score(
     const std::map<std::string, int, std::less<>>& scores,
     std::string_view key) {
@@ -577,13 +580,13 @@ Suppose you start with an empty \texttt{std::vector<int>} (capacity $0$) and pus
 
 Have you ever accidentally written \texttt{std::sort(a.begin(), b.end())} after renaming a vector? Classic iterator-pair STL algorithms compile that typo without a murmur and proceed to scramble arbitrary heap memory until the process dies. C++20 \textbf{constrained algorithms} (\texttt{std::ranges::*}) close that entire class of bugs by accepting the container itself, enforcing C++20 \texttt{<concepts>} for readable diagnostics, and adding \textbf{projections}.
 
-A projection lets you tell an algorithm which field (or computed key) to inspect without writing a comparator lambda. In \texttt{std::ranges::max\_element(players, \{\}, \&Player::score)}, the empty braces \texttt{\{\}} select the default comparator (\texttt{std::ranges::less\{\}}), and the pointer-to-member \texttt{\&Player::score} projects each \texttt{Player} straight onto its \texttt{score} field.
+A projection lets you tell an algorithm which field (or computed key) to inspect without writing a comparator lambda. In \texttt{std::ranges::\allowbreak max\_element(\allowbreak players, \{\}, \&Player::score)}, the empty braces \texttt{\{\}} select the default comparator (\texttt{std::ranges::less\{\}}), and the pointer-to-member \texttt{\&Player::score} projects each \texttt{Player} straight onto its \texttt{score} field.
 
 Before scanning the full reference table, keep a quick mental triage for sorting and selection tasks:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item Need the full array ordered? Use \texttt{ranges::sort} (typically introsort, $O(N \log N)$ worst-case), or \texttt{ranges::stable\_sort} when tied elements must keep their original relative order (uses an $O(N)$ temporary buffer).
     \item Need only the smallest $k$ items in sorted order? \texttt{ranges::partial\_sort} finishes in $O(N \log k)$ without sorting the remaining $N - k$ elements.
-    \item Need only the $k$-th smallest element (like a median) without ordering either side? \texttt{ranges::nth\_element} runs in $O(N)$ average time! If items arrive one by one as a live stream and cannot all fit in RAM, switch to a size-$k$ \texttt{std::priority\_queue} ($O(N \log k)$ time, $O(k)$ space).
+    \item Need only the $k$-th smallest element (like a median) without sorting either side? Call \texttt{ranges::\allowbreak nth\_element} in $O(N)$ average time! If items arrive one by one as a live stream and cannot all fit in RAM, switch to a size-$k$ \texttt{std::\allowbreak priority\_queue} ($O(N \log k)$ time, $O(k)$ space).
 \end{itemize}
 
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
@@ -611,14 +614,14 @@ ranges::partition & Moves matching elements before non-matching ones. & $O(N)$ \
 ranges::stable\_partition & Preserves relative order within both partitions. & $O(N)$ ($O(N \log N)$ low-RAM) \\
 ranges::lower\_bound / upper\_bound & First element $\ge v$ / $> v$ on sorted range. & $O(\log N)$ random-access ($O(N)$ on \texttt{set}/\texttt{map}) \\
 ranges::binary\_search / equal\_range & Presence test / subrange of all matches for $v$. & $O(\log N)$ random-access ($O(N)$ on \texttt{set}/\texttt{map}) \\
-ranges::min / max / minmax / clamp & Extrema and $[\text{lo}, \text{hi}]$ clamp (\texttt{clamp} requires $\text{lo} \le \text{hi}$, else UB). & $O(1)$ / $O(N)$ \\
+ranges::min / max / minmax / clamp & Extrema and $[\text{lo}, \text{hi}]$ clamp (range \texttt{min}/\allowbreak\texttt{max}/\allowbreak\texttt{minmax} require non-empty input; \texttt{clamp} requires $\text{lo} \le \text{hi}$, else UB). & $O(1)$ / $O(N)$ \\
 ranges::make\_heap / push\_heap / pop\_heap / sort\_heap & In-place max-heap build, update, and final heap sort. & $O(N)$ / $O(\log N)$ / $O(N \log N)$ \\
 ranges::merge / inplace\_merge / set\_union / set\_intersection & Linear merge (into output or in place) and set algebra on two sorted ranges. & $O(N + M)$ ($O(N \log N)$ low-RAM \texttt{inplace\_merge}) \\
 ranges::next\_permutation & Advance to the next lexicographic permutation in place. & $O(N)$ \\
 ranges::fold\_left / fold\_left\_first & (C++23, in \texttt{<algorithm>}) Left reduction (\texttt{fold\_left\_first} returns \texttt{std::optional}). & $O(N)$ \\
 \end{xltabular}\endgroup
 
-One subtle safety bonus of \texttt{std::ranges}: if you pass a temporary (rvalue) container to an iterator-returning search such as \texttt{std::ranges::max\_element(make\_players())}, the algorithm refuses to hand you a dangling iterator! Because \texttt{std::vector} is not a \texttt{borrowed\_range}, the call returns a special sentinel type called \texttt{std::ranges::dangling} that triggers a clean compile error if you try to dereference it.
+One subtle safety bonus of \texttt{std::ranges}: if you pass a temporary (rvalue) container to an iterator-returning search such as \texttt{std::ranges::\allowbreak max\_element(\allowbreak make\_players())}, the algorithm refuses to hand you a dangling iterator! Because \texttt{std::vector} is not a \texttt{borrowed\_range}, the call returns a special sentinel type called \texttt{std::ranges::dangling} that triggers a clean compile error if you try to dereference it.
 
 \examplebeat \textbf{Tracing \texttt{std::ranges::fold\_left} and accumulator width:} On \texttt{\{\{"Alice", 50\}, \{"Bob", 80\}, \{"Charlie", 40\}\}}, \texttt{fold\_left} starts at \texttt{std::int64\_t\{0\}} and folds left to right: $0 \to 50 \to 130 \to 170$. Passing \texttt{std::int64\_t\{0\}} instead of a plain \texttt{0} is crucial---with \texttt{0}, the accumulator would be a 32-bit \texttt{int} that silently overflows if millions of scores sum past $2.14 \times 10^9$. Listing~\ref{lst:m00b_ranges_folds} shows projections and overflow-safe folding together.
 
@@ -639,16 +642,17 @@ struct Player {
     std::vector<Player> players) {
     if (players.empty()) return {"", 0};
 
-    // C++23 fold_left lives in <algorithm>; int64_t{0} prevents 32-bit overflow
+    // C++23 fold_left (<algorithm>); int64_t{0} avoids 32-bit overflow
     const std::int64_t total = std::ranges::fold_left(
         players, std::int64_t{0},
         [](std::int64_t acc, const Player& p) noexcept {
             return acc + p.score;
         });
 
-    // Projections inspect Player::score without writing a comparator lambda
+    // Projections inspect Player::score without a comparator lambda
     std::ranges::sort(players, std::less<>{}, &Player::score);
-    const auto best = std::ranges::max_element(players, {}, &Player::score);
+    const auto best = std::ranges::max_element(
+        players, {}, &Player::score);
     return {best->name, total};
 }
 \end{lstlisting}
@@ -663,14 +667,14 @@ struct Player {
 \examplebeat \textbf{Step-by-step trace on \texttt{\{100, -5, 100, 42\}}:}
 \begin{enumerate}[itemsep=1pt, topsep=2pt]
     \item Copy and sort: \texttt{sorted = \{-5, 42, 100, 100\}}.
-    \item Run \texttt{const auto dup = std::ranges::unique(sorted);}. Because algorithms cannot resize containers, \texttt{unique} packs the distinct values into the front (\texttt{\{-5, 42, 100, ?\}}) and returns \texttt{dup}, the trailing subrange covering the leftover garbage slot at index $3$.
+    \item Run \texttt{const auto dup = std::ranges::\allowbreak unique(sorted);}. Because algorithms cannot resize containers, \texttt{unique} packs the distinct values into the front (\texttt{\{-5, 42, 100, ?\}}) and returns \texttt{dup}, the trailing subrange covering the leftover garbage slot at index $3$.
     \item Call \texttt{sorted.erase(dup.begin(), dup.end());} to actually shrink \texttt{sorted} to \texttt{\{-5, 42, 100\}}.
-    \item For each original \texttt{x}, \texttt{std::ranges::lower\_bound(sorted, x)} locates \texttt{x}'s iterator and \texttt{std::distance(sorted.begin(), it)} converts that iterator offset into an integer rank: \texttt{100 -> 2}, \texttt{-5 -> 0}, \texttt{100 -> 2}, \texttt{42 -> 1}, producing \texttt{\{2, 0, 2, 1\}}.
+    \item For each original \texttt{x}, \texttt{std::ranges::\allowbreak lower\_bound(sorted, x)} finds \texttt{x}'s iterator and \texttt{std::\allowbreak distance(\allowbreak sorted.begin(), it)} turns that offset into an integer rank: \texttt{100 -> 2}, \texttt{-5 -> 0}, \texttt{100 -> 2}, \texttt{42 -> 1}, producing \texttt{\{2, 0, 2, 1\}}.
 \end{enumerate}
 
-Notice also how C++20 cleans up filtering elements out of a container. Historically, removing zeros from a \texttt{std::vector} required the verbose erase-remove idiom (\texttt{v.erase(std::remove(v.begin(), v.end(), 0), v.end())}), while erasing from a \texttt{std::map} inside a \texttt{for} loop was an iterator-invalidation minefield (incrementing an erased iterator is UB!).
+Notice also how C++20 cleans up filtering elements out of a container. Historically, removing zeros from a \texttt{std::vector} required the verbose erase-remove idiom (\texttt{v.erase(\allowbreak std::remove(\allowbreak v.begin(), v.end(), 0), v.end())}), while erasing from a \texttt{std::map} inside a \texttt{for} loop was an iterator-invalidation minefield (incrementing an erased iterator is UB!).
 
-C++20 replaces all of that with uniform \texttt{std::erase(c, val)} and \texttt{std::erase\_if(c, pred)}---defined in each container's own header (\texttt{<vector>}, \texttt{<map>}, \texttt{<set>}, \texttt{<string>}), \emph{not} \texttt{<algorithm>}. Each overload executes the safe, optimal removal for that container. Listing~\ref{lst:m00b_coord_erase} demonstrates both idioms, accepting any contiguous sequence via \texttt{std::span<const int>}.
+C++20 replaces all of that with uniform non-member erasure defined in each container's own header (\texttt{<vector>}, \texttt{<map>}, \texttt{<set>}, \texttt{<string>}, etc.) rather than \texttt{<algorithm>}: \texttt{std::erase\_if(c, pred)} works across sequence, associative, and unordered containers, while value-based \texttt{std::erase(c, val)} applies only to sequence containers and \texttt{std::string} (associative and unordered containers already provide member \texttt{c.erase(key)}). Listing~\ref{lst:m00b_coord_erase} demonstrates both idioms, accepting any contiguous sequence via \texttt{std::span<const int>}.
 
 \begin{lstlisting}[caption={Coordinate compression with \texttt{std::span} and C++20 \texttt{std::erase} / \texttt{std::erase\_if}}, label={lst:m00b_coord_erase}]
 #include <algorithm>
@@ -689,16 +693,17 @@ C++20 replaces all of that with uniform \texttt{std::erase(c, val)} and \texttt{
     ranks.reserve(vals.size());
     for (int x : vals) {
         const auto it = std::ranges::lower_bound(sorted, x);
-        ranks.push_back(static_cast<int>(std::distance(sorted.begin(), it)));
+        ranks.push_back(
+            static_cast<int>(std::distance(sorted.begin(), it)));
     }
     return ranks;
 }
 
 [[nodiscard]] std::vector<int> modern_erase_demo() {
     std::vector<int> v = {3, -1, 0, 5, -2, 0};
-    std::erase(v, 0);                                      // Remove all 0s
+    std::erase(v, 0);                                       // Drop 0s
     std::erase_if(v, [](int x) noexcept { return x < 0; }); // Keep >= 0
-    return v;                                              // {3, 5}
+    return v;                                               // {3, 5}
 }
 \end{lstlisting}
 
@@ -739,7 +744,7 @@ You probably learned to avoid \texttt{(lo + hi) / 2} in binary search (\modlink{
 
 C++20 \texttt{std::midpoint(a, b)} is guaranteed never to overflow for \emph{any} two integers (and also works on two pointers into the same array). Its rounding rule is simple: \textbf{it rounds toward its first argument}. When \texttt{lo <= hi}, \texttt{std::midpoint(lo, hi)} floors (\texttt{midpoint(1, 2) == 1}) and \texttt{std::midpoint(hi, lo)} ceils (\texttt{midpoint(2, 1) == 2}).
 
-Sentinels need the same care. Setting \texttt{INF = std::numeric\_limits<std::int64\_t>::max()} breaks on the first \texttt{INF + 1}, and even \texttt{max() / 2} overflows Floyd-Warshall or relaxation sums \texttt{d1 + d2 + w} when both distances equal \texttt{INF} and \texttt{w > 0}. Setting \texttt{INF = max() / 4} ($\approx 2.30 \times 10^{18}$) guarantees \texttt{INF + INF + w} never overflows for any non-negative weight \texttt{w <= INF}.
+Sentinels need the same care. Setting \texttt{INF = std::numeric\_limits<\allowbreak std::int64\_t>::\allowbreak max()} breaks on the first \texttt{INF + 1}, and even \texttt{max() / 2} overflows Floyd-Warshall or relaxation sums \texttt{d1 + d2 + w} when both distances equal \texttt{INF} and \texttt{w > 0}. Setting \texttt{INF = max() / 4} ($\approx 2.30 \times 10^{18}$) guarantees \texttt{INF + INF + w} never overflows for any non-negative weight \texttt{w <= INF}.
 
 Watch three more classic signed-arithmetic traps:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
@@ -768,13 +773,13 @@ Listing~\ref{lst:m00b_numeric_midpoint} packages \texttt{INF = max()/4}, floor/c
 #include <system_error>
 #include <utility>
 
-// max()/4 keeps INF + INF + w safe from signed int64_t overflow (for w <= INF)
+// max()/4 keeps INF + INF + w safe from int64_t overflow (for w <= INF)
 inline constexpr std::int64_t INF =
     std::numeric_limits<std::int64_t>::max() / 4;
 
-[[nodiscard]] constexpr std::pair<std::int64_t, std::int64_t> midpoint_pair(
-    std::int64_t lo, std::int64_t hi) noexcept {
-    // Rounds toward the 1st argument: floor when lo <= hi, ceil when hi >= lo
+[[nodiscard]] constexpr std::pair<std::int64_t, std::int64_t>
+midpoint_pair(std::int64_t lo, std::int64_t hi) noexcept {
+    // Rounds toward 1st arg: floor if lo <= hi, ceil if hi >= lo
     return {std::midpoint(lo, hi), std::midpoint(hi, lo)};
 }
 
@@ -786,8 +791,8 @@ inline constexpr std::int64_t INF =
     return cand < cur ? cand : cur;
 }
 
-[[nodiscard]] constexpr std::int64_t safe_mod(std::int64_t x,
-                                              std::int64_t mod) noexcept {
+[[nodiscard]] constexpr std::int64_t safe_mod(
+    std::int64_t x, std::int64_t mod) noexcept {
     // Precondition: mod > 0 (yields residue in 0 .. mod - 1)
     const std::int64_t r = x % mod;
     return r < 0 ? r + mod : r;
@@ -831,7 +836,7 @@ Because \texttt{x == 0} and power-of-two boundaries trip up almost everyone on t
 
 \begin{center}
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
-\begin{tabularx}{0.86\textwidth}{>{\centering\arraybackslash\ttfamily}p{1.4cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+\begin{tabularx}{0.94\textwidth}{>{\centering\arraybackslash\ttfamily}p{1.4cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
 \arrayrulecolor{primaryblue}\toprule[1.1pt]
 \rowcolor{primaryblue!10}
 \textcolor{primaryblue}{\normalfont\bfseries \texttt{x}} & \textcolor{primaryblue}{\textbf{\texttt{bit\_width(x)}}} & \textcolor{primaryblue}{\textbf{\texttt{bit\_floor(x)}}} & \textcolor{primaryblue}{\textbf{\texttt{bit\_ceil(x)}}} & \textcolor{primaryblue}{\textbf{\texttt{has\_single\_bit(x)}}} \\
@@ -918,12 +923,14 @@ struct BitSummary {
 }
 
 [[nodiscard]] bool can_make_subset_sum(
-    const std::vector<std::size_t>& weights, std::size_t target) noexcept {
+    const std::vector<std::size_t>& weights,
+    std::size_t target) noexcept {
     if (target >= 256) return false;
     std::bitset<256> reachable;
     reachable.set(0);
     for (std::size_t w : weights) {
-        if (w < 256) reachable |= (reachable << w); // O(256 / 64) word ops
+        // O(256 / 64) word operations per weight
+        if (w < 256) reachable |= (reachable << w);
     }
     return reachable.test(target);
 }
@@ -1043,7 +1050,7 @@ Your view compiles everywhere until you pass it by \texttt{const auto\&} or muta
 \end{watchoutbox}
 
 \subsubsection*{When to Materialize a View and the C++23 Cookbook}
-Lazy views shine for single-pass pipelines, but if you need to sort the results, index randomly, or pass over a filtered sequence multiple times, materialize it once at the end using C++23's \texttt{| std::ranges::to<std::vector>()}. Three C++23 views---namely \texttt{views::enumerate}, \texttt{views::pairwise}, and \texttt{views::slide(k)}---also eliminate entire families of off-by-one \texttt{i + 1 < std::ssize(v)} loops, as shown in Listing~\ref{lst:m00b_views_cookbook}.
+Lazy views shine for single-pass pipelines, but when you need to sort results, index randomly, or traverse a filtered sequence multiple times, materialize it once at the end via C++23's \texttt{std::ranges::\allowbreak to<std::vector>()}. Three C++23 views---\texttt{views::enumerate}, \texttt{views::pairwise}, and \texttt{views::slide(k)}---also eliminate entire families of off-by-one \texttt{i + 1 < std::ssize(v)} loops, as shown in Listing~\ref{lst:m00b_views_cookbook}.
 
 \begin{lstlisting}[caption={Lazy \texttt{std::views} pipeline and C++23 cookbook (\texttt{enumerate}, \texttt{pairwise}, \texttt{slide}, \texttt{ranges::to})}, label={lst:m00b_views_cookbook}]
 #include <algorithm>
@@ -1056,9 +1063,9 @@ Lazy views shine for single-pass pipelines, but if you need to sort the results,
 
 [[nodiscard]] int sum_first_five_even_squares() {
     auto even_squares = std::views::iota(1)
-                      | std::views::filter([](int x) { return x % 2 == 0; })
-                      | std::views::transform([](int x) { return x * x; })
-                      | std::views::take(5);
+        | std::views::filter([](int x) { return x % 2 == 0; })
+        | std::views::transform([](int x) { return x * x; })
+        | std::views::take(5);
 
     int sum = 0;
     for (int val : even_squares) sum += val;
@@ -1095,7 +1102,9 @@ struct ViewsCookbookResult {
         | std::views::transform([](auto win) {
               return std::ranges::fold_left(
                   win, std::int64_t{0},
-                  [](std::int64_t acc, int x) noexcept { return acc + x; });
+                  [](std::int64_t acc, int x) noexcept {
+                      return acc + x;
+                  });
           })
         | std::ranges::to<std::vector>();
 
@@ -1113,7 +1122,9 @@ Two tiny one-liners quietly turn linear string algorithms (\modlink{m09}{Module~
 
 The second is calling \texttt{s.substr(pos, len)} repeatedly inside a parser. Once a slice exceeds \textbf{Small String Optimization (SSO)} (around $15$ bytes in libstdc++/MSVC or $22$ bytes in libc++), every \texttt{substr} call allocates on the heap and copies $O(L)$ bytes.
 
-\texttt{std::string\_view} solves read-only slicing completely: it is just a 16-byte \texttt{(const char* ptr, std::size\_t len)} bookmark. Trimming via \texttt{remove\_prefix} or \texttt{remove\_suffix} merely nudges the pointer or shrinks the length in $O(1)$ with zero allocations. Because it fits in two CPU registers, \textbf{pass \texttt{std::string\_view} by value} (not \texttt{const std::string\_view\&}). Choosing string parameter types then becomes crystal clear: take \texttt{std::string\_view} for read-only inspection, \texttt{const std::string\&} only when you must hand a guaranteed null-terminated \texttt{.c\_str()} to a C API, and \texttt{std::string} by value when the function stores its own copy (moving it into place).
+\texttt{std::string\_view} solves read-only slicing completely: it is just a 16-byte bookmark holding a pointer and a length (\texttt{const char* ptr} and \texttt{std::size\_t len}). Trimming via \texttt{remove\_prefix} or \texttt{remove\_suffix} merely nudges the pointer or shrinks the length in $O(1)$ with zero allocations.
+
+Because it fits in two CPU registers, \textbf{pass \texttt{std::string\_view} by value} (not \texttt{const std::\allowbreak string\_view\&}). Choosing string parameter types then becomes crystal clear: take \texttt{std::string\_view} for read-only inspection, \texttt{const std::string\&} only when you must hand a guaranteed null-terminated \texttt{.c\_str()} to a C API, and \texttt{std::string} by value when the function stores its own copy (moving it into place).
 
 Figure~\ref{fig:m00b_view_lifetime} illustrates both halves of the \texttt{std::string\_view} contract: a safe zero-copy slice into a live buffer (where \texttt{ptr + len} does \emph{not} hold \texttt{'\textbackslash 0'}) versus a dangling view bound to a temporary \texttt{std::string}.
 
@@ -1224,7 +1235,7 @@ Figure~\ref{fig:m00b_view_lifetime} illustrates both halves of the \texttt{std::
 Your trimmed view prints garbage trailing characters or crashes under AddressSanitizer. Check these three preconditions:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
     \item \textbf{Dangling owner:} Never bind a \texttt{string\_view} to a temporary \texttt{std::string} (it dies at the semicolon), and never keep a view across an operation that appends to and reallocates the owning \texttt{std::string}.
-    \item \textbf{Not null-terminated at \texttt{ptr + len}:} Passing \texttt{sv.data()} directly to C functions like \texttt{printf("\%s", ...)} or \texttt{fopen} reads past the end of the slice (UB). Either use \texttt{std::format}/\texttt{std::println} or pass the explicit length: \texttt{printf("\%.*s", static\_cast<int>(sv.size()), sv.data())}.
+    \item \textbf{Not null-terminated at \texttt{ptr + len}:} Passing \texttt{sv.data()} directly to C functions like \texttt{printf("\%s", ...)} or \texttt{fopen} reads past the end of the slice (UB). Either use \texttt{std::format}/\texttt{std::println} or pass the explicit length: \texttt{printf("\%.*s", static\_cast<int>(\allowbreak sv.size()), sv.data())}.
     \item \textbf{Unchecked \texttt{remove\_prefix(k)} / \texttt{remove\_suffix(k)}:} Calling either with \texttt{k > sv.size()} is instant UB! Always guard with \texttt{!sv.empty()} (for $k = 1$) or \texttt{std::min(k, sv.size())}.
 \end{itemize}
 \end{watchoutbox}
@@ -1281,7 +1292,7 @@ Listing~\ref{lst:m00b_string_view_format} pairs guarded $O(1)$ trimming on a \te
 \end{tryitbox}
 
 % ============================================================================
-\section{Memory Layout, Views (\texttt{span} / \texttt{mdspan}), Smart Pointers, and Vocabulary Types}
+\section[Memory Layout, Views \& Smart Pointers]{Memory Layout, Views, Smart Pointers, and Wrappers}
 % ============================================================================
 
 Why does declaring \texttt{int arr[10'000'000];} as a local variable inside \texttt{main()} segfault before line 2 even runs, while \texttt{std::vector<int> arr(10'000'000);} runs effortlessly? Understanding where objects live---and who owns them---explains both the crash and every modern C++ memory tool.
@@ -1381,7 +1392,7 @@ When writing functions that read or mutate contiguous sequences, \texttt{const s
 
 \subsection{Flat 1D Buffer + C++23 \texttt{std::mdspan} vs.\ Jagged 2D Vectors}
 
-Grids, 2D dynamic programming tables (\modlink{m06}{Module~06}), and graph adjacency matrices (\modlink{m07}{Module~07}) appear constantly in algorithmic code. Most programmers reach instinctively for \texttt{std::vector<std::vector<int>>(R, std::vector<int>(C))}, unaware that it performs \textbf{$R + 1$ separate heap allocations} scattered across RAM! Every cell lookup chases two pointers, and stepping from row $r$ to row $r + 1$ jumps to a distant memory address, missing the L1 cache.
+Grids, 2D dynamic programming tables (\modlink{m06}{Module~06}), and graph adjacency matrices (\modlink{m07}{Module~07}) appear constantly in algorithmic code. Most programmers reach instinctively for a jagged $R \times C$ \texttt{std::vector<\allowbreak std::vector<int>>}, unaware that it performs \textbf{$R + 1$ separate heap allocations} scattered across RAM! Every cell lookup chases two pointers, and stepping from row $r$ to row $r + 1$ jumps to a distant memory address, missing the L1 cache.
 
 The modern C++23 cure is a single flat \texttt{std::vector<int> buf(R * C)} wrapped in a lightweight, non-owning \textbf{\texttt{std::mdspan}} view (\texttt{<mdspan>}). As Figure~\ref{fig:m00b_flat_vs_jagged} illustrates, you keep clean 2D indexing (\texttt{grid[r, c]}), pay zero extra indirection, and let the CPU prefetcher stream smoothly across one contiguous block in row-major order (\texttt{r * C + c}).
 
@@ -1523,7 +1534,8 @@ Listing~\ref{lst:m00b_span_mdspan} demonstrates both views: \texttt{compute\_sum
 #include <span>
 #include <vector>
 
-[[nodiscard]] std::int64_t compute_sum(std::span<const int> data) noexcept {
+[[nodiscard]] std::int64_t compute_sum(
+    std::span<const int> data) noexcept {
     std::int64_t total = 0;
     for (int x : data) total += x;
     return total;
@@ -1538,14 +1550,15 @@ Listing~\ref{lst:m00b_span_mdspan} demonstrates both views: \texttt{compute\_sum
     const std::int64_t s1 = compute_sum(vec);     // std::vector
     const std::int64_t s2 = compute_sum(arr);     // std::array
     const std::int64_t s3 = compute_sum(raw_arr); // raw C array
+    // Bounds-checked sub-slice before calling unchecked subspan()
     const std::int64_t s4 = view.size() >= 2
-        ? compute_sum(view.subspan(0, 2)) : 0;    // bounds-checked sub-slice
+        ? compute_sum(view.subspan(0, 2)) : 0;
     return {s1, s2, s3, s4};
 }
 
 [[nodiscard]] std::int64_t flat_grid_mdspan_demo(std::size_t rows,
                                                  std::size_t cols) {
-    // One contiguous heap block (vs. R + 1 allocations for vector<vector>)
+    // One contiguous block (vs. R + 1 allocations for vector<vector>)
     std::vector<int> buf(rows * cols, 0);
     std::mdspan grid(buf.data(), rows, cols);
 
@@ -1585,7 +1598,7 @@ std::variant<Ts...> & (C++17) Type-safe tagged union inspected via \texttt{std::
 
 Vocabulary types eliminate magic sentinel bugs (\texttt{-1}, \texttt{0}, \texttt{INT64\_MIN}) across trees and segment trees (\modlink{m15}{Modules~15}--\modlink{m16}{16}). Reach for \texttt{std::optional<T>} when ``absent'' needs no explanation (like an unbounded BST limit or an idle lazy range-assign tag), \texttt{std::expected<T, E>} when callers need to know \emph{why} an operation failed (division by zero vs.\ \texttt{INT64\_MIN / -1} signed overflow), and \texttt{std::variant<Ts...>} when a slot holds one of several known types (such as AST nodes or heterogeneous query events).
 
-Two quick \texttt{std::optional} cautions: dereferencing \texttt{*opt} when empty is \textbf{UB} (prefer \texttt{.value\_or(fallback)} or C++23 monadic \texttt{.and\_then} / \texttt{.transform}), and \texttt{if (opt\_bool)} tests whether the optional \emph{contains} a boolean, not whether the stored boolean is \texttt{true}---so \texttt{std::optional<bool>\{false\}} is truthy! Listing~\ref{lst:m00b_optional_expected_raii} demonstrates RAII trees, sentinel-free \texttt{std::optional}, and C++23 \texttt{std::expected}.
+Two quick \texttt{std::optional} cautions: dereferencing \texttt{*opt} when empty is \textbf{UB} (prefer \texttt{.value\_or(fallback)} or C++23 monadic \texttt{.and\_then} / \texttt{.transform}), and \texttt{if (opt\_bool)} tests whether the optional \emph{contains} a boolean, not whether the stored boolean is \texttt{true}---so \texttt{std::\allowbreak optional<bool>\{false\}} is truthy! Listing~\ref{lst:m00b_optional_expected_raii} demonstrates RAII trees, sentinel-free \texttt{std::optional}, and C++23 \texttt{std::expected}.
 
 \begin{lstlisting}[caption={Sentinel-free \texttt{std::optional}, RAII \texttt{std::unique\_ptr} trees, and C++23 \texttt{std::expected}}, label={lst:m00b_optional_expected_raii}]
 #include <cstdint>
@@ -1608,7 +1621,9 @@ struct TreeNode {
     std::optional<std::int64_t> lo = std::nullopt,
     std::optional<std::int64_t> hi = std::nullopt) noexcept {
     if (!node) return true;
-    if ((lo && node->val <= *lo) || (hi && node->val >= *hi)) return false;
+    if ((lo && node->val <= *lo) || (hi && node->val >= *hi)) {
+        return false;
+    }
     return is_valid_bst(node->left.get(), lo, node->val) &&
            is_valid_bst(node->right.get(), node->val, hi);
 }
@@ -1628,17 +1643,21 @@ struct LazyAssignNode {
     return a / b;
 }
 
-[[nodiscard]] std::pair<bool, std::int64_t> raii_optional_expected_demo() {
+[[nodiscard]] std::pair<bool, std::int64_t>
+raii_optional_expected_demo() {
     auto root = std::make_unique<TreeNode>(10);
     root->left = std::make_unique<TreeNode>(5);
     root->right = std::make_unique<TreeNode>(15);
 
-    const LazyAssignNode seg{0, 0}; // Active assign-0 (has_value() == true)
-    const bool ok = is_valid_bst(root.get()) && seg.pending_assign.has_value();
+    // Active assign-0 tag: seg.pending_assign.has_value() == true
+    const LazyAssignNode seg{0, 0};
+    const bool ok =
+        is_valid_bst(root.get()) && seg.pending_assign.has_value();
     const std::int64_t doubled = safe_divide(42, 6)
         .transform([](std::int64_t q) noexcept { return q * 2; })
         .value_or(0);
-    return {ok, doubled}; // {true, 14}; root and children freed automatically
+    // Returns {true, 14}; root and children are freed automatically
+    return {ok, doubled};
 }
 \end{lstlisting}
 
@@ -1679,7 +1698,7 @@ std::move(x) / std::forward<T>(x) & Compile-time rvalue cast / preserves value c
 Always default to \texttt{for (const auto\& [k, v] : mp)} when reading a map (or \texttt{auto\& [k, v]} when updating \texttt{v} in place); dropping the \texttt{\&} silently copies every key and value on every iteration. With lambdas, \texttt{[\&]} is safe and clean for local helpers that finish inside the same scope, but \emph{never} return or store a \texttt{[\&]} lambda that outlives the local variables it captured!
 
 \subsubsection*{Origin Story: C++23 Deducing \texttt{this} Recursive Lambdas}
-\painbeat Try writing a local recursive DFS lambda in C++17: \texttt{auto dfs = [\&](int u) \{ ... dfs(v); \};}. It refuses to compile because \texttt{dfs}'s type is still being deduced while the compiler parses its body! For years, programmers worked around this by wrapping the lambda in \texttt{std::function<void(int)>}, paying type-erasure indirection (and potential heap allocation) on every single recursive call.
+\painbeat Try writing a local recursive DFS lambda in C++17: \texttt{auto dfs = [\&](int u) \{ ... dfs(v); \};}. It refuses to compile because \texttt{dfs}'s type is still being deduced while the compiler parses its body! For years, programmers worked around this by wrapping the lambda in \texttt{std::\allowbreak function<\allowbreak void(int)>}, paying type-erasure indirection (and potential heap allocation) on every single recursive call.
 
 \ahabeat C++23 \textbf{deducing \texttt{this}} lets a lambda accept its own closure object as an explicit first parameter: \texttt{auto dfs = [\&](this auto\&\& self, int u) -> void \{ ... self(v); \};}. Callers still write \texttt{dfs(start)} with one argument (the compiler binds \texttt{self} invisibly), while inside the body \texttt{self(v)} calls the concrete closure type directly with full inlining and zero heap overhead! Always spell out the trailing return type (\texttt{-> void} or \texttt{-> int}) so the compiler knows it before seeing the recursive call \texttt{self(v)}.
 
@@ -1694,7 +1713,7 @@ Despite its name, \texttt{std::move(x)} moves \emph{nothing} at runtime! It is p
 Across \modlink{m01}{Module~01} through \modlink{m17}{Module~17}, you will also spot three concise qualifiers on helper functions: \texttt{[[nodiscard]]} warns if a caller accidentally ignores a return value, \texttt{noexcept} promises no exception will escape (unlocking faster moves during \texttt{std::vector} reallocation), and \texttt{constexpr} marks pure functions eligible for compile-time evaluation.
 
 \subsubsection*{Algorithmic \texttt{<concepts>} (C++20)}
-\whybeat When you pass a signed \texttt{int} to an unconstrained bitmask template or a non-boolean callback to binary search, classic templates dump 200 lines of unreadable internal errors. Constraining the template with a C++20 \texttt{<concepts>} predicate catches the mismatch right at the call site in one clean line. Notice the handy shorthand: writing \texttt{template <std::predicate<std::int64\_t> Pred>} means \texttt{std::predicate<Pred, std::int64\_t>}---the constrained type \texttt{Pred} slips automatically into the first slot!
+\whybeat When you pass a signed \texttt{int} to an unconstrained bitmask template or a non-boolean callback to binary search, classic templates dump 200 lines of unreadable internal errors. Constraining the template with a C++20 \texttt{<concepts>} predicate catches the mismatch right at the call site in one clean line. Notice the handy shorthand: writing \texttt{template <std::predicate<\allowbreak std::int64\_t> Pred>} means \texttt{std::predicate<Pred, std::int64\_t>}---the constrained type \texttt{Pred} slips automatically into the first slot!
 
 \begingroup\footnotesize\rowcolors{2}{codebg}{white}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\ttfamily}p{4.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
@@ -1709,7 +1728,7 @@ std::predicate<P, Args...> & Callable returning a boolean-testable result. & Bin
 \arrayrulecolor{primaryblue}\bottomrule[1.1pt]
 \end{tabularx}\endgroup
 
-Watch two crisp engineering details in Listing~\ref{lst:m00b_concepts_deducing_this}: first, \texttt{lowest\_set\_bit} casts back via \texttt{static\_cast<U>(...)} because C++ integer promotion widens narrow unsigned types (\texttt{uint8\_t}, \texttt{uint16\_t}) to \texttt{int} during \texttt{\textasciitilde x + U\{1\}}, which would otherwise warn under \texttt{-Wconversion}; second, \texttt{first\_true} searches the half-open interval \texttt{[lo, hi)} using \texttt{std::midpoint(lo, hi)} so even \texttt{[-5e18, 5e18]} never overflows! (Remember also that \texttt{1 << 40} is 32-bit over-width shift UB for \emph{both} signed and unsigned 32-bit literals---always write \texttt{1ULL << 40} for shifts $\ge 32$.)
+Watch two crisp engineering details in Listing~\ref{lst:m00b_concepts_deducing_this}: first, \texttt{lowest\_\allowbreak set\_bit} casts back via \texttt{static\_cast<\allowbreak U>(...)} because C++ integer promotion widens narrow unsigned types (\texttt{uint8\_t}, \texttt{uint16\_t}) to \texttt{int} during \texttt{\textasciitilde x + U\{1\}}, which would otherwise warn under \texttt{-Wconversion}; second, \texttt{first\_true} searches the half-open interval \texttt{[lo, hi)} using \texttt{std::\allowbreak midpoint(lo, hi)} so even \texttt{[-5e18, 5e18]} never overflows! (Remember also that \texttt{1 << 40} is 32-bit over-width shift UB for \emph{both} signed and unsigned 32-bit literals---always write \texttt{1ULL << 40} for shifts $\ge 32$.)
 
 \begin{lstlisting}[caption={Constrained templates (\texttt{<concepts>}), overflow-safe \texttt{first\_true}, and C++23 deducing \texttt{this}}, label={lst:m00b_concepts_deducing_this}]
 #include <concepts>
@@ -1720,17 +1739,18 @@ Watch two crisp engineering details in Listing~\ref{lst:m00b_concepts_deducing_t
 
 template <std::unsigned_integral U>
 [[nodiscard]] constexpr U lowest_set_bit(U x) noexcept {
-    // Explicit cast handles integer promotion on narrow types (uint8_t/uint16_t)
+    // Cast preserves U after integer promotion (uint8_t, uint16_t)
     return static_cast<U>(x & (~x + U{1}));
 }
 
-// Binary search over half-open [lo, hi) for the smallest x with pred(x) == true
-// Precondition: lo <= hi and pred is monotonic (false..false, then true..true)
+// Binary search over [lo, hi) for the smallest x with pred(x) == true
+// Precondition: lo <= hi; pred is monotonic (false..false, true..true)
 template <std::predicate<std::int64_t> Pred>
 [[nodiscard]] std::int64_t first_true(std::int64_t lo, std::int64_t hi,
                                       Pred pred) {
     while (lo < hi) {
-        const std::int64_t mid = std::midpoint(lo, hi); // Overflow-safe floor
+        // Overflow-safe floor midpoint
+        const std::int64_t mid = std::midpoint(lo, hi);
         if (pred(mid)) hi = mid;
         else lo = mid + 1;
     }
@@ -1761,7 +1781,7 @@ template <std::predicate<std::int64_t> Pred>
 
 Two silent runtime cliffs can turn an $O(N)$ algorithm into a timeout on $10^6$ inputs: flushed console I/O and predictable hash-table buckets.
 
-By default, \texttt{std::cin} stays synchronized with C stdio (\texttt{printf}/\texttt{scanf}) and flushes \texttt{std::cout} before every read. Calling \texttt{std::ios\_base::sync\_with\_stdio(false); std::cin.tie(nullptr);} boosts bulk I/O by up to $10\times$, provided you respect three strict ISO preconditions: (1) call it \textbf{before} performing any I/O; (2) \textbf{never mix} \texttt{cin}/\texttt{cout} with \texttt{printf}/\texttt{scanf}; and (3) emit \texttt{'\textbackslash n'} instead of \texttt{std::endl} inside loops (\texttt{std::endl} forces an expensive OS flush on every line!).
+By default, \texttt{std::cin} stays synchronized with C stdio (\texttt{printf}/\texttt{scanf}) and flushes \texttt{std::cout} before every read. Calling \texttt{std::ios\_base::\allowbreak sync\_with\_stdio(false); std::cin.tie(nullptr);} boosts bulk I/O by up to $10\times$, provided you respect three strict ISO preconditions: (1) call it \textbf{before} performing any I/O; (2) \textbf{never mix} \texttt{cin}/\texttt{cout} with \texttt{printf}/\texttt{scanf}; and (3) emit \texttt{'\textbackslash n'} instead of \texttt{std::endl} inside loops (\texttt{std::endl} forces an expensive OS flush on every line!).
 
 Now consider hashing \texttt{std::pair<int, int>} or untrusted integer keys in \texttt{std::unordered\_map}. Two pitfalls bite newcomers immediately:
 \begin{itemize}[itemsep=2pt, topsep=2pt]
@@ -1779,7 +1799,8 @@ Now consider hashing \texttt{std::pair<int, int>} or untrusted integer keys in \
 #include <utility>
 
 void enable_fast_io() {
-    // Call before any I/O; never mix with printf/scanf; use '\n' not std::endl
+    // Call before any I/O; never mix with printf/scanf
+    // Prefer '\n' over std::endl to avoid forced flushes
     std::ios_base::sync_with_stdio(false);
     std::cin.tie(nullptr);
 }
@@ -1792,7 +1813,8 @@ struct SplitMix64 {
         return x ^ (x >> 31);
     }
 
-    [[nodiscard]] std::size_t operator()(std::uint64_t x) const noexcept {
+    [[nodiscard]] std::size_t operator()(
+        std::uint64_t x) const noexcept {
         static const std::uint64_t salt = static_cast<std::uint64_t>(
             std::chrono::steady_clock::now().time_since_epoch().count());
         return static_cast<std::size_t>(mix(x + salt));
@@ -1842,7 +1864,7 @@ When you stare at a blank editor, \modlink{m00a}{Module~00A} helps you pick the 
     \item \textbf{Default array / 2D grid}: \texttt{std::vector} (with \texttt{reserve(N)}); flat \texttt{std::vector<T>(R * C)} + C++23 \texttt{std::mdspan} for 2D grids.
     \item \textbf{Zero-copy function parameter}: \texttt{std::span<const T>} by value for contiguous arrays; \texttt{std::string\_view} by value for read-only text.
     \item \textbf{In-place sort / search / fold}: \texttt{std::ranges::*} with projections (\texttt{\&Item::key}) and \texttt{std::int64\_t\{0\}} accumulators.
-    \item \textbf{Lazy pipeline}: \texttt{std::views::*} (\texttt{enumerate}, \texttt{pairwise}, \texttt{slide}) ending in \texttt{| std::ranges::to<std::vector>()} when needed.
+    \item \textbf{Lazy pipeline}: \texttt{std::views::*} (\texttt{enumerate}, \texttt{pairwise}, \texttt{slide}) ending in \texttt{| std::ranges::\allowbreak to<std::vector>()} when needed.
     \item \textbf{Min-heap / custom priority}: \texttt{std::priority\_queue<T, std::vector<T>, std::greater<>>} (Strict Weak Ordering: never \texttt{<=}, never subtraction).
     \item \textbf{Ordered dynamic predecessor / multiset}: member \texttt{s.lower\_bound(x)} + \texttt{std::prev}; single-copy delete via \texttt{if (auto it = ms.find(x); it != ms.end()) ms.erase(it);}.
     \item \textbf{Fast hash tables / I/O}: \texttt{SplitMix64} + \texttt{PairHash} + \texttt{max\_load\_factor(0.7f)} + \texttt{reserve(n)}; \texttt{enable\_fast\_io()} with \texttt{'\textbackslash n'}.
@@ -1856,7 +1878,7 @@ When you stare at a blank editor, \modlink{m00a}{Module~00A} helps you pick the 
 Static checklists are easy to skim and forget; practice the inner monologue on three realistic cold starts:
 
 \textbf{Walkthrough A --- Weighted Shortest Path with Giant Coordinates:} You receive $N = 10^5$ graph nodes, positive edge weights up to $10^9$, and integer node coordinates up to $\pm 10^9$.
-\emph{Tool choices:} Path sums can reach $10^{14}$, so distances must be \texttt{std::int64\_t} with \texttt{INF = max() / 4} (so \texttt{d + w} never overflows). Reach for \texttt{std::priority\_queue<std::pair<std::int64\_t, int>, std::vector<...>, std::greater<>>} for the Dijkstra min-heap (\modlink{m07}{Module~07}), compress the $\pm 10^9$ coordinates into $[0, N - 1]$ via \texttt{compress\_coordinates(std::span<const int>)}, and call \texttt{enable\_fast\_io()} before reading the first integer.
+\emph{Tool choices:} Path sums can reach $10^{14}$, so distances must be \texttt{std::int64\_t} with \texttt{INF = max() / 4} (so \texttt{d + w} never overflows). Reach for \texttt{std::priority\_queue<\allowbreak std::pair<\allowbreak std::int64\_t, int>, std::vector<...>, std::greater<>>} for the Dijkstra min-heap (\modlink{m07}{Module~07}), compress the $\pm 10^9$ coordinates into $[0, N - 1]$ via \texttt{compress\_coordinates(\allowbreak std::span<const int>)}, and call \texttt{enable\_fast\_io()} before reading the first integer.
 
 \textbf{Walkthrough B --- Sliding-Window Median with Duplicate Updates:} A live stream of $2 \times 10^5$ numbers arrives; at each step, one old value leaves the window, one new value enters, and you must report the median (\modlink{m14}{Module~14}).
 \emph{Tool choices:} You need dynamic order statistics and duplicate values, ruling out \texttt{std::unordered\_map} and \texttt{std::set}. Use two \texttt{std::multiset<int>} halves, always delete the departing value via \texttt{if (auto it = ms.find(x); it != ms.end()) ms.erase(it);} so duplicate keys survive, and use member \texttt{ms.lower\_bound} if you ever search by threshold (never free \texttt{std::ranges::lower\_bound}, which degrades to $O(N)$!).
@@ -1901,31 +1923,30 @@ Choose the best C++23 type or idiom for each task and justify your choice in one
     \trapnote{Confusing total copies ($< 2N$) with total writes including the $N$ initial insertions ($< 3N$), or assuming $< N$ holds for non-powers-of-two like $N = 9$.}
 
     \item \label{sol:ex2}\textbf{Exercise 2 (Trace) --- Coordinate Compression \& \texttt{std::ranges::unique} Tail:}
-    (1) After \texttt{sort}: \texttt{\{-10, 5, 40, 40\}}. After \texttt{std::ranges::unique} (before \texttt{erase}): \texttt{\{-10, 5, 40, ?\}} (size is still $4$; \texttt{dup} covers slot $3$, which holds a moved-from/unspecified leftover). After \texttt{sorted.erase(dup.begin(), dup.end())}: \texttt{\{-10, 5, 40\}}. Final ranks: \texttt{\{2, 0, 2, 1\}}.
-    (2) \texttt{std::set} provides bidirectional (not random-access) iterators, so the free algorithm \texttt{std::ranges::lower\_bound} must walk step by step to find midpoints, degrading to $O(N)$. Fix: call the member function \texttt{s.lower\_bound(5)} for true $O(\log N)$ BST traversal.
-    \trapnote{Forgetting \texttt{sorted.erase(dup.begin(), dup.end())} after \texttt{std::ranges::unique} leaves duplicate or unspecified elements sitting at the tail of \texttt{sorted}.}
+    (1) After \texttt{sort}: \texttt{\{-10, 5, 40, 40\}}. After \texttt{std::ranges::\allowbreak unique} (before \texttt{erase}): \texttt{\{-10, 5, 40, ?\}} (size is still $4$; \texttt{dup} covers slot $3$, which holds a moved-from/unspecified leftover). After \texttt{sorted.erase(\allowbreak dup.begin(), dup.end())}: \texttt{\{-10, 5, 40\}}. Final ranks: \texttt{\{2, 0, 2, 1\}}.
+    (2) \texttt{std::set} provides bidirectional (not random-access) iterators, so the free algorithm \texttt{std::ranges::\allowbreak lower\_bound} must walk step by step to find midpoints, degrading to $O(N)$. Fix: call the member function \texttt{s.lower\_bound(5)} for true $O(\log N)$ BST traversal.
+    \trapnote{Forgetting \texttt{sorted.erase(\allowbreak dup.begin(), dup.end())} after \texttt{std::ranges::unique} leaves duplicate or unspecified elements sitting at the tail of \texttt{sorted}.}
 
     \item \label{sol:ex3}\textbf{Exercise 3 (Edge Cases) --- Midpoint Rounding, \texttt{<bit>} Zero Boundaries \& Unsigned Loops:}
-    (1) \texttt{std::midpoint(1, 2) == 1} (floors toward the first argument) and \texttt{std::midpoint(2, 1) == 2} (ceils toward the first argument). Example overflowing \texttt{(lo + hi) / 2}: \texttt{lo = 5e18, hi = 7e18} (\texttt{lo + hi = 12e18 > INT64\_MAX}). Example overflowing \texttt{lo + (hi - lo) / 2}: \texttt{lo = -5e18, hi = 5e18} (\texttt{hi - lo = 10e18 > INT64\_MAX}). \texttt{std::midpoint} handles both safely.
-    (2) \texttt{std::bit\_width(0u)} returns \textbf{\texttt{0}} with return type \textbf{\texttt{int}} (LWG 3656), so \texttt{1u << (std::bit\_width(0u) - 1)} evaluates \texttt{1u << -1} (negative-shift UB!). \texttt{std::popcount(-1)} fails to compile because \texttt{<bit>} bit-manipulation functions accept only standard or extended unsigned integer types, never signed \texttt{int}.
-    (3) Comparing unsigned \texttt{std::size\_t i} against signed \texttt{std::ptrdiff\_t\{-1\}} converts \texttt{-1} back to unsigned \texttt{SIZE\_MAX} via usual arithmetic conversions, reproducing the empty-vector crash! Clean fixes: \texttt{for (std::ptrdiff\_t i = 0; i < std::ssize(v) - 1; ++i)}, \texttt{i + 1 < v.size()}, or \texttt{std::cmp\_less(i, std::ssize(v) - 1)}.
+    (1) \texttt{std::midpoint(1, 2) == 1} (floors toward the first argument) and \texttt{std::midpoint(2, 1) == 2} (ceils toward the first argument). Example overflowing \texttt{(lo + hi) / 2}: \texttt{lo = 5e18, hi = 7e18} ($\texttt{lo + hi} = 1.2 \times 10^{19} > \texttt{INT64\_MAX}$). Example overflowing \texttt{lo + (hi - lo) / 2}: \texttt{lo = -5e18, hi = 5e18} ($\texttt{hi - lo} = 10^{19} > \texttt{INT64\_MAX}$). \texttt{std::midpoint} handles both safely.
+    (2) \texttt{std::bit\_width(0u)} returns \textbf{\texttt{0}} with return type \textbf{\texttt{int}} (LWG 3656), so \texttt{1u << (std::\allowbreak bit\_width(0u) - 1)} evaluates \texttt{1u << -1} (negative-shift UB!). \texttt{std::popcount(-1)} fails to compile because \texttt{<bit>} bit-manipulation functions accept only standard or extended unsigned integer types, never signed \texttt{int}.
+    (3) Comparing unsigned \texttt{std::size\_t i} against signed \texttt{std::ptrdiff\_t\{-1\}} converts \texttt{-1} back to unsigned \texttt{SIZE\_MAX} via usual arithmetic conversions, reproducing the empty-vector crash! Clean fixes: \texttt{for (std::ptrdiff\_t i = 0; i < std::ssize(v) - 1; ++i)}, \texttt{i + 1 < v.size()}, or \texttt{std::\allowbreak cmp\_less(i, std::\allowbreak ssize(v) - 1)}.
     \trapnote{Because \texttt{std::bit\_width(0u)} returns signed \texttt{int} (\texttt{0}, per LWG 3656), subtracting $1$ produces \texttt{-1} (negative-shift UB) or wraps to \texttt{UINT\_MAX} in an unsigned variable---always guard \texttt{x == 0} first.}
 
     \item \label{sol:ex4}\textbf{Exercise 4 (Trace) --- Lazy Pipeline Demand \& \texttt{string\_view} Lifetime Traps:}
     (1) \texttt{iota(1)} generates $1$ (skip), $2 \to 4$, $3$ (skip), $4 \to 16$, $5$ (skip), $6 \to 36$, $7$ (skip), $8 \to 64$, $9$ (skip), $10 \to 100$. \texttt{take(5)} halts immediately at $x = 10$ ($11$ is never generated); total $= 4 + 16 + 36 + 64 + 100 = \mathbf{220}$.
     (2a) Dangling \texttt{string\_view}: the temporary \texttt{std::string} is destroyed at the semicolon, leaving \texttt{sv} pointing to freed memory (UB).
-    (2b) Non-null-terminated slice: \texttt{remove\_suffix(2)} only shrinks \texttt{len}, so \texttt{sv.data() + sv.size()} holds an ordinary character rather than \texttt{'\textbackslash 0'}, causing \texttt{printf("\%s")} to read past the slice (UB). Fix: use \texttt{std::println("\{\}", sv)} or \texttt{std::printf("\%.*s\textbackslash n", static\_cast<int>(sv.size()), sv.data())}.
+    (2b) Non-null-terminated slice: \texttt{remove\_suffix(2)} only shrinks \texttt{len}, so \texttt{sv.data() + sv.size()} holds an ordinary character rather than \texttt{'\textbackslash 0'}, causing \texttt{printf("\%s")} to read past the slice (UB). Fix: use \texttt{std::println("\{\}", sv)} or \texttt{std::printf(\allowbreak "\%.*s\textbackslash n", static\_cast<int>(\allowbreak sv.size()), sv.data())}.
     \trapnote{Neither \texttt{std::string\_view} nor \texttt{std::views} owns the underlying buffer; binding to a temporary or passing \texttt{sv.data()} to a C string API compiles cleanly and fails silently.}
 
     \item \label{sol:ex5}\textbf{Exercise 5 (Debug) --- Pointer Invalidation, \texttt{subspan} \& Sentinel Collisions:}
     (1) Pointer invalidation: \texttt{v.push\_back(3)} doubles capacity and frees the old 2-element block, leaving \texttt{p} dangling (UB). Fix: \texttt{reserve} beforehand or store an integer index instead of a pointer.
-    (2) \texttt{std::vector} has no \texttt{.subspan()} member; wrap it as \texttt{std::span\{vec\}.subspan(0, 2)}, and check \texttt{vec.size() >= 2} first because \texttt{subspan(offset, count)} is unchecked UB if \texttt{offset + count > size()}.
-    (3) Any raw sentinel (\texttt{0} or \texttt{-1}) collides with a legitimate range-assign value, whereas \texttt{std::optional<std::int64\_t>} keeps presence out-of-band (\texttt{std::nullopt} vs.\ \texttt{0}). On \texttt{std::optional<bool> opt\_bool = false;}, \texttt{if (opt\_bool)} evaluates to \textbf{\texttt{true}} because the optional holds a value---test \texttt{if (opt\_bool.value\_or(false))} instead!
+    (2) \texttt{std::vector} has no \texttt{.subspan()} member; wrap it as \texttt{std::span\{vec\}.\allowbreak subspan(0, 2)}, and check \texttt{vec.size() >= 2} first because \texttt{subspan(offset, count)} is unchecked UB if \texttt{offset + count > size()}.
+    (3) Any raw sentinel (\texttt{0} or \texttt{-1}) collides with a legitimate range-assign value, whereas \texttt{std::\allowbreak optional<\allowbreak std::int64\_t>} keeps presence out-of-band (\texttt{std::nullopt} vs.\ \texttt{0}). On \texttt{std::\allowbreak optional<bool> opt\_bool = false;}, \texttt{if (opt\_bool)} evaluates to \textbf{\texttt{true}} because the optional holds a value---test \texttt{if (opt\_bool.\allowbreak value\_or(false))} instead!
     \trapnote{Testing \texttt{if (opt\_bool)} checks whether the optional is engaged, not whether its inner \texttt{bool} is \texttt{true}---and dereferencing an empty \texttt{*opt} is UB.}
 
     \item \label{sol:ex6}\textbf{Exercise 6 (Twist) --- Comparator Tie-Breaking, 32-Bit Shifts \& Silent Map Mutation:}
-    (1) In \texttt{std::priority\_queue}, returning \texttt{true} means \texttt{a} has \emph{lower} priority than \texttt{b}. To pop smallest \texttt{deadline} first and then \emph{largest} \texttt{cost} first:
-    \texttt{if (a.deadline != b.deadline) return a.deadline > b.deadline; return a.cost < b.cost;} (obeys Strict Weak Ordering with zero subtraction overflow).
+    (1) In \texttt{std::priority\_queue}, returning \texttt{true} means \texttt{a} has \emph{lower} priority than \texttt{b}. To pop smallest \texttt{deadline} first and then \emph{largest} \texttt{cost} first, write \texttt{if (a.deadline != b.deadline)} \texttt{return a.deadline > b.deadline;} otherwise \texttt{return a.cost < b.cost;} (obeys Strict Weak Ordering with zero subtraction overflow).
     (2a) \texttt{1} is a 32-bit \texttt{int}, so \texttt{1 << 40} is 32-bit over-width shift UB before assignment to \texttt{std::uint64\_t}; fix with \texttt{1ULL << 40}.
     (2b) \texttt{if (mp[k] == 0)} silently default-inserts \texttt{\{k, 0\}} whenever \texttt{k} is absent, mutating the map and inflating \texttt{mp.size()}; use \texttt{mp.contains(k)} or \texttt{mp.find(k)} for read-only lookups.
     \trapnote{Using \texttt{a.deadline - b.deadline > 0} overflows signed \texttt{int} on extreme keys, and \texttt{mp[k]} mutates a map even inside an \texttt{if} check.}
