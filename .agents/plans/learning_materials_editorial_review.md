@@ -582,10 +582,10 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 ### Phase E5: Meta Guides & Full Compendium Finalization
 - [x] **E5.1** `learning_materials/00.cpp_reference.tex` *(Completed 2027-01-02 — 22 → 40 pages, 0 errors, 0 warnings, `cpp_checked=11` all reflowed $\le 73$ cols + ASan/UBSan verified, 12/12 Python/C++23 audit suites, 3 new + 2 repaired/prefixed TikZ diagrams, 18 singular `\idxterm` hooks, 37 `\modlink` links, `--book` gate passed, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [x] **E5.2** `learning_materials/00.problem_solving_guide.tex` *(Completed 2027-01-02 — 24 → 42 pages, 0 errors, 0 warnings, 0 non-exempt interactivity hits, 8/8 Python math suites including 74,989-triple Generalized Euler check, 4 rebuilt/prefixed TikZ figures, 14 singular `\idxterm` hooks, 5 Clean-Slate Rewrites, 100% Pending Sync Queue drained across `00B` & `m01`–`m17`, 15 disguised drills covering 17/17 modules, breakable `xltabular` Version History, `--book` gate passed at 1,066 pages, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E5.3 Full Compendium Rebuild & Existing-19 Audit:**
-  - Update `complete_study_guide.tex` L378–379 (`17 Connected Algorithmic Monographs` + exact recounted verified C++23 listings) and verify zero interactivity wording remains across the entire book.
-  - Run `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings, 0 unresolved `??`).
-  - Visually inspect targeted sample pages (`--pages`) of `complete_study_guide.pdf` (Cover, Study Roadmap, Master TOC, spot-checked module openers, and Alphabetical Concept Index) before advancing to **Phase E6**.
+- [x] **E5.3 Full Compendium Rebuild & Existing-19 Audit:** *(Completed 2027-01-02 — `complete_study_guide.pdf` rebuilt at 1,066 pages covering all 19 modules and 162 verified C++23 listings; `--all --book --strict-dir --cpp --pdf` passed 20/20 files with 0 errors, 0 warnings, 0 unresolved `??` refs, 0 non-exempt interactivity hits, 344 `\idxterm` hooks / 337 unique / 0 case collisions; 13 targeted sample pages visually verified)*
+  - [x] Updated `complete_study_guide.tex` L378–379 (`17 Connected Algorithmic Monographs` + `162 Verified C++23 Listings`) and verified zero non-exempt interactivity wording across all 20 `.tex` files.
+  - [x] Ran `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (20/20 PASS, 0 errors, 0 warnings, 0 unresolved `??`).
+  - [x] Visually inspected 13 targeted sample pages of `complete_study_guide.pdf` (Cover p. 1, Study Roadmap p. 2, Master TOC pp. 3–4 & 7, openers for `00A`/`00B`/`02`/`17` at pp. 8, 49, 144, 995, and the full 4-page Alphabetical Concept Index pp. 1063–1066) before advancing to **Phase E6**.
 
 ### Phase E6: New Foundational Module — `00.data_structures.tex` (`00C`) & Compendium Integration
 - [ ] **E6.1 Author New Monograph `learning_materials/00.data_structures.tex` (`00C` / `m00c`)** *(Stage-Gated: 1 Stage / User Prompt — apply Greenfield Adaptation Rules above)*:
@@ -759,6 +759,6 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E4.5:** `17.computational_geometry.tex` | `DONE (2026-12-30)` | `DONE (2026-12-30)` | `DONE (2026-12-30)` | `DONE (2026-12-30)` |
 | **E5.1:** `00.cpp_reference.tex` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` |
 | **E5.2:** `00.problem_solving_guide.tex` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` |
-| **E5.3 (NEXT):** `complete_study_guide.pdf` Existing-19 Rebuild & Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
-| **E6.1:** New Module `00.data_structures.tex` (`00C` / `m00c`) | `[ ]` *(Blueprint)* | `[ ]` | `[ ]` | `[ ]` |
+| **E5.3:** `complete_study_guide.pdf` Existing-19 Rebuild & Audit | N/A | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` |
+| **E6.1 (NEXT):** New Module `00.data_structures.tex` (`00C` / `m00c`) | `[ ]` *(Blueprint)* | `[ ]` | `[ ]` | `[ ]` |
 | **E6.2:** `00C` Compendium, `00A`/`00B`, `SKILL.md` Sync & Final `--book` Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
