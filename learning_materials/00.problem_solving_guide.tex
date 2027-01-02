@@ -743,7 +743,7 @@ $N \ge 10^9$ & $O(\sqrt{N})$, $O(\log N)$, $O(1)$ & $\le 10^6$ (or $\le 60$) & C
 \begin{itemize}[itemsep=2pt, topsep=1pt]
     \item \textbf{You see $N = 10^5$ on an optimization prompt:} Immediately cross off Backtracking (\modlink{m05}{Mod.~05}), $O(N^2)$ 2D DP, and $O(N^3)$ Subarray Interval DP (\modlink{m06}{Mod.~06}). Your survivors must run in $O(N)$ or $O(N \log N)$: Greedy (\modlink{m10}{Mod.~10}), Binary Search on Answer (\modlink{m08}{Mod.~08}), Monotonic Stack/Deque (\modlink{m11}{Mod.~11}), Sliding Window (\modlink{m13}{Mod.~13}), 1D or $O(N \log N)$ Weighted Interval DP (\modlink{m06}{Mod.~06}), or Segment Tree (\modlink{m16}{Mod.~16}).
     \item \textbf{You see $N = 16$ on an assignment or routing prompt:} A tiny cap like $N \le 18$ is an intentional clue --- the problem \emph{wants} an exponential state. Turn directly to Bitmask DP (\modlink{m06}{Mod.~06} + \modlink{m12}{Mod.~12}) or Pruned Backtracking (\modlink{m05}{Mod.~05}) instead of burning thirty minutes hunting for a polynomial greedy rule that does not exist. (For $N \le 40$, check Meet-in-the-Middle.)
-    \item \textbf{You see $N = 10^{12}$ (or coordinates up to $10^{18}$ with $Q \le 10^5$):} Even one $O(N)$ scan takes $10^4$ seconds. Look for $O(\log N)$ Binary Search or Fast Exp (\modlink{m08}{Mod.~08} / \modlink{m02}{Mod.~02}), $O(\sqrt{N})$ Segmented Sieve or 64-bit Miller--Rabin (\modlink{m03}{Mod.~03}), Sparse Event-Sweep Difference Arrays (\modlink{m04}{Mod.~04}), Implicit Segment Trees (\modlink{m16}{Mod.~16}), or $O(1)$ closed-form math (\modlink{m01}{Mod.~01}).
+    \item \textbf{You see $N = 10^{12}$ (or coordinates up to $10^{18}$ with $Q \le 10^5$):} Even one $O(N)$ scan takes $10^4$ seconds. Look for $O(\log N)$ Binary Search, Fast Exp, or 64-bit Miller--Rabin (\modlink{m08}{Mod.~08} / \modlink{m02}{Mod.~02} / \modlink{m03}{Mod.~03}), $O(\sqrt{N})$ trial division or Segmented Sieve (\modlink{m03}{Mod.~03}), Sparse Event-Sweep Difference Arrays (\modlink{m04}{Mod.~04}), Implicit Segment Trees (\modlink{m16}{Mod.~16}), or $O(1)$ closed-form math (\modlink{m01}{Mod.~01}).
 \end{itemize}
 \end{calloutbox}
 
@@ -979,8 +979,8 @@ Instead of forcing you to guess a module number before searching, this master in
 \endfoot
 ``answer modulo $10^9 + 7$'', ``huge decimal string mod $m$'' & Reduce after every step; stream digits via \mbox{\texttt{(rem*10+d)~\%~m}}. & Modular $+,-,\times$ / Horner Mod & \modlink{m02}{Mod.~02} \\
 ``circular array'', ``ring buffer'', ``wrap-around index'' & Keep negative shifts inside $[0, N)$ cleanly. & \mbox{\texttt{((i+step)\%N+N)\%N}} & \modlink{m02}{Mod.~02} \\
-``compute $a^b \bmod m$'' ($b \le 10^{18}$), ``power tower $a^{b^c} \bmod n$'' & Square base repeatedly; saturate tower exponent via $x < m \text{ ? } x : m + (x \bmod m)$. & Binary Exp / Gen.\ Euler Tower & \modlink{m02}{Mod.~02} \\
-``divide mod $m$'', ``batch inverses $1 \dots N$'', ``expected value with zero factors'' & Multiply by $a^{-1} \bmod m$; batch in $O(N)$; track $(\text{non\_}p\text{\_prod}, \text{zero\_cnt})$ for $p$-adic ratios. & Fermat / Ext.\ Euclid / Batch Inv / $p$-adic & \modlink{m02}{Mod.~02} \\
+``compute $a^b \bmod m$'' ($b \le 10^{18}$), ``power tower $a^{b^c} \bmod n$'' & Square base repeatedly; saturate exponent $x = b^c$ via $x < \phi(n) \text{ ? } x : \phi(n) + (x \bmod \phi(n))$. & Binary Exp / Gen.\ Euler Tower & \modlink{m02}{Mod.~02} \\
+``divide mod $m$'', ``batch inverses $1 \dots N$'', ``expected value with zero factors'' & Multiply by $a^{-1} \bmod m$; batch in $O(N)$; track (non-$p$ product, count of $p$ factors) separately so zero-mod-$p$ factors cancel cleanly before reducing mod $p$. & Fermat / Ext.\ Euclid / Batch Inv / $p$-adic & \modlink{m02}{Mod.~02} \\
 ``$x \equiv r_i \pmod{m_i}$'', ``solve $ax \equiv b \pmod m$'' & Align periodic clocks even when moduli share factors ($\gcd > 1$). & Generalized Non-Coprime CRT & \modlink{m02}{Mod.~02} \\
 ``subarray sum divisible by $K$'' (with negatives) & Equal remainders \mbox{\texttt{(P[i]\%K+K)\%K}} mark a divisible slice. & Prefix-Sum Mod-$K$ + Map & \modlink{m02}{02} / \modlink{m04}{04} \\
 ``state after $10^{18}$ steps'', ``find loop entry in $O(1)$ RAM'' & Skip full cycle periods via modulo or locate tail $\mu$ and cycle $\lambda$ with two walkers. & Cycle Period / Floyd Phases 1--3 & \modlink{m02}{02} / \modlink{m13}{13} \\
@@ -991,8 +991,8 @@ Instead of forcing you to guess a module number before searching, this master in
 ``GCD after adding $+x$ to all'', ``drop 1 element for max GCD'', ``coprime $\le N$'' & $\gcd(a_1{+}x, \gcd_i |a_i{-}a_1|)$ stays shift-invariant; combine prefix/suffix GCD; count coprimes. & Diff-Invariant / Pref-Suf GCD / $\phi(N)$ & \modlink{m03}{Mod.~03} \\
 ``every element twice except one/two'', ``range XOR'', ``subarray XOR $= K$'' & Pairs cancel ($A \oplus A = 0$); isolate differing bit via $x \mathbin{\&} (-x)$; hash prefix XORs. & XOR / LSB Split / Prefix XOR + Map & \modlink{m12}{Mod.~12} \\
 ``range $[L, R]$ bitwise AND'', ``XOR of $0 \dots N$'', ``adjacent numbers differ by 1 bit'' & Shared high binary prefix for AND; period-4 rule for $0 \dots N$ XOR; $i \oplus (i \gg 1)$. & Common Prefix / Period-4 / Gray Code & \modlink{m12}{Mod.~12} \\
-``max XOR of any subset'', ``count distinct subset XORs'', ``AND/OR subarrays'' & Reduce vectors over $\mathbb{F}_2$ ($2^{\text{rank}}$ values); suffix AND/OR changes at most $B$ times. & Linear XOR Basis / Suffix Log-Trick & \modlink{m12}{Mod.~12} \\
-``appears $3\times$ except one'' (signed), ``sum over all subsets'', ``$N \le 15$ submasks'' & Count bits per column via unsigned \texttt{bit\_cast}; $O(N 2^N)$ SOS DP; $O(3^N)$ submask loop. & Column Ledger / SOS DP / Submasks & \modlink{m12}{Mod.~12} \\
+``max XOR of any subset'', ``count distinct subset XORs'', ``AND/OR subarrays'' & Maintain at most $B$ independent bit-masks (one per leading bit) generating every achievable subset XOR ($2^{\text{rank}}$ values); suffix AND/OR changes at most $B$ times. & Linear XOR Basis / Suffix Log-Trick & \modlink{m12}{Mod.~12} \\
+``appears $3\times$ except one'' (signed), ``sum over all subsets'', ``$N \le 15$ submasks'' & Count bits per column via unsigned \texttt{bit\_cast}; aggregate across every submask of every mask by sweeping one bit dimension at a time ($O(N 2^N)$); or iterate all submasks in $O(3^N)$. & Column Ledger / SOS DP / Submasks & \modlink{m12}{Mod.~12} \\
 ``all $K$-item masks'', ``fast subset sum / reachability ($NW \le 10^9$)'' & Step to next same-popcount mask; pack 64 boolean transitions into one CPU word. & Gosper's Hack / \texttt{std::bitset<M>} & \modlink{m12}{Mod.~12} \\
 \end{xltabular}\endgroup
 
@@ -1018,11 +1018,11 @@ Instead of forcing you to guess a module number before searching, this master in
 ``divisible by at least one of these primes'', ``avoid forbidden traits'' & Add singles, subtract pairs, add triples to remove double-counting. & Inclusion-Exclusion (PIE) & \modlink{m01}{Mod.~01} \\
 ``$\binom{n}{k} \bmod p$'' (many queries vs.\ $n \le 10^{12}$, small $k$ or small prime $p$) & Precompute factorials + inv.\ factorials, or compute $O(k)$ product / base-$p$ Lucas digits. & Fact+InvFact / $O(k)$ / Lucas's Thm & \modlink{m01}{01} / \modlink{m02}{02} \\
 ``count ways with obstacles or custom weights'' & Symmetry breaks; accumulate counts state-by-state. & Counting DP & \modlink{m06}{Mod.~06} \\
-``count subarrays with exact sum $K$'', ``equal 0s and 1s'' (any sign) & Map $0 \to -1$ if balancing; count earlier prefixes matching $\text{pref} - K$ (use \texttt{safe\_mod}). & Prefix Sum + HashMap & \modlink{m04}{Mod.~04} \\
+``count subarrays with exact sum $K$'', ``equal 0s and 1s'' (any sign) & Map $0 \to -1$ if balancing; count earlier prefixes matching $\text{pref} - K$. & Prefix Sum + HashMap & \modlink{m04}{Mod.~04} \\
 ``count subarrays with \emph{exactly} $K$ distinct or odd values'' & Subtract two monotonic sliding-window counts. & $\text{atMost}(K) - \text{atMost}(K{-}1)$ & \modlink{m13}{Mod.~13} \\
 ``list all subsets / combos / perms'' ($N \le 20$ / $N \le 10$), ``unique with duplicates'' & Choose/explore/undo; sort first and skip equal siblings at the same depth. & Backtracking + Duplicate Pruning & \modlink{m05}{Mod.~05} \\
 ``split string into palindromes / IPv4 / dictionary words'' ($N \le 16$) & Slice valid prefixes using zero-copy \texttt{std::string\_view} and recurse on the tail. & Prefix-Slice Backtracking & \modlink{m05}{Mod.~05} \\
-``2D word search'', ``Sudoku'', ``N-Queens'', ``min-cost small board'' & Mark-and-restore grid in-place with \texttt{bool} early-exit, MRV cell pick, or lower-bound cut. & Pruned CSP / Branch-and-Bound & \modlink{m05}{Mod.~05} \\
+``2D word search'', ``Sudoku'', ``N-Queens'', ``min-cost small board'' & Mark-and-restore grid in-place with \texttt{bool} early-exit, pick the cell with fewest legal choices first (MRV), or cut via lower bound. & Pruned CSP / Branch-and-Bound & \modlink{m05}{Mod.~05} \\
 ``combination sum to target'', ``split into $K$ equal-sum buckets'' & Sort ascending for early \texttt{break}; sort descending + skip identical empty buckets (\texttt{== 0}). & Fail-Fast Symmetry Pruning & \modlink{m05}{Mod.~05} \\
 \end{xltabular}\endgroup
 
@@ -1054,7 +1054,7 @@ Instead of forcing you to guess a module number before searching, this master in
 ``take $K$ from either end'', ``circular size-$K$ slice'', ``longest valid slice ($A[i]\ge 0$)'' & Minimize the complementary inner $(N{-}K)$ window, wrap \mbox{\texttt{A[r~\%~N]}}, or expand/shrink. & Complementary / Circular / Var.\ Window & \modlink{m13}{Mod.~13} \\
 ``live point update + range sum/XOR'', ``inversions'', ``2D live sums'', ``static distinct $[l,r]$'' & Invertible commutative buckets (\mbox{\texttt{i~\&~-i}}), 2D BIT, or offline sorted right-endpoint sweep BIT. & Fenwick BIT / 2D BIT / Sweep BIT & \modlink{m16}{Mod.~16} \\
 ``live range-add + range-sum'', ``$K$-th smallest in live multiset'' & Pair two BITs for dynamic differences, or jump descending powers of 2 in $O(\log N)$. & Two-BIT / BIT Binary Lifting & \modlink{m16}{Mod.~16} \\
-``static/live range \texttt{min}/\texttt{max}/\texttt{gcd}'', ``max subarray sum'', ``first index $\ge X$'' & Any associative combine rule (no inverse needed!), seam-closure node, or $O(\log N)$ tree walk. & Iterative $2N$ SegTree / Tree Walk & \modlink{m16}{Mod.~16} \\
+``static/live range \texttt{min}/\texttt{max}/\texttt{gcd}'', ``max subarray sum'', ``first index $\ge X$'' & Any associative combine rule (no inverse needed!), store best prefix/suffix/total/internal answer so adjacent halves merge cleanly, or $O(\log N)$ tree walk. & Iterative $2N$ SegTree / Tree Walk & \modlink{m16}{Mod.~16} \\
 ``live range assign / affine $(a,b)\bmod M$'', ``online sparse coords $[0, 10^9]$'' & Defer range edits via lazy tags, or allocate vector-pool children only when touched. & Lazy SegTree ($4N$) / Implicit SegTree & \modlink{m16}{Mod.~16} \\
 \end{xltabular}\endgroup
 
@@ -1216,7 +1216,7 @@ Modular inverse / Ext.\ Euclid (\modlink{m02}{02}) & $O(\log m)$ & $O(1)$ & Divi
 Generalized CRT (\modlink{m02}{02}) & $O(K \log M)$ & $O(1)$ & Merging $K$ congruences (even non-coprime). \\
 Residue-class period check (\modlink{m02}{02}) & $O(N)$ per $k$ & $O(k)$ & Wildcard / periodic bucket check mod $k$. \\
 Trial division primality (\modlink{m03}{03}) & $O(\sqrt{N})$ & $O(1)$ & Single primality / divisor check ($N \le 10^{12}$). \\
-64-bit Miller--Rabin (\modlink{m03}{03}) & $O(12 \log^2 N)$ & $O(1)$ & Exact deterministic primality ($N < 2^{64}$). \\
+64-bit Miller--Rabin (\modlink{m03}{03}) & $O(k \log N)$ ($k = 12$) & $O(1)$ & Exact deterministic primality ($N < 2^{64}$). \\
 Sieve of Eratosthenes (\modlink{m03}{03}) & $O(N \log\log N)$ & $O(N)$ & All primes up to $N \le 10^7$. \\
 Segmented Sieve (\modlink{m03}{03}) & \shortstack{$O((R{-}L{+}1{+}\sqrt{R})$\\$\cdot\log\log R)$} & $O(R{-}L{+}1{+}\sqrt{R})$ & Primes in $[L, R]$ with $R \le 10^{12}\text{--}10^{14}$. \\
 SPF Sieve Factorization (\modlink{m03}{03}) & $O(N \log\log N)$; $O(\log N)$ & $O(N)$ & Factorizing $10^5+$ numbers up to $10^7$. \\
@@ -1285,45 +1285,124 @@ Sweep-and-Prune (SAP) (\modlink{m17}{17}) & $O(N \log N + K_X)$ & $O(N)$ & Broad
 
 Forgotten a term mid-problem? Every concept and symbol used anywhere in this decision guide is defined below in plain English, paired with the home module that teaches it in full.
 
-\subsection*{Core Concepts}
-\begin{itemize}[itemsep=2.5pt]
+\subsection*{Core Concepts (Alphabetical)}
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{4-Step Triage Funnel:} Repeatable cold-start detective routine --- Input Shape $\to$ Yes/No Goal Ladder $\to$ Size Sieve $\to$ False Friends --- routing any unseen prompt to exact module numbers (Section~\ref{sec:m00a_funnel}).
+    \item \textbf{AABB (Axis-Aligned Bounding Box):} A 2D rectangle or 3D box whose edges stay parallel to the coordinate axes, stored simply as min/max bounds per axis (\modlink{m17}{Mod.~17}).
+    \item \textbf{Abelian Group (Invertible \& Commutative):} A combine rule whose order does not matter ($a \star b = b \star a$) and that has an undo inverse (such as $+$ with $-$, or $\oplus$ with $\oplus$) --- required by Prefix Sums and Fenwick Trees (\modlink{m04}{Mod.~04}, \modlink{m16}{Mod.~16}).
+    \item \textbf{Amortized Time:} Occasional slow steps prepaid by many fast steps --- $O(1)$ amortized per element ($O(N)$ total) guarantees any sequence of $N$ operations finishes in linear time overall (Front Matter).
+    \item \textbf{Backtracking:} Systematic recursive search that makes a choice, explores deeper, and undoes the choice on return, pruning dead branches early to enumerate valid configurations ($N \le 20$) (\modlink{m05}{Mod.~05}).
+    \item \textbf{Barycentric Coordinates \& Top-Left Rule:} Corner blend weights $(\alpha, \beta, \gamma)$ locating a pixel inside a triangle, paired with an edge tie-breaker so shared seams are never double-drawn (\modlink{m17}{Mod.~17}).
+    \item \textbf{BFS (Breadth-First Search):} Level-by-level graph traversal using a FIFO queue to find fewest-hop shortest paths on unweighted graphs, or a deque for $\{0, 1\}$ weights (0-1 BFS) (\modlink{m07}{Mod.~07}).
     \item \textbf{Big-O Notation:} Measures how fast an algorithm's step count grows as input size $N$ scales, ignoring constant multipliers (Section~\ref{sec:m00a_size}).
-    \item \textbf{Amortized Time:} Occasional slow steps paid for in advance by many fast steps --- $O(1)$ amortized per element means any $N$ operations cost $O(N)$ total (Front Matter).
-    \item \textbf{4-Step Triage Funnel:} Repeatable cold-start routine --- Input Shape $\to$ Yes/No Goal Ladder $\to$ Size Sieve $\to$ False Friends --- routing any unseen prompt to exact module numbers (Section~\ref{sec:m00a_funnel}).
-    \item \textbf{False Friends (Surface Disguises):} Look-alike prompts sharing story nouns (colors, grids, subarrays) that require different modules once tested on a 3-element counterexample (Section~\ref{sec:m00a_false_friends}).
-    \item \textbf{Residue-Class Periodicity (\mbox{\texttt{i~\%~k}}):} Grouping array indices by remainder modulo $k$ so positions $i, i{+}k, i{+}2k, \dots$ share one bucket, even when \texttt{?} wildcards break KMP (\modlink{m02}{Mod.~02}).
-    \item \textbf{Monotonicity:} A yes/no test that flips at most once as a guess grows --- \texttt{FFFTTT} for minimization or \texttt{TTTFFF} for maximization --- unlocking Binary Search on Answer (\modlink{m08}{Mod.~08}).
-    \item \textbf{Precomputation \& Coordinate Compression:} Doing one upfront $O(N)$ or $O(N \log N)$ build so queries run fast, or mapping huge sparse coordinates (up to $10^9$) down to dense ranks $0 \dots N{-}1$ (\modlink{m00b}{Mod.~00B}, \modlink{m16}{Mod.~16}).
-    \item \textbf{Backtracking vs.\ DP vs.\ Greedy \& Swap Argument:} Backtracking explores and undoes every valid branch (\modlink{m05}{Mod.~05}); DP caches overlapping subproblems (\modlink{m06}{Mod.~06}); Greedy commits locally when swapping choices can never improve the answer (\modlink{m10}{Mod.~10}).
-    \item \textbf{Invertible, Commutative, Abelian Group, \& Monoid:} A \emph{monoid} $(S, \star, e)$ is any associative combine rule with a do-nothing identity $e$ (such as $\min$ with $+\infty$, enough for a Segment Tree). Add commutativity ($a \star b = b \star a$) and an undo inverse (such as $+$ with $-$, or $\oplus$ with $\oplus$) to get an \emph{Abelian group} --- required by Prefix Sums and Fenwick BIT (\modlink{m04}{Mod.~04}, \modlink{m16}{Mod.~16}).
-    \item \textbf{DAG (Directed Acyclic Graph) \& Topological Order:} A one-way graph with zero directed cycles, allowing vertices to be ordered so every edge points forward (\modlink{m07}{Mod.~07}).
-    \item \textbf{DSU (Disjoint Set Union) \& MST (Minimum Spanning Tree):} DSU merges and queries connected groups in $O(\alpha(V))$ amortized time; an MST connects all $V$ vertices with $V{-}1$ edges at minimum total weight (\modlink{m07}{Mod.~07}).
-    \item \textbf{CRT (Chinese Remainder Theorem) \& SPF (Smallest Prime Factor):} CRT solves simultaneous remainder equations $x \equiv r_i \pmod{m_i}$ (\modlink{m02}{Mod.~02}); an SPF table stores every integer's smallest prime divisor for $O(\log N)$ factorization (\modlink{m03}{Mod.~03}).
-    \item \textbf{PIE, LIS, LCS, \& TSP:} \emph{PIE} (Principle of Inclusion-Exclusion) removes overlap double-counting (\modlink{m01}{Mod.~01}); \emph{LIS} is Longest Increasing Subsequence and \emph{LCS} is Longest Common Subsequence (\modlink{m06}{Mod.~06}); \emph{TSP} is the Traveling Salesperson routing problem (\modlink{m06}{Mod.~06}, \modlink{m12}{Mod.~12}).
-    \item \textbf{KMP, Trie, Double Rolling Hash, \& Border:} \emph{KMP} (Knuth--Morris--Pratt) reuses matching prefix-suffix \emph{borders} for $O(N+M)$ search; a \emph{Trie} shares prefix paths in a tree; a \emph{Double Rolling Hash} compares substrings in $O(1)$ using two prime moduli (\modlink{m09}{Mod.~09}).
-    \item \textbf{Monotonic Stack / Deque \& NGE / PGE / NSE / PSE:} A stack or deque kept sorted to find Next/Previous Greater or Smaller Elements (NGE, PGE, NSE, PSE) and sliding-window extrema in $O(1)$ amortized per element ($O(N)$ total) (\modlink{m11}{Mod.~11}).
-    \item \textbf{Bitmask, Two's Complement, Self-Inverse XOR, \& Linear XOR Basis:} Packing subsets into integer bits; representing negatives as $\sim x + 1$; XOR cancelling pairs ($x \oplus x = 0$); and a minimal basis of $\le B$ numbers generating every subset XOR over $\mathbb{F}_2$ (\modlink{m12}{Mod.~12}).
-    \item \textbf{Two Pointers, Sliding Window, \& Floyd's Cycle Detection:} Linear-time pointer sweeps, counting exact-$K$ via $\text{atMost}(K) - \text{atMost}(K{-}1)$, and finding loop entry in $O(1)$ RAM with slow/fast walkers (\modlink{m13}{Mod.~13}).
-    \item \textbf{Binary Heap, Floyd Heapify, \& Lazy Deletion:} Complete binary tree packed in a flat array ($2i{+}1, 2i{+}2$), built bottom-up in $O(N)$, deferring arbitrary removals until a stale entry reaches \texttt{top()} (\modlink{m14}{Mod.~14}).
-    \item \textbf{Euler Tour, Tree Diameter, Binary Lifting LCA, Rerooting DP, \& BST:} Flattening subtrees to contiguous array slices $[\text{tin}, \text{tout}]$; longest tree path; jumping $2^k$ ancestors for Lowest Common Ancestor; shifting the root in two linear passes for all-roots answers; and ordered Binary Search Trees (\modlink{m15}{Mod.~15}).
-    \item \textbf{Fenwick Tree (BIT), Segment Tree, \& Lazy Propagation:} Compact 1-based prefix-bucket tree for invertible sums/XORs; divide-and-conquer range tree for any associative monoid; and deferred range-update tags (\modlink{m16}{Mod.~16}).
-    \item \textbf{Orientation (\texttt{CCW}/\texttt{CW}), Barycentrics, \& Top-Left Rule:} Exact cross-product test telling whether three points turn counter-clockwise (\texttt{CCW}) or clockwise (\texttt{CW}); corner blend weights inside a triangle; and seam-free pixel ownership along shared triangle edges (\modlink{m17}{Mod.~17}).
-    \item \textbf{PIP, Convex Hull, AABB, SAT, \& SAP:} \emph{PIP} tests Point-in-Polygon; \emph{Convex Hull} is the tightest outer rubber-band boundary; \emph{AABB} is an Axis-Aligned Bounding Box; \emph{SAT} (Separating Axis Theorem) checks convex overlap via 1D shadows; \emph{SAP} (Sweep-and-Prune) sweeps sorted $X$-intervals to find overlapping AABBs (\modlink{m17}{Mod.~17}).
+    \item \textbf{Binary Heap \& Floyd Heapify:} Complete binary tree packed inside a flat array (children at $2i{+}1, 2i{+}2$) that pops the global min or max in $O(\log N)$ and builds from an array in $O(N)$ bottom-up (\modlink{m14}{Mod.~14}).
+    \item \textbf{Binary Lifting:} Precomputing $2^k$-th ancestor jumps ($\text{up}[v][k]$) for every tree node so $k$-th ancestors, Lowest Common Ancestors, and path aggregates answer in $O(\log N)$ (\modlink{m15}{Mod.~15}).
+    \item \textbf{Bitmask:} Packing a small subset of up to 64 yes/no flags into the binary bits of one integer so subset operations and DP states run in $O(1)$ (\modlink{m12}{Mod.~12}).
+    \item \textbf{Border (String Prefix-Suffix):} A proper prefix of a string that also matches its suffix, reused by KMP to skip redundant checks and detect exact repeating periods (\modlink{m09}{Mod.~09}).
+    \item \textbf{BS (Binary Search):} Halving a sorted array or monotonic answer range $[L, R)$ each step to pinpoint a boundary in $O(\log N)$ (\modlink{m08}{Mod.~08}).
+    \item \textbf{BST (Binary Search Tree):} Rooted binary tree where left descendants are smaller and right descendants are larger than their parent, giving $O(\log N)$ ordered lookups when balanced (\modlink{m15}{Mod.~15}).
+    \item \textbf{CCW / CW (Orientation):} Exact integer cross-product test telling whether three 2D points turn counter-clockwise (\texttt{CCW}), clockwise (\texttt{CW}), or lie collinear --- avoiding floating-point angles (\modlink{m17}{Mod.~17}).
+    \item \textbf{Convex Hull:} Tightest outer rubber-band polygon enclosing a set of 2D points, built in $O(N \log N)$ via Monotone Chain (\modlink{m17}{Mod.~17}).
+    \item \textbf{Coordinate Compression:} Sorting and deduplicating huge sparse coordinates (up to $10^9$ or $10^{18}$) to replace them with compact dense ranks $0 \dots N{-}1$ (\modlink{m00b}{Mod.~00B}).
+    \item \textbf{CRT (Chinese Remainder Theorem):} Merges simultaneous remainder equations $x \equiv r_i \pmod{m_i}$ into one combined periodic solution, including non-coprime moduli via Generalized CRT (\modlink{m02}{Mod.~02}).
+    \item \textbf{CSP (Constraint Satisfaction Problem):} A search problem (such as Sudoku or N-Queens) assigning values to variables so every global rule holds simultaneously (\modlink{m05}{Mod.~05}).
+    \item \textbf{DAG (Directed Acyclic Graph):} A one-way directed network containing zero cycles (such as task prerequisites or right/down grids), allowing topological ordering (\modlink{m07}{Mod.~07}).
+    \item \textbf{DFS (Depth-First Search):} Recursive or stack-based traversal exploring one branch as deep as possible before backtracking, powering flood fill, cycle checks, Euler Tours, and Tree DP (\modlink{m07}{Mod.~07}, \modlink{m15}{Mod.~15}).
+    \item \textbf{Double Rolling Hash:} Polynomial string hashing under two independent prime moduli so any two substrings compare in $O(1)$ with negligible collision risk (\modlink{m09}{Mod.~09}).
+    \item \textbf{DP (Dynamic Programming):} Solving a problem by splitting it into overlapping smaller subproblems and caching each answer so no state is solved twice (\modlink{m06}{Mod.~06}).
+    \item \textbf{DSU (Disjoint Set Union):} Maintains disjoint connected groups with near-$O(1)$ ($O(\alpha(V))$ amortized) merges and same-group checks (\modlink{m07}{Mod.~07}).
+    \item \textbf{EDF (Earliest Deadline First):} Greedy scheduling rule prioritizing whichever available task has the soonest hard deadline (\modlink{m10}{Mod.~10}).
+    \item \textbf{Euler Tour:} Flattening a rooted tree with DFS entry/exit timestamps $[\text{tin}[v], \text{tout}[v]]$ so every subtree becomes one contiguous array slice (\modlink{m15}{Mod.~15}).
+    \item \textbf{False Friends (Surface Disguises):} Look-alike prompts sharing story nouns (colors, grids, subarrays) that require different modules once probed on a 3-element counterexample (Section~\ref{sec:m00a_false_friends}).
+    \item \textbf{Fenwick Tree (BIT --- Binary Indexed Tree):} Compact 1-based prefix-bucket tree using $i \mathbin{\&} (-i)$ jumps for $O(\log N)$ live point updates and invertible range sums/XORs (\modlink{m16}{Mod.~16}).
+    \item \textbf{FIFO (First-In, First-Out):} Queue ordering where the earliest pushed item is popped first, powering level-by-level BFS and cooldown queues (\modlink{m07}{Mod.~07}, \modlink{m14}{Mod.~14}).
+    \item \textbf{Floyd's Cycle Detection:} Slow-and-fast pointer walk finding a repeating sequence's tail length $\mu$ and cycle period $\lambda$ in $O(1)$ RAM (\modlink{m13}{Mod.~13}).
+    \item \textbf{FOV (Field of View):} Angular visibility cone in front of a camera or agent, tested cleanly via dot products without inverse trig functions (\modlink{m17}{Mod.~17}).
+    \item \textbf{Greedy Algorithm \& Swap Argument:} Committing to the locally best choice at each step, justified by proving on a tiny exchange that swapping any rival choice into an optimal answer never helps (\modlink{m10}{Mod.~10}).
+    \item \textbf{INF (Safe Infinity Sentinel):} A large placeholder value (such as \texttt{max() / 2}) marking unreachable states without overflowing when two sentinels are added (\modlink{m00b}{Mod.~00B}).
+    \item \textbf{KMP (Knuth--Morris--Pratt):} Linear-time $O(N{+}M)$ exact string search and exact-period finder built on the prefix-border array $\pi[i]$ (\modlink{m09}{Mod.~09}).
+    \item \textbf{Lazy Deletion:} Deferring arbitrary removals from a heap by marking entries stale (or stamping versions) and discarding them only when they surface at \texttt{top()} (\modlink{m14}{Mod.~14}).
+    \item \textbf{Lazy Propagation:} Deferring bulk range edits on a Segment Tree via pending node tags pushed to children only when visited (\modlink{m16}{Mod.~16}).
+    \item \textbf{LCA (Lowest Common Ancestor):} The deepest tree node that is an ancestor of both $u$ and $v$, answered in $O(\log N)$ via Binary Lifting (\modlink{m15}{Mod.~15}).
+    \item \textbf{LCP (Longest Common Prefix):} The longest matching starting segment shared by two strings or suffixes, queried in $O(\log N)$ via Double Rolling Hash + Binary Search (\modlink{m09}{Mod.~09}, \modlink{m08}{Mod.~08}).
+    \item \textbf{LCS (Longest Common Subsequence):} The longest sequence of characters appearing in the same relative order (not necessarily contiguous) inside two strings, solved by 2D DP (\modlink{m06}{Mod.~06}).
+    \item \textbf{Linear XOR Basis:} At most $B$ independent bit-masks (one per leading bit) over $\mathbb{F}_2$ whose XOR combinations generate every achievable subset XOR (\modlink{m12}{Mod.~12}).
+    \item \textbf{LIS (Longest Increasing Subsequence):} The longest strictly increasing subsequence of an array, computed in $O(N \log N)$ via patience-sorting tails and \texttt{lower\_bound} (\modlink{m06}{Mod.~06}).
+    \item \textbf{LSB (Least Significant Bit):} The rightmost set \texttt{1}-bit of an integer, isolated in $O(1)$ via $x \mathbin{\&} (-x)$ to split differing pairs or jump Fenwick buckets (\modlink{m12}{Mod.~12}, \modlink{m16}{Mod.~16}).
+    \item \textbf{Modular Inverse ($a^{-1} \bmod m$):} The integer acting like division by $a$ inside modulo-$m$ arithmetic (exists when $\gcd(a, m) = 1$), found via Fermat's theorem or Extended Euclid (\modlink{m02}{Mod.~02}).
+    \item \textbf{Monoid:} Any associative combine rule $\star$ paired with a do-nothing identity element $e$, written $(S, \star, e)$ (such as $\min$ with $+\infty$) --- all a Segment Tree needs, with no undo inverse required (\modlink{m16}{Mod.~16}).
+    \item \textbf{Monotonicity (\texttt{FFFTTT} / \texttt{TTTFFF}):} A yes/no feasibility test that flips at most once as a guess grows (\texttt{FFFTTT} when minimizing, \texttt{TTTFFF} when maximizing), unlocking Binary Search on Answer (\modlink{m08}{Mod.~08}).
+    \item \textbf{Monotonic Stack \& Deque:} A stack or deque kept sorted by popping dominated items, finding nearest walls and sliding-window extrema in $O(1)$ amortized per element ($O(N)$ total) (\modlink{m11}{Mod.~11}).
+    \item \textbf{MRV (Minimum Remaining Values):} Backtracking heuristic that picks whichever unassigned CSP cell has the fewest legal choices next, collapsing the search tree early (\modlink{m05}{Mod.~05}).
+    \item \textbf{MST (Minimum Spanning Tree):} A cycle-free subset of $V{-}1$ edges connecting all $V$ graph vertices at minimum total weight, built by Kruskal's algorithm + DSU (\modlink{m07}{Mod.~07}).
+    \item \textbf{NGE / PGE / NSE / PSE:} Next Greater, Previous Greater, Next Smaller, and Previous Smaller Element --- the four nearest-wall queries solved in $O(N)$ by a Monotonic Stack (\modlink{m11}{Mod.~11}).
+    \item \textbf{$p$-adic Modular Representation:} Tracking each value as (non-$p$ product, count of $p$ factors) so zero-mod-$p$ factors cancel cleanly before dividing modulo $p$ (\modlink{m02}{Mod.~02}).
+    \item \textbf{PIE (Principle of Inclusion-Exclusion):} Counting rule that adds singles, subtracts pairwise overlaps, adds triple overlaps, and alternates signs to remove double-counting (\modlink{m01}{Mod.~01}).
+    \item \textbf{PIP (Point-in-Polygon):} Testing whether a query point lies inside a polygon via Winding Number ($O(N)$ general) or triangle-fan Binary Search ($O(\log N)$ convex) (\modlink{m17}{Mod.~17}).
+    \item \textbf{\texttt{popcount} (Population Count):} Number of \texttt{1}-bits set in an integer's binary representation, computed in one CPU instruction via \texttt{std::popcount} (\modlink{m00b}{Mod.~00B}, \modlink{m12}{Mod.~12}).
+    \item \textbf{Precomputation:} Doing one upfront pass (such as Prefix Sums, factorial tables, or prime sieves) so repeated queries run in $O(1)$ or $O(\log N)$ (\modlink{m01}{Mod.~01}--\modlink{m04}{04}).
+    \item \textbf{RAII (Resource Acquisition Is Initialization):} Modern C++ idiom tying memory, file, or lock cleanup directly to object scope lifetimes so resources never leak (\modlink{m00b}{Mod.~00B}).
+    \item \textbf{Rerooting Tree DP:} Two-pass $\Theta(N)$ tree algorithm computing root~$0$'s score bottom-up, then shifting the root across each edge in $O(1)$ to answer every possible root (\modlink{m15}{Mod.~15}).
+    \item \textbf{Residue-Class Periodicity (\mbox{\texttt{i~\%~k}}):} Grouping indices by remainder modulo $k$ so positions $i, i{+}k, i{+}2k, \dots$ share one bucket, handling repeating patterns even with \texttt{?} wildcards (\modlink{m02}{Mod.~02}).
+    \item \textbf{RMQ (Range Minimum / Maximum Query):} Querying the minimum or maximum element across a subarray $[L, R]$ via a Segment Tree or Sparse Table (\modlink{m16}{Mod.~16}).
+    \item \textbf{SAP (Sweep-and-Prune):} Broad-phase collision sweep sorting hitbox $X$-intervals to report overlapping AABBs in $O(N \log N + K_X)$ (\modlink{m17}{Mod.~17}).
+    \item \textbf{SAT (Separating Axis Theorem):} Convex collision test searching for any candidate axis whose 1D shadows from two convex shapes do not overlap (\modlink{m17}{Mod.~17}).
+    \item \textbf{Seam-Closure Node:} Segment Tree node storing boundary fields (best prefix, best suffix, total sum, and best internal answer) so two adjacent halves merge in $O(1)$ (\modlink{m16}{Mod.~16}).
+    \item \textbf{Segment Tree:} Divide-and-conquer binary tree over an array answering live updates and range queries for any associative monoid in $O(\log N)$ (\modlink{m16}{Mod.~16}).
+    \item \textbf{Sliding Window:} Two-pointer sweep over contiguous slices expanding right and shrinking left monotonically in $O(N)$, or counting exact-$K$ via $\text{atMost}(K) - \text{atMost}(K{-}1)$ (\modlink{m13}{Mod.~13}).
+    \item \textbf{SOS DP (Sum Over Subsets DP):} Aggregates values across every submask of every $N$-bit mask in $O(N \cdot 2^N)$ by sweeping one bit dimension at a time (\modlink{m12}{Mod.~12}).
+    \item \textbf{SPF (Smallest Prime Factor):} Sieve table storing each integer's smallest prime divisor so numbers up to $10^7$ factorize in $O(\log N)$ divisions (\modlink{m03}{Mod.~03}).
+    \item \textbf{Topological Order:} Linear ordering of a DAG's vertices where every directed edge $u \to v$ places $u$ before $v$, built in $O(V{+}E)$ via Kahn's queue (\modlink{m07}{Mod.~07}).
+    \item \textbf{Tree Diameter:} Longest simple path between any two vertices in a tree, found in $O(N)$ via two BFS passes ($w \ge 0$) or bottom-up Tree DP (\modlink{m15}{Mod.~15}).
+    \item \textbf{Trie:} Prefix tree where each edge represents one character (or one bit in a Bitwise Trie), supporting $O(L)$ word lookups and max-XOR pair queries (\modlink{m09}{Mod.~09}).
+    \item \textbf{TSP (Traveling Salesperson Problem):} Classic $O(N^2 \cdot 2^N)$ Bitmask DP routing problem asking for the shortest tour visiting every node once ($N \le 18$) (\modlink{m06}{Mod.~06}, \modlink{m12}{Mod.~12}).
+    \item \textbf{Two's Complement:} Standard binary encoding of signed integers where $-x = \sim x + 1$, making $x \mathbin{\&} (-x)$ isolate the lowest set bit (\modlink{m12}{Mod.~12}).
+    \item \textbf{Two Pointers:} Sweeping two indices inward or in lockstep across sorted arrays or sequences to cut $O(N^2)$ pair loops down to $O(N)$ (\modlink{m13}{Mod.~13}).
+    \item \textbf{XOR (Exclusive-OR, $\oplus$):} Bitwise operator returning \texttt{1} where bits differ and \texttt{0} where they match; self-inverse ($x \oplus x = 0$, $x \oplus 0 = x$) so pairs cancel cleanly (\modlink{m12}{Mod.~12}).
 \end{itemize}
 
 \subsection*{Mathematical Symbols}
-\begin{itemize}[itemsep=2pt]
-    \item $N,\; V,\; E,\; W,\; Q,\; T$: Input size, graph vertices, graph edges, knapsack capacity, query count, and test-case count.
-    \item $O(\cdot),\; \Theta(\cdot),\; \log_2 N,\; \sqrt{N},\; \alpha(N)$: Upper-bound growth, tight two-sided growth, binary log (halving count), square root, and inverse Ackermann ($\le 4$ for all practical inputs).
-    \item $\sum,\; \prod,\; \lfloor \cdot \rfloor,\; \lceil \cdot \rceil,\; [L, R],\; [L, R)$: Loop sum, loop product, floor (round down), ceiling (round up), closed interval, and half-open interval (includes $L$, excludes $R$).
-    \item $N!,\; P(n, k),\; \binom{n}{k},\; D_n,\; C_n,\; S(n, k)$: Factorial ($1 \cdots N$, with $0! = 1$), $k$-permutations of $n$, ``$n$ choose $k$'', derangements, Catalan numbers, and Stirling numbers of the second kind (splitting $n$ distinct items into $k$ unlabeled non-empty groups).
-    \item $\bmod,\; \gcd,\; \operatorname{lcm},\; d(N),\; \phi(N)$: Remainder after division, greatest common divisor, least common multiple, count of positive divisors of $N$, and Euler's totient (integers in $1 \dots N$ coprime to $N$).
-    \item $\oplus,\; \mathbin{\&},\; \mathbb{F}_2$: Bitwise XOR, bitwise AND, and the 2-element binary field $\{0, 1\}$ with XOR addition (used by Linear XOR Basis).
-    \item $\pi[i],\; Z[i],\; \Sigma,\; \mu,\; \lambda,\; R_{\max}$: KMP border length, Z-array match length, alphabet size, Floyd's cycle tail length, cycle loop length, and Greedy furthest reachable horizon.
-    \item $\text{tin}[v],\; \text{tout}[v],\; \operatorname{lca}(u, v),\; \text{up}[v][k]$: Euler Tour DFS entry/exit timestamps, Lowest Common Ancestor, and $2^k$-th ancestor jump table.
-    \item $\operatorname{lowbit}(i),\; \text{bit}[i],\; (S, \star, e),\; \text{lazy}[v]$: Rightmost set $1$-bit ($i \mathbin{\&} -i$), Fenwick bucket, associative monoid combine rule $\star$ with identity $e$ (\modlink{m16}{Mod.~16}), and deferred Segment Tree tag.
-    \item $\vec{a} \cdot \vec{b},\; \vec{a} \times \vec{b},\; \operatorname{orient}(A,B,C),\; (\alpha,\beta,\gamma),\; 2A,\; B_w,\; B_h,\; K_X$: Dot product, 2D/3D cross product, exact turn sign, barycentric weights, exact Shoelace twice-area, bounding-box pixel width/height, and $X$-overlapping box pairs in SAP (\modlink{m17}{Mod.~17}).
-\end{itemize}
+\begingroup\footnotesize\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}\rowcolors{2}{codebg}{white}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.1cm}}
+\arrayrulecolor{primaryblue}\toprule[1.1pt]
+\rowcolor{primaryblue!10}
+\textcolor{primaryblue}{\textbf{Symbol(s)}} & \textcolor{primaryblue}{\textbf{Plain-English Meaning}} & \textcolor{primaryblue}{\textbf{Home}} \\
+\arrayrulecolor{codeframe}\midrule[0.6pt]
+\endhead
+\arrayrulecolor{primaryblue}\bottomrule[1.1pt]
+\endfoot
+$N,\; Q,\; T$ & Input size $N$, query count $Q$, and number of test cases $T$. & Sec.~\ref{sec:m00a_size} \\
+$V,\; E$ & Graph or tree vertex (node) count $V$ and edge count $E$. & \modlink{m07}{Mod.~07}, \modlink{m15}{15} \\
+$W,\; K$ & Knapsack capacity $W$; target count, window size, or group count $K$. & \modlink{m06}{Mod.~06}, \modlink{m13}{13} \\
+$O(\cdot),\; \Theta(\cdot)$ & Upper-bound growth rate ($O$) and tight two-sided growth rate ($\Theta$). & Sec.~\ref{sec:m00a_size} \\
+$\log_2 N,\; \sqrt{N}$ & Binary log (halving count to reach $1$) and square root (divisor midpoint). & Front Matter \\
+$\alpha(N)$ & Inverse Ackermann function ($\le 4$ for all practical inputs; DSU cost). & \modlink{m07}{Mod.~07} \\
+$\sum,\; \prod$ & Running loop total (\texttt{sum += ...}) and running loop product (\texttt{prod *= ...}). & Front Matter \\
+$\lfloor x \rfloor,\; \lceil x \rceil$ & Floor (round down, $\lfloor 3.9 \rfloor = 3$) and ceiling (round up, $\lceil 3.1 \rceil = 4$). & Front Matter \\
+$[L, R]$ vs.\ $[L, R)$ & Closed interval (includes both endpoints) vs.\ half-open (includes $L$, excludes $R$). & Front Matter \\
+$N!,\; P(n, k)$ & Factorial $1 \times 2 \times \dots \times N$ (with $0! = 1$) and ordered $k$-permutations of $n$. & \modlink{m01}{Mod.~01} \\
+$\binom{n}{k}$ & ``$n$ choose $k$'': unordered ways to pick $k$ items from $n$. & \modlink{m01}{Mod.~01} \\
+$D_n,\; C_n$ & Derangements (zero fixed points) and Catalan numbers (balanced splits / BSTs). & \modlink{m01}{Mod.~01} \\
+$S(n, k)$ & Stirling numbers of the second kind (splitting $n$ distinct items into $k$ unlabeled non-empty groups). & \modlink{m01}{Mod.~01} \\
+$a \bmod m,\; \equiv$ & Remainder after dividing $a$ by $m$, and modular congruence ($a \equiv b \pmod m$). & \modlink{m02}{Mod.~02} \\
+$d \mid N,\; d \nmid N$ & ``$d$ divides $N$ evenly'' ($N \bmod d = 0$) vs.\ ``$d$ does not divide $N$''. & \modlink{m03}{Mod.~03} \\
+$\gcd,\; \operatorname{lcm}$ & Greatest common divisor ($\gcd = 1$ means coprime) and least common multiple. & \modlink{m03}{Mod.~03} \\
+$d(N),\; \phi(N)$ & Count of positive divisors of $N$, and Euler's totient (integers in $1 \dots N$ coprime to $N$). & \modlink{m03}{Mod.~03} \\
+$\oplus,\; \mathbin{\&},\; \gg$ & Bitwise XOR, bitwise AND, and binary right-shift. & \modlink{m12}{Mod.~12} \\
+$\mathbb{F}_2,\; B$ & Two-element binary field $\{0, 1\}$ with XOR addition, and bit-width $B \in \{32, 60, 64\}$. & \modlink{m12}{Mod.~12} \\
+$\pi[i],\; Z[i],\; \Sigma$ & KMP border-length array, Z-algorithm prefix-match array, and alphabet size $\Sigma$. & \modlink{m09}{Mod.~09} \\
+$\mu,\; \lambda$ & Floyd cycle tail length $\mu$ (before loop) and repeating cycle length $\lambda$. & \modlink{m13}{Mod.~13} \\
+$R_{\max}$ & Furthest reachable horizon tracked in Greedy jump and interval-cover sweeps. & \modlink{m10}{Mod.~10} \\
+$\text{tin}[v],\; \text{tout}[v]$ & Euler Tour DFS entry and exit timestamps flattening subtree $v$ to an array slice. & \modlink{m15}{Mod.~15} \\
+$\operatorname{lca}(u, v),\; \text{up}[v][k]$ & Lowest Common Ancestor of $u, v$, and $2^k$-th ancestor Binary Lifting table. & \modlink{m15}{Mod.~15} \\
+$\operatorname{lowbit}(i),\; \text{bit}[i]$ & Rightmost set \texttt{1}-bit ($i \mathbin{\&} -i$) and Fenwick Tree prefix bucket. & \modlink{m16}{Mod.~16} \\
+$(S, \star, e),\; \text{lazy}[v]$ & Associative monoid combine rule $\star$ with identity $e$, and deferred Segment Tree tag. & \modlink{m16}{Mod.~16} \\
+$\vec{a} \cdot \vec{b},\; \vec{a} \times \vec{b}$ & Vector dot product (projection / angle) and 2D/3D cross product (turn / signed area). & \modlink{m17}{Mod.~17} \\
+$\operatorname{orient}(A, B, C)$ & Exact cross-product turn sign for three 2D points (\texttt{CCW}, \texttt{CW}, or collinear). & \modlink{m17}{Mod.~17} \\
+$(\alpha, \beta, \gamma),\; B_w, B_h$ & Triangle barycentric weights and bounding-box pixel width/height in rasterization. & \modlink{m17}{Mod.~17} \\
+$2A,\; I,\; B$ & Exact Shoelace twice-area, interior lattice points $I$, and boundary points $B$ (Pick's). & \modlink{m17}{Mod.~17}, \modlink{m03}{03} \\
+$K_X$ & Number of $X$-overlapping hitbox pairs tested during Sweep-and-Prune (SAP). & \modlink{m17}{Mod.~17} \\
+\end{xltabular}\endgroup
 
 % ============================================================================
 \section{Further Reading}
@@ -1382,7 +1461,7 @@ Work these 15 disguised engineering scenarios on scratch paper before turning to
 \begin{tryitbox}{Triage}{False Friends: Live Ranges, All-Roots Trees, and Hitboxes}{ex4}
 \begin{enumerate}[itemsep=2pt, topsep=2pt]
     \item \emph{Problem 10}: An array of $N = 10^5$ temperature sensors receives $Q = 10^5$ interleaved events: overwrite one sensor \texttt{a[idx] = val}, or report the \textbf{minimum} temperature inside $[L, R]$.
-    \item \emph{Problem 11}: A town connects $N = 2 \times 10^5$ intersections using $N - 1$ two-way roads (forming a tree). For \textbf{every} intersection $u$, compute the sum of road hops from $u$ to all other $N - 1$ intersections.
+    \item \emph{Problem 11}: A town connects $N = 2 \times 10^5$ intersections using $N - 1$ two-way roads (forming a tree). Find the hub intersection \textbf{minimizing total road hops} to all other intersections (and report the total hop sum for every $u$).
     \item \emph{Problem 12}: A 2D simulation holds $N = 10^5$ moving axis-aligned hitboxes $[x_{\min}, x_{\max}] \times [y_{\min}, y_{\max}]$ spread across a map. Report all overlapping pairs without testing all $\binom{N}{2}$ pairs.
 \end{enumerate}
 \end{tryitbox}
@@ -1429,7 +1508,7 @@ Work these 15 disguised engineering scenarios on scratch paper before turning to
     \item \label{sol:ex4}\textbf{Exercise 4 (Triage) --- False Friends: Live Ranges, All-Roots Trees, and Hitboxes:}
     \begin{itemize}[itemsep=2pt, topsep=2pt]
         \item \emph{P10:} \emph{First hunch:} Fenwick Tree (BIT) --- killed because \texttt{min} has no inverse (you cannot subtract $\min[0, L{-}1]$ from $\min[0, R]$!). \emph{Funnel:} Step~1 Row~4; Step~2 Goal~D $\to$ D1 NO (live) $\to$ D2 NO $\to$ D3 NO (non-invertible) $\to$ D-Fallback; Step~3 $O((N+Q)\log N) \approx 3.4 \times 10^6$ ops. \emph{Winner:} \textbf{Iterative $2N$ Segment Tree} (\modlink{m16}{Mod.~16}).
-        \item \emph{P11:} \emph{First hunch:} Run BFS from every intersection $u$ (\modlink{m07}{Mod.~07}) --- killed by $O(N^2) = 4 \times 10^{10}$ ops at $N = 2 \times 10^5$. \emph{Funnel:} Step~1 Row~6; Step~2 Goal~A $\to$ A5 (Trees / All-Roots); Step~3 two-pass DFS updates $\text{ans}[v] = \text{ans}[u] + (N - 2 \cdot \text{sub}[v])$ in $\Theta(N) = 2 \times 10^5$ ops. \emph{Winner:} \textbf{Rerooting Tree DP} (\modlink{m15}{Mod.~15}).
+        \item \emph{P11:} \emph{First hunch:} Run BFS from every intersection $u$ (\modlink{m07}{Mod.~07}) --- killed by $O(N^2) = 4 \times 10^{10}$ ops at $N = 2 \times 10^5$. \emph{Funnel:} Step~1 Row~6; Step~2 Goal~A (minimize total road hops) $\to$ A5 (Trees / All-Roots); Step~3 two-pass DFS shifts the root via $\text{ans}[v] = \text{ans}[u] + (N - 2 \cdot \text{sub}[v])$ in $\Theta(N) = 2 \times 10^5$ ops, yielding every $u$'s total and the optimal hub. \emph{Winner:} \textbf{Rerooting Tree DP} (\modlink{m15}{Mod.~15}).
         \item \emph{P12:} \emph{First hunch:} Pairwise AABB test --- killed by $\binom{10^5}{2} \approx 5 \times 10^9$ checks. \emph{Funnel:} Step~1 Row~8; Step~2 Goal~B $\to$ B4 (2D hitbox overlaps); Step~3 $O(N \log N + K_X)$ where $K_X$ counts $X$-overlapping pairs (switch axis or add $Y$-SegTree \modlink{m16}{Mod.~16} if wide bars stack vertically). \emph{Winner:} \textbf{Sweep-and-Prune (SAP)} (\modlink{m17}{Mod.~17}).
     \end{itemize}
     \trapnote{Picking Fenwick BIT for live range \texttt{min} on P10, running $N$ separate BFS passes on P11, or ignoring stacked vertical bars ($K_X = \Theta(N^2)$) on P12.}

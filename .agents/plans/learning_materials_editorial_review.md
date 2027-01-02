@@ -581,7 +581,7 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 
 ### Phase E5: Meta Guides & Full Compendium Finalization
 - [x] **E5.1** `learning_materials/00.cpp_reference.tex` *(Completed 2027-01-02 — 22 → 40 pages, 0 errors, 0 warnings, `cpp_checked=11` all reflowed $\le 73$ cols + ASan/UBSan verified, 12/12 Python/C++23 audit suites, 3 new + 2 repaired/prefixed TikZ diagrams, 18 singular `\idxterm` hooks, 37 `\modlink` links, `--book` gate passed, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
-- [ ] **E5.2** `learning_materials/00.problem_solving_guide.tex` *(Full 5-Persona Editorial Review & Post-Phase-4 Rule Alignment — apply Special Module Adaptation Rules, scrub all 8 reader-facing interactivity lines, and drain the Pending Sync Queue below)*.
+- [x] **E5.2** `learning_materials/00.problem_solving_guide.tex` *(Completed 2027-01-02 — 24 → 42 pages, 0 errors, 0 warnings, 0 non-exempt interactivity hits, 8/8 Python math suites including 74,989-triple Generalized Euler check, 4 rebuilt/prefixed TikZ figures, 14 singular `\idxterm` hooks, 5 Clean-Slate Rewrites, 100% Pending Sync Queue drained across `00B` & `m01`–`m17`, 15 disguised drills covering 17/17 modules, breakable `xltabular` Version History, `--book` gate passed at 1,066 pages, unanimous 3-Agent Post-Write Sign-Off passed in Round 2)*
 - [ ] **E5.3 Full Compendium Rebuild & Existing-19 Audit:**
   - Update `complete_study_guide.tex` L378–379 (`17 Connected Algorithmic Monographs` + exact recounted verified C++23 listings) and verify zero interactivity wording remains across the entire book.
   - Run `python3 learning_materials/verify_learning_materials.py --all --book --strict-dir --cpp --pdf` (0 errors, 0 warnings, 0 unresolved `??`).
@@ -609,6 +609,8 @@ The two `00.` meta guides (`00A`, `00B`) and `complete_study_guide.tex` do **not
 ---
 
 ## Pending `00.problem_solving_guide.tex` Sync Queue (Drained in Phase E5.2)
+
+> **Status:** `DRAINED (2027-01-02 in E5.2)` — 100% of queued items below (`00B` and `m01`–`m17`) have been integrated into `learning_materials/00.problem_solving_guide.tex` and verified via Round-2 Post-Write Sign-Off.
 
 During Phases E1–E4, whenever a module adds a new problem-modeling pattern, signal phrasing, complexity row, or Glossary term that belongs in `00.problem_solving_guide.tex`, append a concise bullet here instead of editing `00.problem_solving_guide.tex` 17 times:
 
@@ -756,7 +758,7 @@ Mark a cell `DONE (YYYY-MM-DD)` **only** after passing all five pipeline stages 
 | **E4.4:** `16.fenwick_and_segment_trees.tex` | `DONE (2026-12-29)` | `DONE (2026-12-29)` | `DONE (2026-12-29)` | `DONE (2026-12-29)` |
 | **E4.5:** `17.computational_geometry.tex` | `DONE (2026-12-30)` | `DONE (2026-12-30)` | `DONE (2026-12-30)` | `DONE (2026-12-30)` |
 | **E5.1:** `00.cpp_reference.tex` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` |
-| **E5.2 (NEXT):** `00.problem_solving_guide.tex` | `[ ]` | `[ ]` | `[ ]` | `[ ]` |
-| **E5.3:** `complete_study_guide.pdf` Existing-19 Rebuild & Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
+| **E5.2:** `00.problem_solving_guide.tex` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` | `DONE (2027-01-02)` |
+| **E5.3 (NEXT):** `complete_study_guide.pdf` Existing-19 Rebuild & Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
 | **E6.1:** New Module `00.data_structures.tex` (`00C` / `m00c`) | `[ ]` *(Blueprint)* | `[ ]` | `[ ]` | `[ ]` |
 | **E6.2:** `00C` Compendium, `00A`/`00B`, `SKILL.md` Sync & Final `--book` Audit | N/A | `[ ]` | `[ ]` | `[ ]` |
